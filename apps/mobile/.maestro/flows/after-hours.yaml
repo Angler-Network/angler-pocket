@@ -21,9 +21,9 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: story-settled
 - extendedWaitUntil:
-    visible: Follow.*
-    timeout: 20000
-- takeScreenshot: story-has-follow
+    visible: Powered by CoinGecko API
+    timeout: 30000
+- takeScreenshot: story-chart
 - scrollUntilVisible:
     element:
       id: follow-button
