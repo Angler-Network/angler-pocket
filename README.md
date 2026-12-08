@@ -81,7 +81,7 @@ pnpm --filter @angler-pocket/mobile android # build and start the app on the emu
 ```
 
 The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator
-needs the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and
+takes the `-x86_64` release asset when one is attached, or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and
 a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see [docs/android-dev.md](docs/android-dev.md)).
 
 Checks: `pnpm check` runs format, lint, typecheck and tests. The pre-commit hook runs gitleaks.
