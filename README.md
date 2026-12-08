@@ -1,8 +1,12 @@
 # Angler Pocket
 
-Your Solana wallet, its price moves and the news behind them, on your phone.
+When the stock market is closed, the chain is not.
 
-Angler Pocket is a native Android app for Solana Seeker. Connect your wallet once. See what your tokens are worth and what moved them. Get a push notification when news about a token you hold breaks, with the price reaction next to it.
+**After Hours.** News about Nvidia breaks on a Saturday. Nasdaq is closed, so there is no stock price to react. On Solana, the tokenized Nvidia stock trades all weekend. Angler Pocket shows the news, "market closed", what the tokenized stock did on Solana since the last close and since the article, how deep its liquidity is, and lets you buy or sell it from your wallet. You get a notification for the stocks you follow or hold, and a home-screen widget shows "market closed: what the chain says".
+
+**Your wallet.** Connect your Solana wallet once. See what your tokens are worth and what moved them, read the news about them, and get a notification when news about a token you hold breaks, with the price reaction next to it.
+
+Angler Pocket is a native Android app for Solana Seeker.
 
 > Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track. Work in progress.
 

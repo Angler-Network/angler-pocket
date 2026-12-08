@@ -15,6 +15,18 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 - Token screen: price chart (OHLCV), liquidity, and the news about the token with the price reaction after each article.
 - News feed for held tokens.
 
+## Headline: After Hours (from 8 December, top priority)
+
+Added on 8 December on top of the existing features; nothing built is dropped.
+
+- Ticker map: from an equity ticker to its tokenized tokens on Solana, generated from Coingecko data (tokenized-stock categories, coin platforms for the Solana mint, name and symbol structure). Never a hand list. Measure and report how many map cleanly.
+- Market hours: open or closed per exchange from a maintained exchange-calendar source; last close time.
+- Move on Solana since the last exchange close and since the article, from the tokenized token's own price history (Coingecko), plus its liquidity.
+- API: news about equities (Angler equity entities) joined with the ticker map, the market state and the moves; demo mode from recorded fixtures.
+- App: the After Hours tab first in the story (news, "market closed", moves, liquidity), follow a stock, buy or sell through the wallet.
+- Notification for followed or held stocks when news breaks while their market is closed.
+- Widget: "market closed: what the chain says" for followed or held stocks.
+
 ## Phase 3: phone-only features (11 to 13 December)
 
 - Push notification when news about a held token arrives, with the price move since publication.
@@ -26,5 +38,5 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 - Backend deployed on a public HTTPS endpoint.
 - Signed release APK attached to a GitHub release.
 - README complete: setup, "How Coingecko API is used", "How Solana Mobile is used", screenshots.
-- 3-minute demo video: wallet connect, portfolio, a news push, the widget.
+- 3-minute demo video: After Hours first (weekend news, the tokenized stock's move on Solana, the push, a buy through the wallet, the widget), then the wallet portfolio and its news.
 - Submission on Superteam Earn.
