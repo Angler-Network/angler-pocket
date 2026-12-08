@@ -27,10 +27,11 @@ function item(id: string, publishedAt: string, coins: string[], reactionMint: st
 }
 
 describe('heldMints', () => {
-  it('keeps portfolio order, drops repeats and applies the cap', () => {
-    const holdings = [holding(SOL, 'SOL'), holding(USDC, 'USDC'), holding(SOL, 'SOL'), holding(CLONE, 'X')]
-    expect(heldMints(holdings, 2)).toEqual([SOL, USDC])
-    expect(heldMints(holdings, 10)).toEqual([SOL, USDC, CLONE])
+  it('drops repeats and returns the same order whatever the portfolio order', () => {
+    const byValue = [holding(SOL, 'SOL'), holding(USDC, 'USDC'), holding(SOL, 'SOL'), holding(CLONE, 'X')]
+    const swapped = [holding(CLONE, 'X'), holding(USDC, 'USDC'), holding(SOL, 'SOL')]
+    expect(heldMints(byValue)).toEqual([CLONE, USDC, SOL])
+    expect(heldMints(swapped)).toEqual(heldMints(byValue))
   })
 })
 

@@ -2,9 +2,12 @@ import type { Holding, NewsItem } from '@angler-pocket/shared'
 
 export type NewsToken = Pick<Holding, 'mint' | 'symbol'>
 
-/** The portfolio is sorted by value, so the cap keeps the biggest positions. */
-export function heldMints(holdings: readonly Pick<Holding, 'mint'>[], max: number): string[] {
-  return [...new Set(holdings.map((holding) => holding.mint))].slice(0, max)
+/**
+ * Every held mint, in a fixed order. The portfolio is sorted by value, and a price move would reorder it, which would
+ * change the query key and the token each item's reaction is measured for.
+ */
+export function heldMints(holdings: readonly Pick<Holding, 'mint'>[]): string[] {
+  return [...new Set(holdings.map((holding) => holding.mint))].sort()
 }
 
 export function sortNewestFirst(items: readonly NewsItem[]): NewsItem[] {
