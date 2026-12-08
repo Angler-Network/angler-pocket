@@ -8,6 +8,7 @@ import {
   splitExpired,
   watchedTickers,
 } from '../../../lib/earnings-night'
+import { planNights, undoFailedPresents } from '../../../lib/earnings-plan'
 
 import type { AlertsState } from './alerts-state'
 
@@ -81,54 +82,19 @@ export async function runEarningsPoll(deps: EarningsPollDeps): Promise<EarningsP
     found = result.data
   }
 
-  const now = deps.now()
-  // Live, the end is the one that the backend gave. A recording (demo mode) answers for a past time: its nights are
-  // replayed from now, with the time they had left at the recording, so that the demo shows them.
-  const lag = now.getTime() - Date.parse(found.asOf)
-  const shiftMs = Math.abs(lag) > deps.recordedAfterMs ? lag : 0
-  const endOf = (event: EarningsEvent) => new Date(Date.parse(event.endsAt) + shiftMs)
-  const active = found.events.filter((event) => endOf(event) > now)
-  const activeTickers = new Set(active.map((event) => event.ticker))
-  const unavailable = new Set(found.unavailable)
-  // A night that the backend no longer lists is over, unless the SEC could not be read: then it stays as it is.
-  const ended = Object.keys(running).filter((ticker) => !activeTickers.has(ticker) && !unavailable.has(ticker))
-  const next: EarningsRecords = Object.fromEntries(
-    Object.entries(running).filter(([ticker]) => !ended.includes(ticker)),
-  )
-
-  const toPresent: EarningsEvent[] = []
-  for (const event of active) {
-    const record = running[event.ticker]
-    const known = record?.releasedAt === event.releasedAt
-    if (known && record.dismissed) continue
-    // A night that was shown and is gone from the shade was swiped away by the user: it stays away until it ends.
-    if (known && !shown.includes(earningsNotificationId(event.ticker, deps.idPrefix))) {
-      next[event.ticker] = { ...record, dismissed: true }
-      continue
-    }
-    next[event.ticker] = {
-      releasedAt: event.releasedAt,
-      endsAt: endOf(event).toISOString(),
-      mint: event.token.mint,
-      dismissed: false,
-    }
-    toPresent.push(event)
-  }
-
+  const { next, ended, toPresent } = planNights({
+    running,
+    found,
+    now: deps.now(),
+    recordedAfterMs: deps.recordedAfterMs,
+    shown,
+    idPrefix: deps.idPrefix,
+  })
   if (ended.length > 0) await deps.dismiss(ended.map((ticker) => earningsNotificationId(ticker, deps.idPrefix)))
   const results = await Promise.allSettled(
     toPresent.map((event) => deps.present(event, latestNewsOf(event.ticker, feed.data.items))),
   )
-  let failed = false
-  results.forEach((result, index) => {
-    const event = toPresent[index]
-    if (result.status === 'fulfilled' || event === undefined) return
-    failed = true
-    // Not shown, so not remembered as shown: the next poll must not read the missing notification as a swipe.
-    const before = running[event.ticker]
-    if (before === undefined) delete next[event.ticker]
-    else next[event.ticker] = before
-  })
+  const failed = undoFailedPresents(next, running, toPresent, results)
   await deps.saveRecords(next)
   return failed ? 'failed' : 'done'
 }
