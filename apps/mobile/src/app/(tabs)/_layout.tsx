@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import type { ColorValue } from 'react-native'
 
 import { fonts } from '@/config'
+import { useContentInset } from '@/features/shell/data-access/use-content-inset'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
@@ -19,12 +20,16 @@ function tabIcon(active: IconName, inactive: IconName) {
 /** The four tabs. A story, a token and a swap are not tabs: the root stack pushes them over these. */
 export default function TabsLayout() {
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()
+  const contentInset = useContentInset()
 
   return (
     <Tabs
       backBehavior="history"
       screenOptions={{
         ...navigationHeaderOptions,
+        // The margin replaces the 16 dp the header gives a title, so the title starts at the edge of the cards. On a phone the
+        // inset is 0 and the header is the one of the navigation library.
+        headerTitleContainerStyle: contentInset > 0 ? { marginLeft: contentInset } : undefined,
         sceneStyle: { backgroundColor },
         tabBarAllowFontScaling: false,
         tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
