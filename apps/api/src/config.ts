@@ -54,6 +54,8 @@ const envSchema = z
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
     SEC_BASE_URL: z.httpUrl().default('https://www.sec.gov'),
     SEC_USER_AGENT: optionalSecret,
+    // Set by the image build (the commit it was built from); /health reports it so a deploy can be checked.
+    GIT_COMMIT: z.preprocess((value) => (value === '' ? undefined : value), z.string().trim().min(1).optional()),
     SEC_DATA_BASE_URL: z.httpUrl().default('https://data.sec.gov'),
     SEC_TICKERS_TTL_SECONDS: z.coerce.number().int().positive().default(21_600),
     SEC_SUBMISSIONS_TTL_SECONDS: z.coerce.number().int().positive().default(300),
@@ -194,6 +196,8 @@ export type Config = {
     maxPriorityLamports: number
   }
   demo: boolean
+  /** The commit the running image was built from, or null outside an image. */
+  commit: string | null
 }
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -267,5 +271,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxPriorityLamports: e.SWAP_MAX_PRIORITY_LAMPORTS,
     },
     demo: isDemo(e),
+    commit: e.GIT_COMMIT ?? null,
   }
 }

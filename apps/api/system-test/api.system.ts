@@ -71,7 +71,7 @@ describe('the API in demo mode, with no keys', () => {
   })
 
   it('says that it is the demo', async () => {
-    expect(healthSchema.parse(await get('/health'))).toEqual({ status: 'ok', demo: true })
+    expect(healthSchema.parse(await get('/health'))).toMatchObject({ status: 'ok', demo: true })
   })
 
   it('serves a portfolio, the chart of a holding, news and alerts, each as the app reads them', async () => {

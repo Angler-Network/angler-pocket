@@ -33,7 +33,7 @@ export function createApp(config: Config) {
     return withOrigin(`${c.req.method} ${handler?.path ?? 'unmatched'}`, next)
   })
 
-  app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo }))
+  app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo, commit: config.commit }))
 
   const coingecko = createCoingeckoData(config)
   // The news and portfolio services (and their caches) are shared by the routes that need them.

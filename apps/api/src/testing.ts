@@ -77,6 +77,7 @@ export const testConfig: Config = {
     maxPriorityLamports: 500_000,
   },
   demo: true,
+  commit: null,
 }
 
 /** Multipliers of mints without a scaled UI amount, or the given ones, for tests that do not read the chain. */
