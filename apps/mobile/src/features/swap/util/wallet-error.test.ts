@@ -10,6 +10,13 @@ describe('classifyWalletError', () => {
     )
   })
 
+  it('reads a failed authorization as a decline on the connect prompt only', () => {
+    const declined = Object.assign(new Error('-1/authorization request failed'), { code: -1 })
+    expect(classifyWalletError(declined, 'connect')).toBe('cancelled')
+    expect(classifyWalletError(declined)).toBe('other')
+    expect(classifyWalletError(Object.assign(new Error('not submitted'), { code: -4 }), 'connect')).toBe('other')
+  })
+
   it('names a transaction for another wallet, and treats everything else as other', () => {
     expect(classifyWalletError(new FeePayerMismatchError())).toBe('wrong_wallet')
     expect(classifyWalletError(Object.assign(new Error('not submitted'), { code: -4 }))).toBe('other')
