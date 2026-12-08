@@ -30,6 +30,7 @@ export const testConfig: Config = {
   rpcTimeoutMs: 1000,
   cacheTtlSeconds: 60,
   mintMultiplierTtlSeconds: 300,
+  mintMultiplierStaleSeconds: 86_400,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
   sec: {

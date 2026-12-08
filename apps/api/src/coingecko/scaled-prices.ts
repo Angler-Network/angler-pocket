@@ -22,17 +22,34 @@ export function adjustPrice(rawPriceUsd: number, scaled: ScaledUiAmount | null, 
   return rawPriceUsd / multiplierOf(scaled, atMs)
 }
 
-/** Each candle is divided by the multiplier at its own start. */
-export function adjustCandles(candles: readonly OhlcvCandle[], scaled: ScaledUiAmount | null): OhlcvCandle[] {
+/**
+ * Each candle is divided by the multiplier at its start (the open) and at its end (the close), the end being the last
+ * instant of the candle, or `nowMs` for the candle that is still open. A step inside the candle then moves the close
+ * and not only the next candle. The account does not say at which price in the candle the step came, so the high is the
+ * lower of the two divisions and the low is the higher one, and both keep the open and the close inside the range: the
+ * range never claims a price that the other multiplier would have made 8 times too high.
+ */
+export function adjustCandles(
+  candles: readonly OhlcvCandle[],
+  scaled: ScaledUiAmount | null,
+  stepSeconds: number,
+  nowMs: number,
+): OhlcvCandle[] {
   if (scaled === null) return [...candles]
   return candles.map((candle) => {
-    const multiplier = multiplierOf(scaled, candle.time * MS_PER_SECOND)
+    const startMs = candle.time * MS_PER_SECOND
+    const endMs = Math.max(startMs, Math.min(startMs + stepSeconds * MS_PER_SECOND - 1, nowMs))
+    const atStart = multiplierOf(scaled, startMs)
+    const atEnd = multiplierOf(scaled, endMs)
+    const open = candle.open / atStart
+    const close = candle.close / atEnd
+    if (atStart === atEnd) return { ...candle, open, high: candle.high / atStart, low: candle.low / atStart, close }
     return {
       ...candle,
-      open: candle.open / multiplier,
-      high: candle.high / multiplier,
-      low: candle.low / multiplier,
-      close: candle.close / multiplier,
+      open,
+      close,
+      high: Math.max(open, close, Math.min(candle.high / atStart, candle.high / atEnd)),
+      low: Math.min(open, close, Math.max(candle.low / atStart, candle.low / atEnd)),
     }
   })
 }

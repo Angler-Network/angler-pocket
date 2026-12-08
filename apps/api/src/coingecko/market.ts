@@ -7,7 +7,7 @@ import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 import type { MintMultipliers } from '../solana/mint-multipliers'
 import { MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
 import { adjustCandles, adjustChange24h, adjustPrice, multiplierOf } from './scaled-prices'
-import { OHLCV_QUERIES } from './timeframes'
+import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
 const MS_PER_SECOND = 1000
 const MAX_PARALLEL_BATCHES = 4
@@ -25,7 +25,7 @@ function poolAddress(id: string): string {
 
 /**
  * The price of a snapshot is per UI token: the onchain price per raw unit divided by the multiplier in force now. A mint
- * whose multiplier cannot be read fails the whole batch, so no price that may be off by a split is served.
+ * whose multiplier is unknown is left out, as a mint whose pricing failed: no price that may be off by a split is served.
  */
 async function fetchSnapshots(
   client: CoingeckoClient,
@@ -47,8 +47,9 @@ async function fetchSnapshots(
       result.set(mint, null)
       continue
     }
+    const scaled = scaledByMint.get(mint)
+    if (scaled === undefined) continue
     const topPool = info?.relationships?.top_pools.data[0]
-    const scaled = scaledByMint.get(mint) ?? null
     const change24hPct = prices.h24_price_change_percentage?.[mint] ?? null
     result.set(mint, {
       mint,
@@ -137,13 +138,15 @@ export function createMarket(config: Config, client: CoingeckoClient, multiplier
     async candles(mint: string, timeframe: OhlcvTimeframe): Promise<OhlcvCandle[] | null> {
       const pool = await topPool(mint)
       if (pool === null) return null
-      // Each candle is divided by the multiplier of its own time, so a split inside the window is not a jump.
+      // Each candle is divided by the multipliers of its own time, so a split inside the window is not a jump.
       return candleCache.load(`${mint}:${timeframe}`, async () => {
         const [candles, scaledByMint] = await Promise.all([
           client.poolOhlcv({ pool, mint, ...OHLCV_QUERIES[timeframe] }),
           multipliers.read([mint]),
         ])
-        return adjustCandles(candles, scaledByMint.get(mint) ?? null)
+        const scaled = scaledByMint.get(mint)
+        if (scaled === undefined) throw new UpstreamError('solana-rpc', 'the multiplier of the mint is unknown')
+        return adjustCandles(candles, scaled, candleSeconds(timeframe), now())
       })
     },
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import type { MintMultipliers } from '../solana/mint-multipliers'
 import type { ScaledUiAmount } from '../solana/scaled-ui'
 import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
 import { createCoingeckoClient } from './client'
@@ -44,9 +45,14 @@ function coingecko(price: string) {
   })
 }
 
-function marketOf(price: string, scaled: Record<string, ScaledUiAmount>, nowSeconds: number) {
+function marketOf(
+  price: string,
+  scaled: Record<string, ScaledUiAmount>,
+  nowSeconds: number,
+  multipliers: MintMultipliers = fixedMultipliers(scaled),
+) {
   const client = createCoingeckoClient(testConfig, coingecko(price))
-  return createMarket(testConfig, client, fixedMultipliers(scaled), () => nowSeconds * 1000)
+  return createMarket(testConfig, client, multipliers, () => nowSeconds * 1000)
 }
 
 describe('market of a Token-2022 stock', () => {
@@ -86,5 +92,12 @@ describe('market of a Token-2022 stock', () => {
       multiplierSource: 'none',
       change24hPct: 700,
     })
+  })
+
+  it('serves no price and no candles of a mint whose multiplier is unknown', async () => {
+    const unknown: MintMultipliers = { read: () => Promise.resolve(new Map()) }
+    const market = marketOf('696.8', {}, SPLIT_AT + HOUR, unknown)
+    expect((await market.snapshots([MINT])).has(MINT)).toBe(false)
+    await expect(market.candles(MINT, '7d')).rejects.toThrow()
   })
 })
