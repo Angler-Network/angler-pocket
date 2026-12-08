@@ -50,7 +50,7 @@ export function SwapUiQuoteSummary({
   const expired = secondsLeft === 0
 
   return (
-    <Card className="gap-3 p-4">
+    <Card className="gap-3 p-4" testID="quote-summary">
       <Row label="You pay" value={`${formatAmount(quote.spendAmount)} ${spendSymbol}`} />
       <Row label="You get, about" value={`${formatAmount(quote.receiveAmount)} ${receiveSymbol}`} />
       <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
@@ -73,7 +73,7 @@ export function SwapUiQuoteSummary({
         </Button>
       ) : (
         <>
-          <Button isDisabled={isDemo || isSigning || insufficient} onPress={onSign} size="lg">
+          <Button isDisabled={isDemo || isSigning || insufficient} onPress={onSign} size="lg" testID="confirm-button">
             {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
           </Button>
           <Text className="text-center text-xs text-app-faint">

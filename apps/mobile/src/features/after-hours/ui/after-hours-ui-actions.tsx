@@ -30,6 +30,7 @@ export function AfterHoursUiActions({
         accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
         isDisabled={!followLoaded}
         onPress={onToggleFollow}
+        testID="follow-button"
         size="lg"
         variant={isFollowed ? 'outline' : 'primary'}
       >
@@ -37,10 +38,10 @@ export function AfterHoursUiActions({
       </Button>
       {thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <View className="flex-row gap-3">
-        <Button className="flex-1" onPress={onBuy} size="lg">
+        <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
           Buy
         </Button>
-        <Button className="flex-1" onPress={onSell} size="lg" variant="outline">
+        <Button className="flex-1" onPress={onSell} size="lg" testID="sell-button" variant="outline">
           Sell
         </Button>
       </View>

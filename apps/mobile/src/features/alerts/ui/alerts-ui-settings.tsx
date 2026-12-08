@@ -33,9 +33,9 @@ export function AlertsUiSettings({ busy, enabled, notice, onSendTest, onToggle }
             you follow, or hold, that comes out while its market is closed. A followed stock needs no wallet.
           </Text>
         </View>
-        <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} />
+        <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />
       </View>
-      <Button isDisabled={busy} onPress={onSendTest} variant="outline">
+      <Button isDisabled={busy} onPress={onSendTest} testID="send-test-alert" variant="outline">
         Send test alert
       </Button>
       {notice === null ? null : <Text className="text-sm text-app-muted">{noticeText[notice]}</Text>}

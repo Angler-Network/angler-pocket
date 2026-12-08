@@ -49,6 +49,7 @@ export function SwapUiAmountForm({
           onChangeText={onChangeAmount}
           onSubmitEditing={canQuote ? onQuote : undefined}
           placeholder="0.00"
+          testID="swap-amount"
           placeholderTextColor={placeholderColor}
           value={amountText}
         />
@@ -69,7 +70,7 @@ export function SwapUiAmountForm({
           </View>
         )}
       </View>
-      <Button isDisabled={!canQuote} onPress={onQuote} size="lg">
+      <Button isDisabled={!canQuote} onPress={onQuote} size="lg" testID="get-quote-button">
         {isQuoting ? 'Getting a quote' : 'Get a quote'}
       </Button>
     </Card>
