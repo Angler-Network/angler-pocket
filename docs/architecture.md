@@ -8,13 +8,16 @@ This is the target design. Built so far: `GET /health` and `POST /rpc`; each end
  Android phone (Seeker or emulator)                 Our backend                       External
 ┌──────────────────────────────────┐   HTTPS    ┌──────────────────────────┐    ┌──────────────────┐
 │ apps/mobile (Expo, React Native) │ ─────────▶ │ apps/api (Node, Hono)    │ ─▶ │ Coingecko API    │
-│  - wallet connect / sign (MWA)   │            │  - /portfolio/:wallet    │    │ (onchain, OHLCV) │
+│  - After Hours tab, buy / sell   │            │  - /after-hours          │    │ (onchain, OHLCV, │
+│  - wallet connect / sign (MWA)   │            │  - /portfolio/:wallet    │    │  categories)     │
 │  - portfolio, token, news        │            │  - /tokens/:mint/...     │    ├──────────────────┤
-│  - background task + local push  │            │  - /news, /alerts        │ ─▶ │ Angler API       │
+│  - background task + local push  │            │  - /news, /alerts, swap  │ ─▶ │ Angler API       │
 │  - home-screen widget            │            │  - TTL cache, demo mode  │    │ (or fixtures)    │
-└──────────────┬───────────────────┘            └────────────┬─────────────┘    ├──────────────────┤
-               │ Mobile Wallet Adapter                       └──────────────────▶ │ Solana RPC       │
-               ▼                                                                  └──────────────────┘
+└──────────────┬───────────────────┘            │  - exchange sessions JSON│    ├──────────────────┤
+               │                                └────────────┬─────────────┘ ─▶ │ Swap aggregator  │
+               │ Mobile Wallet Adapter                       │                  ├──────────────────┤
+               │                                             └────────────────▶ │ Solana RPC       │
+               ▼                                                                └──────────────────┘
         Wallet app (Seeker Vault, Phantom, Fake Wallet)
 ```
 
@@ -43,9 +46,35 @@ This is the target design. Built so far: `GET /health` and `POST /rpc`; each end
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
 `apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from Coingecko data at record
-time and records the Angler news, the Coingecko prices and OHLCV, and a sample wallet in the same run. The Coingecko
+time and records in the same run the Angler news (coin and equity), the ticker map rows, the Coingecko prices and OHLCV, and a sample wallet. The fixtures carry the recording time. In demo mode the backend computes market state and moves at that time, not at the clock time, so the recorded news and prices stay consistent. The Coingecko
 onchain endpoints answer 401 without a key, so live prices need `COINGECKO_API_KEY` (a free Demo key works); without
 one, demo mode serves the recorded Coingecko data.
+
+## After Hours
+
+The headline feature. Issues #30 to #35.
+
+1. Ticker map (#30). Coingecko lists the tokenized stocks in the category `tokenized-stock` and in issuer categories
+   such as `xstocks-ecosystem`. On 8 December that category had 131 coins, for example `nvidia-xstock` (`nvdax`).
+   The backend builds the map at run time from this data and caches it in memory for minutes, per the Coingecko terms.
+   It keeps the coins with a Solana platform address. It derives the underlying ticker from the symbol and name
+   structure of each issuer. There is no hand list. One ticker can have several tokens; the read picks the most liquid
+   one. The #30 PR adds the counts of clean, ambiguous and unmapped coins here.
+2. Market state (#31). The calendar source is the maintained Python package `exchange_calendars`. A committed
+   generator script writes the session open and close times of XNYS and XNAS into a JSON file in `apps/api`. The API
+   reads only that file, so the backend needs no Python at run time. A test fails when the sessions end within 30
+   days.
+3. Scope: US listings only. Angler writes a US ticker with no suffix (`NVDA`) and a non-US ticker with a Yahoo
+   suffix (`LLOY.L`). The backend drops suffixed tickers and counts them, because a suffix-to-exchange map would be a
+   hand list.
+4. Feed (#32). `GET /after-hours` reads Angler news items with `equity` entities, whose `canonical_id` is the ticker.
+   It keeps the items whose ticker maps to a Solana token. It adds the market state at publication and now, and a flag
+   for news that came out while the market was closed. It adds the token's move on Solana since the last exchange
+   close and since publication, from the Coingecko onchain OHLCV of the token's top pool. It adds the pool liquidity
+   in USD, the mint, and the Coingecko attribution fields.
+5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
+   through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
+   extend the news alert task and the portfolio widget.
 
 ## Stack
 
@@ -65,6 +94,7 @@ Versions checked on 8 December 2026 with `npm view` and the GitHub releases API.
 | Lint and format      | ESLint 9 (`typescript-eslint` strict type-checked, `eslint-config-expo`), Prettier 3 | ESLint 9, the version the template ships with `eslint-config-expo`; ESLint 10 is not tried with it yet.                                                                                                                                   |
 | Tests                | Vitest 5                                                                             | Fast, native ESM and TypeScript.                                                                                                                                                                                                          |
 | Secrets              | gitleaks 8.30 in lefthook pre-commit and in CI                                       | A leaked key removes the entry.                                                                                                                                                                                                           |
+| Exchange calendar    | `exchange_calendars` 4.13.4 (Python), run with `uv`                                  | Development tool only: a committed script generates the session JSON. The runtime stays Node. Maintained calendars, so no hand-written holiday list.                                                                                      |
 
 Chart: `victory-native` 42.0.1 on `@shopify/react-native-skia` 2.14.0 (the version Expo SDK 58 pins; `lightweight-charts`
 is web only). `victory-native` 44 is the latest, but 43 and later need the renamed `react-native-skia` 2.15.5 or newer,
@@ -72,7 +102,7 @@ which Expo SDK 58 does not bundle. 42.x is the newest line that works with the E
 on the close price, not candles, because a line reads better at phone width.
 
 To be decided by the issue that needs them, with the version checked then: the widget library
-(`react-native-android-widget`) and the background task module (`expo-background-task`, `expo-notifications` for
+(`react-native-android-widget`), the swap aggregator for buy and sell (#34), and the background task module (`expo-background-task`, `expo-notifications` for
 local notifications).
 
 ## Design
