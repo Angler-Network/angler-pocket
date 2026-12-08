@@ -1,0 +1,80 @@
+# The screenshots of the README, in demo mode (recorded data, the Fake Wallet connected), one per main screen. Run by
+# readme-screenshots.sh, which picks the story and the token from the API and passes them as STORY_ID and TOKEN_MINT.
+# The numbers of the file names give the order of the README.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+
+# After Hours: recorded while the market is closed, so the rows show what the chain says, with the moves. The script warns
+# when the recording says "Market open"; such images are not for the README.
+- extendedWaitUntil:
+    visible: Market (open|closed).*
+    timeout: 60000
+- assertVisible: Recorded data, as of.*
+- waitForAnimationToEnd
+- takeScreenshot: 01-after-hours
+
+# The Fake Wallet is connected, as in the buy-quote flow: the sample wallet cannot sign, so it would stop the swap screen. The demo
+# API serves the recorded portfolio for any wallet, so this is the portfolio of the recording.
+- runFlow: ../subflows/connect-wallet.yaml
+- waitForAnimationToEnd
+- takeScreenshot: 04-portfolio
+
+# A story of a stock whose token has a multiplier: the chart, and the line that says the price was divided by it.
+- openLink: anglerpocket://after-hours/${STORY_ID}
+- extendedWaitUntil:
+    visible: Low .*
+    timeout: 60000
+- assertVisible: .*adjusted, Token-2022.*
+- waitForAnimationToEnd
+- takeScreenshot: 02-story
+
+# Buy from that story: the quote at the recorded price (demo mode sends nothing). The link is the one of the Buy button: the
+# buttons are below the related stories, which a story of a stock with much news has many of, so scrolling to them is slow.
+- openLink: anglerpocket://swap/${STORY_ID}?side=buy
+- extendedWaitUntil:
+    visible:
+      id: swap-amount
+    timeout: 60000
+- tapOn:
+    id: swap-amount
+- inputText: '10'
+- hideKeyboard
+- tapOn:
+    id: get-quote-button
+- extendedWaitUntil:
+    visible:
+      id: quote-summary
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 03-buy-quote
+
+# The screen of a token of the recorded wallet.
+- openLink: anglerpocket://token/${TOKEN_MINT}
+- extendedWaitUntil:
+    visible: Low .*
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 05-token
+
+# The story, the swap and the token were pushed over the tabs: back until the tab bar is there (run 48144671642 took the "News"
+# of the token screen for the tab, and the screen had no Settings tab).
+- repeat:
+    while:
+      notVisible: Settings
+    times: 6
+    commands:
+      - back
+- tapOn: News
+- extendedWaitUntil:
+    visible: .*[mhd] ago.*
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 06-news
+
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: News alerts
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 07-settings

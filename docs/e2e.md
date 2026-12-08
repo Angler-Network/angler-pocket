@@ -36,6 +36,18 @@ and is covered by the unit tests of the swap code and by the acceptance pass on 
 
 Home-screen widgets are not driven: Maestro cannot reach the launcher widgets.
 
+## Screenshots for the README
+
+After the flows, `readme-screenshots.sh` runs `readme/readme-screenshots.yaml` on the same app and API (demo mode, the Fake Wallet
+connected: the sample wallet cannot sign, so it would stop the swap screen, and the demo API serves the recorded portfolio
+for any wallet) and takes seven screenshots at the phone size of the emulator (Pixel 8, 1080x2400), in the order of the README: the
+After Hours list, a story with its chart and multiplier, the buy quote, the portfolio, a token, News, and Settings with the
+alerts. The status bar is the demo status bar of Android (a fixed clock, a full battery). The story is the feed item of a
+liquid stock whose token has a multiplier, and the token is the largest holding of the recorded wallet; both are read from the
+API, so a new recording needs no change. The images are the artifact `readme-screenshots`. The recording must be of a closed
+market (the recorders refuse to run otherwise); on a recording with the market open the script warns, and the images are not
+for the README.
+
 ## When it runs
 
 On a pull request only when `apps/mobile`, `apps/api`, `packages/shared`, `pnpm-lock.yaml` or the workflow change; on every
