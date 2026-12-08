@@ -1,34 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { apiClient } from '@/features/api/data-access/api'
 
 import { presentAlert, requestAlertPermission } from './alerts-notifications'
-import { type AlertsState } from './alerts-state'
-import { loadAlertsState, saveAlertsState } from './alerts-store'
 import { startAlertsPolling, stopAlertsPolling } from './alerts-task'
+import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
 export type AlertsNotice = 'blocked' | 'failed' | 'test_sent' | 'test_none'
 
 // Every news item counts for the test, however old: it shows the notification, it does not watch for news.
 const FROM_THE_START = new Date(0)
 
-/** The alerts switch and test button of the Settings screen. `wallet` is the one the alerts are for, if any. */
+/** The alerts switch and test button of the Settings screen. `wallet` is the active wallet, if any. */
 export function useAlertsSetting(wallet: string | null) {
-  const [state, setState] = useState<AlertsState | null>(null)
+  const { data: state } = useAlertsState()
+  const patch = usePatchAlertsState()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<AlertsNotice | null>(null)
-
-  useEffect(() => {
-    void loadAlertsState().then(setState)
-  }, [])
-
-  // The poll runs without the app, so it reads the wallet from storage: keep that one current.
-  useEffect(() => {
-    if (wallet === null) return
-    void loadAlertsState().then((saved) => {
-      if (saved.enabled && saved.wallet !== wallet) return saveAlertsState({ ...saved, wallet })
-    })
-  }, [wallet])
 
   const run = useCallback(async (task: () => Promise<AlertsNotice | null>) => {
     setBusy(true)
@@ -45,23 +33,18 @@ export function useAlertsSetting(wallet: string | null) {
   const setEnabled = useCallback(
     (enabled: boolean) =>
       run(async () => {
-        if (state === null) return null
         if (!enabled) {
-          const next = { ...state, enabled: false }
-          await saveAlertsState(next)
           await stopAlertsPolling()
-          setState(next)
+          await patch({ enabled: false })
           return null
         }
         if (wallet === null || !(await requestAlertPermission())) return 'blocked'
-        const enabledAt = new Date().toISOString()
-        const next = { enabled: true, wallet, enabledAt, lastCheckedAt: enabledAt, alertedIds: [] }
-        await saveAlertsState(next)
         await startAlertsPolling()
-        setState(next)
+        const enabledAt = new Date().toISOString()
+        await patch({ enabled: true, wallet, enabledAt, lastCheckedAt: enabledAt, alertedIds: [] })
         return null
       }),
-    [run, state, wallet],
+    [patch, run, wallet],
   )
 
   const sendTest = useCallback(
@@ -81,11 +64,11 @@ export function useAlertsSetting(wallet: string | null) {
 
   return {
     busy,
+    canEnable: wallet !== null,
     enabled: state?.enabled ?? false,
-    loaded: state !== null,
+    loaded: state !== undefined,
     notice,
     sendTest,
     setEnabled,
-    canEnable: wallet !== null,
   }
 }
