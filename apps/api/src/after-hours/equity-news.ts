@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import type { Config } from '../config'
 import { fetchAnglerItems } from '../news/angler-client'
+import { anglerItemBaseSchema } from '../news/angler-schema'
 import type { Fetch } from '../upstream'
 
 const equityEntitySchema = z.object({
@@ -14,13 +15,7 @@ const equityEntitySchema = z.object({
 })
 export type EquityEntity = z.infer<typeof equityEntitySchema>
 
-export const equityNewsItemSchema = z.object({
-  id: z.number().int(),
-  title: z.string(),
-  url: z.httpUrl().nullish().catch(null),
-  summary_short: z.string().nullish(),
-  source_name: z.string().nullish(),
-  published_at: z.iso.datetime({ offset: true }),
+export const equityNewsItemSchema = anglerItemBaseSchema.extend({
   // Entities of other types are not read; an equity entity that does not fit is dropped, not the item.
   entities: z
     .array(z.unknown())
