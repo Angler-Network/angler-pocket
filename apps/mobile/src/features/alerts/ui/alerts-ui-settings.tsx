@@ -18,11 +18,19 @@ type AlertsUiSettingsProps = {
   busy: boolean
   enabled: boolean
   notice: AlertsNotice | null
+  onOpenSettings: () => void
   onSendTest: () => void
   onToggle: (enabled: boolean) => void
 }
 
-export function AlertsUiSettings({ busy, enabled, notice, onSendTest, onToggle }: AlertsUiSettingsProps) {
+export function AlertsUiSettings({
+  busy,
+  enabled,
+  notice,
+  onOpenSettings,
+  onSendTest,
+  onToggle,
+}: AlertsUiSettingsProps) {
   return (
     <Card className="gap-4 p-4">
       <View className="flex-row items-center gap-3">
@@ -39,6 +47,11 @@ export function AlertsUiSettings({ busy, enabled, notice, onSendTest, onToggle }
         Send test alert
       </Button>
       {notice === null ? null : <Text className="text-sm text-app-muted">{noticeText[notice]}</Text>}
+      {notice === 'blocked' ? (
+        <Button onPress={onOpenSettings} variant="outline">
+          Open settings
+        </Button>
+      ) : null}
     </Card>
   )
 }

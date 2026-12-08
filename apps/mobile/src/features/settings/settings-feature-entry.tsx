@@ -1,6 +1,6 @@
 import Constants from 'expo-constants'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
-import { View } from 'react-native'
+import { Linking, View } from 'react-native'
 
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { SectionHeader } from '@/components/section-header'
@@ -36,6 +36,7 @@ export function SettingsFeatureEntry() {
         busy={alerts.busy || !alerts.loaded}
         enabled={alerts.enabled}
         notice={alerts.notice}
+        onOpenSettings={() => void Linking.openSettings()}
         onSendTest={() => void alerts.sendTest()}
         onToggle={(enabled) => void alerts.setEnabled(enabled)}
       />
