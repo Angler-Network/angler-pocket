@@ -32,8 +32,10 @@ Hours feed, the chart, the news reactions, the alerts, the earnings events and t
 - **Snapshot price.** Divided by the multiplier at the time of the read. The snapshot also carries `rawPriceUsd`,
   `multiplier` and `multiplierSource` (`token-2022 scaledUiAmountConfig` or `none`), which reach the app in
   `TokenizedStock`.
-- **Candles.** Each candle is divided by the multiplier at its own start time. A split or a dividend step inside a
-  window is therefore not a move: a stock that is flat across an 8 for 1 split shows +0.0%, not +700%. Every move of
+- **Candles.** The open of a candle is divided by the multiplier at its start, the close by the multiplier at its end
+  (the last instant of the candle, or now for the candle that is still open). A split or a dividend step inside a
+  window is therefore not a move: a stock that is flat across an 8 for 1 split shows +0.0%, not +700%. This holds for
+  the candle that contains the step too, and for the price now, which is the close of the last candle. Every move of
   the product (since the close, the article or the release) is computed from these candles.
 - **24 hour change.** Coingecko computes it from raw prices. It is corrected by the ratio of the multipliers 24 hours
   ago and now, so a step inside the day is not a change.
@@ -44,16 +46,27 @@ The multiplier comes from the chain (`getMultipleAccounts`, `jsonParsed`, at mos
 `apps/api/src/solana/mint-multipliers.ts`, and is kept for `MINT_MULTIPLIER_TTL_SECONDS`. The parser of the extension
 (`apps/api/src/solana/scaled-ui.ts`) is the one the swap uses, so there is one reader of the extension.
 
-If the multiplier of a mint cannot be read, the price is not served (the snapshot batch fails, and the usual rules for
-a missing price apply). A price whose multiplier is unknown can be off by the whole split.
+A mint whose multiplier is unknown gets no price: it is left out of the snapshots as a mint whose pricing failed, and
+its candles are refused. Unknown means: never read, or an account that is not a parsed mint (another account type,
+data that the node could not parse, an extension state that breaks the schema). Only a missing account and a parsed
+mint without the extension count as multiplier 1. When the node cannot be read, the last good multiplier of a mint is
+served for at most `MINT_MULTIPLIER_STALE_SECONDS` (default one day) and tried again after
+`MINT_MULTIPLIER_TTL_SECONDS`. An old multiplier stays right, because a step is evaluated by its time, until a new
+corporate action is announced.
 
 ## Limits
 
-- The account holds one step. A candle older than the previous change is divided by the old `multiplier`. The windows
-  of the product are at most 7 days of hourly candles for the feed and 90 days for the chart; a token with two steps
-  inside the window shows a small jump at the older step.
-- A candle that contains the step is divided by the multiplier at its start.
-- A price per UI token times the UI amount is the value; the raw price is only shown on the detail screen.
+- **Two steps in one window.** The account holds only one step: `multiplier` (in force before the timestamp) and
+  `newMultiplier` (in force from it). The multiplier of the step before that is not on the chain account. A candle
+  from before the previous step is divided by `multiplier`, which is the value after that older step, and not by the
+  value in force then. If the older step was a split, those candles are off by the whole split (for example 8 times too
+  high) and show a fake jump at the older step. A token with two steps in a chart window therefore has wrong candles
+  before its previous step. The windows reach back 7 days (feed) and 90 days (chart), so this can happen. There is no
+  source for the history of multipliers in our data; it would need the transaction history of the mint.
+- A candle that contains a step has an exact open and close. The high is the lower of the two divisions of the raw
+  high and the low is the higher of the two divisions of the raw low, and both keep the open and the close inside the
+  range. The range can be narrower than the real one in that one candle; it is never 8 times too high.
+- A price per UI token times the UI amount is the value; the raw price is shown on the detail screen.
 
 ## Reference close
 
