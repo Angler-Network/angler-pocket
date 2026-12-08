@@ -60,6 +60,9 @@ adb shell input keyevent KEYCODE_HOME
 status=0
 maestro test --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
 
+# The screenshots of the README, from the same app and API; a failure fails the run like any flow.
+apps/mobile/.maestro/readme-screenshots.sh || status=$?
+
 # Stopped for real: the flow for a dead server must not find one that is still answering.
 kill "$API_PID" || true
 for _ in $(seq 1 20); do

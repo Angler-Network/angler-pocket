@@ -1,0 +1,74 @@
+# The screenshots of the README, in demo mode (recorded data, the sample wallet), one per main screen. Run by
+# readme-screenshots.sh, which picks the story and the token from the API and passes them as STORY_ID and TOKEN_MINT.
+# The numbers of the file names give the order of the README.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+
+# After Hours: recorded while the market is closed, so the rows show what the chain says, with the moves. The script warns
+# when the recording says "Market open"; such images are not for the README.
+- extendedWaitUntil:
+    visible: Market (open|closed).*
+    timeout: 60000
+- assertVisible: Recorded data, as of.*
+- waitForAnimationToEnd
+- takeScreenshot: 01-after-hours
+
+# The sample wallet stays chosen for the screens that need a wallet (the swap), as a judge without a wallet would see them.
+- tapOn: Portfolio
+- tapOn: Try a sample wallet
+- extendedWaitUntil:
+    visible: Holdings
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 04-portfolio
+
+# A story of a stock whose token has a multiplier: the chart, and the line that says the price was divided by it.
+- openLink: anglerpocket://after-hours/${STORY_ID}
+- extendedWaitUntil:
+    visible: Low .*
+    timeout: 60000
+- assertVisible: .*adjusted, Token-2022.*
+- waitForAnimationToEnd
+- takeScreenshot: 02-story
+
+# Buy from that story: the quote at the recorded price (demo mode sends nothing).
+- scrollUntilVisible:
+    element:
+      id: buy-button
+- tapOn:
+    id: buy-button
+- tapOn:
+    id: swap-amount
+- inputText: '10'
+- hideKeyboard
+- tapOn:
+    id: get-quote-button
+- extendedWaitUntil:
+    visible:
+      id: quote-summary
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 03-buy-quote
+
+# The screen of a token of the sample wallet.
+- openLink: anglerpocket://token/${TOKEN_MINT}
+- extendedWaitUntil:
+    visible: Low .*
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 05-token
+
+- tapOn: News
+- extendedWaitUntil:
+    visible: .*[mhd] ago.*
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 06-news
+
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: News alerts
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 07-settings
