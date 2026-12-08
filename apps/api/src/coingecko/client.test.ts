@@ -123,3 +123,36 @@ describe('coingecko client', () => {
     expect(requested.searchParams.get('include_empty_intervals')).toBe('true')
   })
 })
+
+describe('ticker map data', () => {
+  const marketsPage = (size: number, offset: number) =>
+    Array.from({ length: size }, (_, i) => ({ id: `c${offset + i}`, symbol: 's', name: 'n', image: 'missing' }))
+
+  it('reads a category page by page until a short page', async () => {
+    const fetchImpl = vi.fn((input: Parameters<typeof fetch>[0]) => {
+      const page = Number(requestUrl(input).searchParams.get('page'))
+      return Promise.resolve(jsonResponse(marketsPage(page === 1 ? 250 : 3, page * 1000)))
+    })
+    const coins = await createCoingeckoClient(testConfig, fetchImpl).categoryCoins('tokenized-stock')
+    expect(coins).toHaveLength(253)
+    expect(coins[0]?.image).toBeNull()
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(requestUrl(fetchImpl.mock.calls[0]?.[0] ?? '').searchParams.get('category')).toBe('tokenized-stock')
+  })
+
+  it('keeps the Solana mint of each coin and skips the coins without one', async () => {
+    const mint = address(7)
+    const fetchImpl = vi.fn(() =>
+      Promise.resolve(
+        jsonResponse([
+          { id: 'with-mint', platforms: { solana: mint, ethereum: '0xabc' } },
+          { id: 'ethereum-only', platforms: { ethereum: '0xabc' } },
+          { id: 'blank', platforms: { solana: '' } },
+          { id: 'none', platforms: {} },
+        ]),
+      ),
+    )
+    const mints = await createCoingeckoClient(testConfig, fetchImpl).solanaMints()
+    expect([...mints]).toEqual([['with-mint', mint]])
+  })
+})

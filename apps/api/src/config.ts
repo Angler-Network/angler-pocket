@@ -39,6 +39,7 @@ const envSchema = z
     RATE_LIMIT_RPC_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
     RATE_LIMIT_MAX_CLIENTS: z.coerce.number().int().positive().default(10_000),
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+    TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
@@ -73,6 +74,7 @@ export type Config = {
   cacheTtlSeconds: number
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
+  tickerMap: { ttlSeconds: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
   rateLimit: { windowMs: number; maxRequests: number; rpcMaxRequests: number; maxClients: number; proxyHops: number }
@@ -103,6 +105,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD,
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
     },
+    tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     news: { maxMints: e.NEWS_MAX_MINTS },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     rateLimit: {
