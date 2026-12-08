@@ -56,8 +56,8 @@ export const PORTFOLIO_QUERY_STALE_MS = 30 * 1000
 export const QUERY_RETRIES = 1
 
 export const NEWS_QUERY_STALE_MS = 60 * 1000
-// The API accepts at most this many mints per news request.
-export const NEWS_MAX_MINTS = 10
+// The API default cap (NEWS_MAX_MINTS in apps/api); a larger list is a 400.
+export const NEWS_MAX_MINTS = 20
 
 export const signIn = {
   expirySeconds: 60,
