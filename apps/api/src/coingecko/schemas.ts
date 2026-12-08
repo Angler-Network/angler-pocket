@@ -1,16 +1,17 @@
 import { z } from 'zod'
 
-// Coingecko sends every number as a decimal string, and an empty string or null when it has no value.
-const decimal = z.string().min(1).transform(Number).pipe(z.number())
+// Coingecko sends every number as a decimal string. A missing price is null; a missing change or reserve can also be ''.
+const decimal = z.string().trim().min(1).transform(Number).pipe(z.number())
+const priceByAddress = z.record(z.string(), decimal.nullable())
 const optionalDecimal = z.union([z.literal('').transform(() => null), decimal]).nullable()
-const decimalByAddress = z.record(z.string(), optionalDecimal)
+const optionalDecimalByAddress = z.record(z.string(), optionalDecimal)
 
 export const tokenPriceResponseSchema = z.object({
   data: z.object({
     attributes: z.object({
-      token_prices: decimalByAddress,
-      h24_price_change_percentage: decimalByAddress.optional(),
-      total_reserve_in_usd: decimalByAddress.optional(),
+      token_prices: priceByAddress,
+      h24_price_change_percentage: optionalDecimalByAddress.optional(),
+      total_reserve_in_usd: optionalDecimalByAddress.optional(),
     }),
   }),
 })
