@@ -71,7 +71,7 @@ The headline feature. Issues #30 to #35.
    It keeps the items whose ticker maps to a Solana token. It adds the market state at publication and now, and a flag
    for news that came out while the market was closed. It adds the token's move on Solana since the last exchange
    close and since publication, from the Coingecko onchain OHLCV of the token's top pool. It adds the pool liquidity
-   in USD, the mint, and the Coingecko attribution fields.
+   in USD and the mint. The contract is `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.
