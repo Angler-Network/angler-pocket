@@ -99,6 +99,19 @@ const newsFeed = {
   nextCursor: null,
 }
 
+describe('api client getHealth', () => {
+  it('reads the demo flag', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json({ status: 'ok', demo: true }))
+    expect(await client.getHealth()).toEqual({ ok: true, data: { status: 'ok', demo: true } })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/health')
+  })
+
+  it('rejects an answer without the flag', async () => {
+    const { client } = clientReplying(() => Response.json({ status: 'ok' }))
+    expect(await client.getHealth()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})
+
 describe('api client getNews', () => {
   it('asks for the mints, comma separated, with the limit, and parses the feed', async () => {
     const { client, fetchImpl } = clientReplying(() => Response.json(newsFeed))

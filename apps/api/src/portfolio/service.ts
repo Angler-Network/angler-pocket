@@ -4,16 +4,21 @@ import { TtlCache } from '../cache'
 import type { Config } from '../config'
 import type { Market } from '../coingecko/market'
 import type { BalanceReader } from '../solana/balances'
+import { SKR_MINT } from '../solana/constants'
 import { UpstreamError } from '../upstream'
 import { buildPortfolio } from './math'
 import type { RawBalance } from './types'
 
 const MS_PER_SECOND = 1000
 
-// Zero balances are not worth a price lookup; the cap bounds the Coingecko calls one wallet can cost.
+// Zero balances are not worth a price lookup; the cap bounds the Coingecko calls one wallet can cost. SKR goes first,
+// so the cap cannot cut it.
 function selectHeld(balances: readonly RawBalance[], maxTokens: number): RawBalance[] {
   const held = balances.filter((balance) => Number.isFinite(balance.amount) && balance.amount > 0)
-  const mints = new Set([...new Set(held.map((balance) => balance.mint))].slice(0, maxTokens))
+  const byMint = [...new Set(held.map((balance) => balance.mint))].sort(
+    (a, b) => Number(b === SKR_MINT) - Number(a === SKR_MINT),
+  )
+  const mints = new Set(byMint.slice(0, maxTokens))
   return held.filter((balance) => mints.has(balance.mint))
 }
 

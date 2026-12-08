@@ -1,6 +1,6 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
 
-import { WSOL_MINT } from '../solana/constants'
+import { SKR_MINT, WSOL_MINT } from '../solana/constants'
 import type { PortfolioRules, RawBalance, SnapshotMap, TokenSnapshot } from './types'
 
 const NATIVE_SOL = { symbol: 'SOL', name: 'Solana' }
@@ -68,7 +68,8 @@ export function buildPortfolio({ wallet, balances, snapshots, rules, now }: Buil
     const known = snapshots.get(mint)
     const holding = toHolding(mint, amount, known ?? undefined)
     // known === undefined: pricing failed for this mint, so keep it unpriced instead of calling it spam.
-    if (known !== undefined && isSpam(holding, known, rules)) continue
+    // SKR is never dust or illiquid for a Seeker owner: the dust and liquidity rules skip it.
+    if (known !== undefined && mint !== SKR_MINT && isSpam(holding, known, rules)) continue
     holdings.push(holding)
   }
   holdings.sort(byValueDescending)

@@ -1,10 +1,12 @@
 import {
   alertsSchema,
   apiErrorSchema,
+  healthSchema,
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
   type Alerts,
+  type Health,
   type NewsFeed,
   type OhlcvCandle,
   type OhlcvTimeframe,
@@ -87,6 +89,7 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
   }
 
   return {
+    getHealth: (): Promise<ApiResult<Health>> => get('/health', healthSchema),
     getPortfolio: (wallet: string): Promise<ApiResult<Portfolio>> =>
       get(`/portfolio/${encodeURIComponent(wallet)}`, portfolioSchema),
     getOhlcv: (mint: string, timeframe: OhlcvTimeframe): Promise<ApiResult<OhlcvCandle[]>> =>

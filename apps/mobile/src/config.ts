@@ -50,6 +50,9 @@ export const fonts = {
 // Primary .skr names and Seeker Genesis Tokens rarely change; spare the RPC on every mount.
 export const WALLET_QUERY_STALE_MS = 60 * 60 * 1000
 
+// Whether the backend serves recorded data is fixed for as long as it runs.
+export const HEALTH_QUERY_STALE_MS = 10 * 60 * 1000
+
 // Prices move constantly, but the API caches for a minute; refetching sooner only repeats the cached answer.
 export const PORTFOLIO_QUERY_STALE_MS = 30 * 1000
 // One retry rides out a passing blip; more would keep the loading state up for minutes on a dead server.

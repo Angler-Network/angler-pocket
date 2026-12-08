@@ -1,6 +1,7 @@
 import { RefreshControl } from 'react-native'
 
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
+import { PortfolioFeatureSeekerHeader } from '@/features/portfolio/portfolio-feature-seeker-header'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { PortfolioUiContent } from '@/features/portfolio/ui/portfolio-ui-content'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
@@ -24,6 +25,7 @@ export function PortfolioFeatureEntry() {
       }
     >
       <WalletFeatureGate>
+        {address ? <PortfolioFeatureSeekerHeader address={address} /> : null}
         <PortfolioUiContent
           error={portfolio.error?.error ?? null}
           onRetry={() => void portfolio.refetch()}
