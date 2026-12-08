@@ -4,6 +4,9 @@ const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' 
 export const UNPRICED = '—'
 
 const MIN_USD = 0.01
+// A token price below one dollar keeps this many significant digits, so $0.000004123 does not read as <$0.01.
+const PRICE_MAX_SIGNIFICANT_DIGITS = 4
+const PRICE_SIGNIFICANT_BELOW = 1
 const COMPACT_FROM = 1_000_000
 const WHOLE_FROM = 1000
 const TWO_DECIMALS_FROM = 1
@@ -13,6 +16,21 @@ const MIN_AMOUNT = 10 ** -MAX_AMOUNT_DECIMALS
 
 export function formatUsd(value: number): string {
   if (value > 0 && value < MIN_USD) return `<${usd.format(MIN_USD)}`
+  return usd.format(value)
+}
+
+// Significant digits alone would print $0.5; a price always carries cents.
+const SINGLE_DECIMAL = /\.\d$/
+
+const smallPrice = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumSignificantDigits: PRICE_MAX_SIGNIFICANT_DIGITS,
+})
+
+/** A token price: cents from one dollar up, significant digits below it. For totals and values use formatUsd. */
+export function formatPrice(value: number): string {
+  if (value > 0 && value < PRICE_SIGNIFICANT_BELOW) return smallPrice.format(value).replace(SINGLE_DECIMAL, '$&0')
   return usd.format(value)
 }
 

@@ -100,3 +100,56 @@ describe('unwrap and isRetryable', () => {
     expect(isRetryable({ kind: 'upstream_unavailable' })).toBe(true)
   })
 })
+
+const candle = { time: 1_765_000_000, open: 1, high: 2, low: 0.5, close: 1.5, volume: 10 }
+
+describe('api client getOhlcv', () => {
+  it('asks for the timeframe and parses the candles', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json([candle]))
+    expect(await client.getOhlcv(MINT, '7d')).toEqual({ ok: true, data: [candle] })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/tokens/${MINT}/ohlcv?timeframe=7d`)
+  })
+
+  it('rejects a candle that breaks the contract', async () => {
+    const { client } = clientReplying(() => Response.json([{ ...candle, close: 'high' }]))
+    expect(await client.getOhlcv(MINT, '24h')).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+
+  it('keeps the 404 of a token with no market', async () => {
+    const { client } = clientReplying(() => Response.json({ error: 'no_market' }, { status: 404 }))
+    expect(await client.getOhlcv(MINT, '24h')).toEqual({ ok: false, error: { kind: 'http', status: 404 } })
+  })
+})
+
+describe('api client getTokenNews', () => {
+  const item = {
+    id: 'n1',
+    title: 'Listing announced',
+    summary: null,
+    url: 'https://example.com/n1',
+    source: 'Example',
+    coins: ['SOL'],
+    importance: 70,
+    publishedAt: '2026-12-08T10:00:00.000Z',
+    reaction: { mint: MINT, priceAtPublishUsd: 100, priceNowUsd: 110, changePct: 10 },
+  }
+
+  it('parses a feed with a price reaction', async () => {
+    const feed = { items: [item], nextCursor: null }
+    const { client, fetchImpl } = clientReplying(() => Response.json(feed))
+    expect(await client.getTokenNews(MINT)).toEqual({ ok: true, data: feed })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/tokens/${MINT}/news`)
+  })
+
+  it('accepts an item whose price reaction is unknown', async () => {
+    const feed = { items: [{ ...item, reaction: null }], nextCursor: null }
+    const { client } = clientReplying(() => Response.json(feed))
+    expect(await client.getTokenNews(MINT)).toEqual({ ok: true, data: feed })
+  })
+
+  it('rejects an item with an invalid importance', async () => {
+    const feed = { items: [{ ...item, importance: 400 }], nextCursor: null }
+    const { client } = clientReplying(() => Response.json(feed))
+    expect(await client.getTokenNews(MINT)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})

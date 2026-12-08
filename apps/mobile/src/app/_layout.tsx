@@ -47,6 +47,7 @@ function AppTabs() {
         options={{ tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline'), title: 'Portfolio' }}
       />
       <Tabs.Screen name="news" options={{ tabBarIcon: tabIcon('newspaper', 'newspaper-outline'), title: 'News' }} />
+      <Tabs.Screen name="token/[mint]" options={{ href: null, title: 'Token' }} />
       <Tabs.Screen
         name="settings"
         options={{ tabBarIcon: tabIcon('settings', 'settings-outline'), title: 'Settings' }}

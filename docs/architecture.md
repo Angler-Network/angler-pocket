@@ -66,9 +66,14 @@ Versions checked on 8 December 2026 with `npm view` and the GitHub releases API.
 | Tests                | Vitest 5                                                                             | Fast, native ESM and TypeScript.                                                                                                                                                                                                          |
 | Secrets              | gitleaks 8.30 in lefthook pre-commit and in CI                                       | A leaked key removes the entry.                                                                                                                                                                                                           |
 
-To be decided by the issue that needs them, with the version checked then: the chart library (a Skia-based one
-such as `victory-native`, since `lightweight-charts` is web only), the widget library (`react-native-android-widget`)
-and the background task module (`expo-background-task`, `expo-notifications` for local notifications).
+Chart: `victory-native` 42.0.1 on `@shopify/react-native-skia` 2.14.0 (the version Expo SDK 58 pins; `lightweight-charts`
+is web only). `victory-native` 44 is the latest, but 43 and later need the renamed `react-native-skia` 2.15.5 or newer,
+which Expo SDK 58 does not bundle. 42.x is the newest line that works with the Expo pin. The token screen draws a line
+on the close price, not candles, because a line reads better at phone width.
+
+To be decided by the issue that needs them, with the version checked then: the widget library
+(`react-native-android-widget`) and the background task module (`expo-background-task`, `expo-notifications` for
+local notifications).
 
 ## Design
 
