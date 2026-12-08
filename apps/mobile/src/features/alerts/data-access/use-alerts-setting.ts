@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 
 import { apiClient } from '@/features/api/data-access/api'
 
-import { presentAlert, requestAlertPermission } from './alerts-notifications'
+import { presentAfterHoursAlert, presentAlert, requestAlertPermission } from './alerts-notifications'
 import { alertsPollingAvailable, startAlertsPolling, stopAlertsPolling } from './alerts-task'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
@@ -53,6 +53,15 @@ export function useAlertsSetting(wallet: string | null) {
     () =>
       run(async () => {
         if (wallet === null) return 'blocked'
+        // The test shows how an After Hours alert looks even when no stock is followed yet: the newest story of the feed
+        // that came out while its exchange was closed. Without one, it falls back to the newest news of a held token.
+        const feed = await apiClient.getAfterHours()
+        const story = feed.ok ? feed.data.items.find((item) => item.closedAtPublish) : undefined
+        if (story !== undefined) {
+          if (!(await requestAlertPermission())) return 'blocked'
+          await presentAfterHoursAlert(story)
+          return 'test_sent'
+        }
         const result = await apiClient.getAlerts(wallet, FROM_THE_START)
         if (!result.ok) return 'failed'
         const [alert] = result.data.items

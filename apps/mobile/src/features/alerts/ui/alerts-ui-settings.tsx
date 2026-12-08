@@ -11,7 +11,7 @@ const noticeText: Record<AlertsNotice, string> = {
   unavailable: 'This phone does not run background checks for the app right now. Check the battery settings.',
   failed: 'That did not work. Check your connection and try again.',
   test_sent: 'Test alert sent. Look at your notifications.',
-  test_none: 'No news about your tokens yet, so there is nothing to alert on.',
+  test_none: 'No news yet, so there is nothing to alert on.',
 }
 
 type AlertsUiSettingsProps = {
@@ -30,7 +30,8 @@ export function AlertsUiSettings({ busy, canEnable, enabled, notice, onSendTest,
         <View className="flex-1 gap-0.5">
           <Text weight="medium">News alerts</Text>
           <Text className="text-sm text-app-muted">
-            A notification when news about a token you hold arrives, with its price move.
+            A notification when news about a token you hold arrives, with its price move. Also for news about a stock
+            you follow or hold that comes out while its market is closed.
           </Text>
         </View>
         <Switch isDisabled={busy || (!enabled && !canEnable)} isSelected={enabled} onSelectedChange={onToggle} />

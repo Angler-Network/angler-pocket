@@ -2,10 +2,12 @@ import * as BackgroundTask from 'expo-background-task'
 import * as TaskManager from 'expo-task-manager'
 
 import { alerts } from '@/config'
+import { loadFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
+import { unwrap } from '@/features/api/data-access/api-client'
 
 import { runAlertsPoll } from './alerts-poll'
-import { presentAlert, presentSummary, showAlertsInForeground } from './alerts-notifications'
+import { presentAfterHoursAlert, presentAlert, presentSummary, showAlertsInForeground } from './alerts-notifications'
 import { loadAlertsState, saveAlertsState } from './alerts-store'
 
 // Defined at module load, and this module is imported by index.js: a poll that wakes the app without a UI needs it.
@@ -19,6 +21,13 @@ TaskManager.defineTask(alerts.taskName, async () => {
       present: presentAlert,
       presentSummary,
       limits: alerts,
+      afterHours: {
+        fetchFeed: () => apiClient.getAfterHours(),
+        loadFollowed: loadFollowedTickers,
+        loadHeldMints: async (wallet) =>
+          new Set(unwrap(await apiClient.getPortfolio(wallet)).holdings.map((holding) => holding.mint)),
+        present: presentAfterHoursAlert,
+      },
     })
     return outcome === 'failed'
       ? BackgroundTask.BackgroundTaskResult.Failed
