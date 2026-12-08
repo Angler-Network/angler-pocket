@@ -1,5 +1,14 @@
-import { apiErrorSchema, portfolioSchema, type Portfolio } from '@angler-pocket/shared'
-import type { z } from 'zod'
+import {
+  apiErrorSchema,
+  newsFeedSchema,
+  ohlcvCandleSchema,
+  portfolioSchema,
+  type NewsFeed,
+  type OhlcvCandle,
+  type OhlcvTimeframe,
+  type Portfolio,
+} from '@angler-pocket/shared'
+import { z } from 'zod'
 
 export type ApiError =
   | { kind: 'network' }
@@ -73,6 +82,10 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
   return {
     getPortfolio: (wallet: string): Promise<ApiResult<Portfolio>> =>
       get(`/portfolio/${encodeURIComponent(wallet)}`, portfolioSchema),
+    getOhlcv: (mint: string, timeframe: OhlcvTimeframe): Promise<ApiResult<OhlcvCandle[]>> =>
+      get(`/tokens/${encodeURIComponent(mint)}/ohlcv?timeframe=${timeframe}`, z.array(ohlcvCandleSchema)),
+    getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
+      get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
   }
 }
 
