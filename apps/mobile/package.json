@@ -2,7 +2,7 @@
   "name": "@angler-pocket/mobile",
   "scripts": {
     "android": "expo run:android",
-    "android:build": "bash scripts/prebuild-android.sh",
+    "android:build": "expo prebuild -p android",
     "android:release": "bash scripts/build-release-apk.sh",
     "dev": "expo start --clear --dev-client --reset-cache",
     "doctor": "npx -y expo-doctor@latest",

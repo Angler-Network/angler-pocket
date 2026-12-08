@@ -87,9 +87,8 @@ Notes:
   `apps/mobile/plugins/with-gradle-properties.js` writes the Gradle and Kotlin memory limits from `app.json` into its `gradle.properties`.
 - If `expo prebuild` stops with `Could not find MIME for Buffer <null>` at the icon step, the icon cache is broken: a
   prebuild that was killed while it wrote (a crash, a reset of the machine) leaves empty PNG files in
-  `apps/mobile/.expo/web/cache`, and Expo trusts them for good. `pnpm --filter @angler-pocket/mobile android:build`
-  (`scripts/prebuild-android.sh`) empties that cache and runs `expo prebuild --clean`; the release script does the same.
-  `pnpm android` (`expo run:android`) does not, so run `android:build` once, then `pnpm android`.
+  `apps/mobile/.expo/web/cache`, and Expo trusts them. Delete that folder and run the prebuild again. A fresh clone and
+  CI never have this cache.
 - To build one ABI only (faster, less memory), pass `-PreactNativeArchitectures=x86_64` to Gradle:
   `cd android && ./gradlew --no-daemon app:assembleDebug -PreactNativeArchitectures=x86_64`.
 - Use `--no-daemon`, or run `./gradlew --stop` after the build. A daemon keeps about 1.5 GB of RAM.

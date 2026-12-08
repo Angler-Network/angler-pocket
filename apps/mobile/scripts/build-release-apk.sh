@@ -34,8 +34,8 @@ ANGLER_KEYSTORE_FILE="$(realpath -e -- "$ANGLER_KEYSTORE_FILE")" || {
 }
 export ANGLER_KEYSTORE_FILE
 
-# A clean prebuild regenerates the git-ignored android/ folder, so that the signing plugin is always applied to a fresh file.
-NODE_ENV=production bash scripts/prebuild-android.sh --no-install
+# --clean regenerates the git-ignored android/ folder, so that the signing plugin is always applied to a fresh file.
+NODE_ENV=production pnpm exec expo prebuild --platform android --clean --no-install
 (cd android && ./gradlew assembleRelease --no-daemon)
 
 apk=android/app/build/outputs/apk/release/app-release.apk
