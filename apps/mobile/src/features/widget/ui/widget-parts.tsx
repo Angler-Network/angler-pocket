@@ -1,3 +1,6 @@
+// The widget library calls these components as plain functions, outside a render: the React Compiler's memo cache would throw there and leave the widget blank.
+'use no memo'
+
 import type { ReactNode } from 'react'
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
