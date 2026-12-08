@@ -1,4 +1,5 @@
 import type { OhlcvTimeframe } from '@angler-pocket/shared'
+import { memo } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 
 import { Card } from '@/components/card'
@@ -15,7 +16,7 @@ type TokenUiChartProps = {
   onTimeframeChange: (timeframe: OhlcvTimeframe) => void
   /** Why there is no chart, when there is none. */
   problem: 'loading' | 'no_market' | 'unavailable' | null
-  points: readonly ChartPoint[]
+  points: ChartPoint[]
   theme: PriceChartTheme
   timeframe: OhlcvTimeframe
 }
@@ -26,7 +27,7 @@ const problemText: Record<NonNullable<TokenUiChartProps['problem']>, string> = {
   unavailable: 'The chart is unavailable. Pull down to try again.',
 }
 
-export function TokenUiChart({
+function TokenUiChartView({
   onActiveTimeChange,
   onTimeframeChange,
   points,
@@ -59,3 +60,5 @@ export function TokenUiChart({
     </View>
   )
 }
+
+export const TokenUiChart = memo(TokenUiChartView)

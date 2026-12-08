@@ -1,5 +1,5 @@
 import { Circle, Line as SkiaLine, LinearGradient, vec } from '@shopify/react-native-skia'
-import { useCallback } from 'react'
+import { memo, useCallback } from 'react'
 import { View } from 'react-native'
 import { runOnJS, type SharedValue, useAnimatedReaction, useDerivedValue } from 'react-native-reanimated'
 import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
@@ -16,7 +16,8 @@ const DOT_RING_RADIUS = 6
 const DOMAIN_PADDING = { top: 16, bottom: 16, left: 0, right: 0 }
 
 type PriceChartProps = {
-  points: readonly ChartPoint[]
+  /** Keep the array identity while the data is the same: the chart redraws when it changes. */
+  points: ChartPoint[]
   theme: PriceChartTheme
   /** The time of the point under the finger, or null when the finger lifts. */
   onActiveTimeChange: (time: number | null) => void
@@ -43,7 +44,7 @@ function Crosshair({ bottom, theme, top, x, y }: CrosshairProps) {
   )
 }
 
-export function PriceChart({ onActiveTimeChange, points, theme }: PriceChartProps) {
+function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) {
   const { isActive, state } = useChartPressState({ x: 0, y: { close: 0 } })
 
   const report = useCallback((time: number | null) => onActiveTimeChange(time), [onActiveTimeChange])
@@ -65,7 +66,7 @@ export function PriceChart({ onActiveTimeChange, points, theme }: PriceChartProp
           tickCount: GRID_TICKS,
         }}
         chartPressState={state}
-        data={[...points]}
+        data={points}
         domainPadding={DOMAIN_PADDING}
         xKey="time"
         yKeys={['close']}
@@ -95,3 +96,6 @@ export function PriceChart({ onActiveTimeChange, points, theme }: PriceChartProp
     </View>
   )
 }
+
+/** Memoized so a crosshair step, which updates the price shown above the chart, does not rebuild it. */
+export const PriceChart = memo(PriceChartView)

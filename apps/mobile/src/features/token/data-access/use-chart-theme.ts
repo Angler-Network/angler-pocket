@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useCSSVariable } from 'uniwind'
 
 import type { PriceChartTheme } from '@/components/price-chart-theme'
@@ -20,12 +21,15 @@ export function useChartTheme(direction: 'up' | 'down'): PriceChartTheme {
   const card = asColor(useCSSVariable('--color-app-card'))
   const line = asColor(useCSSVariable(direction === 'up' ? '--color-app-up' : '--color-app-down'))
 
-  return {
-    background: card,
-    crosshair: withAlpha(muted, CROSSHAIR_ALPHA),
-    grid: withAlpha(ink, GRID_ALPHA),
-    line,
-    lineFadeFrom: withAlpha(line, FADE_FROM_ALPHA),
-    lineFadeTo: withAlpha(line, FADE_TO_ALPHA),
-  }
+  return useMemo(
+    () => ({
+      background: card,
+      crosshair: withAlpha(muted, CROSSHAIR_ALPHA),
+      grid: withAlpha(ink, GRID_ALPHA),
+      line,
+      lineFadeFrom: withAlpha(line, FADE_FROM_ALPHA),
+      lineFadeTo: withAlpha(line, FADE_TO_ALPHA),
+    }),
+    [card, ink, line, muted],
+  )
 }

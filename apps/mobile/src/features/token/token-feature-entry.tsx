@@ -1,6 +1,5 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
 import { RefreshControl } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
@@ -8,10 +7,9 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
 import { useTokenNews } from '@/features/token/data-access/use-token-news'
-import { TokenUiChart } from '@/features/token/ui/token-ui-chart'
-import { TokenUiHeader } from '@/features/token/ui/token-ui-header'
 import { TokenUiNews } from '@/features/token/ui/token-ui-news'
-import { type ChartPoint, periodChangePct } from '@/lib/chart-points'
+import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
+import { periodChangePct } from '@/lib/chart-points'
 
 const MINT_PREFIX_LENGTH = 4
 
@@ -37,7 +35,7 @@ export function TokenFeatureEntry() {
     )
   }
   const symbol = params.symbol ?? shortMint(mint.data)
-  return <TokenScreen mint={mint.data} name={params.name ?? symbol} symbol={symbol} />
+  return <TokenScreen key={mint.data} mint={mint.data} name={params.name ?? symbol} symbol={symbol} />
 }
 
 type TokenScreenProps = { mint: string; name: string; symbol: string }
@@ -45,13 +43,10 @@ type TokenScreenProps = { mint: string; name: string; symbol: string }
 function TokenScreen({ mint, name, symbol }: TokenScreenProps) {
   const chart = useTokenChart(mint)
   const news = useTokenNews(mint)
-  const [activeTime, setActiveTime] = useState<number | null>(null)
 
   const change = periodChangePct(chart.points)
   const theme = useChartTheme(change !== null && change < 0 ? 'down' : 'up')
 
-  const touched: ChartPoint | undefined =
-    activeTime === null ? undefined : chart.points.find((point) => point.time === activeTime)
   const latest = chart.dayPoints[chart.dayPoints.length - 1]
 
   const newsItems = news.data?.items ?? []
@@ -69,17 +64,14 @@ function TokenScreen({ mint, name, symbol }: TokenScreenProps) {
         />
       }
     >
-      <TokenUiHeader
+      <TokenUiPriceSection
         change24hPct={periodChangePct(chart.dayPoints)}
         name={name}
-        priceUsd={touched?.close ?? latest?.close ?? null}
-        symbol={symbol}
-      />
-      <TokenUiChart
-        onActiveTimeChange={setActiveTime}
         onTimeframeChange={chart.setTimeframe}
         points={chart.points}
         problem={chart.problem}
+        restingPriceUsd={latest?.close ?? null}
+        symbol={symbol}
         theme={theme}
         timeframe={chart.timeframe}
       />
