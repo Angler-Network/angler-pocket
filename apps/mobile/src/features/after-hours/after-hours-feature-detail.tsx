@@ -11,6 +11,7 @@ import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-ac
 import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
 import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
+import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { formatScalingNote, isScaled } from '@/lib/multiplier-label'
 import { useNow } from '@/features/shell/data-access/use-now'
@@ -63,6 +64,16 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
 
   return (
     <ShellUiPage
+      footer={
+        <AfterHoursUiActions
+          followLoaded={loaded}
+          isFollowed={followed.includes(item.ticker)}
+          onBuy={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'buy' } })}
+          onSell={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'sell' } })}
+          onToggleFollow={() => void toggle(item.ticker)}
+          ticker={item.ticker}
+        />
+      }
       refreshControl={
         <RefreshControl
           onRefresh={() => {
@@ -80,20 +91,12 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
         symbol={item.token.symbol}
       />
       <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} />
+      {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <AfterHoursUiArticle item={item} now={now} />
       <AfterHoursUiRelated
         items={related}
         now={now}
         onSelect={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
-        ticker={item.ticker}
-      />
-      <AfterHoursUiActions
-        followLoaded={loaded}
-        isFollowed={followed.includes(item.ticker)}
-        onBuy={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'buy' } })}
-        onSell={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'sell' } })}
-        onToggleFollow={() => void toggle(item.ticker)}
-        thinLiquidity={item.thinLiquidity}
         ticker={item.ticker}
       />
     </ShellUiPage>
