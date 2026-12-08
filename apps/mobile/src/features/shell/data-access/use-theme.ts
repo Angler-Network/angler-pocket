@@ -5,7 +5,7 @@ import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 import { fonts } from '@/config'
 
 export type Theme = 'dark' | 'light' | 'system'
-export type ThemeOption = { label: string; name: Theme }
+type ThemeOption = { label: string; name: Theme }
 
 const themes: ThemeOption[] = [
   { label: 'Dark', name: 'dark' },

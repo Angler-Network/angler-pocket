@@ -149,5 +149,3 @@ export function createSecClient(config: Config, fetchImpl: Fetch = fetch, now: (
     },
   }
 }
-
-export type SecClient = ReturnType<typeof createSecClient>

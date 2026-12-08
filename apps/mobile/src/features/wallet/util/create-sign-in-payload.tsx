@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking'
 import { signIn } from '@/config'
 import type { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
-export const APP_URI = Linking.createURL('/')
+const APP_URI = Linking.createURL('/')
 
 export function createSignInPayload({
   account,

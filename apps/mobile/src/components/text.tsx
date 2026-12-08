@@ -1,7 +1,7 @@
 import { cn } from 'heroui-native/utils'
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native'
 
-export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold'
+type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 
 const weightClass: Record<TextWeight, string> = {
   regular: 'font-sora',

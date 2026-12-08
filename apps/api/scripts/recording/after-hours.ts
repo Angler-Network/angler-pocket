@@ -11,7 +11,7 @@ import type { Fetch } from '../../src/upstream'
 import { recordMarketReads } from './market-reads'
 
 /** Passes every call to the live dependencies and keeps what they answered, as the fixture that the demo replays. */
-export function recordDeps(live: AfterHoursDeps) {
+function recordDeps(live: AfterHoursDeps) {
   let recordedAt = new Date()
   let news: EquityNewsItem[] = []
   const usListed = new Set<string>()

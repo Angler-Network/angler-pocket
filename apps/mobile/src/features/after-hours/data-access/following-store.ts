@@ -20,7 +20,7 @@ export function loadFollowedTickers(): Promise<string[]> {
   return readFollowedTickers().catch(() => [])
 }
 
-export async function saveFollowedTickers(tickers: readonly string[]): Promise<void> {
+async function saveFollowedTickers(tickers: readonly string[]): Promise<void> {
   await AsyncStorage.setItem(following.storageKey, JSON.stringify(tickers))
 }
 

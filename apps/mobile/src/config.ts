@@ -37,8 +37,6 @@ export const config = {
   sampleWallet: parsed.data.EXPO_PUBLIC_SAMPLE_WALLET,
 } as const
 
-export type AppConfig = typeof config
-
 export const app = {
   name: 'Angler Pocket',
 } as const

@@ -12,7 +12,7 @@ export type TokenizedCoin = {
 /** A tokenized stock of the shared contract. The price and the liquidity depend on the time of the read, so the map leaves them out. */
 export type TickerMapRow = Omit<TokenizedStock, 'priceUsd' | 'liquidityUsd'> & { ticker: string }
 
-export type AmbiguousCoin = { coingeckoId: string; symbol: string; name: string; reason: AmbiguityReason }
+type AmbiguousCoin = { coingeckoId: string; symbol: string; name: string; reason: AmbiguityReason }
 
 export type TickerMap = {
   /** The tokens of a ticker, by `tickerKey`. Use `findTokens`. A read picks the most liquid one. */

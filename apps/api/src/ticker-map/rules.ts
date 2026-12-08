@@ -1,5 +1,5 @@
 /** Coingecko category that lists the tokenized stocks of every issuer. */
-export const ALL_ISSUERS_CATEGORY = 'tokenized-stock'
+const ALL_ISSUERS_CATEGORY = 'tokenized-stock'
 
 type IssuerRule = {
   /** Names the issuer in the map row: its Coingecko category, or a name of ours when the issuer has none. */

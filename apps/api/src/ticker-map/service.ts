@@ -37,5 +37,3 @@ export function createTickerMap(config: Config, client: TickerMapClient, now: ()
     },
   })
 }
-
-export type TickerMapService = ReturnType<typeof createTickerMap>

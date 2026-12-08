@@ -6,7 +6,7 @@ import type { Fetch } from '../../src/upstream'
 import { RECORDER } from './config'
 import { sleep } from './retry'
 
-export const marketCoinSchema = z.object({
+const marketCoinSchema = z.object({
   id: z.string(),
   symbol: z.string(),
   name: z.string(),

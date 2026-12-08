@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["gitleaks"],
+  "workspaces": {
+    ".": {},
+    "apps/api": {
+      "entry": ["scripts/*.ts", "src/**/*.test.ts", "scripts/**/*.test.ts", "system-test/*.system.ts"]
+    },
+    "apps/mobile": {
+      "entry": ["src/**/*.test.{ts,tsx}", "plugins/*.js"],
+      "ignoreDependencies": ["expo-updates"]
+    },
+    "packages/shared": {
+      "entry": ["src/**/*.test.ts"]
+    }
+  }
+}
