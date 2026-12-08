@@ -18,14 +18,15 @@ async function ensureChannel(): Promise<void> {
 }
 
 /**
- * The Buy and Sell buttons of an After Hours alert. Mobile Wallet Adapter needs an activity in the foreground to show the
- * signature, so a button opens the app; a swap cannot be signed from the background.
+ * The buttons of an After Hours alert: Buy, and Sell only when the wallet holds the token. Mobile Wallet Adapter needs an
+ * activity in the foreground to show the signature, so a button opens the app and the swap screen; a swap cannot be signed
+ * from the background. Registered once, when the task module loads.
  */
-async function ensureTradeCategory(): Promise<void> {
-  await Notifications.setNotificationCategoryAsync(alerts.tradeCategoryId, [
-    { identifier: TRADE_ACTIONS.buy, buttonTitle: 'Buy', options: { opensAppToForeground: true } },
-    { identifier: TRADE_ACTIONS.sell, buttonTitle: 'Sell', options: { opensAppToForeground: true } },
-  ])
+export async function registerTradeCategories(): Promise<void> {
+  const buy = { identifier: TRADE_ACTIONS.buy, buttonTitle: 'Buy', options: { opensAppToForeground: true } }
+  const sell = { identifier: TRADE_ACTIONS.sell, buttonTitle: 'Sell', options: { opensAppToForeground: true } }
+  await Notifications.setNotificationCategoryAsync(alerts.buyCategoryId, [buy])
+  await Notifications.setNotificationCategoryAsync(alerts.tradeCategoryId, [buy, sell])
 }
 
 /** Asks for the notification permission when it is not decided yet. True when notifications may be shown. */
@@ -50,9 +51,8 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
 }
 
 /** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
-export async function presentAfterHoursAlert(item: AfterHoursItem, isTest = false): Promise<void> {
+export async function presentAfterHoursAlert(item: AfterHoursItem, held: boolean, isTest = false): Promise<void> {
   await ensureChannel()
-  await ensureTradeCategory()
   const { body, data, title } = toAfterHoursNotification(item)
   await Notifications.scheduleNotificationAsync({
     identifier: item.id,
@@ -60,7 +60,7 @@ export async function presentAfterHoursAlert(item: AfterHoursItem, isTest = fals
       title: isTest ? testTitle(title) : title,
       body,
       data,
-      categoryIdentifier: alerts.tradeCategoryId,
+      categoryIdentifier: held ? alerts.tradeCategoryId : alerts.buyCategoryId,
     },
     trigger: { channelId: alerts.channelId },
   })

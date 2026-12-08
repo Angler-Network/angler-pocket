@@ -8,8 +8,8 @@ export const TRADE_ACTIONS = { buy: 'buy', sell: 'sell' } as const satisfies Rec
 
 export type NotificationRoute =
   | { pathname: '/after-hours/[id]'; params: { id: string } }
-  // `auto` makes the swap screen prepare the amount, ask for the quote and open the wallet to sign.
-  | { pathname: '/swap/[id]'; params: { id: string; side: SwapSide; auto: '1' } }
+  // `prepared` makes the swap screen set the amount and ask for the quote. The wallet opens only when the user taps.
+  | { pathname: '/swap/[id]'; params: { id: string; side: SwapSide; prepared: '1' } }
   | { pathname: '/token/[mint]'; params: { mint: string } }
 
 /**
@@ -20,7 +20,7 @@ export function routeForNotification(action: string, data: Record<string, unknow
   const storyId = storyIdFromNotificationData(data)
   if (action === TRADE_ACTIONS.buy || action === TRADE_ACTIONS.sell) {
     const side: SwapSide = action === TRADE_ACTIONS.buy ? 'buy' : 'sell'
-    return storyId === null ? null : { pathname: '/swap/[id]', params: { id: storyId, side, auto: '1' } }
+    return storyId === null ? null : { pathname: '/swap/[id]', params: { id: storyId, side, prepared: '1' } }
   }
   if (storyId !== null) return { pathname: '/after-hours/[id]', params: { id: storyId } }
   const mint = mintFromNotificationData(data)

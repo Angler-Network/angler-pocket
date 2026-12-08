@@ -120,7 +120,8 @@ export const alerts = {
   maxPerPoll: 3,
   channelId: 'news-alerts',
   channelName: 'News alerts',
-  // The category that gives an After Hours alert its Buy and Sell buttons.
+  // The categories that give an After Hours alert its buttons: Buy only, or Buy and Sell for a stock the wallet holds.
+  buyCategoryId: 'after-hours-buy',
   tradeCategoryId: 'after-hours-trade',
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',

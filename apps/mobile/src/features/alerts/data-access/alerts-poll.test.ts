@@ -29,6 +29,7 @@ function setup(
   const saved: AlertsState[] = []
   const shown: string[] = []
   const summaries: number[] = []
+  const heldFlags: boolean[] = []
   const fetchAlerts = vi.fn<AlertsPollDeps['fetchAlerts']>(() =>
     Promise.resolve(items === null ? { ok: false, error: { kind: 'network' } } : { ok: true, data: { items } }),
   )
@@ -58,13 +59,14 @@ function setup(
         ),
       loadFollowed: () => Promise.resolve(followed),
       loadHeldMints: heldMints,
-      present: (item) => {
+      present: (item, held) => {
         shown.push(item.id)
+        heldFlags.push(held)
         return Promise.resolve()
       },
     },
   }
-  return { deps, fetchAlerts, saved, shown, summaries }
+  return { deps, fetchAlerts, heldFlags, saved, shown, summaries }
 }
 
 const enabled: AlertsState = {
@@ -171,6 +173,16 @@ describe('runAlertsPoll', () => {
       expect(await runAlertsPoll(noWallet.deps)).toBe('done')
       expect(noWallet.shown).toEqual(['s1'])
       expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
+    })
+
+    it('offers Sell only for a stock whose token the wallet holds', async () => {
+      const held = setup(enabled, [], [fresh], ['NVDA'], () => Promise.resolve(new Set([MINT])))
+      await runAlertsPoll(held.deps)
+      expect(held.heldFlags).toEqual([true])
+
+      const notHeld = setup(enabled, [], [fresh], ['NVDA'])
+      await runAlertsPoll(notHeld.deps)
+      expect(notHeld.heldFlags).toEqual([false])
     })
 
     it('still alerts for the followed stocks when the held tokens cannot be read, and moves the last check', async () => {

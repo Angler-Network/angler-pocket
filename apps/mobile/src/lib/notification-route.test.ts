@@ -9,8 +9,8 @@ const token = { mint: MINT }
 describe('routeForNotification', () => {
   // A wrong screen here is the user's money: a Sell button must never open a buy, and a button never opens a token.
   it.each([
-    ['buy', story, { pathname: '/swap/[id]', params: { id: 'n1', side: 'buy', auto: '1' } }],
-    ['sell', story, { pathname: '/swap/[id]', params: { id: 'n1', side: 'sell', auto: '1' } }],
+    ['buy', story, { pathname: '/swap/[id]', params: { id: 'n1', side: 'buy', prepared: '1' } }],
+    ['sell', story, { pathname: '/swap/[id]', params: { id: 'n1', side: 'sell', prepared: '1' } }],
     ['expo.modules.notifications.actions.DEFAULT', story, { pathname: '/after-hours/[id]', params: { id: 'n1' } }],
     ['expo.modules.notifications.actions.DEFAULT', token, { pathname: '/token/[mint]', params: { mint: MINT } }],
     ['buy', token, null],

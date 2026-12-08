@@ -20,7 +20,13 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
   // A sell cannot be more than the wallet holds, and the Max button needs the balance before there is a quote.
   const sellLimit = useHoldingBalance(wallet, side === 'sell' ? item.token.mint : null)
   const [typed, setTyped] = useState<string | null>(null)
-  const amountText = typed ?? (prepared ? presetAmountText(side, sellLimit.balance, swap.quickBuyAmount) : '')
+  // The preset is taken once, when the balance is known: a later refresh of the balance must not change the amount of a
+  // quote that is already on screen.
+  const [preset, setPreset] = useState<string | null>(null)
+  if (prepared && preset === null && !sellLimit.loading) {
+    setPreset(presetAmountText(side, sellLimit.balance, swap.quickBuyAmount))
+  }
+  const amountText = typed ?? preset ?? ''
   const [, recheck] = useState(0)
   const quote = useSwapQuote()
   const send = useSendSwap()
@@ -61,15 +67,6 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
     insufficient,
     overBalance,
     quote,
-    // A quote that is fresh, covered by the wallet, and not yet sent or refused by the wallet.
-    readyToSign:
-      quote.data !== undefined &&
-      !insufficient &&
-      !spend.loading &&
-      secondsLeft > 0 &&
-      !send.isPending &&
-      !send.isSuccess &&
-      send.error === null,
     requestQuote,
     secondsLeft,
     send,

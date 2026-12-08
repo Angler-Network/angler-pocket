@@ -1,6 +1,11 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
+import { z } from 'zod'
+
 import { formatChange } from './change'
+
+// It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
+const storyIdSchema = z.string().min(1)
 
 export type AfterHoursWatch = {
   /** Tickers the user follows. */
@@ -48,5 +53,6 @@ export function toAfterHoursNotification(item: AfterHoursItem): AfterHoursNotifi
 
 /** The story a tapped notification carries, or null when the data is not an After Hours alert. */
 export function storyIdFromNotificationData(data: Record<string, unknown>): string | null {
-  return typeof data.storyId === 'string' && data.storyId !== '' ? data.storyId : null
+  const storyId = storyIdSchema.safeParse(data.storyId)
+  return storyId.success ? storyId.data : null
 }

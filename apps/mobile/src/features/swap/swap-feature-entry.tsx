@@ -1,5 +1,6 @@
 import { swapSideSchema, type AfterHoursItem, type SwapSide } from '@angler-pocket/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@/components/empty-state'
 import { LoadingState } from '@/components/loading-state'
@@ -9,7 +10,7 @@ import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { useAutoSwap } from '@/features/swap/data-access/use-auto-swap'
+import { usePreparedQuote } from '@/features/swap/data-access/use-prepared-quote'
 import { useSwapFlow } from '@/features/swap/data-access/use-swap-flow'
 import { SwapUiAmountForm } from '@/features/swap/ui/swap-ui-amount-form'
 import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
@@ -19,16 +20,25 @@ import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 
-type SwapParams = { id?: string; side?: string; auto?: string }
+type SwapParams = { id?: string; side?: string; prepared?: string }
 
 /** Buy or sell the token of one After Hours story. The story comes from the cached feed, by id. */
 export function SwapFeatureEntry() {
-  const { auto, id, side: sideParam } = useLocalSearchParams<SwapParams>()
+  const { id, prepared, side: sideParam } = useLocalSearchParams<SwapParams>()
   const side = swapSideSchema.safeParse(sideParam)
   const feed = useAfterHours()
   const item = feed.data?.items.find((candidate) => candidate.id === id)
+  // The cached feed may be older than the story of the alert: the link is called invalid only by a feed that was read
+  // after this screen opened.
+  const [openedAt] = useState(() => Date.now())
+  const feedIsFresh = feed.dataUpdatedAt >= openedAt
+  const staleWithoutStory = feed.data !== undefined && item === undefined && !feedIsFresh
+  const { error: feedError, isFetching, refetch } = feed
+  useEffect(() => {
+    if (staleWithoutStory && !isFetching && feedError === null) void refetch()
+  }, [staleWithoutStory, isFetching, feedError, refetch])
 
-  if (!side.success || (feed.data !== undefined && item === undefined)) {
+  if (!side.success || (feed.data !== undefined && item === undefined && feedIsFresh)) {
     return (
       <ShellUiPage>
         <EmptyState description="This swap link is not valid." icon="alert-circle-outline" title="Cannot swap" />
@@ -49,7 +59,7 @@ export function SwapFeatureEntry() {
   return (
     <ShellUiPage>
       <WalletFeatureGate>
-        <SwapWithWallet item={item} prepared={auto === '1'} side={side.data} />
+        <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
       </WalletFeatureGate>
     </ShellUiPage>
   )
@@ -80,8 +90,8 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
   const flow = useSwapFlow(item, side, wallet, prepared)
-  // A swap that a notification button opened asks for its quote and opens the wallet by itself.
-  useAutoSwap(flow, prepared)
+  // A swap that a notification button opened asks for its quote by itself; the user still taps to sign.
+  usePreparedQuote(flow, prepared)
   // The quote token of the backend is USDC; the app names it the way every wallet does.
   const stock = item.token.symbol
   // A prompt the user cancelled is not an error: the quote stays, ready to sign again.

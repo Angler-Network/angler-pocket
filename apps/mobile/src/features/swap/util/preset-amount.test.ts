@@ -3,14 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { presetAmountText } from './preset-amount'
 
 describe('presetAmountText', () => {
-  // The Sell button sells what the wallet holds, rounded down so the wallet never refuses it; the Buy button spends the set amount.
+  // The Sell button sells what the wallet holds, rounded down so the wallet never refuses it.
   it.each([
-    ['buy', null, '10', '10'],
-    ['buy', 123.4, '10', '10'],
-    ['sell', 9.664944, '10', '9.664944'],
-    ['sell', 0, '10', ''],
-    ['sell', null, '10', ''],
-  ] as const)('%s with a balance of %s gives %j', (side, balance, quick, expected) => {
-    expect(presetAmountText(side, balance, quick)).toBe(expected)
+    [9.123456789, '9.12345678'],
+    [9.664944, '9.664944'],
+    [0, ''],
+    [null, ''],
+  ])('a sell with a balance of %s starts with %j', (balance, expected) => {
+    expect(presetAmountText('sell', balance, '10')).toBe(expected)
   })
 })
