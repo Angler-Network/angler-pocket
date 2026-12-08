@@ -1,7 +1,9 @@
 import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
+// Follow carries the longest label, so it takes twice the width of Buy or Sell.
+const FOLLOW_WEIGHT = 2
 
 type AfterHoursUiActionsProps = {
   ticker: string
@@ -9,35 +11,35 @@ type AfterHoursUiActionsProps = {
   /** False until the saved list has loaded, so the button does not flash the wrong label. */
   followLoaded: boolean
   onToggleFollow: () => void
-  /** The pool is thin: a warning stands above Buy and Sell. */
-  thinLiquidity: boolean
   onBuy: () => void
   onSell: () => void
 }
 
+/** Pinned to the bottom of the story screen, so Follow, Buy and Sell are in reach without a scroll. */
 export function AfterHoursUiActions({
   followLoaded,
   isFollowed,
   onBuy,
   onSell,
   onToggleFollow,
-  thinLiquidity,
   ticker,
 }: AfterHoursUiActionsProps) {
+  const { bottom } = useSafeAreaInsets()
+
   return (
-    <View className="gap-3">
-      <Button
-        accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
-        isDisabled={!followLoaded}
-        onPress={onToggleFollow}
-        testID="follow-button"
-        size="lg"
-        variant={isFollowed ? 'outline' : 'primary'}
-      >
-        {isFollowed ? 'Following' : `Follow ${ticker}`}
-      </Button>
-      {thinLiquidity ? <AfterHoursUiThinWarning /> : null}
-      <View className="flex-row gap-3">
+    <View className="border-t border-app-hairline bg-app-card" style={{ paddingBottom: bottom }}>
+      <View className="w-full max-w-content flex-row gap-3 self-center px-4 py-3">
+        <Button
+          accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
+          isDisabled={!followLoaded}
+          onPress={onToggleFollow}
+          size="lg"
+          style={{ flexGrow: FOLLOW_WEIGHT, flexShrink: 1, flexBasis: 0 }}
+          testID="follow-button"
+          variant={isFollowed ? 'outline' : 'primary'}
+        >
+          {isFollowed ? 'Following' : `Follow ${ticker}`}
+        </Button>
         <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
           Buy
         </Button>
