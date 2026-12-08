@@ -6,6 +6,8 @@ import type { Market } from '../../src/coingecko/market'
 import type { OhlcvRow } from '../../src/coingecko/schemas'
 
 export type RecordedSeries = { fetchedAt: string; candles: OhlcvRow[] }
+/** Hourly candles that a recording read itself: the 7 d series of a chart is these, not a second read of the same pool. */
+export type KnownSeries = { fetchedAt: string; candles: Readonly<Record<string, OhlcvRow[]>> }
 export type RecordedCharts = Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>
 
 /**
@@ -13,11 +15,22 @@ export type RecordedCharts = Map<string, Partial<Record<OhlcvTimeframe, Recorded
  * token (divided by the multiplier of its own time), as `/tokens/:mint/ohlcv` serves it. A mint without a pool has no chart,
  * live and in the demo alike (404 `no_market`).
  */
-export async function recordCharts(market: Pick<Market, 'candles'>, mints: Iterable<string>): Promise<RecordedCharts> {
+export async function recordCharts(
+  market: Pick<Market, 'candles'>,
+  mints: Iterable<string>,
+  known: KnownSeries | null = null,
+): Promise<RecordedCharts> {
   const charts: RecordedCharts = new Map()
   for (const mint of new Set(mints)) {
     const byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>> = {}
     for (const timeframe of ohlcvTimeframeSchema.options) {
+      // The feed moves are computed from its own hourly candles. A second read of the 7 d series, minutes later, has a
+      // different last hour, so the chart and the moves of one story would disagree.
+      const own = timeframe === '7d' ? known?.candles[mint] : undefined
+      if (known !== null && own !== undefined && own.length > 0) {
+        byTimeframe[timeframe] = { fetchedAt: known.fetchedAt, candles: own }
+        continue
+      }
       const candles = await market.candles(mint, timeframe)
       if (!candles?.length) continue
       byTimeframe[timeframe] = {

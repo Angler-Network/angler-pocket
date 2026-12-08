@@ -4,65 +4,65 @@
       "id": 1187051,
       "title": "Solana DeFi sees $33M liquidations amid market selloff",
       "url": "https://cryptobriefing.com/solana-defi-sees-33m-liquidations-amid-market-selloff/",
+      "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
+      "published_at": "2026-12-05T19:46:44Z",
       "lang": "en",
       "importance_score": 30,
       "coins": [
         "SOL",
         "JUP"
-      ],
-      "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
-      "published_at": "2026-12-05T19:46:44Z"
+      ]
     },
     {
       "id": 970935,
       "title": "Multibagger railway stock Jupiter Wagons shares jump 30% in 2 days after South Korean JV; game changer for Vande Bharat?",
       "url": "https://www.livemint.com/market/stock-market-news/multibagger-railway-stock-jupiter-wagons-shares-jump-30-in-2-days-after-south-korean-jv-game-changer-for-vande-bharat-11795665959629.html",
+      "summary_short": "Jupiter Wagons shares rose 8.5% on Thursday, November 26, extending a 20% upper-circuit rally from the prior session, for about 30% in two sessions. Jupiter Wagons signed a joint venture with South Korea's Woojin Industrial Systems to manufacture metro coaches and propulsion systems in India, with Jupiter holding 80% and Woojin 20%. The JV covers metro coaches, propulsion, train control systems, automatic doors, bogies and aluminium car body shells, and positions Jupiter for Make in India metro tenders and Vande Bharat and high-speed rolling stock.",
+      "published_at": "2026-11-26T04:24:55Z",
       "lang": "en",
       "importance_score": 38,
       "coins": [
         "JUP"
-      ],
-      "summary_short": "Jupiter Wagons shares rose 8.5% on Thursday, November 26, extending a 20% upper-circuit rally from the prior session, for about 30% in two sessions. Jupiter Wagons signed a joint venture with South Korea's Woojin Industrial Systems to manufacture metro coaches and propulsion systems in India, with Jupiter holding 80% and Woojin 20%. The JV covers metro coaches, propulsion, train control systems, automatic doors, bogies and aluminium car body shells, and positions Jupiter for Make in India metro tenders and Vande Bharat and high-speed rolling stock.",
-      "published_at": "2026-11-26T04:24:55Z"
+      ]
     },
     {
       "id": 912462,
       "title": "New token alert: Jupiter (JUP) has arrived!",
       "url": "https://blog.coinjar.com/new-token-alert-jupiter-jup-has-arrived-au/",
+      "summary_short": "CoinJar has listed Jupiter's JUP token, enabling customers to buy, sell, store and send it from today. JUP is also available for trading on CoinJar Exchange.",
+      "published_at": "2026-11-24T02:48:01Z",
       "lang": "en",
       "importance_score": 30,
       "coins": [
         "JUP",
         "SOL"
-      ],
-      "summary_short": "CoinJar has listed Jupiter's JUP token, enabling customers to buy, sell, store and send it from today. JUP is also available for trading on CoinJar Exchange.",
-      "published_at": "2026-11-24T02:48:01Z"
+      ]
     },
     {
       "id": 730688,
       "title": "BREAKING:\n\nA NYSE-listed company is bringing its own shares directly to Jupiter Lend.\n\nToday at Breakpoint, we announced our partnership with @Bullish to launch a dedicated, permissioned $BLSH market.\n\nFor the first time, Issuer Tokens can be used as collateral inside Solana’s…",
       "url": "https://x.com/JupiterExchange/status/2122367569495564567",
+      "summary_short": "Jupiter Lend announced a partnership at Solana Breakpoint with NYSE-listed Bullish to launch a permissioned BLSH token market, enabling issuer shares to serve as collateral on Solana.",
+      "published_at": "2026-11-16T16:33:54.907Z",
       "lang": "en",
       "importance_score": 45,
       "coins": [
         "SOL",
         "JUP"
-      ],
-      "summary_short": "Jupiter Lend announced a partnership at Solana Breakpoint with NYSE-listed Bullish to launch a permissioned BLSH token market, enabling issuer shares to serve as collateral on Solana.",
-      "published_at": "2026-11-16T16:33:54.907Z"
+      ]
     },
     {
       "id": 588537,
       "title": "Solana's Jupiter Expands Beyond Trading With Token Baskets, Yield Vaults and New Portfolio",
       "url": "https://decrypt.co/382836/solanas-jupiter-expands-beyond-trading-with-token-baskets-yield-vaults-and-new-portfolio",
+      "summary_short": "Solana-based decentralized exchange aggregator Jupiter has expanded its product suite beyond trading, introducing token baskets, yield vaults, and a new portfolio tracker.",
+      "published_at": "2026-11-10T15:01:08.256Z",
       "lang": "en",
       "importance_score": 35,
       "coins": [
         "SOL",
         "JUP"
-      ],
-      "summary_short": "Solana-based decentralized exchange aggregator Jupiter has expanded its product suite beyond trading, introducing token baskets, yield vaults, and a new portfolio tracker.",
-      "published_at": "2026-11-10T15:01:08.256Z"
+      ]
     }
   ]
 }

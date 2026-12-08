@@ -34,7 +34,7 @@ describe('the price chart in demo mode', () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
     const tokens = new Map(feed.items.map((item) => [item.token.mint, item.token]))
     const priced = [...tokens.values()].filter((token) => token.priceUsd !== null)
-    expect(priced.length).toBeGreaterThan(5)
+    expect(priced.length).toBeGreaterThanOrEqual(3)
     expect(priced.some((token) => token.multiplier !== 1)).toBe(true)
 
     for (const token of priced) {

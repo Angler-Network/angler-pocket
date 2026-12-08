@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-08T16:14:44.285Z",
+  "recordedAt": "2026-12-08T21:18:14.096Z",
   "tokens": [
     {
       "symbol": "SOL",
@@ -158,15 +158,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "USX",
-      "name": "USX",
-      "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
-      "stablecoin": true
-    },
-    {
       "symbol": "EURCV",
       "name": "EUR CoinVertible",
       "mint": "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USX",
+      "name": "USX",
+      "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
       "stablecoin": true
     },
     {
@@ -188,15 +188,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "FRXUSD",
-      "name": "Frax USD",
-      "mint": "GzX1ireZDU865FiMaKrdVB1H6AE8LAqWYCg6chrMrfBw",
-      "stablecoin": true
-    },
-    {
       "symbol": "USD.INFRA",
       "name": "USD.infra",
       "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+      "stablecoin": true
+    },
+    {
+      "symbol": "FRXUSD",
+      "name": "Frax USD",
+      "mint": "GzX1ireZDU865FiMaKrdVB1H6AE8LAqWYCg6chrMrfBw",
       "stablecoin": true
     },
     {

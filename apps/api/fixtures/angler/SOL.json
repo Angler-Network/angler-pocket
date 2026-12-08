@@ -4,42 +4,44 @@
       "id": 1242475,
       "title": "Solana Validator Host Latitude.sh Urges Root Password Resets",
       "url": "https://thedefiant.io/news/security/solana-validator-host-latitude-sh-urges-root-password-resets",
+      "summary_short": "Latitude.sh urged customers to reset root passwords and rotate keys after a security incident. Virtual machines and server management tools remained unavailable Tuesday; bare-metal servers stayed online, per the company.",
+      "published_at": "2026-12-08T15:08:27Z",
       "lang": "en",
       "importance_score": 34,
       "coins": [
         "SOL"
-      ],
-      "summary_short": "Latitude.sh urged customers to reset root passwords and rotate keys after a security incident. Virtual machines and server management tools remained unavailable Tuesday; bare-metal servers stayed online, per the company.",
-      "published_at": "2026-12-08T15:08:27Z"
+      ]
     },
     {
       "id": 1238123,
       "title": "Latitude server outage hits Solana validators, users report stolen funds",
       "url": "https://protos.com/latitude-server-outage-hits-solana-validators-users-report-stolen-funds/",
+      "summary_short": "Latitude pulled its API offline Monday and suspended access to its virtual machines after an \"issue affecting our platform\". Customers on X alleged intruders logged into their servers and stole funds. Validators on Latitude servers, 102 in all, held about 62 million SOL, roughly 15% of Solana's active stake for voting, per one estimate from Monday. Megaport shares fell 14% on Tuesday; Megaport requested a trading halt from the Australian Securities Exchange pending an announcement on a security incident.",
+      "published_at": "2026-12-08T12:40:00Z",
       "lang": "en",
       "importance_score": 62,
       "coins": [
         "SOL"
-      ],
-      "summary_short": "Latitude pulled its API offline Monday and suspended access to its virtual machines after an \"issue affecting our platform\". Customers on X alleged intruders logged into their servers and stole funds. Validators on Latitude servers, 102 in all, held about 62 million SOL, roughly 15% of Solana's active stake for voting, per one estimate from Monday. Megaport shares fell 14% on Tuesday; Megaport requested a trading halt from the Australian Securities Exchange pending an announcement on a security incident.",
-      "published_at": "2026-12-08T12:40:00Z"
+      ]
     },
     {
       "id": 1235256,
       "title": "Solana Infrastructure Provider Latitude Reported a Security Incident",
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxObmZDcW16N0tsbWJ0aktZMEFFSDdDUmN5R3VMdHFmSUllQVZrTVdlRnRycnl3OG5kcEt4NmR5Zy0wRlBzQ2RCalRLNEJrTkZQeVRuQk9uRXBqTTBQNWF4RGowaGZ6eTBmemt0Z0JNank1aXA2Y3IwbGhkTENlLVZFTk9VMjhud3JRNVdwbjNzQVJIcUdvbHRSSHhR?oc=5",
+      "summary_short": "Latitude reported a security incident affecting its platform.",
+      "published_at": "2026-12-08T10:03:12Z",
       "lang": "en",
       "importance_score": 35,
       "coins": [
         "SOL"
-      ],
-      "summary_short": "Latitude reported a security incident affecting its platform.",
-      "published_at": "2026-12-08T10:03:12Z"
+      ]
     },
     {
       "id": 1234191,
       "title": "Why is ZetaChain price up today? ZETA surges 139% ahead of Solana migration",
       "url": "https://crypto.news/why-is-zetachain-price-up-today-solana-migration/",
+      "summary_short": "ZETA price rose more than 139% over 24 hours, traded at $0.089075, with a market cap of $156.15 million and daily volume of $158.59 million. ZetaChain stops producing blocks after block 20,755,000, expected between 9 p.m. and 10 p.m. PST on December 9, as it migrates to Solana. ZETA futures open interest rose 392.77% to $72.72 million; daily liquidations were $7.24 million, 67% of them shorts.",
+      "published_at": "2026-12-08T09:30:00Z",
       "lang": "en",
       "importance_score": 35,
       "coins": [
@@ -47,26 +49,26 @@
         "SOL",
         "BTC",
         "ETH"
-      ],
-      "summary_short": "ZETA price rose more than 139% over 24 hours, traded at $0.089075, with a market cap of $156.15 million and daily volume of $158.59 million. ZetaChain stops producing blocks after block 20,755,000, expected between 9 p.m. and 10 p.m. PST on December 9, as it migrates to Solana. ZETA futures open interest rose 392.77% to $72.72 million; daily liquidations were $7.24 million, 67% of them shorts.",
-      "published_at": "2026-12-08T09:30:00Z"
+      ]
     },
     {
       "id": 1227749,
       "title": "Is Forward Industries, the largest Solana treasury company with 8.73M $SOL ($524M), about to sell?",
       "url": "https://x.com/lookonchain/status/2130130627689349165",
+      "summary_short": "Forward Industries, a Solana treasury company, deposited 636,000 SOL to a FalconX address, worth $38.65 million, per reports on December 8. Forward holds 8.73 million SOL, worth $524 million. Forward says it is not selling the deposited SOL, per The Defiant.",
+      "published_at": "2026-12-08T02:41:32.211Z",
       "lang": "en",
       "importance_score": 38,
       "coins": [
         "SOL"
-      ],
-      "summary_short": "Forward Industries, a Solana treasury company, deposited 636,000 SOL to a FalconX address, worth $38.65 million, per reports on December 8. Forward holds 8.73 million SOL, worth $524 million. Forward says it is not selling the deposited SOL, per The Defiant.",
-      "published_at": "2026-12-08T02:41:32.211Z"
+      ]
     },
     {
       "id": 1203347,
       "title": "Why is Bitcoin price up today as BTC eyes $50K after a crash?",
       "url": "https://crypto.news/why-is-bitcoin-price-up-today-derivatives-unwind/",
+      "summary_short": "Bitcoin rose 8.58% to $47,759 over 24 hours on crypto.news data, recovering above $47,000 after a market-wide rebound, despite a 21.34% weekly loss. Open interest in Bitcoin derivatives across Binance, Bybit, OKX and Gate fell by $3.65 billion between December 4 and December 5, the largest 24-hour contraction since October. US spot Bitcoin ETFs recorded net outflows of $1.799 billion between November 30 and December 4, their second-largest weekly outflow on record.",
+      "published_at": "2026-12-07T05:54:59Z",
       "lang": "en",
       "importance_score": 45,
       "coins": [
@@ -75,27 +77,27 @@
         "ETH",
         "BNB",
         "SOL"
-      ],
-      "summary_short": "Bitcoin rose 8.58% to $47,759 over 24 hours on crypto.news data, recovering above $47,000 after a market-wide rebound, despite a 21.34% weekly loss. Open interest in Bitcoin derivatives across Binance, Bybit, OKX and Gate fell by $3.65 billion between December 4 and December 5, the largest 24-hour contraction since October. US spot Bitcoin ETFs recorded net outflows of $1.799 billion between November 30 and December 4, their second-largest weekly outflow on record.",
-      "published_at": "2026-12-07T05:54:59Z"
+      ]
     },
     {
       "id": 1187051,
       "title": "Solana DeFi sees $33M liquidations amid market selloff",
       "url": "https://cryptobriefing.com/solana-defi-sees-33m-liquidations-amid-market-selloff/",
+      "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
+      "published_at": "2026-12-05T19:46:44Z",
       "lang": "en",
       "importance_score": 30,
       "coins": [
         "SOL",
         "JUP"
-      ],
-      "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
-      "published_at": "2026-12-05T19:46:44Z"
+      ]
     },
     {
       "id": 1185732,
       "title": "JUST IN: Crypto continues to dump following NSA warning on quantum computing risks to cryptography.",
       "url": "https://t.me/watcherguru/16590",
+      "summary_short": "ETH fell under $1,285, XRP under $0.72, BNB under $415 and SOL under $55. About $3.65 billion in leveraged crypto positions were liquidated in the prior 24 hours, the fifth-largest single-day liquidation event on record. Total crypto market cap fell below $1.7 trillion.",
+      "published_at": "2026-12-05T16:53:46Z",
       "lang": "en",
       "importance_score": 45,
       "coins": [
@@ -103,9 +105,7 @@
         "XRP",
         "BNB",
         "SOL"
-      ],
-      "summary_short": "ETH fell under $1,285, XRP under $0.72, BNB under $415 and SOL under $55. About $3.65 billion in leveraged crypto positions were liquidated in the prior 24 hours, the fifth-largest single-day liquidation event on record. Total crypto market cap fell below $1.7 trillion.",
-      "published_at": "2026-12-05T16:53:46Z"
+      ]
     }
   ]
 }

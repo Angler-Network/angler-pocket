@@ -1,16 +1,29 @@
 {
   "items": [
     {
+      "id": 1245706,
+      "title": "SEC official questions whether immutable lending contracts count as securities",
+      "url": "https://cryptobriefing.com/sec-official-questions-onchain-lending-securities/",
+      "summary_short": "SEC Deputy Director of Corporation Finance Sebastian Gomez Abero questioned at the Blockchain Association Policy Summit whether immutable onchain lending contracts create investment contracts under the Howey test. He posed this as a question without conclusion; the SEC has announced no formal guidance or enforcement tied to the remarks. On October 26, 2026, Aave Labs, Veda and Kamino submitted a confidential legal framework paper to the SEC arguing decentralized, non-custodial lending protocols should not be securities; a public summary followed November 2, 2026.",
+      "published_at": "2026-12-08T17:26:45Z",
+      "lang": "en",
+      "importance_score": 42,
+      "coins": [
+        "IMX",
+        "KMNO"
+      ]
+    },
+    {
       "id": 1125366,
       "title": "HTX Will List KMNO (Kamino) on December 3, 2026",
       "url": "https://www.htx.com/support/55050605026774",
+      "summary_short": "HTX will list KMNO (Kamino) on December 3, 2026.",
+      "published_at": "2026-12-03T07:29:55.307Z",
       "lang": "en",
       "importance_score": 42,
       "coins": [
         "KMNO"
-      ],
-      "summary_short": "HTX will list KMNO (Kamino) on December 3, 2026.",
-      "published_at": "2026-12-03T07:29:55.307Z"
+      ]
     }
   ]
 }
