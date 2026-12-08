@@ -1,0 +1,29 @@
+{
+  "name": "angler-pocket",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "pnpm -r --parallel run lint",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "test": "pnpm -r run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "secrets": "gitleaks git --staged --redact",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2",
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.75.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "@types/node": "^24.0.0"
+  }
+}

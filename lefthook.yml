@@ -1,0 +1,7 @@
+pre-commit:
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner
+    format:
+      glob: '*.{ts,tsx,js,json,md,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}

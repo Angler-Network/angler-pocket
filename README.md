@@ -30,7 +30,19 @@ Reused from our existing Angler apps:
 
 ## Setup
 
-To be written: requirements, `.env.example`, running the backend, installing the APK, demo mode.
+Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), and for the app the Android SDK with an emulator or a device.
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env      # empty keys run the backend in demo mode
+cp apps/mobile/.env.example apps/mobile/.env
+pnpm --filter @angler-pocket/api dev        # backend on http://localhost:8787
+pnpm --filter @angler-pocket/mobile android # build and start the app on the emulator
+```
+
+Checks: `pnpm check` runs format, lint, typecheck and tests. The pre-commit hook runs gitleaks.
+
+Architecture: [docs/architecture.md](docs/architecture.md).
 
 ## Screenshots
 
