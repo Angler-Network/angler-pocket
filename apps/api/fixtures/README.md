@@ -2,7 +2,10 @@
 
 Recorded data that the backend serves in demo mode (no `ANGLER_API_KEY`, or `DEMO_MODE=true`). Do not edit by hand.
 
-Regenerate with `pnpm --filter @angler-pocket/api record-fixtures [wallet]`. Set `DEMO_MODE=true`, `ANGLER_API_KEY` and
+Regenerate with `pnpm --filter @angler-pocket/api record-fixtures [wallet]`, while the New York exchange is closed (the demo
+replays the recording at its own time, so a recording made in the session shows "Market open" and no After Hours story). The
+recorders refuse to run while it is open, or when it opens within an hour, from the committed sessions
+(`data/market-sessions.json`), and say when to run; `--force` skips the check, for tests of the recorders. Set `DEMO_MODE=true`, `ANGLER_API_KEY` and
 `COINGECKO_API_KEY` (an Analyst plan, because of the top holders endpoint) in `apps/api/.env`. The script records
 everything the demo needs in one run, through the same Coingecko module as live mode, and prints the number of Coingecko
 calls. All numbers and category names of the recording are in `scripts/recording/config.ts`. A run writes to a staging

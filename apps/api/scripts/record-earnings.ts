@@ -7,9 +7,11 @@ import { EARNINGS_FIXTURE } from '../src/earnings/demo'
 import { fixtureJson } from './recording/after-hours'
 import { recordCharts, writeCharts } from './recording/charts'
 import { recordEarnings } from './recording/earnings'
+import { assertMarketClosed, forced } from './recording/market-guard'
 import { retryingFetch } from './recording/retry'
 
 // Records only the earnings fixture and the charts of its tokens. record-fixtures records it with the rest, in one run.
+assertMarketClosed(new Date(), forced(process.argv))
 const config = loadConfig(process.env)
 if (config.sec.userAgent === undefined) throw new Error('SEC_USER_AGENT is required to record the fixtures')
 const fetchImpl = retryingFetch(config.upstreamTimeoutMs)
