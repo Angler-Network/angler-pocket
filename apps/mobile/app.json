@@ -95,7 +95,6 @@
     ],
     "scheme": "anglerpocket",
     "slug": "angler-pocket",
-    "userInterfaceStyle": "automatic",
-    "version": "1.0.0"
+    "userInterfaceStyle": "automatic"
   }
 }

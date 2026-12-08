@@ -61,6 +61,8 @@ jobs:
           ANGLER_KEY_ALIAS: ${{ secrets.ANGLER_KEY_ALIAS }}
           ANGLER_KEY_PASSWORD: ${{ secrets.ANGLER_KEY_PASSWORD }}
           ANDROID_ABI: ${{ inputs.abi }}
+          # The version of the app (Settings, the APK) is the tag without its v.
+          APP_VERSION: ${{ inputs.tag }}
         run: pnpm --filter @angler-pocket/mobile android:release
 
       - name: Attach the APK to a draft release
