@@ -6,9 +6,9 @@ These instructions apply to every coding agent and contributor. Read them before
 
 Angler Pocket is a native Android app for Solana Seeker.
 
-Headline feature, "After Hours": when news about a listed company breaks while its stock exchange is closed (night, weekend, holiday), the only live price is the tokenized stock on Solana. The app shows the news, that the market is closed, the tokenized stock's move on Solana since the last exchange close and since the article, its liquidity, and a buy or sell through the wallet. It sends a notification for stocks the user follows or holds. A home-screen widget shows "market closed: what the chain says" for those stocks.
+Headline feature, "After Hours": news about a listed company breaks while its stock exchange is closed (night, weekend, holiday). There is no regular-session price, but the tokenized stock on Solana trades. The app shows the news and that the market is closed. It shows the tokenized stock's move on Solana since the last exchange close and since the article, and its liquidity. The user can buy or sell through the wallet. The app sends a notification for stocks the user follows or holds. A home-screen widget shows "market closed: what the chain says" for those stocks.
 
-The wallet side stays and keeps working: the user connects a Solana wallet, sees what the tokens are worth, why they moved and the news about them, gets a notification when news about a held token arrives with the price reaction, and a widget shows the portfolio.
+The wallet side stays and keeps working. The user connects a Solana wallet and sees what the tokens are worth, why they moved and the news about them. A notification arrives when news about a held token breaks, with the price reaction. A widget shows the portfolio.
 
 Data:
 
