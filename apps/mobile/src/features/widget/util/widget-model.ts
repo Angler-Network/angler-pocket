@@ -1,13 +1,15 @@
 import type { AfterHoursFeed, MarketState, Portfolio } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { getPricingStatus } from '../../portfolio/util/pricing-status'
+
 const portfolioViewSchema = z.object({
   totalValueUsd: z.number(),
   /** When the API computed the portfolio: the widget says "Updated" from this, not from when it last ran. */
   updatedAt: z.iso.datetime(),
   change24hUsd: z.number(),
   change24hPct: z.number().nullable(),
-  /** False when no holding has a price, so the total is not a value. */
+  /** False when holdings exist and none has a price, so the total is not a value; an empty wallet is worth $0.00. */
   priced: z.boolean(),
   topMover: z.object({ symbol: z.string(), change24hPct: z.number() }).nullable(),
 })
@@ -64,7 +66,7 @@ export function toPortfolioView(portfolio: Portfolio): PortfolioView {
     updatedAt: portfolio.updatedAt,
     change24hUsd: portfolio.change24hUsd,
     change24hPct: portfolio.change24hPct,
-    priced: portfolio.holdings.some((holding) => holding.valueUsd !== null),
+    priced: getPricingStatus(portfolio.holdings).kind !== 'none',
     topMover:
       topMover === null || topMover.change24hPct === null
         ? null

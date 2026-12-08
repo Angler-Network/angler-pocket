@@ -17,7 +17,8 @@ export const widgetFrame = {
   borderRadius: widgetRadius,
   padding: widgetPadding,
   flexDirection: 'column',
-  justifyContent: 'space-between',
+  justifyContent: 'flex-start',
+  flexGap: 8,
 } as const
 
 const toneColor: Record<ChangeDirection, ThemeColor> = {

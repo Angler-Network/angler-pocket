@@ -33,6 +33,11 @@ describe('toPortfolioView', () => {
     expect(view).toMatchObject({ totalValueUsd: 120, change24hPct: 2.5, priced: true })
   })
 
+  it('values an empty wallet at its total, as the Portfolio tab does', () => {
+    const view = toPortfolioView({ ...portfolio([]), totalValueUsd: 0, change24hUsd: 0, change24hPct: null })
+    expect(view).toMatchObject({ totalValueUsd: 0, priced: true, topMover: null })
+  })
+
   it('has no top mover and no value when nothing is priced', () => {
     const view = toPortfolioView(portfolio([holding('X', null, null)]))
     expect(view.topMover).toBeNull()

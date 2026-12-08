@@ -9,6 +9,10 @@ Android classes at prebuild), and both show the dark Angler colors from `global.
 | `Portfolio`  | 4x2  | Portfolio value, 24 h change, the holding that moved the most, and the time of the data                                                                                                                          |
 | `AfterHours` | 4x3  | "Market closed: what the chain says" for the stocks you follow or hold (up to 3), move since the last close, and the multiplier ("x8 adj.") next to the ticker of a scaled stock; a tap on a row opens the story |
 
+The rows sit at the top of the widget, one under the other. The widget picker shows a preview image of each widget
+(`apps/mobile/assets/widget-preview`, drawn with the widget colors and the Sora font from sample values). An empty wallet shows
+"$0.00", as the Portfolio tab does; a dash means the holdings have no price.
+
 Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked "Demo data", and the After Hours widget
 says "Recorded, as of ..." because the market state of a recording is the state of the recording.
 
