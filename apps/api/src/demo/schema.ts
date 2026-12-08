@@ -7,7 +7,7 @@ import { anglerNewsItemSchema } from '../news/angler-schema'
 
 export const fixturesDir = fileURLToPath(new URL('../../fixtures/', import.meta.url))
 
-export const demoTokenSchema = z.object({
+const demoTokenSchema = z.object({
   symbol: z.string(),
   name: z.string(),
   mint: z.string(),
@@ -27,7 +27,7 @@ export const candleRowSchema = z.tuple([z.number(), z.number(), z.number(), z.nu
 export type CandleRow = z.infer<typeof candleRowSchema>
 
 /** One recorded series: the candles and the time at which they were fetched, which is when their last candle ends. */
-export const ohlcvSeriesSchema = z.object({ fetchedAt: z.iso.datetime(), candles: z.array(candleRowSchema) })
+const ohlcvSeriesSchema = z.object({ fetchedAt: z.iso.datetime(), candles: z.array(candleRowSchema) })
 export type OhlcvSeries = { fetchedAt: number; candles: CandleRow[] }
 
 /** The series of one token, by timeframe. */

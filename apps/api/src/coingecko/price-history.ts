@@ -31,8 +31,6 @@ export function priceFromCandles(
   return containsTime ? latest.open : latest.close
 }
 
-export type PriceHistory = ReturnType<typeof createPriceHistory>
-
 export function createPriceHistory(
   config: Config,
   client: Pick<CoingeckoClient, 'poolOhlcv'>,

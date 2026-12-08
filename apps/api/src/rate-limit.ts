@@ -67,7 +67,7 @@ export function clientKey(address: string): string | undefined {
  * nearest trusted proxy appended to X-Forwarded-For. Entries to the left of it are written by the client and not trusted.
  * `undefined` when the address is not known, for example when the header of the proxy is missing.
  */
-export function clientOf(c: Context, proxyHops: number): string | undefined {
+function clientOf(c: Context, proxyHops: number): string | undefined {
   if (proxyHops > 0) {
     const forwarded = (c.req.header('x-forwarded-for') ?? '').split(',').map((entry) => entry.trim())
     const address = forwarded.length >= proxyHops ? forwarded.at(-proxyHops) : undefined

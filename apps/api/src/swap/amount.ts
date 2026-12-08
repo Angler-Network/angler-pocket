@@ -1,5 +1,5 @@
 /** Whole units as the user typed them ("12.5") to the integer of the smallest unit ("12500000"); null when it has too many decimals. */
-export function toBaseUnits(amount: string, decimals: number): bigint | null {
+function toBaseUnits(amount: string, decimals: number): bigint | null {
   const [whole = '', fraction = ''] = amount.split('.')
   if (fraction.length > decimals) return null
   return BigInt(whole + fraction.padEnd(decimals, '0'))

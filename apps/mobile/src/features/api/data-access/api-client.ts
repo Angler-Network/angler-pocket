@@ -136,5 +136,3 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/news?mints=${mints.map(encodeURIComponent).join(',')}&limit=${limit}`, newsFeedSchema),
   }
 }
-
-export type ApiClient = ReturnType<typeof createApiClient>

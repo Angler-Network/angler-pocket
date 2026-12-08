@@ -1,7 +1,7 @@
 import type { AfterHoursFeed, MarketState, Portfolio } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-export const portfolioViewSchema = z.object({
+const portfolioViewSchema = z.object({
   totalValueUsd: z.number(),
   /** When the API computed the portfolio: the widget says "Updated" from this, not from when it last ran. */
   updatedAt: z.iso.datetime(),
@@ -20,7 +20,7 @@ const marketSchema = z.object({
   nextOpenAt: z.string(),
 })
 
-export const afterHoursRowSchema = z.object({
+const afterHoursRowSchema = z.object({
   /** The Angler news id, for the link into the app. */
   id: z.string(),
   ticker: z.string(),

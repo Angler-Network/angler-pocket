@@ -6,7 +6,7 @@ const ADDRESS_SEGMENT = /\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:,[1-9A-HJ-NP-Za-km-z]{3
 const NO_ORIGIN = 'other'
 
 /** A path with its addresses replaced, so `/tokens/<mint>/news` and `/tokens/<other>/news` are one route. */
-export function normalizePath(path: string): string {
+function normalizePath(path: string): string {
   return path.replace(ADDRESS_SEGMENT, '/:address')
 }
 

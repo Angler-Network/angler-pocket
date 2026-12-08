@@ -6,7 +6,7 @@ export type TokenInfo = {
   stablecoin: boolean
 }
 
-export interface TokenDirectory {
+interface TokenDirectory {
   /** Null when the mint is unknown. */
   byMint(mint: string): Promise<TokenInfo | null>
 }
@@ -17,7 +17,7 @@ export type PriceSeries = {
   priceNow: number | null
 }
 
-export interface PriceHistory {
+interface PriceHistory {
   series(token: TokenInfo): Promise<PriceSeries | null>
 }
 

@@ -5,7 +5,7 @@ import { formatChange } from './change'
 import { formatPrice } from './format'
 
 /** What the app remembers of a night that it has shown: enough to end it, to respect a swipe, and to keep watching it. */
-export const earningsRecordSchema = z.object({
+const earningsRecordSchema = z.object({
   /** The release that the notification is about; a newer release of the same ticker is a new night. */
   releasedAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
@@ -13,7 +13,7 @@ export const earningsRecordSchema = z.object({
   /** True when the user swiped the notification away: it is not shown again before `endsAt`. */
   dismissed: z.boolean(),
 })
-export type EarningsRecord = z.infer<typeof earningsRecordSchema>
+type EarningsRecord = z.infer<typeof earningsRecordSchema>
 export const earningsRecordsSchema = z.record(z.string(), earningsRecordSchema)
 /** By ticker. */
 export type EarningsRecords = z.infer<typeof earningsRecordsSchema>
