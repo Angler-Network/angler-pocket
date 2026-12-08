@@ -1,4 +1,4 @@
-import type { SwapRequest, SwapResponse } from '@angler-pocket/shared'
+import type { SwapQuote, SwapRequest, SwapResponse } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
 import { UpstreamError } from '../upstream'
@@ -29,8 +29,9 @@ function routeNames(quote: JupiterOrder): string[] {
 const ORDER_INSUFFICIENT_FUNDS = 1
 const ORDER_INSUFFICIENT_SOL = 2
 
-function refusalOf(order: JupiterOrder): SwapRefused {
-  if (order.errorCode === ORDER_INSUFFICIENT_FUNDS) return new SwapRefused('insufficient_funds')
+function refusalOf(order: JupiterOrder, quote: SwapQuote): SwapRefused {
+  if (order.errorCode === ORDER_INSUFFICIENT_FUNDS)
+    return new SwapRefused('insufficient_funds', undefined, undefined, quote)
   if (order.errorCode === ORDER_INSUFFICIENT_SOL) return new SwapRefused('insufficient_sol')
   return new SwapRefused(
     'route_refused',
@@ -69,25 +70,27 @@ export function createSwapService({ chain, jupiter, readMint, settings, stockMin
     const priceImpactPct = Math.abs(Number(quote.priceImpactPct)) * PERCENT
     if (priceImpactPct > maxPriceImpactPct) throw new SwapRefused('price_impact_too_high')
 
+    const swapQuote: SwapQuote = {
+      spendMint,
+      receiveMint,
+      spendAmount: fromRawUnits(amount, spend.decimals, spend.multiplier),
+      receiveAmount: fromRawUnits(quote.outAmount, receive.decimals, receive.multiplier),
+      minReceiveAmount: fromRawUnits(quote.otherAmountThreshold, receive.decimals, receive.multiplier),
+      slippageBps: quote.slippageBps,
+      priceImpactPct,
+      highPriceImpact: priceImpactPct >= warnPriceImpactPct,
+      route: routeNames(quote),
+    }
+
     if (quote.transaction === undefined || quote.transaction === null || quote.transaction === '')
-      throw refusalOf(quote)
+      throw refusalOf(quote, swapQuote)
     const wallet = await prepareWalletTransaction(quote.transaction, request.taker, chain, {
       minMicroLamports: settings.minPriorityMicroLamports,
       maxLamports: settings.maxPriorityLamports,
     })
 
     return {
-      quote: {
-        spendMint,
-        receiveMint,
-        spendAmount: fromRawUnits(amount, spend.decimals, spend.multiplier),
-        receiveAmount: fromRawUnits(quote.outAmount, receive.decimals, receive.multiplier),
-        minReceiveAmount: fromRawUnits(quote.otherAmountThreshold, receive.decimals, receive.multiplier),
-        slippageBps: quote.slippageBps,
-        priceImpactPct,
-        highPriceImpact: priceImpactPct >= warnPriceImpactPct,
-        route: routeNames(quote),
-      },
+      quote: swapQuote,
       transaction: wallet.transaction,
       ttlSeconds: quoteTtlSeconds,
       minContextSlot: wallet.slot,

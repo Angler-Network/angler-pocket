@@ -16,6 +16,7 @@ import { useSwapFlow } from '@/features/swap/data-access/use-swap-flow'
 import { SwapUiAmountForm } from '@/features/swap/ui/swap-ui-amount-form'
 import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
 import { SwapUiSent } from '@/features/swap/ui/swap-ui-sent'
+import { shortfallMessage } from '@/features/swap/util/shortfall-message'
 import { SwapUiWalletError } from '@/features/swap/ui/swap-ui-wallet-error'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
@@ -122,17 +123,29 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
         side={side}
         spendSymbol={spendSymbol}
       />
-      {flow.quote.error === null ? null : <ApiUiError error={flow.quote.error.error} onRetry={flow.requestQuote} />}
-      {flow.quote.data === undefined ? null : (
+      {flow.quote.error === null || flow.isRefused ? null : (
+        <ApiUiError error={flow.quote.error.error} onRetry={flow.requestQuote} />
+      )}
+      {flow.shownQuote === null ? null : (
         <SwapUiQuoteSummary
-          insufficient={flow.insufficient}
-          isDemo={flow.quote.data.transaction === null}
+          isDemo={flow.quote.data?.transaction === null}
+          isRefused={flow.isRefused}
           isSigning={flow.send.isPending}
           onRefresh={flow.requestQuote}
           onSign={flow.sign}
-          quote={flow.quote.data.quote}
+          quote={flow.shownQuote}
           receiveSymbol={receiveSymbol}
           secondsLeft={flow.secondsLeft}
+          shortfall={
+            flow.insufficient
+              ? shortfallMessage({
+                  held: flow.spendBalance,
+                  needed: flow.shownQuote.spendAmount,
+                  side,
+                  symbol: spendSymbol,
+                })
+              : null
+          }
           spendSymbol={spendSymbol}
         />
       )}

@@ -135,4 +135,17 @@ describe('swap service', () => {
     const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ transaction: '', ...error })) })
     await expect(swap(buy)).rejects.toMatchObject({ code })
   })
+
+  it('hands the quote of the router to the refusal of a wallet that cannot pay', async () => {
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ transaction: '', errorCode: 1 })) })
+    await expect(swap(buy)).rejects.toMatchObject({
+      code: 'insufficient_funds',
+      quote: { spendMint: USDC, spendAmount: 10 },
+    })
+  })
+
+  it('hands no quote to the refusal of a wallet that lacks SOL', async () => {
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ transaction: '', errorCode: 2 })) })
+    await expect(swap(buy)).rejects.toMatchObject({ code: 'insufficient_sol', quote: undefined })
+  })
 })

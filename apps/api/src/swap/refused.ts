@@ -1,3 +1,5 @@
+import type { SwapQuote } from '@angler-pocket/shared'
+
 export type SwapRefusal =
   | 'invalid_swap'
   | 'unknown_mint'
@@ -17,6 +19,8 @@ export class SwapRefused extends Error {
     readonly retryAfterSeconds?: number,
     /** Why, for the log of the backend; it is not sent to the app. */
     readonly reason?: string,
+    /** For `insufficient_funds`: the quote of the router, which the app shows next to the refusal. */
+    readonly quote?: SwapQuote,
   ) {
     super(`swap refused: ${code}${reason === undefined ? '' : ` (${reason})`}`)
     this.name = 'SwapRefused'

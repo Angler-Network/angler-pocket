@@ -32,9 +32,13 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
   const send = useSendSwap()
   const now = useMonotonicNow(SWAP_CLOCK_MS)
 
+  // The backend refuses a swap the wallet cannot pay for, and still sends the quote it was given: the screen shows it.
+  const refused = quote.error?.error.kind === 'insufficient_funds' ? (quote.error.error.quote ?? null) : null
+  const shownQuote = quote.data?.quote ?? refused
   // Whatever the quote costs must be in the wallet: this covers the USDC of a buy as well as the stock of a sell.
-  const spend = useHoldingBalance(wallet, quote.data?.quote.spendMint ?? null)
-  const insufficient = quote.data !== undefined && exceedsBalance(String(quote.data.quote.spendAmount), spend.balance)
+  const spend = useHoldingBalance(wallet, shownQuote?.spendMint ?? null)
+  const insufficient =
+    refused !== null || (shownQuote !== null && exceedsBalance(String(shownQuote.spendAmount), spend.balance))
 
   const overBalance = exceedsBalance(amountText, sellLimit.balance)
   const secondsLeft = quote.data === undefined ? 0 : quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, now)
@@ -65,11 +69,14 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
     },
     canQuote: isSwapAmount(amountText) && !overBalance && !sellLimit.loading && !quote.isPending,
     insufficient,
+    isRefused: refused !== null,
     overBalance,
     quote,
     requestQuote,
     secondsLeft,
     send,
+    shownQuote,
+    spendBalance: spend.balance,
     // The clock is read again here, not only at the last render: a quote that ran out a moment ago is not signed.
     sign: () => {
       if (quote.data === undefined || quote.data.transaction === null || insufficient || spend.loading) return

@@ -262,6 +262,29 @@ describe('api client postSwap', () => {
     const { client } = clientReplying(() => Response.json({ error: code }, { status }))
     expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind } })
   })
+
+  it('keeps the quote that comes with a refusal for a wallet that cannot pay', async () => {
+    const quote = {
+      spendMint: MINT,
+      receiveMint: WALLET,
+      spendAmount: 10,
+      receiveAmount: 0.07,
+      minReceiveAmount: 0.069,
+      slippageBps: 50,
+      priceImpactPct: 0.35,
+      highPriceImpact: false,
+      route: ['Raydium'],
+    }
+    const { client } = clientReplying(() => Response.json({ error: 'insufficient_funds', quote }, { status: 422 }))
+    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind: 'insufficient_funds', quote } })
+  })
+
+  it('drops a quote that does not match the schema', async () => {
+    const { client } = clientReplying(() =>
+      Response.json({ error: 'insufficient_funds', quote: { spendAmount: 'ten' } }, { status: 422 }),
+    )
+    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind: 'insufficient_funds' } })
+  })
 })
 
 describe('api client getEarningsEvents', () => {
