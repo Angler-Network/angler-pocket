@@ -1,6 +1,7 @@
+import { isAddress } from '@solana/kit'
 import { z } from 'zod'
 
-export const solanaAddressSchema = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, 'not a base58 Solana address')
+export const solanaAddressSchema = z.string().refine((value): boolean => isAddress(value), 'not a Solana address')
 
 export const holdingSchema = z.object({
   mint: solanaAddressSchema,
