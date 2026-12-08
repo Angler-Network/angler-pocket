@@ -21,12 +21,13 @@ export type OhlcvQuery = {
 
 export type CoingeckoClient = ReturnType<typeof createCoingeckoClient>
 
-export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
+/** One authenticated GET against the configured Coingecko host, validated with `schema`. */
+export function createCoingeckoGet(config: Config, fetchImpl: Fetch) {
   const { baseUrl, apiKey, keyHeader } = config.coingecko
   const headers = new Headers({ accept: 'application/json' })
   if (apiKey !== undefined) headers.set(keyHeader, apiKey)
 
-  function get<T>(path: string, schema: z.ZodType<T>, params: Record<string, string | number> = {}) {
+  return function get<T>(path: string, schema: z.ZodType<T>, params: Record<string, string | number> = {}) {
     const url = new URL(`${baseUrl.replace(/\/$/, '')}${path}`)
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value))
     return fetchJson({
@@ -38,6 +39,10 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
       timeoutMs: config.upstreamTimeoutMs,
     })
   }
+}
+
+export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
+  const get = createCoingeckoGet(config, fetchImpl)
 
   function assertBatch(mints: readonly string[]) {
     if (mints.length > MAX_ADDRESSES_PER_REQUEST) throw new Error('too many addresses for one Coingecko request')

@@ -1,0 +1,35 @@
+import { WSOL_MINT } from '../../src/solana/constants'
+
+/** Every number and name that decides what the recording contains. */
+export const RECORDER = {
+  ecosystemCategory: 'solana-ecosystem',
+  stablecoinCategory: 'stablecoins',
+  // Coingecko lists these coins under the ecosystem category, but they track another asset, so news about them is not
+  // news about a token that the user chose: pegged, wrapped, bridged, tokenized and liquid-staking coins.
+  notAnAssetCategories: [
+    'stablecoins',
+    'yield-bearing-stablecoins',
+    'wrapped-tokens',
+    'bridged-tokens',
+    'real-world-assets-rwa',
+    'liquid-staking-tokens',
+  ],
+  /** Native coins have no mint on their own chain; the wrapped token stands for them on Solana. */
+  nativeCoinMints: { solana: WSOL_MINT } as Readonly<Record<string, string>>,
+  solanaPlatform: 'solana',
+  symbolPattern: /^[A-Z0-9]{1,20}$/,
+  marketsPageSize: 250,
+  maxCategoryPages: 12,
+  /** Coins that are looked at, by market cap, to find the ones that have news. */
+  candidateCoins: 60,
+  /** Coins that are kept: the top candidates with at least one news item. */
+  topCoins: 12,
+  ohlcDays: 30,
+  anglerFetchLimit: 200,
+  minImportance: 30,
+  newsPerCoin: 8,
+  newsLanguage: 'en',
+  requestGapMs: 4_000,
+  retryWaitMs: 30_000,
+  maxAttempts: 6,
+} as const

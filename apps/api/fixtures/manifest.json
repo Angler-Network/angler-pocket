@@ -1,22 +1,10 @@
 {
-  "recordedAt": "2026-12-08T09:43:32.974Z",
+  "recordedAt": "2026-12-08T10:04:42.958Z",
   "tokens": [
     {
       "symbol": "SOL",
       "name": "Solana",
-      "mint": null,
-      "stablecoin": false
-    },
-    {
-      "symbol": "AAVE",
-      "name": "Aave",
-      "mint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
-      "stablecoin": false
-    },
-    {
-      "symbol": "ENA",
-      "name": "Ethena",
-      "mint": "72QvBVwpxqmheEPfaCwWSWqEFsUy3rhWt6JhQBMNTwD1",
+      "mint": "So11111111111111111111111111111111111111112",
       "stablecoin": false
     },
     {
@@ -32,45 +20,51 @@
       "stablecoin": false
     },
     {
-      "symbol": "RENDER",
-      "name": "Render",
-      "mint": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof",
+      "symbol": "TRUMP",
+      "name": "Official Trump",
+      "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
       "stablecoin": false
     },
     {
-      "symbol": "JLP",
-      "name": "Jupiter Perpetuals Liquidity Provider Token",
-      "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+      "symbol": "KMNO",
+      "name": "Kamino",
+      "mint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
       "stablecoin": false
     },
     {
-      "symbol": "STRK",
-      "name": "Starknet",
-      "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+      "symbol": "JTO",
+      "name": "Jito",
+      "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
       "stablecoin": false
     },
     {
-      "symbol": "CAKE",
-      "name": "PancakeSwap",
-      "mint": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
+      "symbol": "SKR",
+      "name": "Seeker",
+      "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
       "stablecoin": false
     },
     {
-      "symbol": "PSTUSDC",
-      "name": "PayFi Strategy Token USDC",
-      "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
+      "symbol": "FIGHT",
+      "name": "FIGHT",
+      "mint": "8f62NyJGo7He5uWeveTA2JJQf4xzf8aqxkmzxRQ3mxfU",
       "stablecoin": false
     },
     {
-      "symbol": "FBTC",
-      "name": "Function FBTC",
-      "mint": "3orqhCKM5admbcHkHQhRAEKbXhUT5VPgsQqz7fBa6QdF",
+      "symbol": "META",
+      "name": "MetaDAO",
+      "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
       "stablecoin": false
     },
     {
-      "symbol": "PYTH",
-      "name": "Pyth Network",
-      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "symbol": "ARC",
+      "name": "AI Rig Complex",
+      "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
+      "stablecoin": false
+    },
+    {
+      "symbol": "BLESS",
+      "name": "Bless",
+      "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
       "stablecoin": false
     },
     {

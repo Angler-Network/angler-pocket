@@ -1,15 +1,12 @@
 import { z } from 'zod'
 
+import { createCoingeckoGet } from '../../src/coingecko/client'
 import type { Config } from '../../src/config'
 import { ohlcFileSchema, type Candle } from '../../src/news/demo/schema'
+import { UpstreamError } from '../../src/upstream'
+import { RECORDER } from './config'
 
-const REQUEST_GAP_MS = 4_000
-const RETRY_WAIT_MS = 30_000
-const MAX_ATTEMPTS = 6
-const MS_PER_SECOND = 1_000
-const SOLANA_PLATFORM = 'solana'
-const MARKETS_PAGE_SIZE = 250
-const MAX_CATEGORY_PAGES = 12
+const HTTP_TOO_MANY_REQUESTS = 429
 
 export const marketCoinSchema = z.object({
   id: z.string(),
@@ -19,67 +16,61 @@ export const marketCoinSchema = z.object({
 })
 export type MarketCoin = z.infer<typeof marketCoinSchema>
 
-const coinListSchema = z.array(
-  z.object({ id: z.string(), platforms: z.record(z.string(), z.string().nullable()).optional() }),
-)
+export type Platforms = Readonly<Record<string, string>>
+
+const coinListSchema = z.array(z.object({ id: z.string(), platforms: z.record(z.string(), z.string().nullable()) }))
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export function createCoingeckoRecorder({ baseUrl, apiKey, keyHeader }: Config['coingecko']) {
+/** The shared Coingecko request helper, paced for the keyless plan and retried on a rate limit. */
+export function createCoingeckoRecorder(config: Config) {
+  const get = createCoingeckoGet(config, fetch)
   let lastCall = 0
 
-  async function get<T>(path: string, params: Record<string, string>, schema: z.ZodType<T>): Promise<T> {
-    const url = new URL(`${baseUrl.replace(/\/$/, '')}${path}`)
-    for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value)
-    const headers: Record<string, string> = apiKey ? { [keyHeader]: apiKey } : {}
-
+  async function paced<T>(path: string, schema: z.ZodType<T>, params: Record<string, string | number>): Promise<T> {
     for (let attempt = 1; ; attempt++) {
-      await sleep(Math.max(0, lastCall + REQUEST_GAP_MS - Date.now()))
+      await sleep(Math.max(0, lastCall + RECORDER.requestGapMs - Date.now()))
       lastCall = Date.now()
-      const response = await fetch(url, { headers })
-      if (response.ok) return schema.parse(await response.json())
-      if (response.status !== 429 || attempt === MAX_ATTEMPTS) {
-        throw new Error(`coingecko ${path} responded with status ${response.status}`)
+      try {
+        return await get(path, schema, params)
+      } catch (error) {
+        const rateLimited = error instanceof UpstreamError && error.status === HTTP_TOO_MANY_REQUESTS
+        if (!rateLimited || attempt === RECORDER.maxAttempts) throw error
+        await sleep(RECORDER.retryWaitMs)
       }
-      const retryAfter = Number(response.headers.get('retry-after'))
-      await sleep(retryAfter > 0 ? retryAfter * MS_PER_SECOND : RETRY_WAIT_MS)
     }
   }
 
   return {
-    /** Every coin of a category, by market cap: pages until a short page, because a category can be longer than one page. */
+    /** Every coin of a category, by market cap: pages until a short page, because a category can be longer than one. */
     async markets(category: string): Promise<MarketCoin[]> {
       const coins: MarketCoin[] = []
-      for (let page = 1; page <= MAX_CATEGORY_PAGES; page++) {
-        const rows = await get(
-          '/coins/markets',
-          {
-            vs_currency: 'usd',
-            category,
-            order: 'market_cap_desc',
-            per_page: String(MARKETS_PAGE_SIZE),
-            page: String(page),
-          },
-          z.array(marketCoinSchema),
-        )
+      for (let page = 1; page <= RECORDER.maxCategoryPages; page++) {
+        const rows = await paced('/coins/markets', z.array(marketCoinSchema), {
+          vs_currency: 'usd',
+          category,
+          order: 'market_cap_desc',
+          per_page: RECORDER.marketsPageSize,
+          page,
+        })
         coins.push(...rows)
-        if (rows.length < MARKETS_PAGE_SIZE) break
+        if (rows.length < RECORDER.marketsPageSize) break
       }
       return coins
     },
 
-    async solanaMints(): Promise<Map<string, string | null>> {
-      const coins = await get('/coins/list', { include_platform: 'true' }, coinListSchema)
-      return new Map(coins.map((coin) => [coin.id, coin.platforms?.[SOLANA_PLATFORM] || null]))
+    /** The contract of each coin per chain, home chain first. A native coin has none. */
+    async platforms(): Promise<Map<string, Platforms>> {
+      const coins = await paced('/coins/list', coinListSchema, { include_platform: 'true' })
+      return new Map(
+        coins.map((coin) => [
+          coin.id,
+          Object.fromEntries(Object.entries(coin.platforms).flatMap(([chain, mint]) => (mint ? [[chain, mint]] : []))),
+        ]),
+      )
     },
 
-    async ohlc(id: string, days: number): Promise<Candle[]> {
-      const rows = await get(
-        `/coins/${id}/ohlc`,
-        { vs_currency: 'usd', days: String(days) },
-        ohlcFileSchema.shape.candles,
-      )
-      return rows
-    },
+    ohlc: (id: string): Promise<Candle[]> =>
+      paced(`/coins/${id}/ohlc`, ohlcFileSchema.shape.candles, { vs_currency: 'usd', days: RECORDER.ohlcDays }),
   }
 }

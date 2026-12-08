@@ -1,0 +1,102 @@
+{
+  "items": [
+    {
+      "id": 1001840,
+      "title": "BIG TECH STOCKS REBOUND AFTER SHARP SELLOFF",
+      "url": "https://t.me/walterbloomberg/39121",
+      "lang": "en",
+      "importance_score": 42,
+      "coins": [
+        "ANT",
+        "META"
+      ],
+      "summary_short": "U.S. technology stocks rallied Friday, recovering some of the losses from this week's heavy selling. $ANT rose 3.5%, $META 3.0%, $SPCX 2.5%, $AMZN 1.9%, $MSFT 1.9% and $GOOGL 1.4%.",
+      "published_at": "2026-11-27T14:33:19Z"
+    },
+    {
+      "id": 960515,
+      "title": "COREWEAVE’S BANKS TO SELL $4.5 BLN META-TIED LOAN NEXT WEEK. $CRWV $META ...",
+      "url": "https://t.me/marketfeed/1085387",
+      "lang": "en",
+      "importance_score": 38,
+      "coins": [
+        "BLN",
+        "META"
+      ],
+      "summary_short": "CoreWeave's banks plan to sell a $4.5 billion loan tied to Meta next week, according to the headline. No other terms are given.",
+      "published_at": "2026-11-25T17:25:38Z"
+    },
+    {
+      "id": 827998,
+      "title": "Meta aims to sell 10 million wearable devices in the second half of 2026 as it expands its AI hardware lineup- The Infor",
+      "url": "https://t.me/breakingmarketnews/179205",
+      "lang": "en",
+      "importance_score": 38,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "Meta reportedly targets sales of 10 million wearable devices in the second half of 2026 as it broadens its AI hardware portfolio, according to The Information.",
+      "published_at": "2026-11-19T19:16:06Z"
+    },
+    {
+      "id": 827984,
+      "title": "Meta has pushed back the wider release of its smartwatch to 2027 - the Information. $META\n(@BreakingMarketNews)",
+      "url": "https://t.me/breakingmarketnews/179204",
+      "lang": "en",
+      "importance_score": 32,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "Meta Platforms has reportedly delayed the wider release of its smartwatch product to 2027, according to The Information.",
+      "published_at": "2026-11-19T19:15:23Z"
+    },
+    {
+      "id": 757515,
+      "title": "Meta Platforms: UBS cuts target price to $815 from $892. $META\n(@BreakingMarketNews)",
+      "url": "https://t.me/breakingmarketnews/178305",
+      "lang": "en",
+      "importance_score": 30,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "UBS lowered its price target on Meta Platforms (META) to $815 from $892. The item gives no rating change, rationale, or market reaction.",
+      "published_at": "2026-11-17T14:31:57Z"
+    },
+    {
+      "id": 684683,
+      "title": "*META EMPLOYEES ARE TESTING PREDICTION-MARKET APP: WSJ\n\n$META ...",
+      "url": "https://t.me/marketfeed/1077533",
+      "lang": "en",
+      "importance_score": 30,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "Meta employees are testing a prediction-market app, according to The Wall Street Journal.",
+      "published_at": "2026-11-13T19:50:43Z"
+    },
+    {
+      "id": 637681,
+      "title": "$META | UK OFCOM FINES META FOR GIVING WRONG INFO IN WHATSAPP PROBE ...",
+      "url": "https://t.me/marketfeed/1076187",
+      "lang": "en",
+      "importance_score": 38,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "UK regulator Ofcom has fined Meta for providing incorrect information during its WhatsApp investigation. The article is only a headline with no amount or details given.",
+      "published_at": "2026-11-12T10:04:52Z"
+    },
+    {
+      "id": 560040,
+      "title": "Meta Introduces Muse Ember, Its Smallest, Most Efficient Reasoning Model, Available Today on Meta Model API at $0.10/$0.",
+      "url": "https://t.me/breakingmarketnews/176182",
+      "lang": "en",
+      "importance_score": 32,
+      "coins": [
+        "META"
+      ],
+      "summary_short": "Meta released Muse Ember, marketed as its smallest and most efficient reasoning AI model. It is available on the Meta Model API priced at $0.10 per million input tokens and $0.50 per million output tokens.",
+      "published_at": "2026-11-09T17:49:40Z"
+    }
+  ]
+}
