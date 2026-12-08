@@ -112,12 +112,17 @@ export async function recordEarnings(
       companies: [...companies.values()].map(({ ticker, cik, title }) => ({ ticker, cik, title })),
       filings: Object.fromEntries(Object.entries(filings).filter(([cik]) => companies.has(cik))),
       ...recorded,
-      // The snapshot is of today; the events are of `asOf`, so the price is the one of the candles then.
-      snapshots: recorded.snapshots.map((snapshot) => ({
-        ...snapshot,
-        priceUsd: priceAt(snapshot.mint),
-        change24hPct: null,
-      })),
+      // The snapshot is of today; the events are of `asOf`, so the price is the one of the candles then (already per UI
+      // token). The raw price is that price times the multiplier the snapshot shows, so the two stay consistent.
+      snapshots: recorded.snapshots.map((snapshot) => {
+        const priceUsd = priceAt(snapshot.mint)
+        return {
+          ...snapshot,
+          priceUsd,
+          rawPriceUsd: priceUsd === null ? null : priceUsd * snapshot.multiplier,
+          change24hPct: null,
+        }
+      }),
     },
   }
 }

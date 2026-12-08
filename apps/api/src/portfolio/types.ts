@@ -1,3 +1,5 @@
+import type { MultiplierSource } from '@angler-pocket/shared'
+
 export type RawBalance = { mint: string; amount: number }
 
 export type TokenSnapshot = {
@@ -5,7 +7,13 @@ export type TokenSnapshot = {
   symbol: string | null
   name: string | null
   logoUrl: string | null
+  /** Per UI token: the onchain price divided by `multiplier`. */
   priceUsd: number | null
+  /** The onchain price per raw unit. */
+  rawPriceUsd: number | null
+  /** The UI amount multiplier in force when the snapshot was read; 1 without a scaled UI amount. */
+  multiplier: number
+  multiplierSource: MultiplierSource
   change24hPct: number | null
   reserveUsd: number | null
   topPoolAddress: string | null

@@ -1,6 +1,30 @@
 {
   "items": [
     {
+      "id": 1242475,
+      "title": "Solana Validator Host Latitude.sh Urges Root Password Resets",
+      "url": "https://thedefiant.io/news/security/solana-validator-host-latitude-sh-urges-root-password-resets",
+      "lang": "en",
+      "importance_score": 34,
+      "coins": [
+        "SOL"
+      ],
+      "summary_short": "Latitude.sh urged customers to reset root passwords and rotate keys after a security incident. Virtual machines and server management tools remained unavailable Tuesday; bare-metal servers stayed online, per the company.",
+      "published_at": "2026-12-08T15:08:27Z"
+    },
+    {
+      "id": 1238123,
+      "title": "Latitude server outage hits Solana validators, users report stolen funds",
+      "url": "https://protos.com/latitude-server-outage-hits-solana-validators-users-report-stolen-funds/",
+      "lang": "en",
+      "importance_score": 62,
+      "coins": [
+        "SOL"
+      ],
+      "summary_short": "Latitude pulled its API offline Monday and suspended access to its virtual machines after an \"issue affecting our platform\". Customers on X alleged intruders logged into their servers and stole funds. Validators on Latitude servers, 102 in all, held about 62 million SOL, roughly 15% of Solana's active stake for voting, per one estimate from Monday. Megaport shares fell 14% on Tuesday; Megaport requested a trading halt from the Australian Securities Exchange pending an announcement on a security incident.",
+      "published_at": "2026-12-08T12:40:00Z"
+    },
+    {
       "id": 1235256,
       "title": "Solana Infrastructure Provider Latitude Reported a Security Incident",
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxObmZDcW16N0tsbWJ0aktZMEFFSDdDUmN5R3VMdHFmSUllQVZrTVdlRnRycnl3OG5kcEt4NmR5Zy0wRlBzQ2RCalRLNEJrTkZQeVRuQk9uRXBqTTBQNWF4RGowaGZ6eTBmemt0Z0JNank1aXA2Y3IwbGhkTENlLVZFTk9VMjhud3JRNVdwbjNzQVJIcUdvbHRSSHhR?oc=5",
@@ -82,36 +106,6 @@
       ],
       "summary_short": "ETH fell under $1,285, XRP under $0.72, BNB under $415 and SOL under $55. About $3.65 billion in leveraged crypto positions were liquidated in the prior 24 hours, the fifth-largest single-day liquidation event on record. Total crypto market cap fell below $1.7 trillion.",
       "published_at": "2026-12-05T16:53:46Z"
-    },
-    {
-      "id": 1179410,
-      "title": "Crypto Markets Live: Bitcoin Price Crashes to $42K; ETH, SOL, XRP Drops Over 10%",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOSVRpU25zUTNIenByN2NURUhGLTFCbU1QLUJVbnlKazlycVhmV0tWM1BpN0kwQXgtRTJScEJsNEJOTG1oUkhwWVFkcFRuZTZjVTJwVFR4NC0zN1VYM1hXa2pBN2lSU0NmMWJBdTlOckpkOGRDckNtcUdUT01jbUxvX1N4SmlkQnhQTnNodzJNclJEMzNHWTlR?oc=5",
-      "lang": "en",
-      "importance_score": 38,
-      "coins": [
-        "ETH",
-        "BTC",
-        "SOL",
-        "XRP"
-      ],
-      "summary_short": "Bitcoin price crashed to $42,000 in a live market update. ETH, SOL and XRP each dropped over 10%.",
-      "published_at": "2026-12-05T05:29:43Z"
-    },
-    {
-      "id": 1179906,
-      "title": "Bitcoin Crashes Below $41,000, Fear Index Hits Record Low of 2",
-      "url": "https://fxdailyreport.com/bitcoin-crashes-below-41000-fear-index-hits-record-low-of-2/",
-      "lang": "en",
-      "importance_score": 48,
-      "coins": [
-        "BTC",
-        "ETH",
-        "SOL",
-        "ZEC"
-      ],
-      "summary_short": "Bitcoin fell from about $52,200 to a low of $41,980 within 10 hours, breaking several support levels. About $3.91 billion in crypto liquidations over 24 hours, $2.26 billion of it in BTC (83.2% longs) and $619.32 million in ETH (87.2% longs). CoinMarketCap Fear and Greed Index fell to 2, its lowest reading since its 17-year history began. Fear followed an NSA warning to top organizations to prepare for quantum threats.",
-      "published_at": "2026-12-05T05:02:41Z"
     }
   ]
 }

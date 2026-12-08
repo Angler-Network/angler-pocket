@@ -133,6 +133,13 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
   }
 
   function rpc(body: { method: string; params?: unknown[] }): Response {
+    if (body.method === 'getMultipleAccounts') {
+      // The prices and candles of the recording are per UI token already, so no mint of it is scaled again.
+      const mints = body.params?.[0] as string[]
+      return jsonResponse({
+        result: { value: mints.map(() => ({ data: { parsed: { type: 'mint', info: { extensions: [] } } } })) },
+      })
+    }
     if (body.method === 'getAccountInfo') {
       const mint = String(body.params?.[0])
       return jsonResponse({

@@ -11,6 +11,7 @@ export function mostLiquid(tokens: readonly TickerMapRow[], snapshots: SnapshotM
 
 export function tokenOf(row: TickerMapRow, snapshot: TokenSnapshot | null | undefined): TokenizedStock {
   const priceUsd = snapshot?.priceUsd ?? null
+  const rawPriceUsd = snapshot?.rawPriceUsd ?? null
   const liquidityUsd = snapshot?.reserveUsd ?? null
   return {
     mint: row.mint,
@@ -19,6 +20,10 @@ export function tokenOf(row: TickerMapRow, snapshot: TokenSnapshot | null | unde
     issuer: row.issuer,
     logoUrl: row.logoUrl,
     priceUsd: priceUsd !== null && priceUsd > 0 ? priceUsd : null,
+    rawPriceUsd: rawPriceUsd !== null && rawPriceUsd > 0 ? rawPriceUsd : null,
+    // Without a snapshot there is no price, so the multiplier has nothing to scale.
+    multiplier: snapshot?.multiplier ?? 1,
+    multiplierSource: snapshot?.multiplierSource ?? 'none',
     liquidityUsd: liquidityUsd !== null && liquidityUsd >= 0 ? liquidityUsd : null,
   }
 }

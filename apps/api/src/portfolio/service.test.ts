@@ -4,7 +4,7 @@ import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from '../coingecko/c
 import { createMarket } from '../coingecko/market'
 import { createBalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
-import { address, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import type { Fetch } from '../upstream'
 import { createPortfolioService } from './service'
@@ -54,7 +54,7 @@ function upstreams(
 function serviceOver({ fetchImpl }: Harness, config = testConfig) {
   const client = createCoingeckoClient(config, fetchImpl)
   const reader = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.upstreamTimeoutMs }, fetchImpl)
-  return createPortfolioService(config, reader, createMarket(config, client))
+  return createPortfolioService(config, reader, createMarket(config, client, fixedMultipliers()))
 }
 
 const wallet = address(500)
@@ -131,7 +131,7 @@ describe('portfolio service', () => {
     const harness = upstreams(held(3))
     const config = testConfig
     const client = createCoingeckoClient(config, harness.fetchImpl)
-    const market = createMarket(config, client)
+    const market = createMarket(config, client, fixedMultipliers())
     const mints = held(3).map((account) => account.mint)
     await Promise.all([market.snapshots(mints), market.snapshots(mints.slice(1))])
     expect(harness.pricedRequests()).toHaveLength(1)

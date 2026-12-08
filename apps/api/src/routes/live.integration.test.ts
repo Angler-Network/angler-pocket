@@ -126,7 +126,18 @@ describe('live mode on the recorded upstreams', () => {
     vi.setSystemTime(recordedAt)
     const fromLive = afterHoursFeedSchema.parse(await get(live, '/after-hours'))
     expect(fromLive.items.length).toBeGreaterThan(0)
-    expect(fromLive).toEqual(afterHoursFeedSchema.parse(await get(demo, '/after-hours')))
+    const fromDemo = afterHoursFeedSchema.parse(await get(demo, '/after-hours'))
+    // The recorded upstreams hand out prices that are per UI token already, so no mint is scaled again: the raw price and
+    // the multiplier of a scaled stock are the only fields that differ from the recording.
+    const scaling = ['rawPriceUsd', 'multiplier', 'multiplierSource']
+    const unscaled = (feed: typeof fromLive) => ({
+      ...feed,
+      items: feed.items.map((item) => ({
+        ...item,
+        token: Object.fromEntries(Object.entries(item.token).filter(([field]) => !scaling.includes(field))),
+      })),
+    })
+    expect(unscaled(fromLive)).toEqual(unscaled(fromDemo))
   })
 
   it('quotes a buy of a tokenized stock: what the user pays, what they get and the route', async () => {

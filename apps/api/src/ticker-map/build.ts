@@ -9,8 +9,11 @@ export type TokenizedCoin = {
   image: string | null
 }
 
-/** A tokenized stock of the shared contract. The price and the liquidity depend on the time of the read, so the map leaves them out. */
-export type TickerMapRow = Omit<TokenizedStock, 'priceUsd' | 'liquidityUsd'> & { ticker: string }
+/** A tokenized stock of the shared contract. The prices, the multiplier and the liquidity depend on the time of the read, so the map leaves them out. */
+export type TickerMapRow = Omit<
+  TokenizedStock,
+  'priceUsd' | 'rawPriceUsd' | 'multiplier' | 'multiplierSource' | 'liquidityUsd'
+> & { ticker: string }
 
 type AmbiguousCoin = { coingeckoId: string; symbol: string; name: string; reason: AmbiguityReason }
 

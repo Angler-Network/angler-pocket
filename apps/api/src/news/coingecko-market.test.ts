@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createCoingeckoData } from '../coingecko'
 import { WSOL_MINT } from '../solana/constants'
-import { address, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, jsonResponse, requestUrl, testConfig, withChainReads } from '../testing'
 import type { Fetch } from '../upstream'
 import { createCoingeckoNewsMarket } from './coingecko-market'
 
@@ -38,7 +38,7 @@ function coingeckoStub(known: readonly Known[], onOhlcv?: () => void): Fetch {
 }
 
 function marketFor(fetchImpl: Fetch) {
-  return createCoingeckoNewsMarket(createCoingeckoData(testConfig, fetchImpl), {
+  return createCoingeckoNewsMarket(createCoingeckoData(testConfig, withChainReads(fetchImpl)), {
     has: (mint) => Promise.resolve(mint === USDC_MINT),
   })
 }
