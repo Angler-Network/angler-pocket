@@ -34,7 +34,7 @@ export function AfterHoursUiActions({
           isDisabled={!followLoaded}
           onPress={onToggleFollow}
           size="lg"
-          style={{ flex: FOLLOW_WEIGHT }}
+          style={{ flexGrow: FOLLOW_WEIGHT, flexShrink: 1, flexBasis: 0 }}
           testID="follow-button"
           variant={isFollowed ? 'outline' : 'primary'}
         >
