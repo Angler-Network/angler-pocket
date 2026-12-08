@@ -60,13 +60,15 @@ The headline feature. Issues #30 to #35.
    It keeps the coins with a Solana platform address. It derives the underlying ticker from the symbol and name
    structure of each issuer. There is no hand list. One ticker can have several tokens; the read picks the most liquid
    one. The #30 PR adds the counts of clean, ambiguous and unmapped coins here.
-2. Market state (#31). The calendar source is the maintained Python package `exchange_calendars`. A committed
-   generator script writes the session open and close times of XNYS and XNAS into a JSON file in `apps/api`. The API
-   reads only that file, so the backend needs no Python at run time. A test fails when the sessions end within 30
-   days.
-3. Scope: US listings only. Angler writes a US ticker with no suffix (`NVDA`) and a non-US ticker with a Yahoo
-   suffix (`LLOY.L`). The backend drops suffixed tickers and counts them, because a suffix-to-exchange map would be a
-   hand list.
+2. Market state (#31). The calendar source is the maintained Python package `exchange_calendars`, pinned. A committed
+   generator script writes the session open and close times of XNYS into a JSON file in `apps/api`, for a rolling
+   window around the day of the run. The API reads only that file, so the backend needs no Python at run time, and it
+   validates the file at boot. A test fails when the sessions end within 30 days. See
+   [market-state.md](market-state.md).
+3. Scope: US listings only. Every tokenized stock in the Coingecko categories is a US listing, so a ticker that maps to
+   a Solana token is on XNYS. Angler writes a US share class with a dot (`BF.B`) and a London ticker with a Yahoo
+   suffix (`LLOY.L`), so the form of the ticker does not decide the exchange. The backend drops the tickers that have
+   no token and counts them. The map matches share classes with `.`, `-` or no separator.
 4. Feed (#32). `GET /after-hours` reads Angler news items with `equity` entities, whose `canonical_id` is the ticker.
    It keeps the items whose ticker maps to a Solana token. It adds the market state at publication and now, and a flag
    for news that came out while the market was closed. It adds the token's move on Solana since the last exchange
