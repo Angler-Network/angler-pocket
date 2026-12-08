@@ -91,8 +91,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/tokens/${encodeURIComponent(mint)}/ohlcv?timeframe=${timeframe}`, z.array(ohlcvCandleSchema)),
     getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
       get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
-    getNews: (mints: readonly string[]): Promise<ApiResult<NewsFeed>> =>
-      get(`/news?mints=${mints.map(encodeURIComponent).join(',')}`, newsFeedSchema),
+    getNews: (mints: readonly string[], limit: number): Promise<ApiResult<NewsFeed>> =>
+      get(`/news?mints=${mints.map(encodeURIComponent).join(',')}&limit=${limit}`, newsFeedSchema),
   }
 }
 

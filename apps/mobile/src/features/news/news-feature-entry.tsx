@@ -1,7 +1,7 @@
 import { RefreshControl } from 'react-native'
 
-import { NEWS_CLOCK_MS } from '@/config'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
+import { NEWS_CLOCK_MS } from '@/config'
 import { useHeldNews } from '@/features/news/data-access/use-held-news'
 import { NewsUiContent } from '@/features/news/ui/news-ui-content'
 import { useNow } from '@/features/shell/data-access/use-now'
@@ -11,30 +11,23 @@ import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 
 export function NewsFeatureEntry() {
   const { address } = useActiveWallet()
-  const { holdings, items, mints, news, portfolio } = useHeldNews(address)
+  const news = useHeldNews(address)
   const now = useNow(NEWS_CLOCK_MS)
-
-  function refresh() {
-    void portfolio.refetch()
-    if (mints.length > 0) void news.refetch()
-  }
 
   return (
     <ShellUiPage
-      refreshControl={
-        address ? (
-          <RefreshControl onRefresh={refresh} refreshing={portfolio.isRefetching || news.isRefetching} />
-        ) : undefined
-      }
+      refreshControl={address ? <RefreshControl onRefresh={news.refresh} refreshing={news.isRefreshing} /> : undefined}
     >
       <WalletFeatureGate>
         <NewsUiContent
-          error={(news.error ?? portfolio.error)?.error ?? null}
-          holdings={holdings}
-          items={items}
-          mints={mints}
+          chips={news.chips}
+          error={news.error}
+          holdings={news.holdings}
+          items={news.items}
           now={now}
-          onRetry={refresh}
+          onRetry={news.refresh}
+          onSelect={news.select}
+          selectedMint={news.selectedMint}
         />
       </WalletFeatureGate>
       <CoingeckoAttribution />

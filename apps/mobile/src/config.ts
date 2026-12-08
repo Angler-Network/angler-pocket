@@ -56,6 +56,10 @@ export const PORTFOLIO_QUERY_STALE_MS = 30 * 1000
 export const QUERY_RETRIES = 1
 
 export const NEWS_QUERY_STALE_MS = 60 * 1000
+// The most items the API serves in one /news answer (MAX_LIMIT in apps/api): the feed is as long as it can be.
+export const NEWS_FEED_LIMIT = 50
+// One filter chip per held token, biggest positions first; a wallet can hold hundreds of tokens.
+export const NEWS_FILTER_CHIPS = 10
 export const signIn = {
   expirySeconds: 60,
   nonceAlphabet: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',

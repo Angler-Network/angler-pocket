@@ -1,5 +1,4 @@
 import type { Holding, NewsItem } from '@angler-pocket/shared'
-import { useState } from 'react'
 import { View } from 'react-native'
 
 import { Card } from '@/components/card'
@@ -10,13 +9,16 @@ import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
 import { NewsUiFilterChips } from '@/features/news/ui/news-ui-filter-chips'
 import { NewsUiList } from '@/features/news/ui/news-ui-list'
-import { filterItems, filterTokens } from '@/features/news/util/news-shaping'
+import type { NewsToken } from '@/features/news/util/news-shaping'
 
 type NewsUiContentProps = {
   /** undefined until the portfolio has loaded. */
   holdings: readonly Holding[] | undefined
-  mints: readonly string[]
-  /** Newest first; undefined until the feed has loaded. */
+  chips: readonly NewsToken[]
+  /** Mint of the chosen token, or null for all. */
+  selectedMint: string | null
+  onSelect: (mint: string | null) => void
+  /** Newest first; undefined until the chosen feed has loaded. */
   items: readonly NewsItem[] | undefined
   error: ApiError | null
   /** Epoch ms for the ages. */
@@ -24,10 +26,20 @@ type NewsUiContentProps = {
   onRetry: () => void
 }
 
-export function NewsUiContent({ error, holdings, items, mints, now, onRetry }: NewsUiContentProps) {
-  const [selectedMint, setSelectedMint] = useState<string | null>(null)
-
-  if (holdings !== undefined && mints.length === 0) {
+export function NewsUiContent({
+  chips,
+  error,
+  holdings,
+  items,
+  now,
+  onRetry,
+  onSelect,
+  selectedMint,
+}: NewsUiContentProps) {
+  if (holdings === undefined) {
+    return error === null ? <LoadingState label="Loading news" /> : <ApiUiError error={error} onRetry={onRetry} />
+  }
+  if (holdings.length === 0) {
     return (
       <Card>
         <EmptyState
@@ -38,20 +50,22 @@ export function NewsUiContent({ error, holdings, items, mints, now, onRetry }: N
       </Card>
     )
   }
-  if (holdings === undefined || items === undefined) {
-    return error === null ? <LoadingState label="Loading news" /> : <ApiUiError error={error} onRetry={onRetry} />
-  }
 
-  const tokens = filterTokens(holdings, mints, items)
-  const selected = tokens.find((token) => token.mint === selectedMint) ?? null
+  const selected = chips.find((chip) => chip.mint === selectedMint) ?? null
 
   return (
     <View className="gap-4">
-      {error === null ? null : <ApiUiStaleNote />}
-      {tokens.length > 0 ? (
-        <NewsUiFilterChips onSelect={setSelectedMint} selected={selected?.mint ?? null} tokens={tokens} />
-      ) : null}
-      <NewsUiList filterSymbol={selected?.symbol ?? null} items={filterItems(items, selected)} now={now} />
+      {error !== null && items !== undefined ? <ApiUiStaleNote /> : null}
+      <NewsUiFilterChips onSelect={onSelect} selected={selectedMint} tokens={chips} />
+      {items === undefined ? (
+        error === null ? (
+          <LoadingState label="Loading news" />
+        ) : (
+          <ApiUiError error={error} onRetry={onRetry} />
+        )
+      ) : (
+        <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} />
+      )}
     </View>
   )
 }

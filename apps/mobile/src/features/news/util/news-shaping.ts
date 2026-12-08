@@ -10,33 +10,18 @@ export function heldMints(holdings: readonly Pick<Holding, 'mint'>[]): string[] 
   return [...new Set(holdings.map((holding) => holding.mint))].sort()
 }
 
+/** One filter chip per held token, in portfolio order (biggest first), at most `max`. */
+export function chipTokens(holdings: readonly Holding[], max: number): NewsToken[] {
+  const seen = new Set<string>()
+  const tokens: NewsToken[] = []
+  for (const { mint, symbol } of holdings) {
+    if (seen.has(mint) || tokens.length === max) continue
+    seen.add(mint)
+    tokens.push({ mint, symbol })
+  }
+  return tokens
+}
+
 export function sortNewestFirst(items: readonly NewsItem[]): NewsItem[] {
   return [...items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-}
-
-/**
- * The reaction names the token it was measured for, so that match is exact. Coin tags are symbols, which are not
- * unique, so they only decide when the item carries no reaction.
- */
-export function mentionsToken(item: NewsItem, token: NewsToken): boolean {
-  if (item.reaction !== null) return item.reaction.mint === token.mint
-  const symbol = token.symbol.toUpperCase()
-  return item.coins.some((coin) => coin.toUpperCase() === symbol)
-}
-
-/** One chip per requested token that has at least one item, in portfolio order. */
-export function filterTokens(
-  holdings: readonly Holding[],
-  mints: readonly string[],
-  items: readonly NewsItem[],
-): NewsToken[] {
-  const requested = new Set(mints)
-  return holdings
-    .filter((holding) => requested.has(holding.mint))
-    .filter((holding) => items.some((item) => mentionsToken(item, holding)))
-    .map(({ mint, symbol }) => ({ mint, symbol }))
-}
-
-export function filterItems(items: readonly NewsItem[], token: NewsToken | null): NewsItem[] {
-  return token === null ? [...items] : items.filter((item) => mentionsToken(item, token))
 }
