@@ -1,24 +1,35 @@
+import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 const API_RPC_PATH = '/rpc'
 
 const envSchema = z.object({
   EXPO_PUBLIC_API_URL: z.httpUrl(),
+  EXPO_PUBLIC_SAMPLE_WALLET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    solanaAddressSchema.optional(),
+  ),
 })
 
 // Expo inlines EXPO_PUBLIC_* at build time only when read as literal member expressions.
 const parsed = envSchema.safeParse({
   EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
+  EXPO_PUBLIC_SAMPLE_WALLET: process.env.EXPO_PUBLIC_SAMPLE_WALLET,
 })
 if (!parsed.success) {
-  throw new Error('EXPO_PUBLIC_API_URL is missing or not an http(s) URL; copy apps/mobile/.env.example to .env')
+  throw new Error(
+    'EXPO_PUBLIC_API_URL is missing or not an http(s) URL, or EXPO_PUBLIC_SAMPLE_WALLET is not a Solana address; copy apps/mobile/.env.example to .env',
+  )
 }
 
 const apiUrl = parsed.data.EXPO_PUBLIC_API_URL.replace(/\/+$/, '')
 
 export const config = {
   apiUrl,
+  apiTimeoutMs: 30_000,
   rpcUrl: `${apiUrl}${API_RPC_PATH}`,
+  /** Public address the "Try a sample wallet" button loads; the button is hidden when unset. */
+  sampleWallet: parsed.data.EXPO_PUBLIC_SAMPLE_WALLET,
 } as const
 
 export type AppConfig = typeof config
@@ -38,6 +49,11 @@ export const fonts = {
 
 // Primary .skr names and Seeker Genesis Tokens rarely change; spare the RPC on every mount.
 export const WALLET_QUERY_STALE_MS = 60 * 60 * 1000
+
+// Prices move constantly, but the API caches for a minute; refetching sooner only repeats the cached answer.
+export const PORTFOLIO_QUERY_STALE_MS = 30 * 1000
+// One retry rides out a passing blip; more would keep the loading state up for minutes on a dead server.
+export const PORTFOLIO_QUERY_RETRIES = 1
 
 export const signIn = {
   expirySeconds: 60,

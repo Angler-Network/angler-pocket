@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+
+import { formatAmount, formatUsd, formatUsdChange } from './format'
+
+describe('format', () => {
+  it('formats dollars and never shows a positive amount as $0.00', () => {
+    expect(formatUsd(1234.5)).toBe('$1,234.50')
+    expect(formatUsd(0.004)).toBe('<$0.01')
+    expect(formatUsd(0)).toBe('$0.00')
+  })
+
+  it('signs a dollar move and leaves a move that rounds to zero unsigned', () => {
+    expect(formatUsdChange(12.3)).toBe('+$12.30')
+    expect(formatUsdChange(-0.5)).toBe('-$0.50')
+    expect(formatUsdChange(-0.001)).toBe('$0.00')
+  })
+
+  it('keeps decimals for small amounts and compacts large ones', () => {
+    expect(formatAmount(0.001000006)).toBe('0.001')
+    expect(formatAmount(1257.403295)).toBe('1,257')
+    expect(formatAmount(1.5)).toBe('1.5')
+    expect(formatAmount(25_106_814.08)).toBe('25.11M')
+    expect(formatAmount(0.000000123)).toBe('0.00000012')
+  })
+
+  it('never shows a nonzero dust balance as 0', () => {
+    expect(formatAmount(0.000000004)).toBe('<0.00000001')
+    expect(formatAmount(0)).toBe('0')
+  })
+})

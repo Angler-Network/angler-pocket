@@ -70,3 +70,6 @@ export const healthSchema = z.object({
   demo: z.boolean(),
 })
 export type Health = z.infer<typeof healthSchema>
+
+export const apiErrorSchema = z.object({ error: z.string() })
+export type ApiErrorBody = z.infer<typeof apiErrorSchema>
