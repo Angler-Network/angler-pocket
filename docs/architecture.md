@@ -113,6 +113,7 @@ The headline feature. Issues #30 to #35.
 - The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries an "After hours" tag, and the first move names the close it starts from.
 - Follow is a list of tickers in local storage (`angler-pocket.following`). Alerts for followed stocks come with #35.
 - Buy and Sell open the swap screen (`swap/[id]`, #34); see Buy and sell below.
+- Alerts and widgets for followed or held stocks come with #35: see `docs/alerts.md` and `docs/widget.md`.
 - The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.
 
 ### Buy and sell (#34)

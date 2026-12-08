@@ -61,6 +61,35 @@
       ],
       "expo-web-browser",
       "expo-background-task",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Portfolio",
+              "label": "Angler Portfolio",
+              "description": "Portfolio value, 24 h change and the top mover.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "none",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "AfterHours",
+              "label": "Angler After Hours",
+              "description": "Market closed: what the chain says about the stocks you follow or hold.",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "resizeMode": "none",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
       "expo-notifications"
     ],
     "scheme": "anglerpocket",

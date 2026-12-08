@@ -25,6 +25,26 @@ at app start does not turn alerts off; only a wallet that goes away while the ap
 The "Send test alert" button in Settings reads the newest alert from the same endpoint (with `since` at the start of
 time) and shows it through the same function as the background task.
 
+## After Hours alerts
+
+The same task also watches the stocks of the After Hours tab (#35). In each poll it reads `GET /after-hours`, the followed
+tickers (local storage) and the mints of the wallet (the portfolio of the wallet). A story becomes an alert when:
+
+- it came out while its exchange was closed (`closedAtPublish`),
+- it was published after the `since` of the poll (the same overlap rule),
+- its ticker is followed, or its token is held,
+- its id has not alerted yet (one list of ids for both kinds of alert).
+
+The notification is `NVDA +0.40% on Solana` (the move since the article, else since the close, else no move) and the body
+`Market closed · <headline>`. A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
+and the one summary; a story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
+If only one of the two requests answers, the poll shows what it has, remembers the ids and does not move the last check, so
+the next poll covers the gap.
+
+`matchAfterHoursAlerts` in `apps/mobile/src/lib/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
+button shows the newest story of the feed that came out while its exchange was closed, whether or not it is followed, so it
+works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself).
+
 ## Backend matching
 
 `matchAlerts` in `apps/api/src/alerts/match.ts` is a pure function. An item becomes an alert when:
