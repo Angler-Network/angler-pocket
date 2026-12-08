@@ -7,8 +7,9 @@ export class UpstreamError extends Error {
     readonly service: string,
     message: string,
     readonly status: number | null = null,
+    options?: ErrorOptions,
   ) {
-    super(message)
+    super(message, options)
     this.name = 'UpstreamError'
   }
 }
@@ -33,8 +34,8 @@ export async function fetchJson<T>({
   let response: Response
   try {
     response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
-  } catch {
-    throw new UpstreamError(service, `${service} is unreachable`)
+  } catch (cause) {
+    throw new UpstreamError(service, `${service} is unreachable`, null, { cause })
   }
   if (!response.ok) {
     throw new UpstreamError(service, `${service} responded ${response.status}`, response.status)

@@ -20,7 +20,7 @@ export function portfolioRoutes({ config, coingecko, fetchImpl = fetch }: Portfo
 
   routes.onError((error, c) => {
     if (error instanceof UpstreamError) {
-      console.warn(error.message)
+      console.warn(error.message, error.cause instanceof Error ? `(${error.cause.name}: ${error.cause.message})` : '')
       return c.json({ error: 'upstream_unavailable' }, 502)
     }
     throw error
