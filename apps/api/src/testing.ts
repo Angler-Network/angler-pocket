@@ -26,7 +26,7 @@ export const testConfig: Config = {
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
   news: { maxMints: 5 },
   alerts: { minImportance: 35 },
-  rateLimit: { windowMs: 60_000, maxRequests: 1000, rpcMaxRequests: 1000, proxyHops: 0 },
+  rateLimit: { windowMs: 60_000, maxRequests: 1000, rpcMaxRequests: 1000, maxClients: 100, proxyHops: 0 },
   demo: true,
 }
 

@@ -37,6 +37,7 @@ const envSchema = z
     RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
     RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(120),
     RATE_LIMIT_RPC_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
+    RATE_LIMIT_MAX_CLIENTS: z.coerce.number().int().positive().default(10_000),
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
@@ -74,7 +75,7 @@ export type Config = {
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
-  rateLimit: { windowMs: number; maxRequests: number; rpcMaxRequests: number; proxyHops: number }
+  rateLimit: { windowMs: number; maxRequests: number; rpcMaxRequests: number; maxClients: number; proxyHops: number }
   demo: boolean
 }
 
@@ -108,6 +109,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,
       maxRequests: e.RATE_LIMIT_MAX_REQUESTS,
       rpcMaxRequests: e.RATE_LIMIT_RPC_MAX_REQUESTS,
+      maxClients: e.RATE_LIMIT_MAX_CLIENTS,
       proxyHops: e.RATE_LIMIT_PROXY_HOPS,
     },
     demo: isDemo(e),

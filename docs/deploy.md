@@ -12,7 +12,7 @@ docker build -f apps/api/Dockerfile -t angler-pocket-api .
 docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env angler-pocket-api
 ```
 
-- Node 24 slim, runs as the unprivileged `node` user, no build step (`tsx` runs the TypeScript sources).
+- Node 24.23.0 slim (an exact version, so a rebuild gives the same base; raise it on purpose), runs as the unprivileged `node` user, no build step (`tsx` runs the TypeScript sources).
 - The recorded fixtures (`apps/api/fixtures`) are in the image, so demo mode works without any other file.
 - The image is about 130 MB. The process used about 100 MB of memory when idle in demo mode; give the container 256 MB
   and let it grow with the cache (`CACHE_TTL_SECONDS`) and the number of tokens per wallet (`PORTFOLIO_MAX_TOKENS`).
@@ -26,16 +26,16 @@ docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env angler-po
 Set these in the host's secret store, not in the image. Values are in `apps/api/.env.example`; a name marked with `*`
 is required.
 
-| Name                                                                                                                        | Meaning                                                                |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `PORT` \*                                                                                                                   | Listening port                                                         |
-| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                           | Coingecko host, plan (`demo` or `pro`, it must match the host) and key |
-| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                      | Angler news API                                                        |
-| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                    | Solana RPC that `/rpc` and the balance reads use                       |
-| `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                               | Cache time and timeout for Coingecko and Angler calls                  |
-| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE` | Dust rules, caps and the news alert threshold                          |
-| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_PROXY_HOPS`              | Per client rate limit, see below                                       |
-| `DEMO_MODE`                                                                                                                 | `true` serves the recorded fixtures, `false` forces live mode          |
+| Name                                                                                                                                     | Meaning                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `PORT` \*                                                                                                                                | Listening port                                                         |
+| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                                        | Coingecko host, plan (`demo` or `pro`, it must match the host) and key |
+| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                                   | Angler news API                                                        |
+| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                                 | Solana RPC that `/rpc` and the balance reads use                       |
+| `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                                            | Cache time and timeout for Coingecko and Angler calls                  |
+| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`              | Dust rules, caps and the news alert threshold                          |
+| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS` | Per client rate limit, see below                                       |
+| `DEMO_MODE`                                                                                                                              | `true` serves the recorded fixtures, `false` forces live mode          |
 
 The API refuses to start with a missing or malformed value and names the fields, not their values.
 
@@ -50,14 +50,20 @@ The API refuses to start with a missing or malformed value and names the fields,
 
 ### Rate limit
 
-Each client gets `RATE_LIMIT_MAX_REQUESTS` requests per `RATE_LIMIT_WINDOW_SECONDS` on `/portfolio`, `/tokens`, `/news`
-and `/alerts`, and `RATE_LIMIT_RPC_MAX_REQUESTS` on `/rpc` (a separate, stricter counter). The answer to a client over the
-limit is `429` with `Retry-After`. The counters are in memory and reset on restart.
+Each client gets `RATE_LIMIT_MAX_REQUESTS` requests per `RATE_LIMIT_WINDOW_SECONDS` on every route, so a route added
+later is limited too. Two routes are different: `/health` is not limited, and `/rpc` has its own counter with
+`RATE_LIMIT_RPC_MAX_REQUESTS`, because each request there costs a call to the paid Solana RPC. The answer to a client
+over the limit is `429` with `Retry-After`. The counters are in memory and reset on restart.
 
-The client is the socket address. Behind a reverse proxy every request has the proxy's address, so set
-`RATE_LIMIT_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For` (1 for one proxy): the client is then
-the address that the nearest proxy saw, and what the client wrote before it is ignored. Do not set it when the API can be
-reached without the proxy, because then a client could choose its own address.
+The client is the socket address. An IPv6 client is counted by its /64 prefix, because one subscriber can use every
+address in it. At most `RATE_LIMIT_MAX_CLIENTS` clients are tracked for each counter; past that, the window that ends
+first is dropped.
+
+Behind a reverse proxy every request has the proxy's address, so set `RATE_LIMIT_PROXY_HOPS` to the number of proxies
+that append to `X-Forwarded-For` (1 for one proxy): the client is then the address that the nearest proxy saw, and what
+the client wrote before it is ignored. Do not set it when the API can be reached without the proxy, because then a
+client could choose its own address. If the header has fewer entries than `RATE_LIMIT_PROXY_HOPS`, or the address is not
+known, the request is not counted and the log says so once. A shared counter would let one caller block everyone.
 
 ## Release APK
 

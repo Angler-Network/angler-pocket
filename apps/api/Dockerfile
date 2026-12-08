@@ -1,5 +1,5 @@
 # Build from the repository root: docker build -f apps/api/Dockerfile -t angler-pocket-api .
-FROM node:24-slim AS build
+FROM node:24.23.0-slim AS build
 WORKDIR /app
 RUN corepack enable
 
@@ -15,11 +15,12 @@ COPY apps/api/package.json apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 COPY apps/api/fixtures apps/api/fixtures
 
-FROM node:24-slim
+FROM node:24.23.0-slim
 ENV NODE_ENV=production \
     PORT=8787
 WORKDIR /app/apps/api
-COPY --from=build --chown=node:node /app /app
+# /app stays owned by root, so the process of the `node` user can read it but not change it.
+COPY --from=build /app /app
 USER node
 EXPOSE 8787
 
