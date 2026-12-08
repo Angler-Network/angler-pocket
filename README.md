@@ -45,7 +45,7 @@ The steps to check these on a real phone are in [docs/device-checklist.md](docs/
 - The `.skr` name and the Seeker badge: they need a Seeker wallet. The Fake Wallet has neither.
 - A swap prompt of the wallet: the backend simulates the transaction and refuses one that would fail on chain, so a swap needs a funded wallet (USDC for a buy, the stock for a sell). The Fake Wallet holds no funds: on an emulator Buy and Sell stop at the quote, with "Your wallet holds ...; this buy needs ... Signing needs a funded wallet." and the Confirm button off. A swap that is signed and confirmed needs a real wallet on mainnet with USDC or the stock.
 - Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
-- The widgets were not yet drawn on a device or an emulator.
+- Widget refresh timing: both widgets draw on an emulator (checked on the release APK, acceptance passes 2 and 3), but Android decides when they refresh in the background (every 30 minutes at best); check it on a phone.
 - The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see Setup).
 
 ## How Coingecko API is used
