@@ -3,13 +3,17 @@ import { RefreshControl } from 'react-native'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { PortfolioUiContent } from '@/features/portfolio/ui/portfolio-ui-content'
+import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 
+const REFRESH_KEYS = [['portfolio']] as const
+
 export function PortfolioFeatureEntry() {
   const { address } = useActiveWallet()
   const portfolio = usePortfolio(address)
+  useRefreshOnFocus(REFRESH_KEYS)
 
   return (
     <ShellUiPage
