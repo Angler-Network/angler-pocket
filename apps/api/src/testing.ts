@@ -22,7 +22,7 @@ export const testConfig: Config = {
   solanaRpcUrl: 'https://rpc.test',
   cacheTtlSeconds: 60,
   upstreamTimeoutMs: 1000,
-  portfolio: { minValueUsd: 1, minLiquidityUsd: 1000 },
+  portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
   demo: true,
 }
 
