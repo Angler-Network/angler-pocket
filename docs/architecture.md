@@ -78,10 +78,10 @@ The headline feature. Issues #30 to #35.
 
 ### App screens (#33)
 
-- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The detail screen is `after-hours/[id]`: it finds the story in the cached
+- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The route lands with #32. The detail screen is `after-hours/[id]`: it finds the story in the cached
   feed by id, so nothing but the id travels through the route. It reuses the token chart and the OHLCV route of
   `/tokens/:mint/ohlcv`. Portfolio moved to its own tab route `portfolio`.
-- The next open is shown in the time zone of the device.
+- The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries an "After hours" tag, and the first move names the close it starts from.
 - Follow is a list of tickers in local storage (`angler-pocket.following`). Alerts for followed stocks come with #35.
 - Buy and Sell are disabled until #34.
 - The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.

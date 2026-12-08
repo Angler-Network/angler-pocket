@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/empty-state'
 import { AfterHoursUiItem } from '@/features/after-hours/ui/after-hours-ui-item'
 
 type AfterHoursUiListProps = {
+  asOfLabel: string | null
   items: readonly AfterHoursItem[]
   followed: readonly string[]
   /** Epoch ms for the ages. */
@@ -13,7 +14,7 @@ type AfterHoursUiListProps = {
   onSelect: (id: string) => void
 }
 
-export function AfterHoursUiList({ followed, items, now, onSelect }: AfterHoursUiListProps) {
+export function AfterHoursUiList({ asOfLabel, followed, items, now, onSelect }: AfterHoursUiListProps) {
   if (items.length === 0) {
     return (
       <Card>
@@ -30,6 +31,7 @@ export function AfterHoursUiList({ followed, items, now, onSelect }: AfterHoursU
     <View className="gap-3">
       {items.map((item) => (
         <AfterHoursUiItem
+          asOfLabel={asOfLabel}
           isFollowed={followed.includes(item.ticker)}
           item={item}
           key={item.id}

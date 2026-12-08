@@ -36,6 +36,7 @@ function AppTabs() {
 
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         ...navigationHeaderOptions,
         sceneStyle: { backgroundColor },

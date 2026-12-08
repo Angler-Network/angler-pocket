@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { loadFollowedTickers, saveFollowedTickers } from '@/features/after-hours/data-access/following-store'
-import { toggleTicker } from '@/features/after-hours/util/followed-tickers'
+import { loadFollowedTickers, toggleFollowedTicker } from '@/features/after-hours/data-access/following-store'
 
 const followingKey = ['followed-tickers'] as const
 
@@ -11,12 +10,13 @@ export function useFollowing() {
   const queryClient = useQueryClient()
   const { data } = useQuery({ queryKey: followingKey, queryFn: loadFollowedTickers, staleTime: Infinity })
 
-  // It starts from what is in storage, so two quick taps on different stocks do not undo each other.
   const toggle = useCallback(
     async (ticker: string) => {
-      const next = toggleTicker(await loadFollowedTickers(), ticker)
-      await saveFollowedTickers(next)
-      queryClient.setQueryData(followingKey, next)
+      try {
+        queryClient.setQueryData(followingKey, await toggleFollowedTicker(ticker))
+      } catch {
+        // Storage refused the write: the button keeps showing what is saved.
+      }
     },
     [queryClient],
   )

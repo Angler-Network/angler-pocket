@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/empty-state'
 import { LoadingState } from '@/components/loading-state'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
 import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
@@ -61,6 +62,7 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
   const feed = useAfterHours()
   const { followed, loaded, toggle } = useFollowing()
   const now = useNow(NEWS_CLOCK_MS)
+  const asOfLabel = useAsOfLabel(feed.data?.asOf)
   const price = useTokenPriceView(item.token.mint, { priceUsd: item.token.priceUsd, change24hPct: null })
 
   return (
@@ -76,7 +78,7 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
       }
     >
       <TokenUiPriceSection {...price.section} name={item.token.name} symbol={item.token.symbol} />
-      <AfterHoursUiSummary item={item} />
+      <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} />
       <AfterHoursUiArticle item={item} now={now} />
       <AfterHoursUiRelated
         items={related}

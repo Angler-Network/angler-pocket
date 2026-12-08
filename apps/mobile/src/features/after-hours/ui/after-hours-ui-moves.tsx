@@ -5,6 +5,8 @@ import { Text } from '@/components/text'
 import { UNPRICED } from '@/lib/format'
 
 type AfterHoursUiMovesProps = {
+  /** Names the close the first move starts from. */
+  sinceCloseLabel: string
   /** Move of the token on Solana since the last exchange close, in percent; null when unknown. */
   sinceClosePct: number | null
   /** Move since the article came out, in percent; null when unknown. */
@@ -24,10 +26,10 @@ function Move({ label, percent }: { label: string; percent: number | null }) {
   )
 }
 
-export function AfterHoursUiMoves({ sinceClosePct, sincePublishPct }: AfterHoursUiMovesProps) {
+export function AfterHoursUiMoves({ sinceCloseLabel, sinceClosePct, sincePublishPct }: AfterHoursUiMovesProps) {
   return (
     <View className="flex-row gap-3">
-      <Move label="On Solana since close" percent={sinceClosePct} />
+      <Move label={sinceCloseLabel} percent={sinceClosePct} />
       <Move label="Since the article" percent={sincePublishPct} />
     </View>
   )

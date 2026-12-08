@@ -8,9 +8,11 @@ import { TokenLogo } from '@/components/token-logo'
 import { AfterHoursUiLiquidity } from '@/features/after-hours/ui/after-hours-ui-liquidity'
 import { AfterHoursUiMarketStatus } from '@/features/after-hours/ui/after-hours-ui-market-status'
 import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-moves'
+import { formatSinceClose } from '@/features/after-hours/util/market-label'
 import { formatTimeAgo } from '@/lib/time-ago'
 
 type AfterHoursUiItemProps = {
+  asOfLabel: string | null
   item: AfterHoursItem
   isFollowed: boolean
   /** Epoch ms; a prop so the item stays pure. */
@@ -18,7 +20,7 @@ type AfterHoursUiItemProps = {
   onPress: (id: string) => void
 }
 
-export function AfterHoursUiItem({ isFollowed, item, now, onPress }: AfterHoursUiItemProps) {
+export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: AfterHoursUiItemProps) {
   const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
 
   return (
@@ -34,7 +36,7 @@ export function AfterHoursUiItem({ isFollowed, item, now, onPress }: AfterHoursU
             <Text numberOfLines={1} weight="semibold">
               {item.ticker} · {item.company}
             </Text>
-            <AfterHoursUiMarketStatus market={item.market} />
+            <AfterHoursUiMarketStatus asOfLabel={asOfLabel} market={item.market} />
           </View>
           {isFollowed ? (
             <Chip color="accent" size="sm" variant="soft">
@@ -42,13 +44,24 @@ export function AfterHoursUiItem({ isFollowed, item, now, onPress }: AfterHoursU
             </Chip>
           ) : null}
         </View>
+        {item.closedAtPublish ? (
+          <View className="flex-row">
+            <Chip color="default" size="sm" variant="soft">
+              After hours
+            </Chip>
+          </View>
+        ) : null}
         <View className="gap-1">
           <Text numberOfLines={3} weight="medium">
             {item.title}
           </Text>
           <Text className="text-xs text-app-faint">{meta}</Text>
         </View>
-        <AfterHoursUiMoves sinceClosePct={item.moveSinceClosePct} sincePublishPct={item.moveSincePublishPct} />
+        <AfterHoursUiMoves
+          sinceCloseLabel={formatSinceClose(item.closeBeforePublishAt)}
+          sinceClosePct={item.moveSinceClosePct}
+          sincePublishPct={item.moveSincePublishPct}
+        />
         <AfterHoursUiLiquidity liquidityUsd={item.token.liquidityUsd} />
       </Pressable>
     </Card>

@@ -11,6 +11,25 @@ export function formatNextOpen(nextOpenAt: string, timeZone?: string): string {
   }).format(new Date(nextOpenAt))
 }
 
+/** An instant with its date, for the "as of" of a recording, for example "Sun, Dec 6, 5:00 AM EST". */
+export function formatAsOf(asOf: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone,
+  }).format(new Date(asOf))
+}
+
+/** The label of the move since the close that came before the article, for example "On Solana since Fri close". */
+export function formatSinceClose(closeAt: string, timeZone?: string): string {
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
+  return `On Solana since ${weekday} close`
+}
+
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
 export function formatMarketState(market: MarketState, timeZone?: string): string {
   if (market.isOpen) return 'Market open'
