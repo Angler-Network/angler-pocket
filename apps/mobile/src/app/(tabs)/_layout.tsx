@@ -27,9 +27,9 @@ export default function TabsLayout() {
       backBehavior="history"
       screenOptions={{
         ...navigationHeaderOptions,
-        // Added to the margin the header already gives the title, which is the padding of the page: on a phone the inset
-        // is 0 and the header is the one of the navigation library.
-        headerTitleContainerStyle: contentInset > 0 ? { paddingLeft: contentInset } : undefined,
+        // The margin replaces the 16 dp the header gives a title, so the title starts at the edge of the cards. On a phone the
+        // inset is 0 and the header is the one of the navigation library.
+        headerTitleContainerStyle: contentInset > 0 ? { marginLeft: contentInset } : undefined,
         sceneStyle: { backgroundColor },
         tabBarAllowFontScaling: false,
         tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
