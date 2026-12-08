@@ -17,8 +17,11 @@ COPY apps/api/fixtures apps/api/fixtures
 COPY apps/api/data apps/api/data
 
 FROM node:24.23.0-slim
+# The commit of the build, reported by GET /health so that a deploy can be checked.
+ARG GIT_COMMIT=
 ENV NODE_ENV=production \
-    PORT=8787
+    PORT=8787 \
+    GIT_COMMIT=$GIT_COMMIT
 WORKDIR /app/apps/api
 # /app stays owned by root, so the process of the `node` user can read it but not change it.
 COPY --from=build /app /app

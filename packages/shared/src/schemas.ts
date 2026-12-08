@@ -86,6 +86,8 @@ export type Alerts = z.infer<typeof alertsSchema>
 export const healthSchema = z.object({
   status: z.literal('ok'),
   demo: z.boolean(),
+  /** The commit of the running image; null outside an image. Optional, so an older backend still parses. */
+  commit: z.string().nullable().optional(),
 })
 export type Health = z.infer<typeof healthSchema>
 

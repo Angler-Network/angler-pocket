@@ -65,7 +65,7 @@ const get = async (app: typeof live, path: string): Promise<unknown> => {
 
 describe('live mode on the recorded upstreams', () => {
   it('says that it is not the demo', async () => {
-    expect(await get(live, '/health')).toEqual({ status: 'ok', demo: false })
+    expect(await get(live, '/health')).toMatchObject({ status: 'ok', demo: false })
   })
 
   it('values each holding as the balance times the price of the recording, and the wallet as their sum', async () => {
