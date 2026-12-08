@@ -1,3 +1,4 @@
+import Constants from 'expo-constants'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { View } from 'react-native'
 
@@ -10,7 +11,6 @@ import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switche
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
-import packageJson from '../../../package.json'
 
 export function SettingsFeatureEntry() {
   const { account, connect, signIn } = useMobileWallet()
@@ -30,7 +30,7 @@ export function SettingsFeatureEntry() {
       <ShellUiThemeSwitcher />
       <View className="items-center gap-1 pt-2">
         <CoingeckoAttribution />
-        <Text className="text-xs text-app-faint">{`${app.name} v${packageJson.version}`}</Text>
+        <Text className="text-xs text-app-faint">{`${app.name} v${Constants.expoConfig?.version ?? ''}`}</Text>
       </View>
     </ShellUiPage>
   )
