@@ -26,6 +26,7 @@ export default function TabsLayout() {
       screenOptions={{
         ...navigationHeaderOptions,
         sceneStyle: { backgroundColor },
+        tabBarAllowFontScaling: false,
         tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: mutedColor,
