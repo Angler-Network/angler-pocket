@@ -17,6 +17,14 @@ export function toNotificationContent(alert: Alert): NotificationContent {
   }
 }
 
+/** One notification for the news items that came beyond the per-poll cap. */
+export function toSummaryContent(count: number): { title: string; body: string } {
+  return {
+    title: 'News about your tokens',
+    body: `${count} more ${count === 1 ? 'item' : 'items'}. Open the app to read ${count === 1 ? 'it' : 'them'}.`,
+  }
+}
+
 /** The mint a tapped notification carries, or null when the data is not ours. */
 export function mintFromNotificationData(data: Record<string, unknown>): string | null {
   const mint = solanaAddressSchema.safeParse(data.mint)

@@ -1,7 +1,7 @@
 import type { Alert } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { mintFromNotificationData, toNotificationContent } from './alert-notification'
+import { mintFromNotificationData, toNotificationContent, toSummaryContent } from './alert-notification'
 
 const MINT = 'So11111111111111111111111111111111111111112'
 
@@ -34,5 +34,12 @@ describe('mintFromNotificationData', () => {
     expect(mintFromNotificationData({ mint: MINT })).toBe(MINT)
     expect(mintFromNotificationData({ mint: 'nope' })).toBeNull()
     expect(mintFromNotificationData({})).toBeNull()
+  })
+})
+
+describe('toSummaryContent', () => {
+  it('counts the items beyond the cap', () => {
+    expect(toSummaryContent(1).body).toBe('1 more item. Open the app to read it.')
+    expect(toSummaryContent(4).body).toBe('4 more items. Open the app to read them.')
   })
 })

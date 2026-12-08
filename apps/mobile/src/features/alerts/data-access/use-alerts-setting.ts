@@ -54,7 +54,8 @@ export function useAlertsSetting(wallet: string | null) {
           return null
         }
         if (wallet === null || !(await requestAlertPermission())) return 'blocked'
-        const next = { enabled: true, wallet, lastCheckedAt: new Date().toISOString() }
+        const enabledAt = new Date().toISOString()
+        const next = { enabled: true, wallet, enabledAt, lastCheckedAt: enabledAt, alertedIds: [] }
         await saveAlertsState(next)
         await startAlertsPolling()
         setState(next)

@@ -3,7 +3,9 @@ import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 
 import { alerts } from '@/config'
-import { toNotificationContent } from '@/lib/alert-notification'
+import { toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
+
+const SUMMARY_IDENTIFIER = 'alerts-summary'
 
 /** Android needs the channel before the permission prompt (Android 13+) and before the first notification. */
 async function ensureChannel(): Promise<void> {
@@ -30,6 +32,16 @@ export async function presentAlert(alert: Alert): Promise<void> {
     // The news id as identifier: showing the same alert twice replaces it instead of stacking.
     identifier: alert.id,
     content: { title, body, data },
+    trigger: { channelId: alerts.channelId },
+  })
+}
+
+export async function presentSummary(count: number): Promise<void> {
+  await ensureChannel()
+  await Notifications.scheduleNotificationAsync({
+    // One summary at a time: a newer one replaces the older.
+    identifier: SUMMARY_IDENTIFIER,
+    content: toSummaryContent(count),
     trigger: { channelId: alerts.channelId },
   })
 }

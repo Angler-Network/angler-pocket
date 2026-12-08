@@ -5,7 +5,7 @@ import { alerts } from '@/config'
 import { apiClient } from '@/features/api/data-access/api'
 
 import { runAlertsPoll } from './alerts-poll'
-import { presentAlert, showAlertsInForeground } from './alerts-notifications'
+import { presentAlert, presentSummary, showAlertsInForeground } from './alerts-notifications'
 import { loadAlertsState, saveAlertsState } from './alerts-store'
 
 // Defined at module load, and this module is imported by index.js: a poll that wakes the app without a UI needs it.
@@ -17,6 +17,8 @@ TaskManager.defineTask(alerts.taskName, async () => {
       save: saveAlertsState,
       fetchAlerts: (wallet, since) => apiClient.getAlerts(wallet, since),
       present: presentAlert,
+      presentSummary,
+      limits: alerts,
     })
     return outcome === 'failed'
       ? BackgroundTask.BackgroundTaskResult.Failed
@@ -28,6 +30,11 @@ TaskManager.defineTask(alerts.taskName, async () => {
 })
 
 showAlertsInForeground()
+
+/** False when the phone does not run background work for the app, for example in a battery restriction. */
+export async function alertsPollingAvailable(): Promise<boolean> {
+  return (await BackgroundTask.getStatusAsync()) === BackgroundTask.BackgroundTaskStatus.Available
+}
 
 export function startAlertsPolling(): Promise<void> {
   return BackgroundTask.registerTaskAsync(alerts.taskName, { minimumInterval: alerts.pollMinutes })
