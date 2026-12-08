@@ -2,6 +2,9 @@ import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+// Follow carries the longest label, so it takes twice the width of Buy or Sell.
+const FOLLOW_WEIGHT = 2
+
 type AfterHoursUiActionsProps = {
   ticker: string
   isFollowed: boolean
@@ -28,18 +31,19 @@ export function AfterHoursUiActions({
       <View className="w-full max-w-content flex-row gap-3 self-center px-4 py-3">
         <Button
           accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
-          className="flex-2"
           isDisabled={!followLoaded}
           onPress={onToggleFollow}
+          size="lg"
+          style={{ flex: FOLLOW_WEIGHT }}
           testID="follow-button"
           variant={isFollowed ? 'outline' : 'primary'}
         >
           {isFollowed ? 'Following' : `Follow ${ticker}`}
         </Button>
-        <Button className="flex-1" onPress={onBuy} testID="buy-button">
+        <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
           Buy
         </Button>
-        <Button className="flex-1" onPress={onSell} testID="sell-button" variant="outline">
+        <Button className="flex-1" onPress={onSell} size="lg" testID="sell-button" variant="outline">
           Sell
         </Button>
       </View>
