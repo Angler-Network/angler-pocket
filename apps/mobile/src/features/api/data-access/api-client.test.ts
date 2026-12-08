@@ -255,7 +255,7 @@ describe('api client postSwap', () => {
     ['insufficient_sol', 422, 'insufficient_sol'],
     ['route_refused', 422, 'route_refused'],
     ['busy', 429, 'busy'],
-    ['rate_limited', 429, 'busy'],
+    ['rate_limited', 429, 'rate_limited'],
     ['unsupported_mint', 422, 'unsupported_token'],
     ['unknown_mint', 400, 'invalid_swap'],
   ])('maps the code %s to the error kind %s', async (code, status, kind) => {
