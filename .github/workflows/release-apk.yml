@@ -8,6 +8,11 @@ on:
       tag:
         description: Release tag, e.g. v0.1.0
         required: true
+      abi:
+        description: ABI of the APK; x86_64 builds one for an Android emulator
+        type: choice
+        options: [arm64-v8a, x86_64]
+        default: arm64-v8a
 
 permissions:
   contents: write
@@ -51,14 +56,16 @@ jobs:
           ANGLER_KEYSTORE_PASSWORD: ${{ secrets.ANGLER_KEYSTORE_PASSWORD }}
           ANGLER_KEY_ALIAS: ${{ secrets.ANGLER_KEY_ALIAS }}
           ANGLER_KEY_PASSWORD: ${{ secrets.ANGLER_KEY_PASSWORD }}
+          ANDROID_ABI: ${{ inputs.abi }}
         run: pnpm --filter @angler-pocket/mobile android:release
 
       - name: Attach the APK to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          ABI: ${{ inputs.abi }}
         run: |
-          apk="angler-pocket-$TAG.apk"
+          apk="angler-pocket-$TAG-$ABI.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$apk"
           gh release view "$TAG" >/dev/null 2>&1 \
             || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Angler Pocket $TAG" --notes "Signed release APK built by the release-apk workflow."
