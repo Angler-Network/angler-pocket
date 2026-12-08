@@ -82,6 +82,52 @@ describe('api client getPortfolio', () => {
   })
 })
 
+const newsFeed = {
+  items: [
+    {
+      id: 'n1',
+      title: 'Solana ETF inflows rise',
+      summary: null,
+      url: 'https://example.com/a',
+      source: 'Example',
+      coins: ['SOL'],
+      importance: 80,
+      publishedAt: '2026-12-08T08:00:00.000Z',
+      reaction: { mint: MINT, priceAtPublishUsd: 140, priceNowUsd: 147, changePct: 5 },
+    },
+  ],
+  nextCursor: null,
+}
+
+describe('api client getNews', () => {
+  it('asks for the mints, comma separated, and parses the feed', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(newsFeed))
+    expect(await client.getNews([MINT, WALLET])).toEqual({ ok: true, data: newsFeed })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/news?mints=${MINT},${WALLET}`)
+  })
+
+  it('accepts an item without a reaction or a link', async () => {
+    const bare = { ...newsFeed, items: [{ ...newsFeed.items[0], reaction: null, url: null }] }
+    const { client } = clientReplying(() => Response.json(bare))
+    expect(await client.getNews([MINT])).toEqual({ ok: true, data: bare })
+  })
+
+  it('rejects a feed whose link is not http or https', async () => {
+    const unsafe = { ...newsFeed, items: [{ ...newsFeed.items[0], url: 'javascript:alert(1)' }] }
+    const { client } = clientReplying(() => Response.json(unsafe))
+    expect(await client.getNews([MINT])).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+
+  it('rejects a reaction that does not name its token', async () => {
+    const anonymous = {
+      ...newsFeed,
+      items: [{ ...newsFeed.items[0], reaction: { priceAtPublishUsd: 1, priceNowUsd: 2, changePct: 100 } }],
+    }
+    const { client } = clientReplying(() => Response.json(anonymous))
+    expect(await client.getNews([MINT])).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})
+
 describe('unwrap and isRetryable', () => {
   it('returns the data of a success and throws the typed error of a failure', () => {
     expect(unwrap({ ok: true, data: 7 })).toBe(7)
