@@ -45,23 +45,27 @@ export interface EquityNewsSource {
 
 /** Angler cannot filter by entity type, so the feed reads the important news of the window and keeps the equity items. */
 export function createAnglerEquityNews(config: Config, fetchImpl: Fetch = fetch): EquityNewsSource {
+  const { maxPages, minImportance } = config.afterHours
   return {
     async latest(from, limit) {
       const items: EquityNewsItem[] = []
       let cursor: string | null = null
-      do {
+      for (let page = 1; page <= maxPages && items.length < limit; page++) {
         const params: Record<string, string> = {
-          limit: String(Math.min(PAGE_SIZE, limit - items.length)),
+          limit: String(PAGE_SIZE),
           lang: NEWS_LANGUAGE,
           from: from.toISOString(),
-          min_importance: String(config.afterHours.minImportance),
+          min_importance: String(minImportance),
         }
         if (cursor !== null) params.cursor = cursor
-        const page = await fetchAnglerItems(config, fetchImpl, params, equityNewsItemSchema)
-        items.push(...page.items.filter((item) => item.entities.length > 0))
-        cursor = page.nextCursor
-      } while (cursor !== null && items.length < limit)
-      return items
+        const result = await fetchAnglerItems(config, fetchImpl, params, equityNewsItemSchema)
+        items.push(...result.items.filter((item) => item.entities.length > 0))
+        cursor = result.nextCursor
+        if (cursor === null) break
+        if (page === maxPages)
+          console.warn(`after hours: stopped at ${maxPages} pages of news, the window is not read to its start`)
+      }
+      return items.slice(0, limit)
     },
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadSessions, parseSessions } from './sessions'
-import { createMarketState, MarketCalendarRangeError } from './state'
+import { loadSessions, MIN_COVERAGE_DAYS, parseSessions } from './sessions'
+import { createMarketState, loadMarketState, MarketCalendarRangeError } from './state'
 
 const file = loadSessions()
 const marketState = createMarketState(file)
@@ -58,11 +58,16 @@ describe('marketState', () => {
 
 describe('sessions file', () => {
   const DAY_MS = 86_400_000
-  const MIN_COVERAGE_DAYS = 30
 
   it('covers at least 30 more days; regenerate the file when this fails', () => {
     const lastClose = file.exchanges.XNYS.at(-1)?.close ?? 0
     expect((lastClose - Date.now()) / DAY_MS).toBeGreaterThan(MIN_COVERAGE_DAYS)
+  })
+
+  it('fails the start of the API when the sessions end within the minimum coverage', () => {
+    const lastClose = file.exchanges.XNYS.at(-1)?.close ?? 0
+    expect(() => loadMarketState(() => lastClose - (MIN_COVERAGE_DAYS - 1) * DAY_MS)).toThrow('regenerate')
+    expect(() => loadMarketState(() => lastClose - (MIN_COVERAGE_DAYS + 1) * DAY_MS)).not.toThrow()
   })
 
   it('has the history that the last close of recent news needs', () => {

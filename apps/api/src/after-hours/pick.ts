@@ -10,12 +10,12 @@ export type CompanyPick = { item: EquityNewsItem; entity: EquityEntity; tokens: 
 /**
  * The company that a news item is about, when it is a US listing that has a token on Solana. Of several such companies
  * the one that Angler is surest of wins. Items with no such company, and the count of those that name a non-US
- * company, are left out.
+ * company or a US company with no token, are left out and counted.
  */
 export async function pickCompanies(
   deps: Pick<AfterHoursDeps, 'isUsListed' | 'tokens'>,
   news: readonly EquityNewsItem[],
-): Promise<{ picks: CompanyPick[]; notUs: number }> {
+): Promise<{ picks: CompanyPick[]; notUs: number; noToken: number }> {
   const usByTicker = new Map<string, Promise<boolean>>()
   const isUs = (ticker: string) => {
     const known = usByTicker.get(ticker)
@@ -27,17 +27,20 @@ export async function pickCompanies(
 
   const picks: CompanyPick[] = []
   let notUs = 0
+  let noToken = 0
   for (const item of news) {
     const entities = item.entities
       .filter((entity) => entity.role === ABOUT_ROLE)
       .sort((a, b) => b.confidence - a.confidence)
     let found: CompanyPick | undefined
     let named = false
+    let listed = false
     for (const entity of entities) {
       if (!(await isUs(entity.canonical_id))) {
         named = true
         continue
       }
+      listed = true
       const tokens = await deps.tokens(entity.canonical_id)
       if (tokens.length > 0) {
         found = { item, entity, tokens }
@@ -45,7 +48,8 @@ export async function pickCompanies(
       }
     }
     if (found) picks.push(found)
+    else if (listed) noToken += 1
     else if (named) notUs += 1
   }
-  return { picks, notUs }
+  return { picks, notUs, noToken }
 }

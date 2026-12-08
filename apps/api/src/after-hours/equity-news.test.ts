@@ -43,7 +43,7 @@ describe('Angler equity news', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2)
     const first = requestUrl(fetchImpl.mock.calls[0]?.[0] ?? '')
     expect(Object.fromEntries(first.searchParams)).toEqual({
-      limit: '3',
+      limit: '200',
       lang: 'en',
       from: '2026-12-03T00:00:00.000Z',
       min_importance: String(config.afterHours.minImportance),
@@ -58,6 +58,26 @@ describe('Angler equity news', () => {
     const items = await createAnglerEquityNews(config, fetchImpl).latest(new Date(0), 500)
     expect(items.map((item) => item.entities.map((entity) => entity.canonical_id))).toEqual([['NVDA']])
     expect(fetchImpl).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+
+  it('always asks for a full page, then cuts the items to the limit', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        jsonResponse({ items: [raw(1, [equity]), raw(2, [equity]), raw(3, [equity])], next_cursor: 'c' }),
+      ),
+    )
+    const items = await createAnglerEquityNews(config, fetchImpl).latest(new Date(0), 2)
+    expect(items.map((item) => item.id)).toEqual([1, 2])
+    expect(requestUrl(fetchImpl.mock.calls[0]?.[0] ?? '').searchParams.get('limit')).toBe('200')
+  })
+
+  it('stops at the page cap when the cursor never ends', async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ items: [raw(1, [person])], next_cursor: 'same' })))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    await createAnglerEquityNews(config, fetchImpl).latest(new Date(0), 500)
+    expect(fetchImpl).toHaveBeenCalledTimes(config.afterHours.maxPages)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('stopped at'))
     warn.mockRestore()
   })
 })

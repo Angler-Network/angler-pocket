@@ -1,4 +1,6 @@
-import { loadSessions, type Exchange, type SessionsFile } from './sessions'
+import { loadSessions, MIN_COVERAGE_DAYS, type Exchange, type SessionsFile } from './sessions'
+
+const MS_PER_DAY = 86_400_000
 
 export type MarketState = {
   open: boolean
@@ -33,7 +35,19 @@ export function createMarketState(file: SessionsFile) {
   }
 }
 
-/** Reads and validates the sessions file; call it at boot so a bad file fails the start, not a request. */
-export function loadMarketState() {
-  return createMarketState(loadSessions())
+/**
+ * Reads and validates the sessions file; call it at boot so a bad or expiring file fails the start, not a request.
+ * A file that ends within `MIN_COVERAGE_DAYS` fails the same way as the test for it.
+ */
+export function loadMarketState(now: () => number = Date.now) {
+  const file = loadSessions()
+  for (const [exchange, sessions] of Object.entries(file.exchanges)) {
+    const lastClose = sessions.at(-1)?.close ?? 0
+    if (lastClose - now() < MIN_COVERAGE_DAYS * MS_PER_DAY) {
+      throw new Error(
+        `${exchange} sessions end ${new Date(lastClose).toISOString()}, within ${MIN_COVERAGE_DAYS} days: regenerate data/market-sessions.json`,
+      )
+    }
+  }
+  return createMarketState(file)
 }

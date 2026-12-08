@@ -25,6 +25,7 @@ const NEWS_WINDOW_DAYS = 30
 const config = loadConfig(process.env)
 if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required to record the fixtures')
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required to record the fixtures')
+if (config.sec.userAgent === undefined) throw new Error('SEC_USER_AGENT is required to record the fixtures')
 const chain = createChainReader(config)
 
 // A wallet that is passed in is read first: a wrong address or an unreachable RPC fails before the slow steps.

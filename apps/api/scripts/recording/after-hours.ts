@@ -80,7 +80,7 @@ export type AfterHoursRecording = {
   closedAtPublish: number
 }
 
-/** Runs the live feed once, through the recorder, and returns what it read. The feed must have items and a closed one. */
+/** Runs the live feed once, through the recorder, and returns what it read. The feed must have a closed-hours item. */
 export async function recordAfterHours(
   config: Config,
   coingecko: CoingeckoData,
@@ -94,6 +94,8 @@ export async function recordAfterHours(
   ).feed()
   const closedAtPublish = feed.items.filter((item) => item.closedAtPublish).length
   if (feed.items.length === 0) throw new Error('the live After Hours feed is empty, so there is nothing to record')
+  if (closedAtPublish === 0)
+    throw new Error('no item of the live After Hours feed was published while the market was closed')
   return { fixture: recording.fixture(), items: feed.items.length, closedAtPublish }
 }
 

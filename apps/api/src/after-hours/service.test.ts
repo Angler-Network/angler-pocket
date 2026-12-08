@@ -1,7 +1,7 @@
-import { afterHoursFeedSchema, type OhlcvCandle } from '@angler-pocket/shared'
+import { afterHoursFeedSchema, solanaAddressSchema, type OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import { loadMarketState } from '../market/state'
+import { loadMarketState, MarketCalendarRangeError } from '../market/state'
 import type { TokenSnapshot } from '../portfolio/types'
 import type { TickerMapRow } from '../ticker-map/build'
 import { address, testConfig } from '../testing'
@@ -145,11 +145,11 @@ describe('after hours feed', () => {
           news(3, '2026-12-08T14:00:00Z', 'NVDA'),
         ]),
     })
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     const feed = await service(deps).feed()
     expect(feed.items.map((item) => item.id)).toEqual(['3'])
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('1 items about non-US companies'))
-    warn.mockRestore()
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('left out: 1 non-US, 1 no token, 0 outside the calendar'))
+    log.mockRestore()
   })
 
   it('reads only the company that the news is about', async () => {
@@ -179,10 +179,10 @@ describe('after hours feed', () => {
     const deps = fakeDeps({
       news: () => Promise.resolve([news(1, '2026-09-01T14:00:00Z'), news(2, '2026-12-08T14:45:00Z')]),
     })
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     expect((await service(deps).feed()).items.map((item) => item.id)).toEqual(['2'])
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('1 outside the calendar'))
-    warn.mockRestore()
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('1 outside the calendar'))
+    log.mockRestore()
   })
 
   it('asks the SEC once for each ticker and reads the news once within the cache time', async () => {
@@ -193,5 +193,77 @@ describe('after hours feed', () => {
     await feed.feed()
     expect(askSec).toHaveBeenCalledTimes(1)
     expect(readNews).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails with the calendar error when the sessions do not reach the time of the feed', async () => {
+    const deps = fakeDeps({ now: () => new Date('2031-01-01T15:00:00Z') })
+    await expect(service(deps).feed()).rejects.toThrow(MarketCalendarRangeError)
+  })
+
+  it('refuses an item that breaks the shared contract, with the field, instead of caching it', async () => {
+    const deps = fakeDeps({ tokens: () => Promise.resolve([row('NVDAx', 'not-a-mint')]) })
+    await expect(service(deps).feed()).rejects.toThrow(/failed validation: items\.0\.token\.mint/)
+  })
+
+  it('reads the candles of many tokens a few at a time', async () => {
+    let running = 0
+    let peak = 0
+    const tickers = Array.from({ length: 10 }, (_, i) => `T${i}`)
+    const mints = Array.from({ length: 60 }, (_, i) => address(i + 1))
+      .filter((mint) => solanaAddressSchema.safeParse(mint).success)
+      .slice(0, tickers.length)
+    const deps = fakeDeps({
+      news: () => Promise.resolve(tickers.map((ticker, i) => news(i + 1, '2026-12-08T14:00:00Z', ticker))),
+      isUsListed: () => Promise.resolve(true),
+      tokens: (ticker) => Promise.resolve([row(`${ticker}x`, mints[Number(ticker.slice(1))] ?? '', ticker)]),
+      candles: async () => {
+        running += 1
+        peak = Math.max(peak, running)
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        running -= 1
+        return weekendCandles()
+      },
+    })
+    expect((await service(deps).feed()).items).toHaveLength(10)
+    expect(peak).toBeGreaterThan(1)
+    expect(peak).toBeLessThanOrEqual(4)
+  })
+
+  describe('when candles fail', () => {
+    const failing = () => {
+      let calls = 0
+      return fakeDeps({
+        candles: () => {
+          calls += 1
+          return calls === 1 ? Promise.reject(new Error('rate limited')) : Promise.resolve(weekendCandles())
+        },
+      })
+    }
+
+    it('serves the feed without moves, says so in the log, and builds it again after the short time', async () => {
+      vi.useFakeTimers()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+      try {
+        const feed = service(failing())
+        const first = await feed.feed()
+        expect(first.items[0]?.moveSinceClosePct).toBeNull()
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('rate limited'))
+        expect(log).toHaveBeenCalledWith(expect.stringContaining('1 candle reads failed'))
+
+        vi.advanceTimersByTime((testConfig.afterHours.degradedTtlSeconds - 1) * 1000)
+        expect(await feed.feed()).toBe(first)
+        vi.advanceTimersByTime(2000)
+        const second = await feed.feed()
+        expect(second.items[0]?.moveSinceClosePct).not.toBeNull()
+
+        vi.advanceTimersByTime((testConfig.cacheTtlSeconds - 1) * 1000)
+        expect(await feed.feed()).toBe(second)
+      } finally {
+        vi.useRealTimers()
+        warn.mockRestore()
+        log.mockRestore()
+      }
+    })
   })
 })

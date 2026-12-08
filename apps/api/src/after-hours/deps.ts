@@ -14,6 +14,6 @@ export type AfterHoursDeps = {
   /** The tokenized stocks of a ticker, the other spellings of a share class included. */
   tokens(ticker: string): Promise<readonly TickerMapRow[]>
   snapshots(mints: readonly string[]): Promise<SnapshotMap>
-  /** Hourly candles of the last 7 days from the top pool of the token, or null when there are none. */
+  /** Hourly candles of the last 7 days from the top pool of the token. Null when there are none; throws when the read fails. */
   candles(mint: string): Promise<OhlcvCandle[] | null>
 }

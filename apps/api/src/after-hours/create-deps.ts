@@ -25,14 +25,7 @@ export function createLiveAfterHoursDeps(
     isUsListed: (ticker) => sec.isUsListed(ticker),
     tokens: async (ticker) => findTokens(await tickerMap.get(), ticker),
     snapshots: (mints) => market.snapshots(mints),
-    candles: async (mint) => {
-      try {
-        return await market.candles(mint, HOURLY_TIMEFRAME)
-      } catch (error) {
-        console.warn(`after hours: no candles for ${mint}: ${error instanceof Error ? error.message : 'unknown error'}`)
-        return null
-      }
-    },
+    candles: (mint) => market.candles(mint, HOURLY_TIMEFRAME),
   }
 }
 

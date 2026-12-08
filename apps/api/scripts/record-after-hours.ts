@@ -9,6 +9,7 @@ import { retryingFetch } from './recording/retry'
 
 // Records only the After Hours fixture. record-fixtures records it with the rest, in one run.
 const config = loadConfig(process.env)
+if (config.sec.userAgent === undefined) throw new Error('SEC_USER_AGENT is required to record the fixtures')
 const fetchImpl = retryingFetch(config.upstreamTimeoutMs)
 const { fixture, items, closedAtPublish } = await recordAfterHours(
   config,
