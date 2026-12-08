@@ -2,13 +2,13 @@
 @import 'uniwind';
 
 @import 'heroui-native/styles';
-@source '../node_modules/heroui-native/lib';
+@source '../../../node_modules/heroui-native/lib';
 
 /*
   Angler design tokens, ported from Angler News (app/globals.css) and Angler Terminal. Light is the News default
   theme, dark is the "midnight" theme. Only the tokens a phone UI needs came along; the web shell and frame tokens did not.
   Green and red (--color-app-up, --color-app-down) are for price direction and PnL only. The brand blue is for the
-  interaction state: the primary button, the selected tab, focus.
+  interaction state: the primary button and focus.
 */
 
 @theme {

@@ -29,7 +29,6 @@ export interface UseThemeResult {
   }
   theme: 'dark' | 'light'
   themes: ThemeOption[]
-  tintColor: string
 }
 
 export function setTheme(theme: Theme) {
@@ -47,7 +46,6 @@ export function useTheme(): UseThemeResult {
   const foregroundColor = asColor(useCSSVariable('--color-app-ink'))
   const hairlineColor = asColor(useCSSVariable('--color-app-hairline'))
   const mutedColor = asColor(useCSSVariable('--color-app-muted'))
-  const tintColor = asColor(useCSSVariable('--color-app-brand'))
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
@@ -70,6 +68,5 @@ export function useTheme(): UseThemeResult {
     },
     theme,
     themes,
-    tintColor,
   }
 }
