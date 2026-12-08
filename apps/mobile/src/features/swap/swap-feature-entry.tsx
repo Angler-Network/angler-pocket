@@ -3,12 +3,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@/components/empty-state'
-import { LoadingState } from '@/components/loading-state'
 import { Text } from '@/components/text'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { usePreparedQuote } from '@/features/swap/data-access/use-prepared-quote'
@@ -49,11 +49,7 @@ export function SwapFeatureEntry() {
   if (item === undefined) {
     return (
       <ShellUiPage>
-        {feed.error === null ? (
-          <LoadingState label="Loading" />
-        ) : (
-          <ApiUiError error={feed.error.error} onRetry={() => void feed.refetch()} />
-        )}
+        <ApiUiPending error={feed.error?.error ?? null} label="Loading" onRetry={() => void feed.refetch()} />
       </ShellUiPage>
     )
   }

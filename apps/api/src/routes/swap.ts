@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit'
 
 import type { Config } from '../config'
 import type { LiveSources } from '../sources'
+import { createChain } from '../swap/chain'
 import { createJupiterClient } from '../swap/jupiter'
 import { createMintReader } from '../swap/mint-info'
 import { createStockMints } from '../swap/stock-mints'
@@ -19,12 +20,16 @@ const REFUSAL_STATUS = {
   unsupported_mint: 422,
   no_route: 422,
   price_impact_too_high: 422,
+  insufficient_funds: 422,
+  insufficient_sol: 422,
+  route_refused: 422,
   busy: 429,
 } as const
 
 export function createSwapDeps(config: Config, sources: LiveSources | null, fetchImpl: Fetch = fetch): SwapService {
   const { jupiterBaseUrl, jupiterApiKey, jupiterMaxCallsPerMinute, mintCacheSize } = config.swap
   return createSwapService({
+    chain: createChain(config.solanaRpcUrl, config.rpcTimeoutMs, fetchImpl),
     jupiter: createJupiterClient(
       {
         baseUrl: jupiterBaseUrl,
@@ -50,6 +55,8 @@ export function swapRoutes(config: Config, swap: SwapService) {
   routes.onError((error, c) => {
     if (error instanceof SwapRefused) {
       if (error.retryAfterSeconds !== undefined) c.header('retry-after', String(error.retryAfterSeconds))
+      // The reason is for the log of the backend: it is the program's own message, and the app gets the code only.
+      if (error.reason !== undefined) console.warn(error.message)
       return c.json({ error: error.code }, REFUSAL_STATUS[error.code])
     }
     return upstreamErrors(error, c)

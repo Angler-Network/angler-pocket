@@ -88,6 +88,8 @@ const envSchema = z
     JUPITER_MAX_CALLS_PER_MINUTE: z.coerce.number().int().positive().default(30),
     RATE_LIMIT_SWAP_MAX_REQUESTS: z.coerce.number().int().positive().default(6),
     SWAP_QUOTE_TTL_SECONDS: z.coerce.number().int().positive().default(30),
+    SWAP_MIN_PRIORITY_MICROLAMPORTS: z.coerce.number().int().positive().default(20_000),
+    SWAP_MAX_PRIORITY_LAMPORTS: z.coerce.number().int().positive().default(500_000),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
@@ -174,6 +176,10 @@ export type Config = {
     mintCacheSize: number
     jupiterMaxCallsPerMinute: number
     quoteTtlSeconds: number
+    /** Micro-lamports per compute unit: the least priority fee of a swap. */
+    minPriorityMicroLamports: number
+    /** The most priority fee that one swap may cost, in lamports. */
+    maxPriorityLamports: number
   }
   demo: boolean
 }
@@ -245,6 +251,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       mintCacheSize: e.SWAP_MINT_CACHE_SIZE,
       jupiterMaxCallsPerMinute: e.JUPITER_MAX_CALLS_PER_MINUTE,
       quoteTtlSeconds: e.SWAP_QUOTE_TTL_SECONDS,
+      minPriorityMicroLamports: e.SWAP_MIN_PRIORITY_MICROLAMPORTS,
+      maxPriorityLamports: e.SWAP_MAX_PRIORITY_LAMPORTS,
     },
     demo: isDemo(e),
   }

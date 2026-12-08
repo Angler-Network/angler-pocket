@@ -73,6 +73,8 @@ export const testConfig: Config = {
     mintCacheSize: 10,
     jupiterMaxCallsPerMinute: 100,
     quoteTtlSeconds: 30,
+    minPriorityMicroLamports: 20_000,
+    maxPriorityLamports: 500_000,
   },
   demo: true,
 }

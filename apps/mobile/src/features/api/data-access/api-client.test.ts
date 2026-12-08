@@ -251,6 +251,9 @@ describe('api client postSwap', () => {
   it.each([
     ['no_route', 422, 'no_route'],
     ['price_impact_too_high', 422, 'price_impact_too_high'],
+    ['insufficient_funds', 422, 'insufficient_funds'],
+    ['insufficient_sol', 422, 'insufficient_sol'],
+    ['route_refused', 422, 'route_refused'],
     ['busy', 429, 'busy'],
     ['rate_limited', 429, 'busy'],
     ['unsupported_mint', 422, 'unsupported_token'],
