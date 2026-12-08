@@ -41,6 +41,29 @@ This is the target design. Built so far: `GET /health` and `POST /rpc`; each end
 5. The widget reads the last portfolio snapshot that the app stored and refreshes it on the widget update
    interval.
 
+## After Hours
+
+The headline feature. Issues #30 to #35.
+
+1. Ticker map (#30). Coingecko lists the tokenized stocks in the category `tokenized-stock` and in issuer categories
+   such as `xstocks-ecosystem` (131 coins on 8 December, for example `nvidia-xstock`, symbol `nvdax`). The backend
+   keeps the coins that have a Solana platform address and derives the underlying ticker from the symbol and name
+   structure of each issuer. The map is built from this data, never from a hand list. One ticker can have several
+   tokens; the read picks the most liquid one.
+2. Market state (#31). The maintained Python package `exchange_calendars` is the calendar source. A committed
+   generator script (`uv run --with exchange_calendars`) writes the session open and close times of the exchanges we
+   need into a JSON file in `apps/api`. The API reads only that file, so the backend needs no Python at run time. A
+   test fails when the generated sessions end within 30 days. A ticker with no suffix is a US listing (XNYS or XNAS
+   hours); Angler writes non-US tickers with a Yahoo suffix (`.L`, `.TO`).
+3. Feed (#32). `GET /after-hours` takes Angler news items with `equity` entities (`canonical_id` is the ticker),
+   keeps those whose ticker maps to a Solana token, and adds: the market state at publication and now, the token's
+   move on Solana since the last exchange close and since publication (Coingecko onchain OHLCV of the token's top
+   pool), the pool liquidity in USD, and the mint. Demo mode serves the same shape from fixtures that the recorder
+   writes in the same run as the other fixtures.
+4. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell build a swap through the backend and sign it
+   in the wallet with Mobile Wallet Adapter. The notification and the widget view extend the news alert task and the
+   portfolio widget.
+
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
 `apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from Coingecko data at record
 time and records the Angler news, the Coingecko prices and OHLCV, and a sample wallet in the same run. The Coingecko
