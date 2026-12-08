@@ -24,6 +24,7 @@ export const testConfig: Config = {
   cacheTtlSeconds: 60,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
+  tickerMap: { ttlSeconds: 600 },
   news: { maxMints: 5 },
   alerts: { minImportance: 35 },
   rateLimit: { windowMs: 60_000, maxRequests: 1000, rpcMaxRequests: 1000, maxClients: 100, proxyHops: 0 },

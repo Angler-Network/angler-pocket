@@ -3,12 +3,23 @@ import type { z } from 'zod'
 
 import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../upstream'
-import { ohlcvResponseSchema, tokenPriceResponseSchema, tokensMultiResponseSchema } from './schemas'
+import {
+  categoryCoinsSchema,
+  coinPlatformsSchema,
+  ohlcvResponseSchema,
+  tokenPriceResponseSchema,
+  tokensMultiResponseSchema,
+} from './schemas'
 
 const SERVICE = 'coingecko'
 export const NETWORK = 'solana'
 // Documented per-request limit of the free plans.
 export const MAX_ADDRESSES_PER_REQUEST = 30
+// The largest page of /coins/markets; a category is read page by page until a short one.
+const MARKETS_PAGE_SIZE = 250
+const MAX_CATEGORY_PAGES = 20
+// The key of Solana in the `platforms` of a coin.
+const SOLANA_PLATFORM = 'solana'
 
 export type OhlcvQuery = {
   pool: string
@@ -66,6 +77,34 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         tokensMultiResponseSchema,
       )
       return response.data
+    },
+
+    /** Every coin of a Coingecko category, by market cap. */
+    async categoryCoins(category: string) {
+      const coins = []
+      for (let page = 1; page <= MAX_CATEGORY_PAGES; page++) {
+        const rows = await get('/coins/markets', categoryCoinsSchema, {
+          vs_currency: 'usd',
+          category,
+          order: 'market_cap_desc',
+          per_page: MARKETS_PAGE_SIZE,
+          page,
+        })
+        coins.push(...rows)
+        if (rows.length < MARKETS_PAGE_SIZE) return coins
+      }
+      throw new Error(`Coingecko category ${category} has more than ${MAX_CATEGORY_PAGES} pages`)
+    },
+
+    /** The Solana mint of each coin that has one, by Coingecko coin id. One request for all coins. */
+    async solanaMints(): Promise<Map<string, string>> {
+      const coins = await get('/coins/list', coinPlatformsSchema, { include_platform: 'true' })
+      const mints = new Map<string, string>()
+      for (const coin of coins) {
+        const mint = coin.platforms?.[SOLANA_PLATFORM]
+        if (mint) mints.set(coin.id, mint)
+      }
+      return mints
     },
 
     async poolOhlcv({ pool, mint, unit, aggregate, limit, beforeTimestamp }: OhlcvQuery): Promise<OhlcvCandle[]> {

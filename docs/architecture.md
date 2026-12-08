@@ -59,7 +59,25 @@ The headline feature. Issues #30 to #35.
    The backend builds the map at run time from this data and caches it in memory for minutes, per the Coingecko terms.
    It keeps the coins with a Solana platform address. It derives the underlying ticker from the symbol and name
    structure of each issuer. There is no hand list. One ticker can have several tokens; the read picks the most liquid
-   one. The #30 PR adds the counts of clean, ambiguous and unmapped coins here.
+   one. `pnpm --filter @angler-pocket/api ticker-map-report` builds the map from the live API and prints the counts.
+
+   | 8 December 2026, 15 Coingecko calls                                                                                   | Coins |
+   | --------------------------------------------------------------------------------------------------------------------- | ----: |
+   | In the categories `tokenized-stock`, `xstocks-ecosystem`, `ondo-tokenized-assets`, `remora-markets-tokenized-rstocks` |  2042 |
+   | Mapped cleanly (Solana mint, ticker from name and symbol)                                                             |   614 |
+   | Ambiguous (Solana mint, no ticker can be derived)                                                                     |    11 |
+   | No Solana mint                                                                                                        |  1417 |
+
+   The 614 tokens make 490 tickers, and 94 tickers have more than one token (NVDA has five). The 11 ambiguous coins are
+   nine Ondo portfolios that are not stocks (`Ondo AI Leaders Portfolio`) and two issuer tokens whose name has no issuer
+   structure (`Securitize`, `CURRENC Group Inc.`); the report prints the list.
+
+   The rules are in `apps/api/src/ticker-map/rules.ts`. The Coingecko name selects the issuer structure: `NVIDIA xStock`,
+   `Circle (Ondo Tokenized Stock)`, `NVIDIA rStock`, `Nvidia (Backpack Securities)` or
+   `Apple (Securitize Tokenized Stock)`. The symbol loses the issuer suffix: `nvdax` is NVDA, `crclon` is CRCL. A share
+   class has a dot: `brk.bx` is BRK.B. The PreStocks and Republic pre-IPO tokens have no listed stock behind them,
+   so their categories are not read.
+
 2. Market state (#31). The calendar source is the maintained Python package `exchange_calendars`, pinned. A committed
    generator script writes the session open and close times of XNYS into a JSON file in `apps/api`, for a rolling
    window around the day of the run. The API reads only that file, so the backend needs no Python at run time, and it

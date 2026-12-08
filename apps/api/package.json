@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts"
+    "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
+    "ticker-map-report": "tsx --env-file-if-exists=.env scripts/ticker-map-report.ts"
   },
   "dependencies": {
     "@angler-pocket/shared": "workspace:*",

@@ -35,3 +35,16 @@ const ohlcvRowSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), 
 export const ohlcvResponseSchema = z.object({
   data: z.object({ attributes: z.object({ ohlcv_list: z.array(ohlcvRowSchema) }) }),
 })
+
+export const categoryCoinsSchema = z.array(
+  z.object({
+    id: z.string(),
+    symbol: z.string(),
+    name: z.string(),
+    image: z.url().nullish().catch(null),
+  }),
+)
+
+export const coinPlatformsSchema = z.array(
+  z.object({ id: z.string(), platforms: z.record(z.string(), z.string().nullable()).optional() }),
+)
