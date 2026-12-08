@@ -54,13 +54,21 @@ async function feedFor(deps: NewsDeps, subjects: Subject[], limit: number): Prom
   return { items, nextCursor: null }
 }
 
-/** Unknown mints and stablecoins have no news; a failed token lookup drops only that token. */
-export async function newsForMints(deps: NewsDeps, mints: string[], limit: number): Promise<NewsFeed> {
+/**
+ * Unknown mints and stablecoins have no news and use no slot: a wallet passes every mint it holds, and the feed covers
+ * the first `maxTokens` of those that can have news. A failed token lookup drops only that token.
+ */
+export async function newsForMints(
+  deps: NewsDeps,
+  mints: string[],
+  limit: number,
+  maxTokens: number,
+): Promise<NewsFeed> {
   const tokens = await settleAll(
     mints.map((mint) => deps.market.tokens.byMint(mint)),
     'token lookup',
   )
-  return feedFor(deps, tokens.filter(hasNews), limit)
+  return feedFor(deps, tokens.filter(hasNews).slice(0, maxTokens), limit)
 }
 
 /** Null when the mint is unknown. A stablecoin, or a token without a symbol, has an empty feed. */

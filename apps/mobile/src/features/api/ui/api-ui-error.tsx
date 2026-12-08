@@ -12,15 +12,15 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     description: 'Our data provider did not answer. Try again in a moment.',
   },
   invalid_response: { title: 'Unexpected answer', description: 'The server sent data the app does not understand.' },
-  http: { title: 'Something went wrong', description: 'The server could not load this portfolio.' },
+  http: { title: 'Something went wrong', description: 'The server could not load this data.' },
 }
 
-type PortfolioUiErrorProps = {
+type ApiUiErrorProps = {
   error: ApiError
   onRetry: () => void
 }
 
-export function PortfolioUiError({ error, onRetry }: PortfolioUiErrorProps) {
+export function ApiUiError({ error, onRetry }: ApiUiErrorProps) {
   const { title, description } = messages[error.kind]
 
   return (

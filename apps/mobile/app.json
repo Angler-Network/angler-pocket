@@ -56,7 +56,8 @@
             "./assets/fonts/Sora_700Bold.ttf"
           ]
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "scheme": "anglerpocket",
     "slug": "angler-pocket",

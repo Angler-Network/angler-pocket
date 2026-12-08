@@ -1,4 +1,4 @@
-import { newsFeedSchema } from '@angler-pocket/shared'
+import { newsFeedSchema, solanaAddressSchema } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
@@ -29,8 +29,18 @@ describe('news routes in demo mode', () => {
     expect(newsFeedSchema.parse(await response.json()).items).toEqual([])
   })
 
+  it('serves a wallet with more mints than the feed covers, after unknown mints use no slot', async () => {
+    const unknown = Array.from({ length: 40 }, (_, i) => address(i + 1))
+      .filter((mint) => solanaAddressSchema.safeParse(mint).success)
+      .slice(0, testConfig.news.maxMints + 3)
+    expect(unknown).toHaveLength(testConfig.news.maxMints + 3)
+    const response = await app.request(`/news?mints=${unknown.join(',')},${WSOL_MINT}&limit=2`)
+    expect(response.status).toBe(200)
+    expect(newsFeedSchema.parse(await response.json()).items).toHaveLength(2)
+  })
+
   it('rejects a missing, malformed or too long mints list', async () => {
-    const tooMany = Array.from({ length: testConfig.news.maxMints + 1 }, (_, i) => address(i + 1)).join(',')
+    const tooMany = Array.from({ length: testConfig.portfolio.maxTokens + 1 }, (_, i) => address(i + 1)).join(',')
     expect((await app.request('/news')).status).toBe(400)
     expect((await app.request(`/news?mints=${WSOL_MINT},x$`)).status).toBe(400)
     expect((await app.request('/news?mints=SOL')).status).toBe(400)
