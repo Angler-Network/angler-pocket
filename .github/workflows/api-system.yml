@@ -1,0 +1,58 @@
+name: api-system
+
+# Starts the API from the image of apps/api/Dockerfile with no keys, as a judge or the host would, and asks it over HTTP.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-system-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  system:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile -t angler-pocket-api .
+
+      # The settings are the example file, and every key is unset by name: the API starts in demo mode whatever the file holds.
+      - name: Start the API
+        run: |
+          docker run -d --name api --env-file apps/api/.env.example \
+            -e ANGLER_API_KEY= -e COINGECKO_API_KEY= -e JUPITER_API_KEY= -e DEMO_MODE= \
+            -p 8787:8787 angler-pocket-api
+          for _ in $(seq 1 30); do
+            curl -fsS --max-time 2 http://127.0.0.1:8787/health && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1
+
+      - name: System test
+        run: pnpm --filter @angler-pocket/api test:system
+        env:
+          API_URL: http://127.0.0.1:8787
+          API_IMAGE: angler-pocket-api
+
+      - name: Server log
+        if: ${{ always() }}
+        run: docker logs api
+
+      - name: Stop the API
+        if: ${{ always() }}
+        run: docker rm -f api
