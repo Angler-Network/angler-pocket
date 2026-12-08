@@ -256,3 +256,40 @@ describe('api client postSwap', () => {
     expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind } })
   })
 })
+
+describe('api client getEarningsEvents', () => {
+  const body = {
+    events: [
+      {
+        ticker: 'NVDA',
+        company: 'NVIDIA',
+        releasedAt: '2026-12-08T21:20:00.000Z',
+        endsAt: '2026-12-09T14:30:00.000Z',
+        filingUrl: 'https://www.sec.gov/Archives/example',
+        token: {
+          mint: MINT,
+          symbol: 'NVDAx',
+          name: 'NVIDIA xStock',
+          issuer: 'xstocks-ecosystem',
+          logoUrl: null,
+          priceUsd: 182.4,
+          liquidityUsd: null,
+        },
+        priceAtReleaseUsd: null,
+        moveSinceReleasePct: null,
+      },
+    ],
+    unavailable: ['AMD'],
+    asOf: '2026-12-08T22:00:00.000Z',
+  }
+
+  it.each([
+    ['a good body, unknown price and move as null', body, true],
+    ['a body that breaks the contract', { ...body, events: [{ ...body.events[0], endsAt: 'tomorrow' }] }, false],
+  ])('parses %s', async (_name, reply, ok) => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(reply))
+    const result = await client.getEarningsEvents(['NVDA', 'BRK/B'])
+    expect(result.ok).toBe(ok)
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/earnings-events?tickers=NVDA,BRK%2FB')
+  })
+})

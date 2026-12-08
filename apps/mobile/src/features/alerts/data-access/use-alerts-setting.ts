@@ -4,8 +4,13 @@ import { alerts } from '@/config'
 import { apiClient } from '@/features/api/data-access/api'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
-import { presentAfterHoursAlert, presentAlert, requestAlertPermission } from './alerts-notifications'
-import { alertsPollingAvailable, startAlertsPolling, stopAlertsPolling } from './alerts-task'
+import {
+  dismissEarningsNights,
+  presentAfterHoursAlert,
+  presentAlert,
+  requestAlertPermission,
+} from './alerts-notifications'
+import { alertsPollingAvailable, pollEarningsNight, startAlertsPolling, stopAlertsPolling } from './alerts-task'
 import { loadAlertsState } from './alerts-store'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
@@ -39,6 +44,7 @@ export function useAlertsSetting(wallet: string | null) {
         if (!enabled) {
           await stopAlertsPolling()
           await patch({ enabled: false })
+          await dismissEarningsNights()
           return null
         }
         if (!(await requestAlertPermission())) return 'blocked'
@@ -47,6 +53,8 @@ export function useAlertsSetting(wallet: string | null) {
         await startAlertsPolling()
         const enabledAt = new Date().toISOString()
         await patch({ enabled: true, wallet, enabledAt, lastCheckedAt: enabledAt, alertedIds: [] })
+        // An earnings night that is under way shows now, not at the next poll in up to 15 minutes.
+        await pollEarningsNight().catch(() => undefined)
         return null
       }),
     [patch, run, wallet],
@@ -73,6 +81,7 @@ export function useAlertsSetting(wallet: string | null) {
           const held = wallet !== null && (await loadHeldMints(wallet)).has(story.token.mint)
           await presentAfterHoursAlert(story, held, true)
           await rememberAlerted(story.id)
+          await pollEarningsNight().catch(() => undefined)
           return 'test_sent'
         }
         if (wallet === null) return 'test_none'

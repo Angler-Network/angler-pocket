@@ -122,6 +122,13 @@ export const alerts = {
   channelName: 'News alerts',
   // The categories that give an After Hours alert its buttons: Buy only, or Buy and Sell for a stock the wallet holds.
   buyCategoryId: 'after-hours-buy',
+  // The ongoing notification of an earnings night has its own channel, with no sound: it updates in place on every poll.
+  earningsChannelId: 'earnings-night',
+  earningsChannelName: 'Earnings night',
+  earningsIdPrefix: 'earnings-',
+  earningsStorageKey: 'angler-pocket.earnings-night',
+  // A backend clock that differs from the phone by more than this is a recording (demo mode): the night is replayed from now.
+  earningsRecordedAfterMs: 60 * 60 * 1000,
   tradeCategoryId: 'after-hours-trade',
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',

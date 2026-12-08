@@ -2,6 +2,7 @@ import {
   afterHoursFeedSchema,
   alertsSchema,
   apiErrorSchema,
+  earningsEventsSchema,
   healthSchema,
   newsFeedSchema,
   ohlcvCandleSchema,
@@ -9,6 +10,7 @@ import {
   swapResponseSchema,
   type AfterHoursFeed,
   type Alerts,
+  type EarningsEvents,
   type Health,
   type NewsFeed,
   type OhlcvCandle,
@@ -122,6 +124,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
     getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
       get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
     getAfterHours: (): Promise<ApiResult<AfterHoursFeed>> => get('/after-hours', afterHoursFeedSchema),
+    getEarningsEvents: (tickers: readonly string[]): Promise<ApiResult<EarningsEvents>> =>
+      get(`/earnings-events?tickers=${tickers.map(encodeURIComponent).join(',')}`, earningsEventsSchema),
     postSwap: (request: SwapRequest): Promise<ApiResult<SwapResponse>> =>
       send('/swap', swapResponseSchema, {
         method: 'POST',

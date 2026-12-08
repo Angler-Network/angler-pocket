@@ -25,6 +25,8 @@ export type AlertsPollDeps = {
     loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
     /** `held` is true when the wallet holds the token of the story, so the alert can offer Sell. */
     present: (item: AfterHoursItem, held: boolean) => Promise<void>
+    /** The tickers with an earnings night under way: their news is in that notification, so no second alert. */
+    loadNightTickers: () => Promise<ReadonlySet<string>>
   }
 }
 
@@ -50,16 +52,20 @@ async function afterHoursAlerts(
   wallet: string | null,
   alerted: ReadonlySet<string>,
   since: Date,
-): Promise<{ items: AfterHoursItem[]; heldMints: ReadonlySet<string> } | null> {
+): Promise<{ items: AfterHoursItem[]; silenced: string[]; heldMints: ReadonlySet<string> } | null> {
   try {
-    const [feed, followed, heldMints] = await Promise.all([
+    const [feed, followed, heldMints, nights] = await Promise.all([
       deps.afterHours.fetchFeed(),
       deps.afterHours.loadFollowed(),
       wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
+      deps.afterHours.loadNightTickers().catch(() => new Set<string>()),
     ])
     if (!feed.ok) return null
+    const matched = matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since)
     return {
-      items: matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since),
+      items: matched.filter((item) => !nights.has(item.ticker)),
+      // Remembered like an alert that was shown, so that the story does not alert later, when the night is over.
+      silenced: matched.filter((item) => nights.has(item.ticker)).map((item) => item.id),
       heldMints,
     }
   } catch {
@@ -89,7 +95,7 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
 
   // A story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
   const afterHoursItems = afterHours?.items ?? []
-  const afterHoursIds = new Set(afterHoursItems.map((item) => item.id))
+  const afterHoursIds = new Set([...afterHoursItems.map((item) => item.id), ...(afterHours?.silenced ?? [])])
   const candidates: Candidate[] = [
     ...(tokenResult.ok ? tokenResult.data.items : [])
       .filter((alert) => !alerted.has(alert.id) && !afterHoursIds.has(alert.id))
@@ -109,10 +115,11 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
   await deps.save({
     ...state,
     lastCheckedAt: tokenResult.ok && afterHours !== null ? startedAt.toISOString() : state.lastCheckedAt,
-    alertedIds: [...candidates.map((candidate) => candidate.id), ...state.alertedIds].slice(
-      0,
-      deps.limits.rememberedIds,
-    ),
+    alertedIds: [
+      ...candidates.map((candidate) => candidate.id),
+      ...(afterHours?.silenced ?? []),
+      ...state.alertedIds,
+    ].slice(0, deps.limits.rememberedIds),
   })
   return tokenResult.ok && afterHours !== null ? 'done' : 'failed'
 }

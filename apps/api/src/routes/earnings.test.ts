@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { earningsEventsSchema } from '@angler-pocket/shared'
+import { EARNINGS_TICKERS_MAX, earningsEventsSchema } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../app'
@@ -40,10 +40,7 @@ describe('GET /earnings-events in demo mode', () => {
     ['no tickers', ''],
     ['a ticker with a character that no ticker has', 'NVDA,$$'],
     ['a ticker that is too long', 'TOOLONGTICKER'],
-    [
-      'more tickers than the limit',
-      Array.from({ length: testConfig.earnings.maxTickers + 1 }, (_, i) => `T${i}`).join(','),
-    ],
+    ['more tickers than the limit', Array.from({ length: EARNINGS_TICKERS_MAX + 1 }, (_, i) => `T${i}`).join(',')],
   ])('rejects %s', async (_name, query) => {
     expect((await get(query)).status).toBe(400)
   })
