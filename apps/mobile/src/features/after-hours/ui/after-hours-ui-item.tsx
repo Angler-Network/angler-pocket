@@ -46,7 +46,7 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: 
           ) : null}
         </View>
         {item.closedAtPublish || item.thinLiquidity ? (
-          <View className="flex-row gap-2">
+          <View className="flex-row flex-wrap gap-2">
             {item.closedAtPublish ? (
               <Chip color="default" size="sm" variant="soft">
                 {formatCameOutAfterClose(item.closeBeforePublishAt)}

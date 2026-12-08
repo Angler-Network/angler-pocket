@@ -29,7 +29,7 @@ describe('formatMarketState', () => {
   })
 
   it('does not name an open when the market is open', () => {
-    expect(formatMarketState({ ...market, isOpen: true }, 'UTC')).toBe('Market open now')
+    expect(formatMarketState({ ...market, isOpen: true }, 'UTC')).toBe('Market open')
   })
 })
 
@@ -46,8 +46,11 @@ describe('formatSinceClose', () => {
 })
 
 describe('formatCameOutAfterClose', () => {
-  it('names the close the story came out after', () => {
-    expect(formatCameOutAfterClose(market.lastCloseAt, 'America/New_York')).toBe('Came out after the Fri close')
+  it.each([
+    ['America/New_York', 'Came out after the Fri close'],
+    ['Asia/Tokyo', 'Came out after the Sat close'],
+  ])('names the weekday of the close in %s', (timeZone, expected) => {
+    expect(formatCameOutAfterClose(market.lastCloseAt, timeZone)).toBe(expected)
   })
 })
 

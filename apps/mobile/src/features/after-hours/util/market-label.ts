@@ -47,8 +47,8 @@ export function formatCameOutAfterClose(closeAt: string, timeZone?: string): str
   return `Came out after the ${weekday} close`
 }
 
-/** "Market closed · opens Mon, 9:30 AM EST", or "Market open now" when the exchange is trading. */
+/** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
 export function formatMarketState(market: MarketState, timeZone?: string): string {
-  if (market.isOpen) return 'Market open now'
+  if (market.isOpen) return 'Market open'
   return `Market closed · opens ${formatNextOpen(market.nextOpenAt, timeZone)}`
 }
