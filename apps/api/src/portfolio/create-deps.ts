@@ -9,10 +9,12 @@ import type { Fetch } from '../upstream'
 
 export type PortfolioDeps = { balances: BalanceReader; market: PortfolioMarket }
 
-/** Demo mode reads the recorded sample wallet, prices and candles; live mode reads the chain and Coingecko. */
+/** Demo mode serves the recorded sample wallet, prices and candles; live mode reads the chain and Coingecko. */
 export function createPortfolioDeps(config: Config, coingecko: CoingeckoData, fetchImpl: Fetch): PortfolioDeps {
-  const chain = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
-  if (!config.demo) return { balances: chain, market: coingecko.market }
+  if (!config.demo) {
+    const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
+    return { balances, market: coingecko.market }
+  }
   const data = loadDataset(fixturesDir)
-  return { balances: createDemoBalanceReader(data, chain), market: createDemoPortfolioMarket(data, () => new Date()) }
+  return { balances: createDemoBalanceReader(data), market: createDemoPortfolioMarket(data, () => new Date()) }
 }

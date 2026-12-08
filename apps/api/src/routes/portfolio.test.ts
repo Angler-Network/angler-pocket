@@ -35,21 +35,25 @@ describe('portfolio routes in demo mode, without a Coingecko key', () => {
   const app = createApp({ ...testConfig, coingecko: { ...testConfig.coingecko, apiKey: undefined } })
   const { wallet } = loadDataset(fixturesDir)
 
-  it('prices the recorded sample wallet', async () => {
+  it('prices the recorded sample wallet, and any other address gets the same demo portfolio', async () => {
     expect(wallet).not.toBeNull()
-    const response = await app.request(`/portfolio/${wallet?.wallet}`)
-    expect(response.status).toBe(200)
-    const portfolio = portfolioSchema.parse(await response.json())
-    expect(portfolio.totalValueUsd).toBeGreaterThan(0)
-    expect(portfolio.holdings.every((holding) => holding.priceUsd !== null)).toBe(true)
+    for (const address of [wallet?.wallet, '11111111111111111111111111111111']) {
+      const response = await app.request(`/portfolio/${address}`)
+      expect(response.status).toBe(200)
+      const portfolio = portfolioSchema.parse(await response.json())
+      expect(portfolio.wallet).toBe(address)
+      expect(portfolio.totalValueUsd).toBeGreaterThan(0)
+      expect(portfolio.holdings.every((holding) => holding.priceUsd !== null)).toBe(true)
+    }
   })
 
-  it('serves 24h candles for a token of the sample wallet', async () => {
+  it('serves 24h candles for a token of the sample wallet that end at or before now', async () => {
     const mint = wallet?.balances[0]?.mint
     const response = await app.request(`/tokens/${mint}/ohlcv?timeframe=24h`)
     expect(response.status).toBe(200)
     const candles = ohlcvCandleSchema.array().parse(await response.json())
     expect(candles.length).toBeGreaterThan(10)
+    expect(candles.at(-1)?.time).toBeLessThanOrEqual(Date.now() / 1000)
     expect(candles.at(-1)?.time).toBeGreaterThan(Date.now() / 1000 - 3600)
   })
 

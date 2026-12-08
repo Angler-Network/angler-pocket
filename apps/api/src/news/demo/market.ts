@@ -1,24 +1,15 @@
-import { NEWS_PRICE_DAYS } from '../../demo/ohlc-sources'
-import type { Market } from '../market'
 import type { DemoDataset } from '../../demo/load'
+import type { PortfolioMarket } from '../../demo/portfolio-market'
+import { HOURLY_TIMEFRAME, hourlySeries } from '../coingecko-market'
+import type { Market } from '../market'
 
-/** Prices and tokens from the recording. A publication time is shifted back to recording time before the lookup. */
-export function createDemoMarket(data: DemoDataset, now: () => Date): Market {
+/**
+ * Prices from the recorded candles, read like live prices; tokens from the manifest. Publication times of the news are
+ * shifted by the age of the recording and the candles by the age of their own fetch, which differ by minutes.
+ */
+export function createDemoMarket(data: DemoDataset, candles: PortfolioMarket['candles']): Market {
   return {
-    prices: {
-      series({ mint }) {
-        const candles = data.candles.get(mint)?.get(NEWS_PRICE_DAYS)
-        const priceNow = candles?.at(-1)?.[4] ?? null
-        if (!candles) return Promise.resolve(null)
-        return Promise.resolve({
-          priceAt(at) {
-            const recordedTime = at.getTime() - (now().getTime() - data.recordedAt)
-            return candles.findLast((entry) => entry[0] <= recordedTime)?.[1] ?? null
-          },
-          priceNow,
-        })
-      },
-    },
+    prices: { series: async ({ mint }) => hourlySeries(await candles(mint, HOURLY_TIMEFRAME)) },
     tokens: {
       byMint(mint) {
         const token = data.tokens.find((entry) => entry.mint === mint)

@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
+import type { OhlcvTimeframe } from '@angler-pocket/shared'
+
 import type { AnglerNewsItem } from '../news/angler-schema'
 import type { TokenSnapshot } from '../portfolio/types'
 import {
@@ -8,17 +10,17 @@ import {
   ohlcvFileSchema,
   snapshotsFileSchema,
   walletFileSchema,
-  type Candle,
   type DemoToken,
   type DemoWallet,
+  type OhlcvSeries,
 } from './schema'
 
 export type DemoDataset = {
   recordedAt: number
   tokens: DemoToken[]
   news: AnglerNewsItem[]
-  /** By mint, then by the `days` of the recorded series. Candle times are in ms. */
-  candles: Map<string, Map<number, Candle[]>>
+  /** By mint, then by timeframe. Candle times are in seconds. */
+  candles: Map<string, Map<OhlcvTimeframe, OhlcvSeries>>
   snapshots: Map<string, TokenSnapshot>
   wallet: DemoWallet | null
 }
@@ -35,10 +37,14 @@ function loadCandles(dir: string): DemoDataset['candles'] {
   const candles: DemoDataset['candles'] = new Map()
   for (const name of jsonFiles(`${dir}/ohlcv`)) {
     const file = ohlcvFileSchema.parse(readJson(`${dir}/ohlcv/${name}`))
-    const byDays = new Map(
-      Object.entries(file).map(([days, rows]) => [Number(days), [...rows].sort((a, b) => a[0] - b[0])]),
-    )
-    candles.set(name.replace(/\.json$/, ''), byDays)
+    const byTimeframe = new Map<OhlcvTimeframe, OhlcvSeries>()
+    for (const [timeframe, series] of Object.entries(file)) {
+      byTimeframe.set(timeframe as OhlcvTimeframe, {
+        fetchedAt: Date.parse(series.fetchedAt),
+        candles: [...series.candles].sort((a, b) => a[0] - b[0]),
+      })
+    }
+    candles.set(name.replace(/\.json$/, ''), byTimeframe)
   }
   return candles
 }
@@ -47,7 +53,17 @@ function loadSnapshots(dir: string): DemoDataset['snapshots'] {
   const path = `${dir}/portfolio/snapshots.json`
   if (!existsSync(path)) return new Map()
   const { snapshots } = snapshotsFileSchema.parse(readJson(path))
-  return new Map(snapshots.map((snapshot) => [snapshot.mint, { ...snapshot, reserveUsd: null, topPoolAddress: null }]))
+  return new Map(snapshots.map((snapshot) => [snapshot.mint, snapshot]))
+}
+
+/** The recorded wallet is served for every wallet, so a mint without a price or a chart is a broken recording. */
+function assertWalletIsServable(data: DemoDataset): void {
+  for (const { mint } of data.wallet?.balances ?? []) {
+    if (!data.snapshots.has(mint)) throw new Error(`demo fixtures: wallet mint ${mint} has no snapshot`)
+    const series = [...(data.candles.get(mint)?.values() ?? [])]
+    if (!series.some((entry) => entry.candles.length > 0))
+      throw new Error(`demo fixtures: wallet mint ${mint} has no candles`)
+  }
 }
 
 export function loadDataset(dir: string): DemoDataset {
@@ -59,7 +75,7 @@ export function loadDataset(dir: string): DemoDataset {
   }
 
   const walletPath = `${dir}/portfolio/wallet.json`
-  return {
+  const data: DemoDataset = {
     recordedAt: Date.parse(manifest.recordedAt),
     tokens: manifest.tokens,
     news: [...news.values()],
@@ -67,4 +83,6 @@ export function loadDataset(dir: string): DemoDataset {
     snapshots: loadSnapshots(dir),
     wallet: existsSync(walletPath) ? walletFileSchema.parse(readJson(walletPath)) : null,
   }
+  assertWalletIsServable(data)
+  return data
 }
