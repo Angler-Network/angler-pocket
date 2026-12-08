@@ -22,13 +22,13 @@ const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digi
 export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null }) {
   const portfolio = snapshot?.portfolio ?? null
 
-  if (snapshot === null || portfolio === null) {
+  if (snapshot === null || snapshot.wallet === null || portfolio === null) {
     return (
       <FlexWidget clickAction="OPEN_APP" style={frame}>
         <WidgetLabel text="Portfolio" />
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: 14 }}
-          text="Open Angler Pocket and connect a wallet to see it here."
+          text="Open Angler Pocket and connect a wallet to see your portfolio here."
         />
         <WidgetAttribution />
       </FlexWidget>
@@ -63,7 +63,7 @@ export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null 
           </FlexWidget>
         )}
       </FlexWidget>
-      <WidgetAttribution note={`Updated ${time.format(new Date(snapshot.savedAt))}`} />
+      <WidgetAttribution note={`Updated ${time.format(new Date(portfolio.updatedAt))}`} />
     </FlexWidget>
   )
 }

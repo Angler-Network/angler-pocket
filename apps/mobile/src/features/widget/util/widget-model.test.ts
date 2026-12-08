@@ -87,33 +87,37 @@ describe('toAfterHoursRows', () => {
 describe('composeSnapshot', () => {
   const WALLET = '11111111111111111111111111111111'
   const now = new Date('2026-12-08T12:00:00.000Z')
-  const base = { wallet: WALLET, now, followed: ['NVDA'], demo: false, afterHoursRows: 3 }
+  const later = new Date('2026-12-08T13:00:00.000Z')
+  const base = { wallet: WALLET, followed: ['NVDA'], demo: false, afterHoursRows: 3 }
   const feed = {
     asOf: '2026-12-06T10:00:00.000Z',
     items: [story('n1', 'NVDA', MINT, '2026-12-05T11:00:00.000Z')],
   }
+  const first = composeSnapshot(null, { ...base, now, portfolio: portfolio([holding('SOL', 100, 2)]), feed })
 
-  it('builds both views from what loaded', () => {
-    const snapshot = composeSnapshot(null, { ...base, portfolio: portfolio([holding('SOL', 100, 2)]), feed })
-    expect(snapshot.portfolio?.topMover?.symbol).toBe('SOL')
-    expect(snapshot.heldMints).toEqual([MINT])
-    expect(snapshot.afterHours.map((row) => row.ticker)).toEqual(['NVDA'])
-    expect(snapshot.asOf).toBe(feed.asOf)
+  it('keeps what did not load, with its time, and the followed list when it could not be read', () => {
+    const failed = composeSnapshot(first, {
+      ...base,
+      now: later,
+      portfolio: undefined,
+      feed: undefined,
+      followed: undefined,
+      demo: undefined,
+    })
+    expect(failed).toEqual(first)
   })
 
-  it('keeps the saved part of the same wallet when a request failed', () => {
-    const first = composeSnapshot(null, { ...base, portfolio: portfolio([holding('SOL', 100, 2)]), feed })
-    const second = composeSnapshot(first, { ...base, portfolio: undefined, feed: undefined, demo: undefined })
-    expect(second.portfolio).toEqual(first.portfolio)
-    expect(second.afterHours).toEqual(first.afterHours)
-    expect(second.heldMints).toEqual(first.heldMints)
-  })
-
-  it('forgets everything saved for another wallet', () => {
-    const first = composeSnapshot(null, { ...base, portfolio: portfolio([holding('SOL', 100, 2)]), feed })
-    const other = composeSnapshot(first, { ...base, wallet: OTHER, portfolio: undefined, feed: undefined })
-    expect(other.portfolio).toBeNull()
-    expect(other.afterHours).toEqual([])
-    expect(other.heldMints).toEqual([])
+  it('forgets the portfolio and the rows of another wallet, or of none, but keeps the followed stocks', () => {
+    for (const wallet of [OTHER, null]) {
+      const other = composeSnapshot(first, {
+        ...base,
+        wallet,
+        now: later,
+        portfolio: undefined,
+        feed: undefined,
+        followed: undefined,
+      })
+      expect(other).toMatchObject({ wallet, portfolio: null, afterHours: [], heldMints: [], followed: ['NVDA'] })
+    }
   })
 })

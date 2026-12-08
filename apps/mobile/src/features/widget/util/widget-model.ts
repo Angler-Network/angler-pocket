@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 export const portfolioViewSchema = z.object({
   totalValueUsd: z.number(),
+  /** When the API computed the portfolio: the widget says "Updated" from this, not from when it last ran. */
+  updatedAt: z.iso.datetime(),
   change24hUsd: z.number(),
   change24hPct: z.number().nullable(),
   /** False when no holding has a price, so the total is not a value. */
@@ -31,8 +33,12 @@ export type AfterHoursRow = z.infer<typeof afterHoursRowSchema>
 
 /** What the widgets draw, saved by the app and by the widget refresh. */
 export const widgetSnapshotSchema = z.object({
-  wallet: z.string(),
+  /** Null when no wallet is connected: the followed stocks still show. */
+  wallet: z.string().nullable(),
+  /** When data last loaded into the snapshot. */
   savedAt: z.iso.datetime(),
+  /** The followed tickers, kept for the widget refresh when storage cannot be read. */
+  followed: z.array(z.string()),
   /** True when the backend serves recorded data. */
   demo: z.boolean().nullable(),
   /** When the market states of the After Hours rows were computed. */
@@ -53,6 +59,7 @@ export function toPortfolioView(portfolio: Portfolio): PortfolioView {
   )
   return {
     totalValueUsd: portfolio.totalValueUsd,
+    updatedAt: portfolio.updatedAt,
     change24hUsd: portfolio.change24hUsd,
     change24hPct: portfolio.change24hPct,
     priced: portfolio.holdings.some((holding) => holding.valueUsd !== null),
@@ -92,12 +99,13 @@ export function toAfterHoursRows(
 }
 
 type SnapshotInput = {
-  wallet: string
+  wallet: string | null
   now: Date
   /** Absent when it could not be loaded; then the saved part of the same wallet stays. */
   portfolio: Portfolio | undefined
   feed: AfterHoursFeed | undefined
-  followed: readonly string[]
+  /** Absent when the list could not be read; then the saved list stays. */
+  followed: readonly string[] | undefined
   demo: boolean | undefined
   afterHoursRows: number
 }
@@ -105,16 +113,19 @@ type SnapshotInput = {
 /** The next snapshot: what loaded now, and for what did not load, what was saved for the same wallet. */
 export function composeSnapshot(previous: WidgetSnapshot | null, input: SnapshotInput): WidgetSnapshot {
   const kept = previous?.wallet === input.wallet ? previous : null
+  const followed = input.followed ?? previous?.followed ?? []
   const heldMints = input.portfolio?.holdings.map((holding) => holding.mint) ?? kept?.heldMints ?? []
   return {
     wallet: input.wallet,
-    savedAt: input.now.toISOString(),
+    // It moves only when something loaded: a snapshot of failed requests is as old as the data in it.
+    savedAt: input.portfolio || input.feed ? input.now.toISOString() : (previous?.savedAt ?? input.now.toISOString()),
+    followed: [...followed],
     demo: input.demo ?? previous?.demo ?? null,
     asOf: input.feed?.asOf ?? kept?.asOf ?? null,
     portfolio: input.portfolio ? toPortfolioView(input.portfolio) : (kept?.portfolio ?? null),
     heldMints,
     afterHours: input.feed
-      ? toAfterHoursRows(input.feed, new Set(input.followed), new Set(heldMints), input.afterHoursRows)
+      ? toAfterHoursRows(input.feed, new Set(followed), new Set(heldMints), input.afterHoursRows)
       : (kept?.afterHours ?? []),
   }
 }

@@ -32,18 +32,24 @@ tickers (local storage) and the mints of the wallet (the portfolio of the wallet
 
 - it came out while its exchange was closed (`closedAtPublish`),
 - it was published after the `since` of the poll (the same overlap rule),
-- its ticker is followed, or its token is held,
+- its ticker is followed, or its token is held (the held mints come from the saved snapshot of the widgets, refreshed by the
+  app and by the widget refresh, so the poll makes no portfolio request),
 - its id has not alerted yet (one list of ids for both kinds of alert).
 
 The notification is `NVDA +0.40% on Solana` (the move since the article, else since the close, else no move) and the body
 `Market closed · <headline>`. A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
 and the one summary; a story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
-If only one of the two requests answers, the poll shows what it has, remembers the ids and does not move the last check, so
-the next poll covers the gap.
+If the feed or the followed list cannot be read, the poll shows what it has, remembers the ids and does not move the last
+check, so the next poll covers the gap. If only the held mints are missing, the followed stocks still alert and the check
+moves on.
+
+Followed stocks need no wallet. Alerts can be turned on without one: the poll then asks about the followed stocks alone and
+skips the news about tokens. When the user disconnects the wallet, the alerts stay on and drop the wallet.
 
 `matchAfterHoursAlerts` in `apps/mobile/src/lib/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
 button shows the newest story of the feed that came out while its exchange was closed, whether or not it is followed, so it
-works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself).
+works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself). Its
+title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again.
 
 ## Backend matching
 

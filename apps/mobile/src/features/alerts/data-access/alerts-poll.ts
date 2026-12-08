@@ -19,14 +19,17 @@ export type AlertsPollDeps = {
   /** News about listed stocks that came out while their exchange was closed. */
   afterHours: {
     fetchFeed: () => Promise<ApiResult<AfterHoursFeed>>
+    /** The followed tickers; rejects when storage cannot be read, so the poll does not move on without them. */
     loadFollowed: () => Promise<readonly string[]>
-    /** The mints the wallet holds; throws when they cannot be read. */
+    /** The mints the wallet holds; rejects when they cannot be read. */
     loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
     present: (item: AfterHoursItem) => Promise<void>
   }
 }
 
 export type AlertsPollOutcome = 'skipped' | 'failed' | 'done'
+
+const NO_TOKEN_ALERTS: ApiResult<Alerts> = { ok: true, data: { items: [] } }
 
 type Candidate = { id: string; publishedAt: string; show: () => Promise<void> }
 
@@ -37,10 +40,13 @@ function pollSince(state: AlertsState, overlapMinutes: number): Date {
   return new Date(Math.max(lastCheckedAt - overlapMinutes * MS_PER_MINUTE, enabledAt))
 }
 
-/** The After Hours alerts, or null when the feed or the held tokens could not be read. */
+/**
+ * The After Hours alerts, or null when the feed or the followed tickers could not be read. The held tokens only add to the
+ * followed ones, so without a wallet, or when they cannot be read, the followed stocks still alert.
+ */
 async function afterHoursAlerts(
   deps: AlertsPollDeps,
-  wallet: string,
+  wallet: string | null,
   alerted: ReadonlySet<string>,
   since: Date,
 ): Promise<AfterHoursItem[] | null> {
@@ -48,7 +54,7 @@ async function afterHoursAlerts(
     const [feed, followed, heldMints] = await Promise.all([
       deps.afterHours.fetchFeed(),
       deps.afterHours.loadFollowed(),
-      deps.afterHours.loadHeldMints(wallet),
+      wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
     ])
     if (!feed.ok) return null
     return matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since)
@@ -58,20 +64,21 @@ async function afterHoursAlerts(
 }
 
 /**
- * One background poll: ask the backend for news about the wallet and for After Hours news about the stocks the user
- * follows or holds, skip ids that already alerted, show the newest few and one summary for the rest, then remember the
+ * One background poll: ask the backend for news about the wallet (when there is one) and for After Hours news about the
+ * stocks the user follows or holds, skip ids that already alerted, show the newest few and one summary for the rest, then remember the
  * ids. The last check moves to the time the requests started only when both answered; a failed request leaves it, so the
  * next poll covers the gap, and the remembered ids keep what was shown from repeating.
  */
 export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOutcome> {
   const state = await deps.load()
-  if (!state.enabled || state.wallet === null) return 'skipped'
+  if (!state.enabled) return 'skipped'
 
   const startedAt = deps.now()
   const since = pollSince(state, deps.limits.overlapMinutes)
   const alerted = new Set(state.alertedIds)
   const [tokenResult, afterHours] = await Promise.all([
-    deps.fetchAlerts(state.wallet, since),
+    // News about held tokens needs a wallet; the After Hours alerts of followed stocks do not.
+    state.wallet === null ? Promise.resolve(NO_TOKEN_ALERTS) : deps.fetchAlerts(state.wallet, since),
     afterHoursAlerts(deps, state.wallet, alerted, since),
   ])
   if (!tokenResult.ok && afterHours === null) return 'failed'

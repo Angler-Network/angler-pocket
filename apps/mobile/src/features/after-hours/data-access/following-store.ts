@@ -3,16 +3,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { following } from '@/config'
 import { followedTickersSchema, toggleTicker } from '@/features/after-hours/util/followed-tickers'
 
-/** The followed tickers, or none when nothing valid can be read: the Follow button must not wait for storage for good. */
-export async function loadFollowedTickers(): Promise<string[]> {
+/** The followed tickers; saved data that is not a list of tickers reads as none. Rejects when storage cannot be read. */
+export async function readFollowedTickers(): Promise<string[]> {
+  const raw = await AsyncStorage.getItem(following.storageKey)
+  if (raw === null) return []
   try {
-    const raw = await AsyncStorage.getItem(following.storageKey)
-    if (raw === null) return []
     const parsed = followedTickersSchema.safeParse(JSON.parse(raw))
     return parsed.success ? parsed.data : []
   } catch {
     return []
   }
+}
+
+/** The followed tickers, or none when storage cannot be read: the Follow button must not wait for storage for good. */
+export function loadFollowedTickers(): Promise<string[]> {
+  return readFollowedTickers().catch(() => [])
 }
 
 export async function saveFollowedTickers(tickers: readonly string[]): Promise<void> {

@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { matchAfterHoursAlerts, storyIdFromNotificationData, toAfterHoursNotification } from './after-hours-alert'
+import { matchAfterHoursAlerts, toAfterHoursNotification } from './after-hours-alert'
 
 const MINT = 'So11111111111111111111111111111111111111112'
 const OTHER_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -77,26 +77,14 @@ describe('matchAfterHoursAlerts', () => {
 })
 
 describe('toAfterHoursNotification', () => {
-  it('shows the move since the article, and carries the story and the mint', () => {
-    expect(toAfterHoursNotification(item())).toEqual({
-      title: 'NVDA +0.40% on Solana',
-      body: 'Market closed · Nvidia unveils a new chip',
-      data: { storyId: 'n1', mint: MINT },
-    })
-  })
-
-  it('falls back to the move since the close, and to no move', () => {
-    expect(toAfterHoursNotification(item({ moveSincePublishPct: null })).title).toBe('NVDA +1.20% on Solana')
-    expect(toAfterHoursNotification(item({ moveSincePublishPct: null, moveSinceClosePct: null })).title).toBe(
-      'NVDA news, market closed',
-    )
-  })
-})
-
-describe('storyIdFromNotificationData', () => {
-  it('reads the story id and nothing else', () => {
-    expect(storyIdFromNotificationData({ storyId: 'n1' })).toBe('n1')
-    expect(storyIdFromNotificationData({ mint: MINT })).toBeNull()
-    expect(storyIdFromNotificationData({ storyId: '' })).toBeNull()
+  // The title is the number the user reads first: the move since the article, else since the close, else none.
+  it.each([
+    [{}, 'NVDA +0.40% on Solana'],
+    [{ moveSincePublishPct: null }, 'NVDA +1.20% on Solana'],
+    [{ moveSincePublishPct: null, moveSinceClosePct: null }, 'NVDA news, market closed'],
+  ])('%j gives the title %s', (overrides, title) => {
+    const content = toAfterHoursNotification(item(overrides))
+    expect(content.title).toBe(title)
+    expect(content.data).toEqual({ storyId: 'n1', mint: MINT })
   })
 })

@@ -11,6 +11,17 @@ export function formatNextOpen(nextOpenAt: string, timeZone?: string): string {
   }).format(new Date(nextOpenAt))
 }
 
+/**
+ * The state of the market at `nowMs`, for a state that was computed earlier. A market that was closed when the state was
+ * computed and has passed its next open since then is no longer "closed"; when it closed again is not known.
+ */
+export function formatMarketStateAt(market: MarketState, nowMs: number, timeZone?: string): string {
+  if (!market.isOpen && nowMs >= Date.parse(market.nextOpenAt)) {
+    return `Market opened ${formatNextOpen(market.nextOpenAt, timeZone)}`
+  }
+  return formatMarketState(market, timeZone)
+}
+
 /** An instant with its date, for the "as of" of a recording, for example "Sun, Dec 6, 5:00 AM EST". */
 export function formatAsOf(asOf: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-US', {

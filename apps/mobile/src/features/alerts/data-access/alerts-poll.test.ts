@@ -24,6 +24,7 @@ function setup(
   items: Alert[] | null,
   stories: AfterHoursItem[] | null = [],
   followed: string[] = [],
+  heldMints: () => Promise<ReadonlySet<string>> = () => Promise.resolve(new Set<string>()),
 ) {
   const saved: AlertsState[] = []
   const shown: string[] = []
@@ -56,7 +57,7 @@ function setup(
             : { ok: true as const, data: { items: stories, asOf: NOW.toISOString() } },
         ),
       loadFollowed: () => Promise.resolve(followed),
-      loadHeldMints: () => Promise.resolve(new Set<string>()),
+      loadHeldMints: heldMints,
       present: (item) => {
         shown.push(item.id)
         return Promise.resolve()
@@ -75,13 +76,10 @@ const enabled: AlertsState = {
 }
 
 describe('runAlertsPoll', () => {
-  it('does nothing while alerts are off or no wallet is saved', async () => {
+  it('does nothing while alerts are off', async () => {
     const off = setup({ ...enabled, enabled: false }, [])
     expect(await runAlertsPoll(off.deps)).toBe('skipped')
-    const noWallet = setup({ ...enabled, wallet: null }, [])
-    expect(await runAlertsPoll(noWallet.deps)).toBe('skipped')
     expect(off.fetchAlerts).not.toHaveBeenCalled()
-    expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
   })
 
   it('asks from the overlap window before the last check, shows the oldest first and moves the last check', async () => {
@@ -162,31 +160,35 @@ describe('runAlertsPoll', () => {
       moveSinceClosePct: 1,
       moveSincePublishPct: null,
     })
+    const fresh = story('s1', '2026-12-08T11:30:00.000Z')
 
-    it('shows the news of a followed stock that came out while the market was closed', async () => {
-      const run = setup(enabled, [], [story('s1', '2026-12-08T11:30:00.000Z')], ['NVDA'])
+    it('alerts for a followed stock, also with no wallet, and then asks nothing about tokens', async () => {
+      const withWallet = setup(enabled, [], [fresh], ['NVDA'])
+      expect(await runAlertsPoll(withWallet.deps)).toBe('done')
+      expect(withWallet.shown).toEqual(['s1'])
+
+      const noWallet = setup({ ...enabled, wallet: null }, [], [fresh], ['NVDA'])
+      expect(await runAlertsPoll(noWallet.deps)).toBe('done')
+      expect(noWallet.shown).toEqual(['s1'])
+      expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
+    })
+
+    it('still alerts for the followed stocks when the held tokens cannot be read, and moves the last check', async () => {
+      const run = setup(enabled, [], [fresh], ['NVDA'], () => Promise.reject(new Error('no snapshot')))
       expect(await runAlertsPoll(run.deps)).toBe('done')
       expect(run.shown).toEqual(['s1'])
-      expect(run.saved[0]?.alertedIds).toEqual(['s1'])
+      expect(run.saved[0]?.lastCheckedAt).toBe(NOW.toISOString())
     })
 
-    it('shares the cap with the token alerts, newest first, and counts the rest in one summary', async () => {
-      const run = setup(
-        enabled,
-        [alert('t1')],
-        [story('s1', '2026-12-08T11:30:00.000Z'), story('s2', '2026-12-08T11:45:00.000Z')],
-        ['NVDA'],
-      )
-      await runAlertsPoll(run.deps)
-      // alert() is published at 11:00, the stories later: the two newest are shown, oldest of them first.
-      expect(run.shown).toEqual(['s1', 's2'])
-      expect(run.summaries).toEqual([1])
-    })
+    it('shares the cap with the token alerts, and shows a story that is both only once', async () => {
+      const both = setup(enabled, [alert('s1')], [fresh], ['NVDA'])
+      await runAlertsPoll(both.deps)
+      expect(both.shown).toEqual(['s1'])
 
-    it('shows a story once when it is both a token alert and an After Hours alert', async () => {
-      const run = setup(enabled, [alert('s1')], [story('s1', '2026-12-08T11:30:00.000Z')], ['NVDA'])
-      await runAlertsPoll(run.deps)
-      expect(run.shown).toEqual(['s1'])
+      const crowded = setup(enabled, [alert('t1')], [fresh, story('s2', '2026-12-08T11:45:00.000Z')], ['NVDA'])
+      await runAlertsPoll(crowded.deps)
+      expect(crowded.shown).toEqual(['s1', 's2'])
+      expect(crowded.summaries).toEqual([1])
     })
 
     it('does not move the last check when only one of the two answers, and still remembers what it showed', async () => {

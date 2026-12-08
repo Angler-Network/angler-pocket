@@ -1,5 +1,5 @@
 import { requestWidgetUpdate } from 'react-native-android-widget'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { widget } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
@@ -23,10 +23,15 @@ export function useWidgetSync(): void {
   const feed = useAfterHours().data
   const { followed, loaded } = useFollowing()
   const demo = useApiHealth().data?.demo
+  const sawWallet = useRef(false)
 
   useEffect(() => {
+    // The wallet kit loads the saved account after the first render, so "no wallet" is a disconnect only after one was seen;
+    // then the widgets drop its portfolio and go on with the followed stocks.
+    if (address !== null) sawWallet.current = true
+    const disconnected = address === null && sawWallet.current
     // Without a saved list of followed stocks the After Hours rows would be empty for a moment and then jump.
-    if (address === null || !loaded || (portfolio === undefined && feed === undefined)) return
+    if (!loaded || (portfolio === undefined && feed === undefined && !disconnected)) return
     void (async () => {
       const next = composeSnapshot(await loadWidgetSnapshot(), {
         wallet: address,

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
 
 import { widget } from '@/config'
-import { loadFollowedTickers } from '@/features/after-hours/data-access/following-store'
+import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
 import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
 import { refreshWidgetSnapshot } from '@/features/widget/data-access/widget-refresh'
@@ -12,26 +12,37 @@ import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 
 export const widgetViews: Record<string, (snapshot: WidgetSnapshot | null) => ReactElement> = {
   [widget.portfolioName]: (snapshot) => <PortfolioWidget snapshot={snapshot} />,
-  [widget.afterHoursName]: (snapshot) => <AfterHoursWidget snapshot={snapshot} />,
+  [widget.afterHoursName]: (snapshot) => <AfterHoursWidget nowMs={Date.now()} snapshot={snapshot} />,
 }
 
-/** On its own interval, and when it is added, a widget asks the API again; what fails keeps the saved snapshot. */
-async function currentSnapshot(): Promise<WidgetSnapshot | null> {
+let refreshing: Promise<WidgetSnapshot | null> | null = null
+
+async function refreshOrLoad(): Promise<WidgetSnapshot | null> {
   try {
-    const refreshed = await refreshWidgetSnapshot({
+    return await refreshWidgetSnapshot({
       now: () => new Date(),
       load: loadWidgetSnapshot,
       save: saveWidgetSnapshot,
       getPortfolio: (wallet) => apiClient.getPortfolio(wallet),
       getAfterHours: () => apiClient.getAfterHours(),
       getHealth: () => apiClient.getHealth(),
-      loadFollowed: loadFollowedTickers,
+      loadFollowed: readFollowedTickers,
       afterHoursRows: widget.afterHoursRows,
     })
-    return refreshed ?? (await loadWidgetSnapshot())
   } catch {
     return loadWidgetSnapshot()
   }
+}
+
+/**
+ * On its own interval, and when it is added, a widget asks the API again; what fails keeps the saved snapshot. Android
+ * wakes both widgets together, so they share one refresh: one set of requests and one save, not two that race.
+ */
+function currentSnapshot(): Promise<WidgetSnapshot | null> {
+  refreshing ??= refreshOrLoad().finally(() => {
+    refreshing = null
+  })
+  return refreshing
 }
 
 /** Registered in index.js: Android runs it with no screen when a widget is added, resized or due for its update. */

@@ -34,7 +34,6 @@ export function SettingsFeatureEntry() {
       <SectionHeader title="Alerts" />
       <AlertsUiSettings
         busy={alerts.busy || !alerts.loaded}
-        canEnable={alerts.canEnable}
         enabled={alerts.enabled}
         notice={alerts.notice}
         onSendTest={() => void alerts.sendTest()}

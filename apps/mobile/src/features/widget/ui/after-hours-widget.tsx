@@ -1,7 +1,7 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
-import { formatAsOf, formatMarketState, formatSinceClose } from '@/features/after-hours/util/market-label'
+import { formatAsOf, formatMarketStateAt, formatSinceClose } from '@/features/after-hours/util/market-label'
 import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { UNPRICED } from '@/lib/format'
 
@@ -39,8 +39,10 @@ function Row({ row }: { row: AfterHoursRow }) {
 }
 
 /** "Market closed: what the chain says" for the stocks the user follows or holds, from the last snapshot of the app. */
-export function AfterHoursWidget({ snapshot }: { snapshot: WidgetSnapshot | null }) {
+export function AfterHoursWidget({ nowMs, snapshot }: { nowMs: number; snapshot: WidgetSnapshot | null }) {
   const [first] = snapshot?.afterHours ?? []
+  // The state was computed when the data loaded. Recorded data stands at its recording, live data at this moment.
+  const stateMs = snapshot?.demo === true && snapshot.asOf !== null ? Date.parse(snapshot.asOf) : nowMs
 
   return (
     <FlexWidget clickAction="OPEN_APP" style={frame}>
@@ -59,7 +61,7 @@ export function AfterHoursWidget({ snapshot }: { snapshot: WidgetSnapshot | null
         />
       ) : (
         <FlexWidget style={{ flexDirection: 'column', flexGap: 6, width: 'match_parent' }}>
-          <WidgetLabel size={11} text={`${formatMarketState(first.market)} · what the chain says`} />
+          <WidgetLabel size={11} text={`${formatMarketStateAt(first.market, stateMs)} · what the chain says`} />
           {snapshot?.afterHours.map((row) => (
             <Row key={row.id} row={row} />
           ))}

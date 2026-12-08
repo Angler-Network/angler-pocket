@@ -10,6 +10,7 @@ export type WidgetRefreshDeps = {
   getPortfolio: (wallet: string) => Promise<ApiResult<Portfolio>>
   getAfterHours: () => Promise<ApiResult<AfterHoursFeed>>
   getHealth: () => Promise<ApiResult<Health>>
+  /** Rejects when storage cannot be read: the saved list stays then, and is not replaced by an empty one. */
   loadFollowed: () => Promise<readonly string[]>
   afterHoursRows: number
 }
@@ -19,24 +20,24 @@ const dataOf = <T>(result: PromiseSettledResult<ApiResult<T>>): T | undefined =>
 
 /**
  * The refresh of the widgets on their own interval, with no screen open: ask the API again for the wallet the app saved
- * and save the new snapshot. What fails to load stays as it was saved. Null when the app has not saved a wallet yet.
+ * (none: the followed stocks alone) and save the new snapshot. What fails to load stays as it was saved.
  */
-export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<WidgetSnapshot | null> {
+export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<WidgetSnapshot> {
   const saved = await deps.load()
-  if (saved === null) return null
+  const wallet = saved?.wallet ?? null
 
   const [portfolio, feed, health, followed] = await Promise.allSettled([
-    deps.getPortfolio(saved.wallet),
+    wallet === null ? Promise.reject(new Error('no wallet')) : deps.getPortfolio(wallet),
     deps.getAfterHours(),
     deps.getHealth(),
     deps.loadFollowed(),
   ])
   const next = composeSnapshot(saved, {
-    wallet: saved.wallet,
+    wallet,
     now: deps.now(),
     portfolio: dataOf(portfolio),
     feed: dataOf(feed),
-    followed: followed.status === 'fulfilled' ? followed.value : [],
+    followed: followed.status === 'fulfilled' ? followed.value : undefined,
     demo: dataOf(health)?.demo,
     afterHoursRows: deps.afterHoursRows,
   })

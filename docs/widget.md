@@ -23,7 +23,12 @@ The widgets draw one saved snapshot (`angler-pocket.widget-snapshot` in AsyncSto
    (`registerWidgetTaskHandler` in `index.js`) with no screen. It asks the API again for the wallet that the app saved
    (`refreshWidgetSnapshot`) and saves the result. What fails to load stays as it was saved, so a phone without a network
    keeps showing its last data.
-3. Until the app has saved a wallet, the widgets say "Open Angler Pocket".
+3. Followed stocks need no wallet: with none, the After Hours widget shows them and the Portfolio widget asks for a wallet. When
+   the user disconnects, the app saves a snapshot without the wallet, so the widgets drop its portfolio. The snapshot also
+   keeps the followed list, so a storage error does not empty the After Hours widget.
+4. Android wakes both widgets together; they share one refresh. The market line of the After Hours widget is worked out when
+   it is drawn (a market past its next open reads "opened", not "closed"); recorded data stands at its recording. The
+   Portfolio widget says "Updated" from the time of the portfolio data.
 
 The widgets read the API only through the typed client; no key is in the app. In demo mode the API serves the recorded
 fixtures, so the widgets show recorded data too.

@@ -2,15 +2,14 @@ import { useEffect, useRef } from 'react'
 
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 
-import { stopAlertsPolling } from './alerts-task'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
 /**
- * Keeps the wallet that the background poll uses equal to the wallet the user has active, from any screen. When the
- * user disconnects, alerts turn off: they would otherwise go on for a wallet the user no longer uses.
+ * Keeps the wallet that the background poll uses equal to the wallet the user has active, from any screen. When the user
+ * disconnects, the poll goes on for the followed stocks and stops asking about tokens of a wallet the user no longer uses.
  *
  * The wallet kit loads the saved account asynchronously, so "no wallet" at start means "not known yet". Only a wallet
- * that goes away while the app runs turns alerts off.
+ * that goes away while the app runs is dropped.
  */
 export function useSyncAlertsWallet(): void {
   const { address } = useActiveWallet()
@@ -24,7 +23,7 @@ export function useSyncAlertsWallet(): void {
     if (state === undefined || !state.enabled) return
 
     if (address === null) {
-      if (hadWallet) void stopAlertsPolling().then(() => patch({ enabled: false, wallet: null }))
+      if (hadWallet && state.wallet !== null) void patch({ wallet: null })
     } else if (address !== state.wallet) {
       void patch({ wallet: address })
     }
