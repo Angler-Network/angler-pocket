@@ -2,7 +2,7 @@ import type { TokenizedStock } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
-import { formatMultiplier, isScaled } from '@/features/after-hours/util/multiplier-label'
+import { formatMultiplier, isScaled } from '@/lib/multiplier-label'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
 type Row = { label: string; value: string }

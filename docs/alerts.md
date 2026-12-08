@@ -85,7 +85,8 @@ before it calls the link invalid.
 ## Earnings night
 
 For the stocks the user follows or holds, a company that reports earnings while its exchange is closed gets one ongoing
-notification: "NVDA reported after the close", with the price of the tokenized stock on Solana, the move since the release,
+notification: "NVDA reported after the close", with the price of the tokenized stock on Solana (and "(x8 adj.)" after it when the
+price was divided by a Token-2022 multiplier that is not 1, `formatScalingCompact`), the move since the release,
 and under it the title of the latest news of the ticker (from the After Hours feed). The data is `GET /earnings-events` of the
 backend (SEC EDGAR 8-K item 2.02 filings, see `docs/architecture.md`). The app asks for the followed tickers, the tickers of the
 held tokens that the feed knows, and the tickers of the nights that are running for a token that is still held, so that a night

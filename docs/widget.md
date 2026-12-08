@@ -4,10 +4,10 @@ Two Android widgets, drawn with `react-native-android-widget` (0.26.1, checked o
 Expo 54 or later). Both are declared in `apps/mobile/app.json` (the config plugin writes the widget providers and the
 Android classes at prebuild), and both show the dark Angler colors from `global.css` as hex (`widget-theme.ts`).
 
-| Widget       | Size | Shows                                                                                                                                       |
-| ------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Portfolio`  | 4x2  | Portfolio value, 24 h change, the holding that moved the most, and the time of the data                                                     |
-| `AfterHours` | 4x3  | "Market closed: what the chain says" for the stocks you follow or hold (up to 3), move since the last close; a tap on a row opens the story |
+| Widget       | Size | Shows                                                                                                                                                                                                            |
+| ------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Portfolio`  | 4x2  | Portfolio value, 24 h change, the holding that moved the most, and the time of the data                                                                                                                          |
+| `AfterHours` | 4x3  | "Market closed: what the chain says" for the stocks you follow or hold (up to 3), move since the last close, and the multiplier ("x8 adj.") next to the ticker of a scaled stock; a tap on a row opens the story |
 
 Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked "Demo data", and the After Hours widget
 says "Recorded, as of ..." because the market state of a recording is the state of the recording.

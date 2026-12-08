@@ -25,6 +25,8 @@ const afterHoursRowSchema = z.object({
   id: z.string(),
   ticker: z.string(),
   moveSinceClosePct: z.number().nullable(),
+  /** The UI amount multiplier of the token (1 when none); the widget says so when it is not 1. A snapshot saved before this has 1. */
+  multiplier: z.number().positive().default(1),
   /** The close the move starts from, so the widget can say "since Fri close". */
   closeAt: z.string(),
   market: marketSchema,
@@ -90,6 +92,7 @@ export function toAfterHoursRows(
       id: item.id,
       ticker: item.ticker,
       moveSinceClosePct: item.moveSinceClosePct,
+      multiplier: item.token.multiplier,
       closeAt: item.closeBeforePublishAt,
       market: item.market satisfies MarketState,
     })
