@@ -3,18 +3,8 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
 
-import { WidgetAttribution, WidgetChange, WidgetLabel } from './widget-parts'
-import { widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
-
-const frame = {
-  width: 'match_parent',
-  height: 'match_parent',
-  backgroundColor: widgetTheme.card,
-  borderRadius: widgetRadius,
-  padding: widgetPadding,
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-} as const
+import { WidgetAttribution, WidgetChange, WidgetHeader, WidgetLabel, widgetFrame } from './widget-parts'
+import { widgetTheme } from './widget-theme'
 
 const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
 
@@ -24,7 +14,7 @@ export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null 
 
   if (snapshot === null || snapshot.wallet === null || portfolio === null) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={frame}>
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
         <WidgetLabel text="Portfolio" />
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: 14 }}
@@ -36,11 +26,10 @@ export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null 
   }
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={frame}>
-      <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+      <WidgetHeader demo={snapshot.demo === true}>
         <WidgetLabel text="Portfolio" />
-        {snapshot.demo === true ? <WidgetLabel color={widgetTheme.brand} text="Demo data" /> : null}
-      </FlexWidget>
+      </WidgetHeader>
       <TextWidget
         style={{ color: widgetTheme.ink, fontSize: 26, fontWeight: '700' }}
         text={portfolio.priced ? formatUsd(portfolio.totalValueUsd) : UNPRICED}

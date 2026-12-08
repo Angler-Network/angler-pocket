@@ -5,18 +5,8 @@ import { formatAsOf, formatMarketStateAt, formatSinceClose } from '@/features/af
 import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { UNPRICED } from '@/lib/format'
 
-import { WidgetAttribution, WidgetChange, WidgetLabel } from './widget-parts'
-import { widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
-
-const frame = {
-  width: 'match_parent',
-  height: 'match_parent',
-  backgroundColor: widgetTheme.card,
-  borderRadius: widgetRadius,
-  padding: widgetPadding,
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-} as const
+import { WidgetAttribution, WidgetChange, WidgetHeader, WidgetLabel, widgetFrame } from './widget-parts'
+import { widgetTheme } from './widget-theme'
 
 function Row({ row }: { row: AfterHoursRow }) {
   return (
@@ -45,11 +35,10 @@ export function AfterHoursWidget({ nowMs, snapshot }: { nowMs: number; snapshot:
   const stateMs = snapshot?.demo === true && snapshot.asOf !== null ? Date.parse(snapshot.asOf) : nowMs
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={frame}>
-      <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+      <WidgetHeader demo={snapshot?.demo === true}>
         <TextWidget style={{ color: widgetTheme.brand, fontSize: 12, fontWeight: '600' }} text="After Hours" />
-        {snapshot?.demo === true ? <WidgetLabel color={widgetTheme.brand} text="Demo data" /> : null}
-      </FlexWidget>
+      </WidgetHeader>
       {first === undefined ? (
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: 14 }}

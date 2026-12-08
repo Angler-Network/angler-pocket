@@ -1,10 +1,21 @@
+import type { ReactNode } from 'react'
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/change'
 
-import { widgetTheme } from './widget-theme'
+import { widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
 
 type ThemeColor = (typeof widgetTheme)[keyof typeof widgetTheme]
+
+export const widgetFrame = {
+  width: 'match_parent',
+  height: 'match_parent',
+  backgroundColor: widgetTheme.card,
+  borderRadius: widgetRadius,
+  padding: widgetPadding,
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+} as const
 
 const toneColor: Record<ChangeDirection, ThemeColor> = {
   up: widgetTheme.up,
@@ -40,6 +51,16 @@ export function WidgetAttribution({ note }: { note?: string }) {
     <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
       <WidgetLabel color={widgetTheme.faint} size={10} text="Powered by CoinGecko API" />
       {note ? <WidgetLabel color={widgetTheme.faint} size={10} text={note} /> : null}
+    </FlexWidget>
+  )
+}
+
+/** The title of a widget, and the `Demo data` label on the right when the snapshot is recorded. */
+export function WidgetHeader({ children, demo }: { children: ReactNode; demo: boolean }) {
+  return (
+    <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
+      {children}
+      {demo ? <WidgetLabel color={widgetTheme.brand} text="Demo data" /> : null}
     </FlexWidget>
   )
 }
