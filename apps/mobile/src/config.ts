@@ -22,6 +22,11 @@ if (!parsed.success) {
   )
 }
 
+// Android blocks cleartext HTTP outside debug builds, so a release build with an http backend would only fail on use.
+if (process.env.NODE_ENV === 'production' && !parsed.data.EXPO_PUBLIC_API_URL.startsWith('https://')) {
+  throw new Error('EXPO_PUBLIC_API_URL must be an https URL in a release build')
+}
+
 const apiUrl = parsed.data.EXPO_PUBLIC_API_URL.replace(/\/+$/, '')
 
 export const config = {

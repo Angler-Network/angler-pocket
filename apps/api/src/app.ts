@@ -6,6 +6,7 @@ import type { Config } from './config'
 import { createNewsDeps } from './news/create-deps'
 import { createPortfolioDeps } from './portfolio/create-deps'
 import { createPortfolioService } from './portfolio/service'
+import { rateLimit } from './rate-limit'
 import { alertsRoutes } from './routes/alerts'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
@@ -13,6 +14,8 @@ import { rpcRoutes } from './routes/rpc'
 
 export function createApp(config: Config) {
   const app = new Hono()
+
+  app.use('*', rateLimit(config.rateLimit))
 
   app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo }))
 
