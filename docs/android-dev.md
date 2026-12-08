@@ -70,6 +70,9 @@ adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done
 ```
 
+If the emulator exits with a segmentation fault a few seconds after "performing a full startup" (seen on Fedora 44 with
+emulator 37.3: the swiftshader Vulkan path crashes), start it with `-gpu guest` instead of `-gpu swiftshader_indirect`.
+
 The first boot takes several minutes when the CPU is busy with a Gradle build. Stop the emulator by PID, or with
 `adb emu kill`. Do not use `pkill`.
 
