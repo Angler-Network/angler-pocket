@@ -4,6 +4,7 @@ import {
   apiErrorSchema,
   earningsEventsSchema,
   healthSchema,
+  insufficientFundsBodySchema,
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
@@ -16,6 +17,7 @@ import {
   type OhlcvCandle,
   type OhlcvTimeframe,
   type Portfolio,
+  type SwapQuote,
   type SwapRequest,
   type SwapResponse,
 } from '@angler-pocket/shared'
@@ -30,7 +32,8 @@ export type ApiError =
   | { kind: 'unsupported_token' }
   | { kind: 'busy' }
   | { kind: 'price_impact_too_high' }
-  | { kind: 'insufficient_funds' }
+  /** The quote of the router comes with it when the backend sent one, so the app can show what the swap would cost. */
+  | { kind: 'insufficient_funds'; quote?: SwapQuote }
   | { kind: 'insufficient_sol' }
   | { kind: 'route_refused' }
   | { kind: 'invalid_response' }
@@ -99,7 +102,12 @@ const ERROR_KINDS: Record<string, Exclude<ApiError['kind'], 'http'>> = {
 function toApiError(status: number, body: unknown): ApiError {
   const code = apiErrorSchema.safeParse(body)
   const kind = code.success ? ERROR_KINDS[code.data.error] : undefined
-  return kind === undefined ? { kind: 'http', status } : { kind }
+  if (kind === undefined) return { kind: 'http', status }
+  if (kind === 'insufficient_funds') {
+    const refusal = insufficientFundsBodySchema.safeParse(body)
+    return refusal.success && refusal.data.quote !== undefined ? { kind, quote: refusal.data.quote } : { kind }
+  }
+  return { kind }
 }
 
 export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiClientOptions) {

@@ -49,6 +49,26 @@ describe('POST /swap', () => {
     expect(res.headers.get('retry-after')).toBe('12')
   })
 
+  it('sends the quote with the refusal of a wallet that cannot pay', async () => {
+    const quote = {
+      spendMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      receiveMint: 'So11111111111111111111111111111111111111112',
+      spendAmount: 5,
+      receiveAmount: 0.03,
+      minReceiveAmount: 0.029,
+      slippageBps: 50,
+      priceImpactPct: 0.1,
+      highPriceImpact: false,
+      route: ['Raydium'],
+    }
+    const res = await post(
+      swapRoutes(testConfig, () => Promise.reject(new SwapRefused('insufficient_funds', undefined, undefined, quote))),
+      body,
+    )
+    expect(res.status).toBe(422)
+    expect(await res.json()).toEqual({ error: 'insufficient_funds', quote })
+  })
+
   it('answers 502 when a service is down', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const down = swapRoutes(testConfig, () => Promise.reject(new UpstreamError('jupiter', 'down', 503)))

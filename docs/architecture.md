@@ -144,7 +144,7 @@ The headline feature. Issues #30 to #35.
   stay. The backend checks the transaction too: a version 0 message, the wallet as the first account and the only signer.
   `/order` works without a key at 30 requests a minute; `JUPITER_API_KEY` (free) raises that. The `lite-api.jup.ag` host does
   not serve v2. When the wallet cannot pay, the order has no transaction and says why (`errorCode` 1 and 2); the route
-  answers `422 insufficient_funds` or `422 insufficient_sol`. `/order` charges Jupiter's own fee (10 bps in the order of
+  answers `422 insufficient_sol`, or `422 insufficient_funds` with the quote of the order in the body (`quote`), so the app can show what the swap would cost; the refusal stays and no transaction is handed out. `/order` charges Jupiter's own fee (10 bps in the order of
   8 December 2026), which is in the quoted amounts.
 - **Demo mode hands out no transaction.** Without live sources `POST /swap` answers a quote at the recorded price of the stock
   (`swap/demo-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null`. The swap screen shows that quote, a note

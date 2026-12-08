@@ -60,7 +60,10 @@ export function swapRoutes(config: Config, swap: SwapService) {
       if (error.retryAfterSeconds !== undefined) c.header('retry-after', String(error.retryAfterSeconds))
       // The reason is for the log of the backend: it is the program's own message, and the app gets the code only.
       if (error.reason !== undefined) console.warn(error.message)
-      return c.json({ error: error.code }, REFUSAL_STATUS[error.code])
+      return c.json(
+        { error: error.code, ...(error.quote === undefined ? {} : { quote: error.quote }) },
+        REFUSAL_STATUS[error.code],
+      )
     }
     return upstreamErrors(error, c)
   })

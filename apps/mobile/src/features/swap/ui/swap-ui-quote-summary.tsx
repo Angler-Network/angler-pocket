@@ -12,8 +12,10 @@ type SwapUiQuoteSummaryProps = {
   receiveSymbol: string
   /** Whole seconds until the quote expires; 0 when it has. */
   secondsLeft: number
-  /** The wallet does not hold what the quote spends. */
-  insufficient: boolean
+  /** Why the wallet cannot sign this quote (it does not hold what the quote spends); null when it can. */
+  shortfall: string | null
+  /** The backend refused the swap and sent the quote only: there is no transaction and nothing expires. */
+  isRefused: boolean
   /** A recorded quote of the demo: it has no transaction, and nothing is sent. */
   isDemo: boolean
   isSigning: boolean
@@ -37,17 +39,18 @@ function Row({ danger = false, label, value }: { danger?: boolean; label: string
 }
 
 export function SwapUiQuoteSummary({
-  insufficient,
   isDemo,
+  isRefused,
   isSigning,
   onRefresh,
   onSign,
   quote,
   receiveSymbol,
   secondsLeft,
+  shortfall,
   spendSymbol,
 }: SwapUiQuoteSummaryProps) {
-  const expired = secondsLeft === 0
+  const expired = !isRefused && secondsLeft === 0
 
   return (
     <Card className="gap-3 p-4" testID="quote-summary">
@@ -62,23 +65,30 @@ export function SwapUiQuoteSummary({
       ) : null}
       <Row label="Slippage allowed" value={`${(quote.slippageBps / 100).toFixed(2)}%`} />
       <Row label="Route" value={quote.route.length === 0 ? 'Metis' : quote.route.join(', ')} />
-      {insufficient ? (
-        <Text accessibilityRole="alert" className="text-sm text-app-danger">
-          Not enough balance in this wallet for this swap.
+      {shortfall === null ? null : (
+        <Text accessibilityRole="alert" className="text-sm text-app-danger" testID="shortfall">
+          {shortfall}
         </Text>
-      ) : null}
+      )}
       {expired ? (
         <Button onPress={onRefresh} size="lg">
           Quote expired, get a new one
         </Button>
       ) : (
         <>
-          <Button isDisabled={isDemo || isSigning || insufficient} onPress={onSign} size="lg" testID="confirm-button">
+          <Button
+            isDisabled={isDemo || isRefused || isSigning || shortfall !== null}
+            onPress={onSign}
+            size="lg"
+            testID="confirm-button"
+          >
             {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
           </Button>
-          <Text className="text-center text-xs text-app-faint">
-            {isDemo ? 'Demo mode: no swap is sent.' : `Valid for ${secondsLeft}s. Your wallet shows it again.`}
-          </Text>
+          {isRefused ? null : (
+            <Text className="text-center text-xs text-app-faint">
+              {isDemo ? 'Demo mode: no swap is sent.' : `Valid for ${secondsLeft}s. Your wallet shows it again.`}
+            </Text>
+          )}
         </>
       )}
       <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Metis Swap API</Text>

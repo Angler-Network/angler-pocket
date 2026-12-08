@@ -47,3 +47,9 @@ export const swapResponseSchema = z.object({
   minContextSlot: z.number().int().nonnegative(),
 })
 export type SwapResponse = z.infer<typeof swapResponseSchema>
+
+/** The refusal of a swap the wallet cannot pay for: the quote of the router is still shown, and no transaction is handed out. */
+export const insufficientFundsBodySchema = z.object({
+  error: z.literal('insufficient_funds'),
+  quote: swapQuoteSchema.optional(),
+})
