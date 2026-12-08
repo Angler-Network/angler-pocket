@@ -7,11 +7,10 @@ const sampleSchema = z.object({
   symbol: z.string(),
   name: z.string(),
   image: z.string().nullable(),
-  categories: z.array(z.string()),
   solanaMint: z.string().nullable(),
 })
 
-/** Coins as Coingecko sent them (one per issuer structure, plus the ones that do not fit), recorded on 8 December 2026. */
+/** Coins as Coingecko sent them. `pnpm record-ticker-map-samples` writes the file from the live data. */
 export const samples = z.array(sampleSchema).parse(raw)
 
 export function sample(id: string) {

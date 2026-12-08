@@ -1,52 +1,78 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../testing'
-import { ALL_ISSUERS_CATEGORY, ISSUER_CATEGORIES } from './rules'
 import { findTokens } from './build'
+import { TOKENIZED_STOCK_CATEGORIES } from './rules'
 import { createTickerMap } from './service'
 import { samples } from './samples'
 
 const MINUTE_MS = 60_000
+const TTL_MS = testConfig.tickerMap.ttlSeconds * 1000
 
 function fakeClient() {
   const coins = samples.map(({ id, symbol, name, image }) => ({ id, symbol, name, image }))
   const mints = new Map(samples.flatMap((coin) => (coin.solanaMint ? [[coin.id, coin.solanaMint] as const] : [])))
   return {
-    categoryCoins: vi.fn((category: string) =>
-      Promise.resolve(coins.filter((coin) => samples.find((s) => s.id === coin.id)?.categories.includes(category))),
-    ),
+    categoryCoins: vi.fn<(category: string) => Promise<typeof coins>>(() => Promise.resolve(coins)),
     solanaMints: vi.fn(() => Promise.resolve(mints)),
   }
 }
 
 describe('ticker map service', () => {
-  it('reads every tokenized stock category once and joins the coins that are in several', async () => {
+  it('reads every tokenized stock category once and counts a coin of several categories once', async () => {
     const client = fakeClient()
     const map = await createTickerMap(testConfig, client).get()
-    expect(client.categoryCoins.mock.calls.map(([category]) => category)).toEqual([
-      ALL_ISSUERS_CATEGORY,
-      ...ISSUER_CATEGORIES,
-    ])
-    expect(map.stats.coins).toBe(13)
-    expect(findTokens(map, 'NVDA').map((row) => row.issuer)).toContain('xstocks-ecosystem')
+    expect(client.categoryCoins.mock.calls.map(([category]) => category)).toEqual(TOKENIZED_STOCK_CATEGORIES)
+    expect(map.stats.coins).toBe(samples.length)
+    expect(findTokens(map, 'NVDA')).not.toHaveLength(0)
   })
 
-  it('serves the cached map for the configured time, then builds it again', async () => {
+  it('serves the cached map for the configured time', async () => {
     const client = fakeClient()
     let now = Date.parse('2026-12-08T12:00:00Z')
     const service = createTickerMap(testConfig, client, () => now)
 
     const first = await service.get()
-    now += (testConfig.tickerMap.ttlSeconds - 1) * 1000
+    now += TTL_MS - 1000
     expect(await service.get()).toBe(first)
     expect(client.solanaMints).toHaveBeenCalledTimes(1)
-
-    now += MINUTE_MS
-    expect(await service.get()).not.toBe(first)
-    expect(client.solanaMints).toHaveBeenCalledTimes(2)
   })
 
-  it('shares one build between requests that arrive together, and does not cache a failure', async () => {
+  it('serves the old map while it builds a new one after the time', async () => {
+    const client = fakeClient()
+    let now = Date.parse('2026-12-08T12:00:00Z')
+    const service = createTickerMap(testConfig, client, () => now)
+
+    const first = await service.get()
+    now += TTL_MS + MINUTE_MS
+    expect(await service.get()).toBe(first)
+    await vi.waitFor(() => {
+      expect(client.solanaMints).toHaveBeenCalledTimes(2)
+    })
+    await vi.waitFor(async () => {
+      expect(await service.get()).not.toBe(first)
+    })
+  })
+
+  it('keeps the last good map when a rebuild fails, and tries again only after the time', async () => {
+    const client = fakeClient()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    let now = Date.parse('2026-12-08T12:00:00Z')
+    const service = createTickerMap(testConfig, client, () => now)
+    const first = await service.get()
+
+    client.solanaMints.mockRejectedValueOnce(new Error('down'))
+    now += TTL_MS + MINUTE_MS
+    await service.get()
+    await vi.waitFor(() => {
+      expect(warn).toHaveBeenCalled()
+    })
+    expect(await service.get()).toBe(first)
+    expect(client.solanaMints).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
+  it('shares one build between requests that arrive together, and does not cache a first failure', async () => {
     const client = fakeClient()
     client.solanaMints.mockRejectedValueOnce(new Error('down'))
     const service = createTickerMap(testConfig, client)

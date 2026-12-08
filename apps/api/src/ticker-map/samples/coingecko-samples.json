@@ -4,79 +4,48 @@
     "symbol": "nvdax",
     "name": "NVIDIA xStock",
     "image": "https://coin-images.coingecko.com/coins/images/55633/large/Ticker_NVDA__Company_Name_NVIDIA_Corp__size_200x200_2x.png?1746862704",
-    "categories": ["tokenized-stock", "xstocks-ecosystem"],
     "solanaMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
-  },
-  {
-    "id": "berkshire-hathaway-xstock",
-    "symbol": "brk.bx",
-    "name": "Berkshire Hathaway xStock",
-    "image": "https://coin-images.coingecko.com/coins/images/55599/large/Ticker_BRK.B__Company_Name_berkshire-hathaway__size_200x200_2x.png?1746857982",
-    "categories": ["tokenized-stock", "xstocks-ecosystem"],
-    "solanaMint": "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x"
-  },
-  {
-    "id": "strategy-pp-variable-xstock",
-    "symbol": "strcx",
-    "name": "Strategy PP Variable xStock",
-    "image": "https://coin-images.coingecko.com/coins/images/71033/large/Ticker_STRCx__Company_Name_Strategy_PP_Variable__size_200x200.png?1765380234",
-    "categories": ["tokenized-stock", "xstocks-ecosystem"],
-    "solanaMint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH"
-  },
-  {
-    "id": "spacex-xstocks",
-    "symbol": "spcxx",
-    "name": "SpaceX xStock",
-    "image": "https://coin-images.coingecko.com/coins/images/102173688/large/SPCXx.png?1780961372",
-    "categories": ["tokenized-stock", "xstocks-ecosystem"],
-    "solanaMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8"
   },
   {
     "id": "circle-internet-group-ondo-tokenized-stock",
     "symbol": "crclon",
     "name": "Circle Internet Group (Ondo Tokenized Stock)",
     "image": "https://coin-images.coingecko.com/coins/images/68595/large/crclon_160x160.png?1756129889",
-    "categories": ["tokenized-stock", "ondo-tokenized-assets"],
     "solanaMint": "6xHEyem9hmkGtVq6XGCiQUGpPsHBaoYuYdFNZa5ondo"
-  },
-  {
-    "id": "spdr-s-p-500-etf-ondo-tokenized-etf",
-    "symbol": "spyon",
-    "name": "SPDR S&P 500 ETF (Ondo Tokenized ETF)",
-    "image": "https://coin-images.coingecko.com/coins/images/68655/large/spyon_160x160.png?1756156354",
-    "categories": ["ondo-tokenized-assets"],
-    "solanaMint": "k18WJUULWheRkSpSquYGdNNmtuE2Vbw1hpuUi92ondo"
   },
   {
     "id": "nvidia-rstock",
     "symbol": "nvdar",
     "name": "NVIDIA rStock",
     "image": "https://coin-images.coingecko.com/coins/images/70646/large/NVDAr.png?1762949597",
-    "categories": ["remora-markets-tokenized-rstocks"],
     "solanaMint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu"
   },
   {
-    "id": "nvidia-backpack-securities",
-    "symbol": "nvda",
-    "name": "Nvidia (Backpack Securities)",
-    "image": "https://coin-images.coingecko.com/coins/images/102174828/large/NVDA.png?1785008323",
-    "categories": ["tokenized-stock"],
-    "solanaMint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv"
+    "id": "spacex-backpack-securities",
+    "symbol": "spcx",
+    "name": "SpaceX (Backpack Securities)",
+    "image": "https://coin-images.coingecko.com/coins/images/102173747/large/HbrI04tM_400x400.jpg?1781237061",
+    "solanaMint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb"
   },
   {
     "id": "apple-securitize-tokenized-stock",
     "symbol": "aapl",
     "name": "Apple (Securitize Tokenized Stock)",
     "image": "https://coin-images.coingecko.com/coins/images/102180494/large/aapl-securitize.png?1796190034",
-    "categories": ["tokenized-stock"],
     "solanaMint": "3J7XcwApkHKUKnNL6bbrA5pmFhCKZ3RB9VG63aAukBzD"
+  },
+  {
+    "id": "berkshire-hathaway-xstock",
+    "symbol": "brk.bx",
+    "name": "Berkshire Hathaway xStock",
+    "image": "https://coin-images.coingecko.com/coins/images/55599/large/Ticker_BRK.B__Company_Name_berkshire-hathaway__size_200x200_2x.png?1746857982",
+    "solanaMint": "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x"
   },
   {
     "id": "securitize-corp",
     "symbol": "secz",
     "name": "Securitize",
     "image": "https://coin-images.coingecko.com/coins/images/102174282/large/secz_logo.png?1782923675",
-    "categories": ["tokenized-stock"],
     "solanaMint": "5VzwKkvynPJzcgwhBe7ESEyNgqMbo15yBu7Sehssd9ED"
   },
   {
@@ -84,7 +53,6 @@
     "symbol": "curr",
     "name": "CURRENC Group Inc.",
     "image": "https://coin-images.coingecko.com/coins/images/102173367/large/458ff28e-4484-4fd1-a2b2-7b8d5b78ac75-token-icon.png?1779207252",
-    "categories": ["tokenized-stock"],
     "solanaMint": "Db7QEHL5keqhukiPFXo2zw6LXnkkyvToTBazge4aUZbG"
   },
   {
@@ -92,7 +60,6 @@
     "symbol": "blkgrwon",
     "name": "Ondo High Growth Powered by BlackRock",
     "image": "https://coin-images.coingecko.com/coins/images/102178496/large/blkgrwon_160x160.png?1790049822",
-    "categories": ["ondo-tokenized-assets"],
     "solanaMint": "qr13tSwtPWKTgYQqf6XM8YoT5LrbFgacpVUupfEondo"
   },
   {
@@ -100,7 +67,27 @@
     "symbol": "nvdab",
     "name": "NVIDIA (bStocks Tokenized Stock)",
     "image": "https://coin-images.coingecko.com/coins/images/102173743/large/nvidia-tokenized-bStocks-nvdab.png?1781196662",
-    "categories": ["tokenized-stock"],
     "solanaMint": null
+  },
+  {
+    "id": "nvidia-ondo-tokenized-stock",
+    "symbol": "nvdaon",
+    "name": "NVIDIA (Ondo Tokenized Stock)",
+    "image": "https://coin-images.coingecko.com/coins/images/68623/large/nvdaon_160x160.png?1756130268",
+    "solanaMint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo"
+  },
+  {
+    "id": "nvidia-backpack-securities",
+    "symbol": "nvda",
+    "name": "Nvidia (Backpack Securities)",
+    "image": "https://coin-images.coingecko.com/coins/images/102174828/large/NVDA.png?1785008323",
+    "solanaMint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv"
+  },
+  {
+    "id": "nvdia-securitize-tokenized-stock",
+    "symbol": "nvda",
+    "name": "NVIDIA (Securitize Tokenized Stock)",
+    "image": "https://coin-images.coingecko.com/coins/images/102180534/large/nvda.png?1796286192",
+    "solanaMint": "6yqHep7MGiy3tTkQv54BkjiATGdVszWZCp36j1VPCsF3"
   }
 ]

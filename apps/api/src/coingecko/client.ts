@@ -93,7 +93,8 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         coins.push(...rows)
         if (rows.length < MARKETS_PAGE_SIZE) return coins
       }
-      throw new Error(`Coingecko category ${category} has more than ${MAX_CATEGORY_PAGES} pages`)
+      console.warn(`Coingecko category ${category} has more than ${MAX_CATEGORY_PAGES} pages, the rest is not read`)
+      return coins
     },
 
     /** The Solana mint of each coin that has one, by Coingecko coin id. One request for all coins. */

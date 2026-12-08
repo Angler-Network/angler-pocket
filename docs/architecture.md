@@ -76,17 +76,19 @@ The headline feature. Issues #30 to #35.
    `Circle (Ondo Tokenized Stock)`, `NVIDIA rStock`, `Nvidia (Backpack Securities)` or
    `Apple (Securitize Tokenized Stock)`. The symbol loses the issuer suffix: `nvdax` is NVDA, `crclon` is CRCL. A share
    class has a dot: `brk.bx` is BRK.B. The PreStocks and Republic pre-IPO tokens have no listed stock behind them,
-   so their categories are not read.
+   so their categories are not read. The bStocks category (`bstocks-ecosystem`) is not read either: on 8 December none
+   of its 121 coins had a Solana mint. The bStocks coins that `tokenized-stock` lists count under no Solana mint.
 
 2. Market state (#31). The calendar source is the maintained Python package `exchange_calendars`, pinned. A committed
    generator script writes the session open and close times of XNYS into a JSON file in `apps/api`, for a rolling
    window around the day of the run. The API reads only that file, so the backend needs no Python at run time, and it
    validates the file at boot. A test fails when the sessions end within 30 days. See
    [market-state.md](market-state.md).
-3. Scope: US listings only. Every tokenized stock in the Coingecko categories is a US listing, so a ticker that maps to
-   a Solana token is on XNYS. Angler writes a US share class with a dot (`BF.B`) and a London ticker with a Yahoo
-   suffix (`LLOY.L`), so the form of the ticker does not decide the exchange. The backend drops the tickers that have
-   no token and counts them. The map matches share classes with `.`, `-` or no separator.
+3. Scope: US listings only. A ticker is a US listing when its SEC spelling (Angler `BF.B` is SEC `BF-B`) is in the SEC
+   file `company_tickers.json`. Only those tickers are matched to tokens. The form of the ticker does not decide: a
+   London ticker has a suffix (`LLOY.L`), and a US share class has a dot (`BF.B`). The backend drops the other
+   tickers and counts them. The map matches share classes with `.`, `-` or no separator, so a caller must pass SEC
+   verified tickers only: `BP.L` and `BPL` have the same key.
 4. Feed (#32). `GET /after-hours` reads Angler news items with `equity` entities, whose `canonical_id` is the ticker.
    It keeps the items whose ticker maps to a Solana token. It adds the market state at publication and now, and a flag
    for news that came out while the market was closed. It adds the token's move on Solana since the last exchange

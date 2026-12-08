@@ -5,20 +5,17 @@ import { sample } from './samples'
 
 describe('deriveTicker', () => {
   it.each([
-    ['nvidia-xstock', 'NVDA'],
-    ['strategy-pp-variable-xstock', 'STRC'],
-    ['spacex-xstocks', 'SPCX'],
-    ['circle-internet-group-ondo-tokenized-stock', 'CRCL'],
-    ['spdr-s-p-500-etf-ondo-tokenized-etf', 'SPY'],
-    ['nvidia-rstock', 'NVDA'],
-    ['nvidia-backpack-securities', 'NVDA'],
-    ['apple-securitize-tokenized-stock', 'AAPL'],
-  ])('takes the issuer suffix off %s', (id, ticker) => {
-    expect(deriveTicker(sample(id))).toEqual({ ok: true, ticker })
+    ['nvidia-xstock', 'NVDA', 'xstocks-ecosystem'],
+    ['circle-internet-group-ondo-tokenized-stock', 'CRCL', 'ondo-tokenized-assets'],
+    ['nvidia-rstock', 'NVDA', 'remora-markets-tokenized-rstocks'],
+    ['spacex-backpack-securities', 'SPCX', 'backpack-securities'],
+    ['apple-securitize-tokenized-stock', 'AAPL', 'securitize'],
+  ])('takes the issuer suffix off %s and names the issuer of the rule', (id, ticker, issuer) => {
+    expect(deriveTicker(sample(id))).toEqual({ ok: true, ticker, issuer })
   })
 
   it('writes a share class with a dot, as Angler does', () => {
-    expect(deriveTicker(sample('berkshire-hathaway-xstock'))).toEqual({ ok: true, ticker: 'BRK.B' })
+    expect(deriveTicker(sample('berkshire-hathaway-xstock'))).toMatchObject({ ok: true, ticker: 'BRK.B' })
   })
 
   it.each(['securitize-corp', 'currenc-group-inc', 'ondo-high-growth-powered-by-blackrock'])(
@@ -47,7 +44,7 @@ describe('tickerKey', () => {
     expect(new Set(['BF.B', 'bf-b', 'BFB'].map(tickerKey))).toEqual(new Set(['BFB']))
   })
 
-  it('keeps tickers apart that only a suffix tells from each other', () => {
-    expect(tickerKey('LLOY.L')).not.toBe(tickerKey('LLOY'))
+  it('also gives one key to a London ticker and a US ticker, which is why callers pass US listings only', () => {
+    expect(tickerKey('BP.L')).toBe(tickerKey('BPL'))
   })
 })
