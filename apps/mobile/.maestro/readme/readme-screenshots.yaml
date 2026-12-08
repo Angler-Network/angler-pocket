@@ -57,6 +57,14 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 05-token
 
+# The story, the swap and the token were pushed over the tabs: back until the tab bar is there (run 48144671642 took the "News"
+# of the token screen for the tab, and the screen had no Settings tab).
+- repeat:
+    while:
+      notVisible: Settings
+    times: 6
+    commands:
+      - back
 - tapOn: News
 - extendedWaitUntil:
     visible: .*[mhd] ago.*
