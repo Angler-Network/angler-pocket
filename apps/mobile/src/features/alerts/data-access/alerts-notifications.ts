@@ -4,6 +4,7 @@ import { AndroidImportance } from 'expo-notifications'
 
 import { alerts } from '@/config'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
+import { TRADE_ACTIONS } from '@/lib/notification-route'
 import { testTitle, toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
 
 const SUMMARY_IDENTIFIER = 'alerts-summary'
@@ -14,6 +15,17 @@ async function ensureChannel(): Promise<void> {
     name: alerts.channelName,
     importance: AndroidImportance.DEFAULT,
   })
+}
+
+/**
+ * The Buy and Sell buttons of an After Hours alert. Mobile Wallet Adapter needs an activity in the foreground to show the
+ * signature, so a button opens the app; a swap cannot be signed from the background.
+ */
+async function ensureTradeCategory(): Promise<void> {
+  await Notifications.setNotificationCategoryAsync(alerts.tradeCategoryId, [
+    { identifier: TRADE_ACTIONS.buy, buttonTitle: 'Buy', options: { opensAppToForeground: true } },
+    { identifier: TRADE_ACTIONS.sell, buttonTitle: 'Sell', options: { opensAppToForeground: true } },
+  ])
 }
 
 /** Asks for the notification permission when it is not decided yet. True when notifications may be shown. */
@@ -40,10 +52,16 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
 /** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
 export async function presentAfterHoursAlert(item: AfterHoursItem, isTest = false): Promise<void> {
   await ensureChannel()
+  await ensureTradeCategory()
   const { body, data, title } = toAfterHoursNotification(item)
   await Notifications.scheduleNotificationAsync({
     identifier: item.id,
-    content: { title: isTest ? testTitle(title) : title, body, data },
+    content: {
+      title: isTest ? testTitle(title) : title,
+      body,
+      data,
+      categoryIdentifier: alerts.tradeCategoryId,
+    },
     trigger: { channelId: alerts.channelId },
   })
 }

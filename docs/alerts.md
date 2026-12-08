@@ -51,6 +51,32 @@ button shows the newest story of the feed that came out while its exchange was c
 works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself). Its
 title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again.
 
+## Buy and Sell on the alert
+
+An After Hours alert has two buttons, **Buy** and **Sell** (an `expo-notifications` category, `after-hours-trade`). The test
+alert has them too. The alerts about the news of a held token have none: the swap route trades tokenized stocks only.
+
+Mobile Wallet Adapter needs an activity in the foreground to show the signature, so a button opens the app
+(`opensAppToForeground`); a swap cannot be signed from the background. The response of the tap carries the button and the
+story id, and `routeForNotification` (`apps/mobile/src/lib/notification-route.ts`) turns it into a screen, also after a cold
+start (the same wait for the navigator as for a plain tap):
+
+| Tap                         | Screen                         |
+| --------------------------- | ------------------------------ |
+| The alert                   | The story, `/after-hours/<id>` |
+| Buy                         | `/swap/<id>?side=buy&auto=1`   |
+| Sell                        | `/swap/<id>?side=sell&auto=1`  |
+| An alert about a held token | The token, `/token/<mint>`     |
+
+`auto=1` makes the swap screen prepare the swap and go straight to the signature (`useAutoSwap`): a Buy spends
+`swap.quickBuyAmount` USDC (10, in `apps/mobile/src/config.ts`), a Sell sells the whole position (the balance of the
+wallet, rounded down). The screen then asks the backend for the quote once, and as soon as a fresh quote that the wallet can
+pay is in, it opens the wallet. The wallet shows the swap and the user approves or cancels there; the app signs nothing
+itself. If the quote fails, the wallet is cancelled or fails, or there is nothing to sell, the screen stays as the normal
+swap screen, with the amount filled in, and nothing is tried again. With no wallet connected the connect card comes first,
+and the swap goes on after the connection. In demo mode the balance of the wallet is not known, so a Sell opens the screen
+with no amount.
+
 ## Backend matching
 
 `matchAlerts` in `apps/api/src/alerts/match.ts` is a pure function. An item becomes an alert when:

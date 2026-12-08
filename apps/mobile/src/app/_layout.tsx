@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react'
 import type { ColorValue } from 'react-native'
 
 import { fonts } from '@/config'
-import { useOpenTokenOnNotificationTap } from '@/features/alerts/data-access/use-open-token-on-tap'
+import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
 import { AppProviders } from '@/features/core/data-access/app-providers'
@@ -31,7 +31,7 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  useOpenTokenOnNotificationTap()
+  useOpenOnNotification()
   useSyncAlertsWallet()
   useWidgetSync()
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()

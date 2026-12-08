@@ -9,6 +9,7 @@ import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { useAutoSwap } from '@/features/swap/data-access/use-auto-swap'
 import { useSwapFlow } from '@/features/swap/data-access/use-swap-flow'
 import { SwapUiAmountForm } from '@/features/swap/ui/swap-ui-amount-form'
 import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
@@ -18,11 +19,11 @@ import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 
-type SwapParams = { id?: string; side?: string }
+type SwapParams = { id?: string; side?: string; auto?: string }
 
 /** Buy or sell the token of one After Hours story. The story comes from the cached feed, by id. */
 export function SwapFeatureEntry() {
-  const { id, side: sideParam } = useLocalSearchParams<SwapParams>()
+  const { auto, id, side: sideParam } = useLocalSearchParams<SwapParams>()
   const side = swapSideSchema.safeParse(sideParam)
   const feed = useAfterHours()
   const item = feed.data?.items.find((candidate) => candidate.id === id)
@@ -48,13 +49,13 @@ export function SwapFeatureEntry() {
   return (
     <ShellUiPage>
       <WalletFeatureGate>
-        <SwapWithWallet item={item} side={side.data} />
+        <SwapWithWallet item={item} prepared={auto === '1'} side={side.data} />
       </WalletFeatureGate>
     </ShellUiPage>
   )
 }
 
-function SwapWithWallet({ item, side }: { item: AfterHoursItem; side: SwapSide }) {
+function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepared: boolean; side: SwapSide }) {
   const { address, isSample } = useActiveWallet()
   // The gate shows the connect card until there is an address.
   if (address === null) return null
@@ -69,16 +70,18 @@ function SwapWithWallet({ item, side }: { item: AfterHoursItem; side: SwapSide }
     )
   }
   // Keyed by the wallet, so a quote for one wallet never reaches another.
-  return <SwapScreen item={item} key={address} side={side} wallet={address} />
+  return <SwapScreen item={item} key={address} prepared={prepared} side={side} wallet={address} />
 }
 
-type SwapScreenProps = { item: AfterHoursItem; side: SwapSide; wallet: string }
+type SwapScreenProps = { item: AfterHoursItem; prepared: boolean; side: SwapSide; wallet: string }
 
-function SwapScreen({ item, side, wallet }: SwapScreenProps) {
+function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
   const router = useRouter()
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
-  const flow = useSwapFlow(item, side, wallet)
+  const flow = useSwapFlow(item, side, wallet, prepared)
+  // A swap that a notification button opened asks for its quote and opens the wallet by itself.
+  useAutoSwap(flow, prepared)
   // The quote token of the backend is USDC; the app names it the way every wallet does.
   const stock = item.token.symbol
   // A prompt the user cancelled is not an error: the quote stays, ready to sign again.
