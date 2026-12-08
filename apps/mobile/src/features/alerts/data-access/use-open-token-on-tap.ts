@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications'
-import { useRouter } from 'expo-router'
+import { useRootNavigationState, useRouter } from 'expo-router'
 import { useEffect } from 'react'
 
 import { mintFromNotificationData } from '@/lib/alert-notification'
@@ -8,10 +8,14 @@ import { mintFromNotificationData } from '@/lib/alert-notification'
 export function useOpenTokenOnNotificationTap(): void {
   const router = useRouter()
   const response = Notifications.useLastNotificationResponse()
+  // After a cold start from a tap the response is there before the navigator is: a push then fails.
+  const navigationReady = useRootNavigationState()?.key != null
 
   useEffect(() => {
-    if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return
+    if (!navigationReady || !response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return
     const mint = mintFromNotificationData(response.notification.request.content.data ?? {})
+    // Without this the same tap would open the token again whenever the layout mounts.
+    void Notifications.clearLastNotificationResponseAsync()
     if (mint !== null) router.push({ pathname: '/token/[mint]', params: { mint } })
-  }, [response, router])
+  }, [navigationReady, response, router])
 }
