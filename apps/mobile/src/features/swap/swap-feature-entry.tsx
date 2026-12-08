@@ -1,5 +1,6 @@
 import { swapSideSchema, type AfterHoursItem, type SwapSide } from '@angler-pocket/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@/components/empty-state'
@@ -18,9 +19,9 @@ import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
 import { SwapUiSent } from '@/features/swap/ui/swap-ui-sent'
 import { shortfallMessage } from '@/features/swap/util/shortfall-message'
 import { SwapUiWalletError } from '@/features/swap/ui/swap-ui-wallet-error'
-import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
-import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
+import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
+import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 
 type SwapParams = { id?: string; side?: string; prepared?: string }
 
@@ -56,24 +57,21 @@ export function SwapFeatureEntry() {
   }
   return (
     <ShellUiPage>
-      <WalletFeatureGate>
-        <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
-      </WalletFeatureGate>
+      <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
     </ShellUiPage>
   )
 }
 
+/** A swap is signed by the wallet, so it needs a connected wallet: a sample wallet is only an address and cannot sign. */
 function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepared: boolean; side: SwapSide }) {
+  const { connect } = useMobileWallet()
   const { address, isSample } = useActiveWallet()
-  // The gate shows the connect card until there is an address.
-  if (address === null) return null
-  // The sample wallet is a public address: nobody here can sign for it.
-  if (isSample) {
+  if (address === null || isSample) {
     return (
-      <EmptyState
-        description="The sample wallet cannot sign. Exit it and connect your own wallet to swap."
-        icon="wallet-outline"
-        title="Connect your wallet"
+      <WalletFeatureConnectCard
+        connect={connect}
+        description="Buying or selling is signed in your wallet. Nothing is sent without your approval."
+        title="Connect a wallet to swap"
       />
     )
   }
