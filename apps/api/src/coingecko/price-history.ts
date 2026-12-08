@@ -48,22 +48,20 @@ export function createPriceHistory(
       const { unit } = RESOLUTIONS.find((resolution) => age <= resolution.maxAgeSeconds) ?? OLDEST
       const step = SECONDS[unit]
       const key = `${mint}:${unit}:${Math.floor(atUnixSeconds / step)}`
-      const cached = cache.get(key)
-      if (cached !== undefined) return cached
       try {
-        const pool = await market.topPool(mint)
-        if (pool === null) return null
-        const candles = await client.poolOhlcv({
-          pool,
-          mint,
-          unit,
-          aggregate: 1,
-          limit: 1,
-          beforeTimestamp: atUnixSeconds + 1,
+        return await cache.load(key, async () => {
+          const pool = await market.topPool(mint)
+          if (pool === null) return null
+          const candles = await client.poolOhlcv({
+            pool,
+            mint,
+            unit,
+            aggregate: 1,
+            limit: 1,
+            beforeTimestamp: atUnixSeconds + 1,
+          })
+          return priceFromCandles(candles, atUnixSeconds, step)
         })
-        const price = priceFromCandles(candles, atUnixSeconds, step)
-        cache.set(key, price)
-        return price
       } catch (error) {
         console.warn(`price history failed: ${error instanceof Error ? error.message : 'unknown error'}`)
         return null

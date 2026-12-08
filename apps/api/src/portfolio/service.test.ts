@@ -108,4 +108,22 @@ describe('portfolio service', () => {
     expect(priced).not.toContain(address(90))
     expect(portfolio.holdings).toHaveLength(3)
   })
+
+  it('merges identical concurrent requests into one set of upstream calls', async () => {
+    const harness = upstreams(held(3))
+    const service = serviceOver(harness)
+    const results = await Promise.all(Array.from({ length: 5 }, () => service.get(wallet)))
+    expect(harness.pricedRequests()).toHaveLength(1)
+    expect(new Set(results.map((portfolio) => portfolio.updatedAt)).size).toBe(1)
+  })
+
+  it('merges concurrent pricing of overlapping wallets per token', async () => {
+    const harness = upstreams(held(3))
+    const config = testConfig
+    const client = createCoingeckoClient(config, harness.fetchImpl)
+    const market = createMarket(config, client)
+    const mints = held(3).map((account) => account.mint)
+    await Promise.all([market.snapshots(mints), market.snapshots(mints.slice(1))])
+    expect(harness.pricedRequests()).toHaveLength(1)
+  })
 })

@@ -61,33 +61,52 @@ export function createMarket(
   const snapshotCache = new TtlCache<TokenSnapshot | null>(ttlMs, now)
   const candleCache = new TtlCache<OhlcvCandle[]>(ttlMs, now)
 
+  // One entry per mint being fetched, so concurrent requests share the upstream call.
+  const pending = new Map<string, Promise<TokenSnapshot | null | undefined>>()
+
+  function startBatch(batch: readonly string[]): Promise<Map<string, TokenSnapshot | null> | undefined> {
+    const loading = fetchSnapshots(client, batch).then(
+      (fetched) => {
+        for (const [mint, snapshot] of fetched) snapshotCache.set(mint, snapshot)
+        return fetched
+      },
+      (error: unknown) => {
+        console.warn(`pricing batch failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+        return undefined
+      },
+    )
+    for (const mint of batch) {
+      const entry = loading.then((fetched) => fetched?.get(mint))
+      pending.set(mint, entry)
+      void entry.finally(() => {
+        if (pending.get(mint) === entry) pending.delete(mint)
+      })
+    }
+    return loading
+  }
+
   async function snapshots(mints: readonly string[]): Promise<SnapshotMap> {
     const result = new Map<string, TokenSnapshot | null>()
-    const missing: string[] = []
+    const toFetch: string[] = []
+    const shared: [string, Promise<TokenSnapshot | null | undefined>][] = []
     for (const mint of new Set(mints)) {
       const cached = snapshotCache.get(mint)
-      if (cached === undefined) missing.push(mint)
-      else result.set(mint, cached)
+      const running = pending.get(mint)
+      if (cached !== undefined) result.set(mint, cached)
+      else if (running) shared.push([mint, running])
+      else toFetch.push(mint)
     }
     // Waves of parallel batches; the first failed wave stops the rest so a rejected key or a rate limit is not hammered.
-    const batches = chunk(missing, MAX_ADDRESSES_PER_REQUEST)
-    for (const wave of chunk(batches, MAX_PARALLEL_BATCHES)) {
-      const settled = await Promise.allSettled(wave.map((batch) => fetchSnapshots(client, batch)))
-      let failed = false
-      for (const outcome of settled) {
-        if (outcome.status === 'rejected') {
-          failed = true
-          console.warn(
-            `pricing batch failed: ${outcome.reason instanceof Error ? outcome.reason.message : 'unknown error'}`,
-          )
-          continue
-        }
-        for (const [mint, snapshot] of outcome.value) {
-          snapshotCache.set(mint, snapshot)
-          result.set(mint, snapshot)
-        }
+    for (const wave of chunk(chunk(toFetch, MAX_ADDRESSES_PER_REQUEST), MAX_PARALLEL_BATCHES)) {
+      const fetched = await Promise.all(wave.map(startBatch))
+      for (const batch of fetched) {
+        for (const [mint, snapshot] of batch ?? []) result.set(mint, snapshot)
       }
-      if (failed) break
+      if (fetched.some((batch) => batch === undefined)) break
+    }
+    for (const [mint, running] of shared) {
+      const snapshot = await running
+      if (snapshot !== undefined) result.set(mint, snapshot)
     }
     return result
   }
@@ -103,14 +122,11 @@ export function createMarket(
     topPool,
 
     async candles(mint: string, timeframe: OhlcvTimeframe): Promise<OhlcvCandle[] | null> {
-      const key = `${mint}:${timeframe}`
-      const cached = candleCache.get(key)
-      if (cached !== undefined) return cached
       const pool = await topPool(mint)
       if (pool === null) return null
-      const candles = await client.poolOhlcv({ pool, mint, ...OHLCV_QUERIES[timeframe] })
-      candleCache.set(key, candles)
-      return candles
+      return candleCache.load(`${mint}:${timeframe}`, () =>
+        client.poolOhlcv({ pool, mint, ...OHLCV_QUERIES[timeframe] }),
+      )
     },
   }
 }
