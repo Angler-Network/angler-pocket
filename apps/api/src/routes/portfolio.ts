@@ -13,7 +13,7 @@ const DEFAULT_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 
 export function portfolioRoutes({ config, coingecko, fetchImpl = fetch }: PortfolioRoutesDeps) {
   const { market } = coingecko
-  const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.upstreamTimeoutMs }, fetchImpl)
+  const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
   const portfolios = createPortfolioService(config, balances, market)
 
   const routes = new Hono()

@@ -20,6 +20,7 @@ export const testConfig: Config = {
   coingecko: { baseUrl: 'https://coingecko.test/api/v3', apiKey: 'test-key', keyHeader: 'x-cg-demo-api-key' },
   angler: { baseUrl: 'https://angler.test', apiKey: undefined },
   solanaRpcUrl: 'https://rpc.test',
+  rpcTimeoutMs: 1000,
   cacheTtlSeconds: 60,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
