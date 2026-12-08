@@ -41,6 +41,12 @@ export function formatSinceClose(closeAt: string, timeZone?: string): string {
   return `On Solana since ${weekday} close`
 }
 
+/** The chip of a story that came out while the exchange was closed, for example "Came out after the Fri close". */
+export function formatCameOutAfterClose(closeAt: string, timeZone?: string): string {
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
+  return `Came out after the ${weekday} close`
+}
+
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
 export function formatMarketState(market: MarketState, timeZone?: string): string {
   if (market.isOpen) return 'Market open'

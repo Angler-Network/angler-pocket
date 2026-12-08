@@ -14,7 +14,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **After Hours** (first tab)
 
-- News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed has an "After hours" tag.
+- News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed has a "Came out after the Fri close" tag.
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
 - The price is the price of one share-equivalent. The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the story screen shows it and the onchain price next to the price. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
 - The story screen has the price chart, the article, related stories, and Buy, Sell and Follow.
