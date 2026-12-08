@@ -1,9 +1,10 @@
 import type { SwapSide } from '@angler-pocket/shared'
 import { Button } from 'heroui-native/button'
-import { TextInput, View } from 'react-native'
+import { Pressable, TextInput, View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
+import { formatAmount } from '@/lib/format'
 
 type SwapUiAmountFormProps = {
   side: SwapSide
@@ -12,6 +13,10 @@ type SwapUiAmountFormProps = {
   amountText: string
   onChangeAmount: (text: string) => void
   canQuote: boolean
+  /** What the wallet holds of the spent token, when the amount is capped by it (a sell); otherwise null. */
+  balance: number | null
+  overBalance: boolean
+  onMax: () => void
   isQuoting: boolean
   onQuote: () => void
   /** For the color of the hint text, which a className cannot set. */
@@ -20,10 +25,13 @@ type SwapUiAmountFormProps = {
 
 export function SwapUiAmountForm({
   amountText,
+  balance,
   canQuote,
   isQuoting,
   onChangeAmount,
+  onMax,
   onQuote,
+  overBalance,
   placeholderColor,
   side,
   spendSymbol,
@@ -44,6 +52,22 @@ export function SwapUiAmountForm({
           placeholderTextColor={placeholderColor}
           value={amountText}
         />
+        {balance === null ? null : (
+          <View className="flex-row items-center justify-between">
+            <Text className={overBalance ? 'text-xs text-app-danger' : 'text-xs text-app-faint'}>
+              {overBalance
+                ? `More than you hold: ${formatAmount(balance)} ${spendSymbol}`
+                : `You hold ${formatAmount(balance)} ${spendSymbol}`}
+            </Text>
+            {balance > 0 ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={onMax}>
+                <Text className="text-xs text-app-muted" weight="semibold">
+                  Max
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        )}
       </View>
       <Button isDisabled={!canQuote} onPress={onQuote} size="lg">
         {isQuoting ? 'Getting a quote' : 'Get a quote'}

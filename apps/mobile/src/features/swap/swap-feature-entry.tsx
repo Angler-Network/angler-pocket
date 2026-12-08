@@ -86,10 +86,13 @@ function SwapScreen({ item, side, wallet }: SwapScreenProps) {
       ) : null}
       <SwapUiAmountForm
         amountText={flow.amountText}
+        balance={side === 'sell' ? flow.balance : null}
         canQuote={flow.canQuote}
         isQuoting={flow.quote.isPending}
         onChangeAmount={flow.changeAmount}
+        onMax={flow.fillMax}
         onQuote={flow.requestQuote}
+        overBalance={flow.overBalance}
         placeholderColor={mutedColor}
         side={side}
         spendSymbol={spendSymbol}
