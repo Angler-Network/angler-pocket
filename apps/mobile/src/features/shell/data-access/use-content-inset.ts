@@ -5,8 +5,9 @@ const REM_PX = 16
 
 function toPixels(value: string | number | undefined): number | undefined {
   if (typeof value === 'number') return value
-  const rem = typeof value === 'string' ? /^([\d.]+)rem$/.exec(value) : null
-  return rem?.[1] === undefined ? undefined : Number(rem[1]) * REM_PX
+  const match = typeof value === 'string' ? /^([\d.]+)(rem|px)$/.exec(value) : null
+  if (match?.[1] === undefined) return undefined
+  return match[2] === 'rem' ? Number(match[1]) * REM_PX : Number(match[1])
 }
 
 /** The space left of the content column of a wide screen (`--container-content`), so a header can start where the cards do. */

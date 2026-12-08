@@ -27,7 +27,9 @@ export default function TabsLayout() {
       backBehavior="history"
       screenOptions={{
         ...navigationHeaderOptions,
-        headerTitleContainerStyle: { marginLeft: contentInset },
+        // Added to the margin the header already gives the title, which is the padding of the page: on a phone the inset
+        // is 0 and the header is the one of the navigation library.
+        headerTitleContainerStyle: contentInset > 0 ? { paddingLeft: contentInset } : undefined,
         sceneStyle: { backgroundColor },
         tabBarAllowFontScaling: false,
         tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
