@@ -17,6 +17,7 @@ import { chartJson, recordCharts } from './recording/charts'
 import { recordEarnings } from './recording/earnings'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
+import { assertMarketClosed, forced } from './recording/market-guard'
 import { retryingFetch } from './recording/retry'
 import { pickSampleWallet } from './recording/sample-wallet'
 import { createChainReader, readHeldBalances } from './recording/wallet'
@@ -24,6 +25,7 @@ import { createChainReader, readHeldBalances } from './recording/wallet'
 const DAY_MS = 86_400_000
 const NEWS_WINDOW_DAYS = 30
 
+assertMarketClosed(new Date(), forced(process.argv))
 const config = loadConfig(process.env)
 if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required to record the fixtures')
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required to record the fixtures')
@@ -31,7 +33,7 @@ if (config.sec.userAgent === undefined) throw new Error('SEC_USER_AGENT is requi
 const chain = createChainReader(config)
 
 // A wallet that is passed in is read first: a wrong address or an unreachable RPC fails before the slow steps.
-const given = process.argv[2] ?? process.env.SAMPLE_WALLET
+const given = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? process.env.SAMPLE_WALLET
 const givenWallet = given ? solanaAddressSchema.parse(given) : null
 if (givenWallet && (await readHeldBalances(chain, givenWallet)).length === 0) {
   throw new Error(`wallet ${givenWallet} holds nothing`)
