@@ -11,6 +11,7 @@
     "test": "vitest run",
     "live-smoke": "tsx scripts/live-smoke.ts",
     "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
+    "record-earnings": "tsx --env-file-if-exists=.env scripts/record-earnings.ts",
     "record-after-hours": "tsx --env-file-if-exists=.env scripts/record-after-hours.ts",
     "record-ticker-map-samples": "tsx --env-file-if-exists=.env scripts/record-ticker-map-samples.ts",
     "ticker-map-report": "tsx --env-file-if-exists=.env scripts/ticker-map-report.ts",

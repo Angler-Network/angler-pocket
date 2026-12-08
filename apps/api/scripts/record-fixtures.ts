@@ -13,6 +13,7 @@ import type { TokenSnapshot } from '../src/portfolio/types'
 import type { Fetch } from '../src/upstream'
 import { createCoingeckoRecorder, type MarketCoin } from './recording/coingecko'
 import { fixtureJson, recordAfterHours } from './recording/after-hours'
+import { recordEarnings } from './recording/earnings'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
 import { retryingFetch } from './recording/retry'
@@ -137,8 +138,8 @@ const tokens = [...[...newsTokens.values()].map(({ token }) => token), ...stable
 // Everything is written beside the fixtures first and moved in at the end, so a failed run leaves the old recording.
 const target = fixturesDir.replace(/\/$/, '')
 const staging = mkdtempSync(join(dirname(target), '.fixtures-'))
-const GENERATED = ['manifest.json', 'after-hours.json', 'angler', 'ohlcv', 'portfolio']
-for (const dir of GENERATED.slice(2)) mkdirSync(join(staging, dir))
+const GENERATED = ['manifest.json', 'after-hours.json', 'earnings.json', 'angler', 'ohlcv', 'portfolio']
+for (const dir of GENERATED.slice(3)) mkdirSync(join(staging, dir))
 const write = (path: string, json: string) => {
   writeFileSync(join(staging, path), `${json}\n`)
 }
@@ -154,6 +155,8 @@ const ohlcvJson = (byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>>)
 
 const afterHours = await recordAfterHours(config, coingeckoData, retrying)
 write('after-hours.json', fixtureJson(afterHours.fixture))
+const earnings = await recordEarnings(config, coingeckoData, retrying)
+write('earnings.json', fixtureJson(earnings.fixture))
 write('manifest.json', pretty({ recordedAt: new Date(recordStart).toISOString(), tokens }))
 for (const [symbol, { news }] of newsTokens) write(`angler/${symbol}.json`, pretty({ items: news }))
 for (const [mint, byTimeframe] of ohlcv) write(`ohlcv/${mint}.json`, ohlcvJson(byTimeframe))
@@ -172,4 +175,5 @@ console.log(
 console.log(
   `after hours: ${afterHours.items} feed items, ${afterHours.closedAtPublish} published while the market was closed`,
 )
+console.log(`earnings: ${earnings.events} events as of ${earnings.fixture.asOf}`)
 console.log(`coingecko calls: ${coingeckoCalls} (categories, coin list, top holders, snapshots, pools, candles)`)

@@ -12,7 +12,12 @@ export type MarketState = {
 
 /** `at` is outside the generated sessions, so the state would be a guess. Regenerate the sessions file. */
 export class MarketCalendarRangeError extends RangeError {
-  constructor(exchange: Exchange, at: Date) {
+  constructor(
+    exchange: Exchange,
+    at: Date,
+    /** `before` the first session of the file (an old time, no harm to the feed) or `after` the last (the file is out of date). */
+    readonly side: 'before' | 'after',
+  ) {
     super(`no ${exchange} sessions around ${at.toISOString()}; regenerate data/market-sessions.json`)
     this.name = 'MarketCalendarRangeError'
   }
@@ -25,12 +30,13 @@ export function createMarketState(file: SessionsFile) {
     const next = sessions.findIndex((session) => session.open > time)
     const upcoming = sessions[next]
     const previous = sessions[next - 1]
-    if (upcoming === undefined || previous === undefined) throw new MarketCalendarRangeError(exchange, at)
+    if (upcoming === undefined) throw new MarketCalendarRangeError(exchange, at, 'after')
+    if (previous === undefined) throw new MarketCalendarRangeError(exchange, at, 'before')
 
     const open = time < previous.close
     // Inside the first session, the close before it is not in the file.
     const lastClose = open ? sessions[next - 2]?.close : previous.close
-    if (lastClose === undefined) throw new MarketCalendarRangeError(exchange, at)
+    if (lastClose === undefined) throw new MarketCalendarRangeError(exchange, at, 'before')
     return { open, lastClose: new Date(lastClose), nextOpen: new Date(upcoming.open) }
   }
 }

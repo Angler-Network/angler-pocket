@@ -49,7 +49,12 @@ const envSchema = z
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
     SEC_BASE_URL: z.httpUrl().default('https://www.sec.gov'),
     SEC_USER_AGENT: optionalSecret,
+    SEC_DATA_BASE_URL: z.httpUrl().default('https://data.sec.gov'),
     SEC_TICKERS_TTL_SECONDS: z.coerce.number().int().positive().default(21_600),
+    SEC_SUBMISSIONS_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+    SEC_REQUEST_GAP_MS: z.coerce.number().int().nonnegative().default(120),
+    SEC_MAX_WAIT_MS: z.coerce.number().int().positive().default(10_000),
+    EARNINGS_MAX_TICKERS: z.coerce.number().int().positive().default(50),
     AFTER_HOURS_NEWS_LIMIT: z.coerce.number().int().positive().default(500),
     AFTER_HOURS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(50),
     AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().max(MAX_WINDOW_HOURS).default(120),
@@ -109,7 +114,16 @@ export type Config = {
   cacheTtlSeconds: number
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
-  sec: { baseUrl: string; userAgent: string | undefined; tickersTtlSeconds: number }
+  sec: {
+    baseUrl: string
+    dataBaseUrl: string
+    userAgent: string | undefined
+    tickersTtlSeconds: number
+    submissionsTtlSeconds: number
+    requestGapMs: number
+    maxWaitMs: number
+  }
+  earnings: { maxTickers: number }
   afterHours: {
     newsLimit: number
     windowHours: number
@@ -166,7 +180,16 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD,
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
     },
-    sec: { baseUrl: e.SEC_BASE_URL, userAgent: e.SEC_USER_AGENT, tickersTtlSeconds: e.SEC_TICKERS_TTL_SECONDS },
+    sec: {
+      baseUrl: e.SEC_BASE_URL,
+      dataBaseUrl: e.SEC_DATA_BASE_URL,
+      userAgent: e.SEC_USER_AGENT,
+      tickersTtlSeconds: e.SEC_TICKERS_TTL_SECONDS,
+      submissionsTtlSeconds: e.SEC_SUBMISSIONS_TTL_SECONDS,
+      requestGapMs: e.SEC_REQUEST_GAP_MS,
+      maxWaitMs: e.SEC_MAX_WAIT_MS,
+    },
+    earnings: { maxTickers: e.EARNINGS_MAX_TICKERS },
     afterHours: {
       newsLimit: e.AFTER_HOURS_NEWS_LIMIT,
       windowHours: e.AFTER_HOURS_WINDOW_HOURS,

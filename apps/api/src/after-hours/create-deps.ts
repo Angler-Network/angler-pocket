@@ -1,10 +1,8 @@
-import { createCoingeckoClient } from '../coingecko/client'
 import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import { HOURLY_TIMEFRAME } from '../news/coingecko-market'
-import { createSecClient } from '../sec/client'
+import type { LiveSources } from '../sources'
 import { findTokens } from '../ticker-map/build'
-import { createTickerMap } from '../ticker-map/service'
 import type { Fetch } from '../upstream'
 import { createDemoAfterHoursDeps } from './demo'
 import type { AfterHoursDeps } from './deps'
@@ -14,11 +12,10 @@ import { createAnglerEquityNews } from './equity-news'
 export function createLiveAfterHoursDeps(
   config: Config,
   { market }: CoingeckoData,
+  { sec, tickerMap }: LiveSources,
   fetchImpl: Fetch = fetch,
 ): AfterHoursDeps {
   const news = createAnglerEquityNews(config, fetchImpl)
-  const sec = createSecClient(config, fetchImpl)
-  const tickerMap = createTickerMap(config, createCoingeckoClient(config, fetchImpl))
   return {
     now: () => new Date(),
     news: (from, limit) => news.latest(from, limit),
@@ -29,7 +26,11 @@ export function createLiveAfterHoursDeps(
   }
 }
 
-/** Demo mode serves the recording; live mode reads the services. */
-export function createAfterHoursDeps(config: Config, coingecko: CoingeckoData): AfterHoursDeps {
-  return config.demo ? createDemoAfterHoursDeps() : createLiveAfterHoursDeps(config, coingecko)
+/** Demo mode (no live sources) serves the recording; live mode reads the services. */
+export function createAfterHoursDeps(
+  config: Config,
+  coingecko: CoingeckoData,
+  sources: LiveSources | null,
+): AfterHoursDeps {
+  return sources === null ? createDemoAfterHoursDeps() : createLiveAfterHoursDeps(config, coingecko, sources)
 }
