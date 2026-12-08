@@ -53,6 +53,8 @@ export type AfterHoursRecording = {
   fixture: AfterHoursFixture
   items: number
   closedAtPublish: number
+  /** The tokens that the stories of the feed show: each needs a chart. */
+  mints: string[]
 }
 
 /** Runs the live feed once, through the recorder, and returns what it read. The feed must have a closed-hours item. */
@@ -73,7 +75,12 @@ export async function recordAfterHours(
   if (feed.items.length === 0) throw new Error('the live After Hours feed is empty, so there is nothing to record')
   if (closedAtPublish === 0)
     throw new Error('no item of the live After Hours feed was published while the market was closed')
-  return { fixture: recording.fixture(), items: feed.items.length, closedAtPublish }
+  return {
+    fixture: recording.fixture(),
+    items: feed.items.length,
+    closedAtPublish,
+    mints: [...new Set(feed.items.map((item) => item.token.mint))],
+  }
 }
 
 /** Indented JSON with each candle row on one line, so the file diffs by candle. */

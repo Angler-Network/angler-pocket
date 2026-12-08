@@ -16,7 +16,12 @@ import { recordMarketReads } from './market-reads'
 
 const MS_PER_DAY = 86_400_000
 
-export type EarningsRecording = { fixture: EarningsFixture; events: number }
+export type EarningsRecording = {
+  fixture: EarningsFixture
+  events: number
+  /** The tokens that the events show: each needs a chart. */
+  mints: string[]
+}
 
 type Found = { ticker: string; filing: EarningsFiling; period: MarketState }
 
@@ -107,6 +112,7 @@ export async function recordEarnings(
   }
   return {
     events: events.length,
+    mints: [...new Set(events.map((event) => event.token.mint))],
     fixture: {
       asOf: asOf.toISOString(),
       companies: [...companies.values()].map(({ ticker, cik, title }) => ({ ticker, cik, title })),
