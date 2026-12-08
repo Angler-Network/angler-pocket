@@ -1,26 +1,48 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 
-import { solanaAddressSchema } from '@angler-pocket/shared'
+import { ohlcvTimeframeSchema, solanaAddressSchema, type OhlcvTimeframe } from '@angler-pocket/shared'
 
+import { createCoingeckoData } from '../src/coingecko'
 import { loadConfig } from '../src/config'
-import { RECORDED_OHLC_DAYS } from '../src/demo/ohlc-sources'
-import { fixturesDir, type Candle, type DemoToken } from '../src/demo/schema'
+import { fixturesDir, type CandleRow, type DemoToken } from '../src/demo/schema'
 import { createAnglerClient } from '../src/news/angler-client'
 import type { AnglerNewsItem } from '../src/news/angler-schema'
+import { createPortfolioService } from '../src/portfolio/service'
+import type { TokenSnapshot } from '../src/portfolio/types'
+import type { Fetch } from '../src/upstream'
 import { createCoingeckoRecorder, type MarketCoin } from './recording/coingecko'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
-import { coinIdsByMint, readHeldBalances } from './recording/wallet'
+import { retryingFetch } from './recording/retry'
+import { pickSampleWallet } from './recording/sample-wallet'
+import { createChainReader, readHeldBalances } from './recording/wallet'
 
 const DAY_MS = 86_400_000
 const NEWS_WINDOW_DAYS = 30
 
 const config = loadConfig(process.env)
 if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required to record the fixtures')
-const wallet = solanaAddressSchema.parse(process.argv[2] ?? process.env.SAMPLE_WALLET)
+if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required to record the fixtures')
+const chain = createChainReader(config)
 
-const coingecko = createCoingeckoRecorder(config)
-const angler = createAnglerClient(config)
+// A wallet that is passed in is read first: a wrong address or an unreachable RPC fails before the slow steps.
+const given = process.argv[2] ?? process.env.SAMPLE_WALLET
+const givenWallet = given ? solanaAddressSchema.parse(given) : null
+if (givenWallet && (await readHeldBalances(chain, givenWallet)).length === 0) {
+  throw new Error(`wallet ${givenWallet} holds nothing`)
+}
+
+// Every Coingecko call goes through one counted, retrying fetch; the live module serves the prices and the candles.
+let coingeckoCalls = 0
+const retrying = retryingFetch(config.upstreamTimeoutMs)
+const coingeckoFetch: Fetch = (input, init) => {
+  coingeckoCalls += 1
+  return retrying(input, init)
+}
+const { market } = createCoingeckoData(config, coingeckoFetch)
+const coingecko = createCoingeckoRecorder(config, coingeckoFetch)
+const angler = createAnglerClient(config, retrying)
 
 const ecosystem = await coingecko.markets(RECORDER.ecosystemCategory)
 const excludedIds = new Set<string>()
@@ -37,7 +59,7 @@ console.log(`${RECORDER.ecosystemCategory}: ${ecosystem.length} coins, ${candida
 
 const recordStart = Date.now()
 const windowStart = recordStart - (NEWS_WINDOW_DAYS - 1) * DAY_MS
-const newsTokens = new Map<string, { token: DemoToken; coinId: string; news: AnglerNewsItem[] }>()
+const newsTokens = new Map<string, { token: DemoToken; news: AnglerNewsItem[] }>()
 for (const { coin, mint } of candidates) {
   if (newsTokens.size === RECORDER.topCoins) break
   const symbol = coin.symbol.toUpperCase()
@@ -49,56 +71,58 @@ for (const { coin, mint } of candidates) {
     console.log(`${symbol}: no news, skipped`)
     continue
   }
-  newsTokens.set(symbol, { token: toDemoToken(coin, mint, false), coinId: coin.id, news })
+  newsTokens.set(symbol, { token: toDemoToken(coin, mint, false), news })
   console.log(`${symbol}: ${news.length} news items`)
 }
 
-// The wallet tokens that Coingecko prices, the most valuable first.
-const coinIds = coinIdsByMint(platforms)
-const held = (await readHeldBalances(config, wallet)).flatMap(({ mint, amount }) => {
-  const coinId = coinIds.get(mint)
-  return coinId === undefined ? [] : [{ mint, amount, coinId }]
-})
-const priceRows = new Map(
-  (
-    await coingecko.prices([
-      ...new Set([...held.map((h) => h.coinId), ...[...newsTokens.values()].map((n) => n.coinId)]),
-    ])
-  ).map((row) => [row.id, row]),
-)
-const walletTokens = held
-  .map((entry) => ({ ...entry, valueUsd: entry.amount * (priceRows.get(entry.coinId)?.current_price ?? 0) }))
-  .filter((entry) => entry.valueUsd >= config.portfolio.minValueUsd)
-  .sort((a, b) => b.valueUsd - a.valueUsd)
-  .slice(0, RECORDER.walletMaxTokens)
-console.log(`${wallet}: ${held.length} priced tokens held, ${walletTokens.length} recorded`)
-
-const coinsToRecord = new Map<string, string>([
-  ...walletTokens.map((entry) => [entry.mint, entry.coinId] as const),
-  ...[...newsTokens.values()].map((entry) => [entry.token.mint, entry.coinId] as const),
-])
-const ohlcv = new Map<string, Record<number, Candle[]>>()
-for (const [mint, coinId] of coinsToRecord) {
-  const byDays: Record<number, Candle[]> = {}
-  for (const days of RECORDED_OHLC_DAYS) byDays[days] = await coingecko.ohlc(coinId, days)
-  ohlcv.set(mint, byDays)
-  console.log(`${coinId}: candles for ${RECORDED_OHLC_DAYS.join(', ')} days`)
+// The sample wallet is the ordinary wallet that holds the most of the news tokens, from chain data.
+let wallet = givenWallet
+if (wallet === null) {
+  const newsSnapshots = await market.snapshots([...newsTokens.values()].map(({ token }) => token.mint))
+  const picked = await pickSampleWallet(
+    config,
+    [...newsTokens.values()].map(({ token }) => ({
+      mint: token.mint,
+      symbol: token.symbol,
+      priceUsd: newsSnapshots.get(token.mint)?.priceUsd ?? null,
+    })),
+    (mint) => coingecko.topHolders(mint),
+  )
+  console.log(`sample wallet ${picked.wallet} holds ${picked.tokens.join(', ')} (${picked.valueUsd.toFixed(2)} USD)`)
+  wallet = picked.wallet
 }
 
-const snapshots = [...coinsToRecord].flatMap(([mint, coinId]) => {
-  const row = priceRows.get(coinId)
-  return row === undefined
-    ? []
-    : [
-        {
-          mint,
-          symbol: row.symbol.toUpperCase(),
-          name: row.name,
-          logoUrl: row.image,
-          priceUsd: row.current_price,
-          change24hPct: row.price_change_percentage_24h,
-        },
-      ]
+// The holdings are what the live portfolio service keeps for the wallet: priced, above the dust and liquidity rules.
+const portfolio = await createPortfolioService(config, chain, market).get(wallet)
+const holdings = portfolio.holdings.slice(0, RECORDER.walletMaxTokens)
+if (holdings.length === 0) throw new Error(`wallet ${wallet} has no priced holding above the dust rules`)
+console.log(`${wallet}: ${portfolio.holdings.length} holdings, ${holdings.length} recorded`)
+
+const mints = [
+  ...new Set([...holdings.map((holding) => holding.mint), ...[...newsTokens.values()].map((n) => n.token.mint)]),
+]
+const snapshots = await market.snapshots(mints)
+type RecordedSeries = { fetchedAt: string; candles: CandleRow[] }
+const ohlcv = new Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>()
+for (const mint of mints) {
+  const byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>> = {}
+  for (const timeframe of ohlcvTimeframeSchema.options) {
+    const candles = await market.candles(mint, timeframe)
+    if (!candles?.length) continue
+    byTimeframe[timeframe] = {
+      fetchedAt: new Date().toISOString(),
+      candles: candles.map((c) => [c.time, c.open, c.high, c.low, c.close, c.volume]),
+    }
+  }
+  if (Object.keys(byTimeframe).length > 0) ohlcv.set(mint, byTimeframe)
+  else console.log(`${mint}: no pool OHLCV, no chart`)
+}
+
+// The recorded wallet is served for every wallet, so each of its tokens needs a price and a chart.
+const servable = holdings.filter((holding) => ohlcv.has(holding.mint) && snapshots.get(holding.mint))
+const recordedSnapshots = mints.flatMap((mint) => {
+  const snapshot = snapshots.get(mint)
+  return snapshot ? [snapshot satisfies TokenSnapshot] : []
 })
 
 const stablecoinTokens = stablecoins.flatMap((coin) => {
@@ -107,25 +131,37 @@ const stablecoinTokens = stablecoins.flatMap((coin) => {
 })
 const tokens = [...[...newsTokens.values()].map(({ token }) => token), ...stablecoinTokens]
 
-for (const dir of ['angler', 'coingecko', 'ohlcv', 'portfolio']) {
-  rmSync(`${fixturesDir}${dir}`, { recursive: true, force: true })
-}
-for (const dir of ['angler', 'ohlcv', 'portfolio']) mkdirSync(`${fixturesDir}${dir}`, { recursive: true })
+// Everything is written beside the fixtures first and moved in at the end, so a failed run leaves the old recording.
+const target = fixturesDir.replace(/\/$/, '')
+const staging = mkdtempSync(join(dirname(target), '.fixtures-'))
+const GENERATED = ['manifest.json', 'angler', 'ohlcv', 'portfolio']
+for (const dir of GENERATED.slice(1)) mkdirSync(join(staging, dir))
 const write = (path: string, json: string) => {
-  writeFileSync(`${fixturesDir}${path}`, `${json}\n`)
+  writeFileSync(join(staging, path), `${json}\n`)
 }
 const pretty = (data: unknown) => JSON.stringify(data, null, 2)
-const rows = (candles: Candle[]) => `[\n${candles.map((row) => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]`
-const ohlcvJson = (byDays: Record<number, Candle[]>) =>
-  `{\n${Object.entries(byDays)
-    .map(([days, candles]) => `  "${days}": ${rows(candles)}`)
+const rows = (candles: CandleRow[]) => `[\n${candles.map((row) => `      ${JSON.stringify(row)}`).join(',\n')}\n    ]`
+const ohlcvJson = (byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>>) =>
+  `{\n${Object.entries(byTimeframe)
+    .map(
+      ([timeframe, series]) =>
+        `  "${timeframe}": {\n    "fetchedAt": "${series.fetchedAt}",\n    "candles": ${rows(series.candles)}\n  }`,
+    )
     .join(',\n')}\n}`
 
 write('manifest.json', pretty({ recordedAt: new Date(recordStart).toISOString(), tokens }))
 for (const [symbol, { news }] of newsTokens) write(`angler/${symbol}.json`, pretty({ items: news }))
-for (const [mint, byDays] of ohlcv) write(`ohlcv/${mint}.json`, ohlcvJson(byDays))
-write('portfolio/wallet.json', pretty({ wallet, balances: walletTokens.map(({ mint, amount }) => ({ mint, amount })) }))
-write('portfolio/snapshots.json', pretty({ snapshots }))
+for (const [mint, byTimeframe] of ohlcv) write(`ohlcv/${mint}.json`, ohlcvJson(byTimeframe))
+write('portfolio/wallet.json', pretty({ wallet, balances: servable.map(({ mint, amount }) => ({ mint, amount })) }))
+write('portfolio/snapshots.json', pretty({ snapshots: recordedSnapshots }))
+
+rmSync(join(target, 'coingecko'), { recursive: true, force: true })
+for (const name of GENERATED) {
+  rmSync(join(target, name), { recursive: true, force: true })
+  renameSync(join(staging, name), join(target, name))
+}
+rmSync(staging, { recursive: true, force: true })
 console.log(
-  `recorded ${newsTokens.size} news coins, ${walletTokens.length} wallet tokens and ${stablecoinTokens.length} stablecoins`,
+  `recorded ${newsTokens.size} news coins, ${servable.length} wallet tokens and ${stablecoinTokens.length} stablecoins for ${wallet}`,
 )
+console.log(`coingecko calls: ${coingeckoCalls} (categories, coin list, top holders, snapshots, pools, candles)`)

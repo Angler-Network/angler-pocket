@@ -1,6 +1,18 @@
 {
   "items": [
     {
+      "id": 1235256,
+      "title": "Solana Infrastructure Provider Latitude Reported a Security Incident",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxObmZDcW16N0tsbWJ0aktZMEFFSDdDUmN5R3VMdHFmSUllQVZrTVdlRnRycnl3OG5kcEt4NmR5Zy0wRlBzQ2RCalRLNEJrTkZQeVRuQk9uRXBqTTBQNWF4RGowaGZ6eTBmemt0Z0JNank1aXA2Y3IwbGhkTENlLVZFTk9VMjhud3JRNVdwbjNzQVJIcUdvbHRSSHhR?oc=5",
+      "lang": "en",
+      "importance_score": 35,
+      "coins": [
+        "SOL"
+      ],
+      "summary_short": "Latitude reported a security incident affecting its platform.",
+      "published_at": "2026-12-08T10:03:12Z"
+    },
+    {
       "id": 1234191,
       "title": "Why is ZetaChain price up today? ZETA surges 139% ahead of Solana migration",
       "url": "https://crypto.news/why-is-zetachain-price-up-today-solana-migration/",
@@ -100,20 +112,6 @@
       ],
       "summary_short": "Bitcoin fell from about $52,200 to a low of $41,980 within 10 hours, breaking several support levels. About $3.91 billion in crypto liquidations over 24 hours, $2.26 billion of it in BTC (83.2% longs) and $619.32 million in ETH (87.2% longs). CoinMarketCap Fear and Greed Index fell to 2, its lowest reading since its 17-year history began. Fear followed an NSA warning to top organizations to prepare for quantum threats.",
       "published_at": "2026-12-05T05:02:41Z"
-    },
-    {
-      "id": 1178712,
-      "title": "Bitcoin’s price at $44K — Is there a bottom in sight for BTC right now?",
-      "url": "https://ambcrypto.com/bitcoins-price-at-44k-is-there-a-bottom-in-sight-for-btc-right-now/",
-      "lang": "en",
-      "importance_score": 35,
-      "coins": [
-        "BTC",
-        "SOL",
-        "ETH"
-      ],
-      "summary_short": "Bitcoin fell about 18% over 24 hours to roughly $44,186, below a $55K level many in the industry had projected as the cycle bottom. Over $3.87 billion in crypto positions were liquidated in 24 hours, about $7 billion over 48 hours per Alphractal's Joao Wedson, with Bitcoin the majority. Quantum-computing fears followed a US NSA warning on quantum-resistant security and an Anthropic claim that its AI model found weaknesses in advanced cryptographic methods, which Anthropic said have no practical consequences today. Bitcoin Core developer Matt Corallo said post-quantum signatures are the top priority and proposals will be drafted by end of January 2027. Glassnode said Bitcoin is on track for a weekly fall deeper than the FTX collapse, with nearly a quarter of its price gone since Sunday; Bitcoin exchange inflows hit their highest since November 2022.",
-      "published_at": "2026-12-05T04:10:56Z"
     }
   ]
 }
