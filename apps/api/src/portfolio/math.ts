@@ -1,6 +1,6 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
 
-import { WSOL_MINT } from '../solana/constants'
+import { ALWAYS_SHOWN_MINTS, WSOL_MINT } from '../solana/constants'
 import type { PortfolioRules, RawBalance, SnapshotMap, TokenSnapshot } from './types'
 
 const NATIVE_SOL = { symbol: 'SOL', name: 'Solana' }
@@ -68,7 +68,7 @@ export function buildPortfolio({ wallet, balances, snapshots, rules, now }: Buil
     const known = snapshots.get(mint)
     const holding = toHolding(mint, amount, known ?? undefined)
     // known === undefined: pricing failed for this mint, so keep it unpriced instead of calling it spam.
-    if (known !== undefined && isSpam(holding, known, rules)) continue
+    if (known !== undefined && !ALWAYS_SHOWN_MINTS.has(mint) && isSpam(holding, known, rules)) continue
     holdings.push(holding)
   }
   holdings.sort(byValueDescending)

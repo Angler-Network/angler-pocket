@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { address } from '../testing'
-import { WSOL_MINT } from '../solana/constants'
+import { SKR_MINT, WSOL_MINT } from '../solana/constants'
 import { buildPortfolio } from './math'
 import type { SnapshotMap, TokenSnapshot } from './types'
 
@@ -100,6 +100,22 @@ describe('buildPortfolio', () => {
     expect(portfolio.holdings.map((h) => h.mint)).toEqual([a, address(5)])
     expect(portfolio.holdings[1]).toMatchObject({ priceUsd: null, valueUsd: null })
     expect(portfolio.totalValueUsd).toBe(50)
+  })
+
+  it('keeps SKR when its balance is dust, while other dust is dropped', () => {
+    const dust = address(6)
+    const portfolio = build(
+      [
+        { mint: SKR_MINT, amount: 20 },
+        { mint: dust, amount: 20 },
+      ],
+      new Map<string, TokenSnapshot | null>([
+        [SKR_MINT, snapshot(SKR_MINT, { symbol: 'SKR', priceUsd: 0.0086, reserveUsd: 500 })],
+        [dust, snapshot(dust, { priceUsd: 0.0086, reserveUsd: 500 })],
+      ]),
+    )
+    expect(portfolio.holdings.map((h) => h.mint)).toEqual([SKR_MINT])
+    expect(portfolio.holdings[0]).toMatchObject({ symbol: 'SKR', amount: 20 })
   })
 
   it('names native SOL and merges it with wrapped SOL', () => {
