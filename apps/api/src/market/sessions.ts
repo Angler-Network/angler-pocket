@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 import { z } from 'zod'
 
+/** The start fails, and a test fails, when the sessions end within this many days. */
+export const MIN_COVERAGE_DAYS = 30
+
 const SESSIONS_FILE = fileURLToPath(new URL('../../data/market-sessions.json', import.meta.url))
 
 const instant = z.iso.datetime().transform((value) => Date.parse(value))

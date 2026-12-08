@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
+import { SEC_HOSTS } from './sec/hosts'
+
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
+// The moves of the After Hours feed come from 7 days of hourly candles.
+const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
 
 const COINGECKO_KEY_HEADERS = {
@@ -39,6 +43,14 @@ const envSchema = z
     RATE_LIMIT_RPC_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
     RATE_LIMIT_MAX_CLIENTS: z.coerce.number().int().positive().default(10_000),
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+    SEC_BASE_URL: z.httpUrl().default('https://www.sec.gov'),
+    SEC_USER_AGENT: optionalSecret,
+    SEC_TICKERS_TTL_SECONDS: z.coerce.number().int().positive().default(21_600),
+    AFTER_HOURS_NEWS_LIMIT: z.coerce.number().int().positive().default(500),
+    AFTER_HOURS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(50),
+    AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().max(MAX_WINDOW_HOURS).default(120),
+    AFTER_HOURS_MAX_PAGES: z.coerce.number().int().positive().default(10),
+    AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
@@ -47,6 +59,15 @@ const envSchema = z
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
     path: ['DEMO_MODE'],
     error: 'DEMO_MODE=false needs ANGLER_API_KEY',
+  })
+  // The User-Agent of the SEC client carries a contact of ours: no host but the SEC gets it.
+  .refine((env) => SEC_HOSTS.includes(new URL(env.SEC_BASE_URL).hostname), {
+    path: ['SEC_BASE_URL'],
+    error: 'SEC_BASE_URL must be a SEC host',
+  })
+  .refine((env) => isDemo(env) || env.SEC_USER_AGENT !== undefined, {
+    path: ['SEC_USER_AGENT'],
+    error: 'live mode needs SEC_USER_AGENT',
   })
   .refine((env) => isDemo(env) || env.COINGECKO_API_KEY !== undefined, {
     path: ['COINGECKO_API_KEY'],
@@ -74,6 +95,14 @@ export type Config = {
   cacheTtlSeconds: number
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
+  sec: { baseUrl: string; userAgent: string | undefined; tickersTtlSeconds: number }
+  afterHours: {
+    newsLimit: number
+    windowHours: number
+    minImportance: number
+    maxPages: number
+    degradedTtlSeconds: number
+  }
   tickerMap: { ttlSeconds: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
@@ -104,6 +133,14 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minValueUsd: e.PORTFOLIO_MIN_VALUE_USD,
       minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD,
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
+    },
+    sec: { baseUrl: e.SEC_BASE_URL, userAgent: e.SEC_USER_AGENT, tickersTtlSeconds: e.SEC_TICKERS_TTL_SECONDS },
+    afterHours: {
+      newsLimit: e.AFTER_HOURS_NEWS_LIMIT,
+      windowHours: e.AFTER_HOURS_WINDOW_HOURS,
+      minImportance: e.AFTER_HOURS_MIN_IMPORTANCE,
+      maxPages: e.AFTER_HOURS_MAX_PAGES,
+      degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     news: { maxMints: e.NEWS_MAX_MINTS },

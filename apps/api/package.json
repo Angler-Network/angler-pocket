@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
+    "record-after-hours": "tsx --env-file-if-exists=.env scripts/record-after-hours.ts",
     "record-ticker-map-samples": "tsx --env-file-if-exists=.env scripts/record-ticker-map-samples.ts",
     "ticker-map-report": "tsx --env-file-if-exists=.env scripts/ticker-map-report.ts"
   },

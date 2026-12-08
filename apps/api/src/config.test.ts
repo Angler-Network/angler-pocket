@@ -19,7 +19,9 @@ describe('loadConfig', () => {
   })
 
   it('leaves demo mode when an Angler key is set, unless DEMO_MODE forces it', () => {
-    expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', COINGECKO_API_KEY: 'c' }).demo).toBe(false)
+    expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', COINGECKO_API_KEY: 'c', SEC_USER_AGENT: 'a b@c.d' }).demo).toBe(
+      false,
+    )
     expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', DEMO_MODE: 'true' }).demo).toBe(true)
   })
 
@@ -43,6 +45,26 @@ describe('loadConfig', () => {
 
   it('refuses live mode without a Coingecko key', () => {
     expect(() => loadConfig({ ...base, ANGLER_API_KEY: 'k' })).toThrow(/COINGECKO_API_KEY/)
+  })
+
+  it('refuses live mode without a declared SEC User-Agent', () => {
+    const live = { ...base, ANGLER_API_KEY: 'k', COINGECKO_API_KEY: 'c' }
+    expect(() => loadConfig(live)).toThrow(/SEC_USER_AGENT/)
+    expect(loadConfig({ ...live, SEC_USER_AGENT: 'AnglerPocket/0.1 a@b.c' }).sec.userAgent).toBe(
+      'AnglerPocket/0.1 a@b.c',
+    )
+    expect(loadConfig(base).sec.userAgent).toBeUndefined()
+  })
+
+  it('accepts only a SEC host as the SEC base URL, because that host gets our contact', () => {
+    expect(loadConfig({ ...base, SEC_BASE_URL: 'https://www.sec.gov' }).sec.baseUrl).toBe('https://www.sec.gov')
+    expect(() => loadConfig({ ...base, SEC_BASE_URL: 'https://evil.example' })).toThrow(/SEC_BASE_URL/)
+  })
+
+  it('keeps the After Hours window inside the 7 days of hourly prices', () => {
+    expect(loadConfig(base).afterHours.windowHours).toBe(120)
+    expect(loadConfig({ ...base, AFTER_HOURS_WINDOW_HOURS: '168' }).afterHours.windowHours).toBe(168)
+    expect(() => loadConfig({ ...base, AFTER_HOURS_WINDOW_HOURS: '169' })).toThrow(/AFTER_HOURS_WINDOW_HOURS/)
   })
 
   it('names the bad fields without echoing their values', () => {

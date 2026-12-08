@@ -8,6 +8,10 @@ everything the demo needs in one run, through the same Coingecko module as live 
 calls. All numbers and category names of the recording are in `scripts/recording/config.ts`. A run writes to a staging
 directory and moves the result in at the end, so a failed run keeps the old recording.
 
+- `after-hours.json`: what the After Hours feed read in the same run: the equity news, the SEC answer for each ticker it
+  asked about, the ticker map rows of those tickers, the snapshots of their tokens and the hourly candles of the tokens
+  it chose. The feed replays it at `recordedAt`. The run needs `SEC_USER_AGENT` too. `pnpm --filter @angler-pocket/api
+  record-after-hours` records only this file.
 - `manifest.json`: the recording time and the token directory of the news tokens (symbol, Solana mint, stablecoin flag).
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
 - `ohlcv/<mint>.json`: the pool OHLCV that `/tokens/:mint/ohlcv` serves, for each timeframe (`1h` to `90d`), as

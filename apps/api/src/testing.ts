@@ -24,6 +24,8 @@ export const testConfig: Config = {
   cacheTtlSeconds: 60,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
+  sec: { baseUrl: 'https://www.sec.gov', userAgent: 'AnglerPocketTest test@example.test', tickersTtlSeconds: 3600 },
+  afterHours: { newsLimit: 50, windowHours: 120, minImportance: 50, maxPages: 5, degradedTtlSeconds: 5 },
   tickerMap: { ttlSeconds: 600 },
   news: { maxMints: 5 },
   alerts: { minImportance: 35 },

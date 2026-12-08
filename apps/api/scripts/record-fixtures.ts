@@ -12,6 +12,7 @@ import { createPortfolioService } from '../src/portfolio/service'
 import type { TokenSnapshot } from '../src/portfolio/types'
 import type { Fetch } from '../src/upstream'
 import { createCoingeckoRecorder, type MarketCoin } from './recording/coingecko'
+import { fixtureJson, recordAfterHours } from './recording/after-hours'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
 import { retryingFetch } from './recording/retry'
@@ -24,6 +25,7 @@ const NEWS_WINDOW_DAYS = 30
 const config = loadConfig(process.env)
 if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required to record the fixtures')
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required to record the fixtures')
+if (config.sec.userAgent === undefined) throw new Error('SEC_USER_AGENT is required to record the fixtures')
 const chain = createChainReader(config)
 
 // A wallet that is passed in is read first: a wrong address or an unreachable RPC fails before the slow steps.
@@ -40,7 +42,8 @@ const coingeckoFetch: Fetch = (input, init) => {
   coingeckoCalls += 1
   return retrying(input, init)
 }
-const { market } = createCoingeckoData(config, coingeckoFetch)
+const coingeckoData = createCoingeckoData(config, coingeckoFetch)
+const { market } = coingeckoData
 const coingecko = createCoingeckoRecorder(config, coingeckoFetch)
 const angler = createAnglerClient(config, retrying)
 
@@ -134,8 +137,8 @@ const tokens = [...[...newsTokens.values()].map(({ token }) => token), ...stable
 // Everything is written beside the fixtures first and moved in at the end, so a failed run leaves the old recording.
 const target = fixturesDir.replace(/\/$/, '')
 const staging = mkdtempSync(join(dirname(target), '.fixtures-'))
-const GENERATED = ['manifest.json', 'angler', 'ohlcv', 'portfolio']
-for (const dir of GENERATED.slice(1)) mkdirSync(join(staging, dir))
+const GENERATED = ['manifest.json', 'after-hours.json', 'angler', 'ohlcv', 'portfolio']
+for (const dir of GENERATED.slice(2)) mkdirSync(join(staging, dir))
 const write = (path: string, json: string) => {
   writeFileSync(join(staging, path), `${json}\n`)
 }
@@ -149,6 +152,8 @@ const ohlcvJson = (byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>>)
     )
     .join(',\n')}\n}`
 
+const afterHours = await recordAfterHours(config, coingeckoData, retrying)
+write('after-hours.json', fixtureJson(afterHours.fixture))
 write('manifest.json', pretty({ recordedAt: new Date(recordStart).toISOString(), tokens }))
 for (const [symbol, { news }] of newsTokens) write(`angler/${symbol}.json`, pretty({ items: news }))
 for (const [mint, byTimeframe] of ohlcv) write(`ohlcv/${mint}.json`, ohlcvJson(byTimeframe))
@@ -163,5 +168,8 @@ for (const name of GENERATED) {
 rmSync(staging, { recursive: true, force: true })
 console.log(
   `recorded ${newsTokens.size} news coins, ${servable.length} wallet tokens and ${stablecoinTokens.length} stablecoins for ${wallet}`,
+)
+console.log(
+  `after hours: ${afterHours.items} feed items, ${afterHours.closedAtPublish} published while the market was closed`,
 )
 console.log(`coingecko calls: ${coingeckoCalls} (categories, coin list, top holders, snapshots, pools, candles)`)
