@@ -19,12 +19,12 @@ type NewsUiContentProps = {
   /** Newest first; undefined until the feed has loaded. */
   items: readonly NewsItem[] | undefined
   error: ApiError | null
-  now: Date
-  onOpen: (url: string) => void
+  /** Epoch ms for the ages. */
+  now: number
   onRetry: () => void
 }
 
-export function NewsUiContent({ error, holdings, items, mints, now, onOpen, onRetry }: NewsUiContentProps) {
+export function NewsUiContent({ error, holdings, items, mints, now, onRetry }: NewsUiContentProps) {
   const [selectedMint, setSelectedMint] = useState<string | null>(null)
 
   if (holdings !== undefined && mints.length === 0) {
@@ -51,12 +51,7 @@ export function NewsUiContent({ error, holdings, items, mints, now, onOpen, onRe
       {tokens.length > 0 ? (
         <NewsUiFilterChips onSelect={setSelectedMint} selected={selected?.mint ?? null} tokens={tokens} />
       ) : null}
-      <NewsUiList
-        filterSymbol={selected?.symbol ?? null}
-        items={filterItems(items, selected)}
-        now={now}
-        onOpen={onOpen}
-      />
+      <NewsUiList filterSymbol={selected?.symbol ?? null} items={filterItems(items, selected)} now={now} />
     </View>
   )
 }

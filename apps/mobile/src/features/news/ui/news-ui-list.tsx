@@ -7,13 +7,12 @@ import { NewsUiItem } from '@/features/news/ui/news-ui-item'
 
 type NewsUiListProps = {
   items: readonly NewsItem[]
-  now: Date
-  onOpen: (url: string) => void
+  now: number
   /** Symbol of the chosen filter, for the empty text. */
   filterSymbol: string | null
 }
 
-export function NewsUiList({ filterSymbol, items, now, onOpen }: NewsUiListProps) {
+export function NewsUiList({ filterSymbol, items, now }: NewsUiListProps) {
   if (items.length === 0) {
     return (
       <Card>
@@ -29,7 +28,7 @@ export function NewsUiList({ filterSymbol, items, now, onOpen }: NewsUiListProps
   return (
     <View className="gap-3">
       {items.map((item) => (
-        <NewsUiItem item={item} key={item.id} now={now} onOpen={onOpen} />
+        <NewsUiItem item={item} key={item.id} now={now} />
       ))}
     </View>
   )

@@ -1,5 +1,6 @@
 import type { NewsItem } from '@angler-pocket/shared'
-import { Linking, Pressable, View } from 'react-native'
+import { openBrowserAsync } from 'expo-web-browser'
+import { Pressable, View } from 'react-native'
 
 import { ChangeBadge } from '@/components/change-badge'
 import { Text } from '@/components/text'
@@ -21,7 +22,7 @@ export function NewsReactionRow({ item, now }: NewsReactionRowProps) {
       accessibilityRole={url === null ? undefined : 'link'}
       className="gap-2 px-4 py-3 active:bg-app-chip"
       disabled={url === null}
-      onPress={url === null ? undefined : () => void Linking.openURL(url)}
+      onPress={url === null ? undefined : () => void openBrowserAsync(url)}
     >
       <Text numberOfLines={3} weight="medium">
         {item.title}

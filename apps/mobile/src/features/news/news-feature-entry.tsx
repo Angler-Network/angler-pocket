@@ -1,9 +1,10 @@
-import { openBrowserAsync } from 'expo-web-browser'
 import { RefreshControl } from 'react-native'
 
+import { NEWS_CLOCK_MS } from '@/config'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { useHeldNews } from '@/features/news/data-access/use-held-news'
 import { NewsUiContent } from '@/features/news/ui/news-ui-content'
+import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
@@ -11,6 +12,7 @@ import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 export function NewsFeatureEntry() {
   const { address } = useActiveWallet()
   const { holdings, items, mints, news, portfolio } = useHeldNews(address)
+  const now = useNow(NEWS_CLOCK_MS)
 
   function refresh() {
     void portfolio.refetch()
@@ -31,8 +33,7 @@ export function NewsFeatureEntry() {
           holdings={holdings}
           items={items}
           mints={mints}
-          now={new Date()}
-          onOpen={(url) => void openBrowserAsync(url)}
+          now={now}
           onRetry={refresh}
         />
       </WalletFeatureGate>
