@@ -130,7 +130,7 @@ The headline feature. Issues #30 to #35.
 - `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The detail screen is `after-hours/[id]`: it finds the story in the cached
   feed by id, so nothing but the id travels through the route. It reuses the token chart and the OHLCV route of
   `/tokens/:mint/ohlcv`. Portfolio has its own tab route `portfolio`.
-- The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries an "After hours" tag, and the first move names the close it starts from.
+- The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries a "Came out after the Fri close" tag (the weekday of that close), and the first move names the close it starts from.
 - Follow is a list of tickers in local storage (`angler-pocket.following`). The alerts and the widget read it.
 - Buy and Sell open the swap screen (`swap/[id]`, #34); see Buy and sell below.
 - Alerts and widgets for followed or held stocks: see `docs/alerts.md` and `docs/widget.md`.
