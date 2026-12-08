@@ -43,7 +43,7 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
   const { newsLimit, windowHours, degradedTtlSeconds } = config.afterHours
-  const cache = new TtlCache<AfterHoursFeed>(config.cacheTtlSeconds * MS_PER_SECOND)
+  const cache = new TtlCache<AfterHoursFeed>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND)
   // A feed that lacks some prices is replaced sooner than a complete one.
   const degradedCache = new TtlCache<AfterHoursFeed>(degradedTtlSeconds * MS_PER_SECOND)
   let building: Promise<AfterHoursFeed> | undefined

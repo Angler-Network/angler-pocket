@@ -17,7 +17,12 @@ export function address(n: number): string {
 
 export const testConfig: Config = {
   port: 0,
-  coingecko: { baseUrl: 'https://coingecko.test/api/v3', apiKey: 'test-key', keyHeader: 'x-cg-demo-api-key' },
+  coingecko: {
+    baseUrl: 'https://coingecko.test/api/v3',
+    apiKey: 'test-key',
+    keyHeader: 'x-cg-demo-api-key',
+    usageLogSeconds: 0,
+  },
   angler: { baseUrl: 'https://angler.test', apiKey: undefined },
   solanaRpcUrl: 'https://rpc.test',
   rpcTimeoutMs: 1000,
@@ -33,7 +38,14 @@ export const testConfig: Config = {
     requestGapMs: 0,
     maxWaitMs: 10_000,
   },
-  afterHours: { newsLimit: 50, windowHours: 120, minImportance: 50, maxPages: 5, degradedTtlSeconds: 5 },
+  afterHours: {
+    newsLimit: 50,
+    windowHours: 120,
+    minImportance: 50,
+    maxPages: 5,
+    degradedTtlSeconds: 5,
+    cacheTtlSeconds: 60,
+  },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
   news: { maxMints: 5 },

@@ -257,7 +257,7 @@ describe('after hours feed', () => {
         const second = await feed.feed()
         expect(second.items[0]?.moveSinceClosePct).not.toBeNull()
 
-        vi.advanceTimersByTime((testConfig.cacheTtlSeconds - 1) * 1000)
+        vi.advanceTimersByTime((testConfig.afterHours.cacheTtlSeconds - 1) * 1000)
         expect(await feed.feed()).toBe(second)
       } finally {
         vi.useRealTimers()

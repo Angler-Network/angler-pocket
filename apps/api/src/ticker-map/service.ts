@@ -1,4 +1,5 @@
 import type { CoingeckoClient } from '../coingecko/client'
+import { withOrigin } from '../coingecko/usage'
 import type { Config } from '../config'
 import { createRefreshing } from '../refreshing'
 import { buildTickerMap, type TickerMap, type TokenizedCoin } from './build'
@@ -29,7 +30,9 @@ export function createTickerMap(config: Config, client: TickerMapClient, now: ()
     ttlMs: config.tickerMap.ttlSeconds * MS_PER_SECOND,
     now,
     build: async (): Promise<TickerMap> => {
-      const [coins, mints] = await Promise.all([readTokenizedCoins(client), client.solanaMints()])
+      const [coins, mints] = await withOrigin('ticker-map', () =>
+        Promise.all([readTokenizedCoins(client), client.solanaMints()]),
+      )
       return buildTickerMap(coins, mints, new Date(now()))
     },
   })

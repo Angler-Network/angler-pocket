@@ -1,12 +1,9 @@
 import { readFileSync } from 'node:fs'
 
-import { createCoingeckoClient } from '../coingecko/client'
-import type { Config } from '../config'
 import { AFTER_HOURS_FIXTURE, afterHoursFixtureSchema } from '../after-hours/demo'
 import { fixturesDir } from '../demo/schema'
+import type { LiveSources } from '../sources'
 import type { TickerMap } from '../ticker-map/build'
-import { createTickerMap } from '../ticker-map/service'
-import type { Fetch } from '../upstream'
 
 export type StockMints = {
   /** True when the mint is a tokenized stock the app lists. */
@@ -35,14 +32,15 @@ export function stockMintsOf(tickerMap: { get(): Promise<TickerMap> }): StockMin
 }
 
 /**
- * The tokenized stocks a swap may be asked for: the ticker map of Coingecko, the same one the After Hours feed uses. In
- * demo mode the map is the one of the recording, so a demo needs no Coingecko key.
+ * The tokenized stocks a swap may be asked for: the ticker map of Coingecko, the very one the After Hours feed and the
+ * earnings events use (so a swap costs no Coingecko call of its own). Without live sources (demo mode) the map is the
+ * one of the recording, so a demo needs no Coingecko key.
  */
-export function createStockMints(config: Config, fetchImpl: Fetch, dir: string = fixturesDir): StockMints {
-  if (config.demo) {
+export function createStockMints(sources: LiveSources | null, dir: string = fixturesDir): StockMints {
+  if (sources === null) {
     const fixture = afterHoursFixtureSchema.parse(JSON.parse(readFileSync(`${dir}/${AFTER_HOURS_FIXTURE}`, 'utf8')))
     const mints = new Set(fixture.tokens.map((token) => token.mint))
     return { has: (mint) => Promise.resolve(mints.has(mint)) }
   }
-  return stockMintsOf(createTickerMap(config, createCoingeckoClient(config, fetchImpl)))
+  return stockMintsOf(sources.tickerMap)
 }

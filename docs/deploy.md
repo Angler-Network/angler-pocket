@@ -33,17 +33,18 @@ docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env ghcr.io/a
 Set these in the host's secret store, not in the image. Values are in `apps/api/.env.example`; a name marked with `*`
 is required.
 
-| Name                                                                                                                                     | Meaning                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `PORT` \*                                                                                                                                | Listening port                                                         |
-| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                                        | Coingecko host, plan (`demo` or `pro`, it must match the host) and key |
-| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                                   | Angler news API                                                        |
-| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                                 | Solana RPC that `/rpc` and the balance reads use                       |
-| `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                                            | Cache time and timeout for Coingecko and Angler calls                  |
-| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`              | Dust rules, caps and the news alert threshold                          |
-| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS` | Per client rate limit, see below                                       |
-| `JUPITER_BASE_URL`, `JUPITER_API_KEY`, `SWAP_QUOTE_MINT`, `SWAP_SLIPPAGE_BPS`, `SWAP_MAX_PRICE_IMPACT_PCT`, `SWAP_QUOTE_TTL_SECONDS`     | Buy and sell of a stock token, see below                               |
-| `DEMO_MODE`                                                                                                                              | `true` serves the recorded fixtures, `false` forces live mode          |
+| Name                                                                                                                                        | Meaning                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `PORT` \*                                                                                                                                   | Listening port                                                             |
+| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                                           | Coingecko host, plan (`demo` or `pro`, it must match the host) and key     |
+| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                                      | Angler news API                                                            |
+| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                                    | Solana RPC that `/rpc` and the balance reads use                           |
+| `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                                               | Cache time and timeout for Coingecko and Angler calls                      |
+| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`                 | Dust rules, caps and the news alert threshold                              |
+| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS`    | Per client rate limit, see below                                           |
+| `JUPITER_BASE_URL`, `JUPITER_API_KEY`, `SWAP_QUOTE_MINT`, `SWAP_SLIPPAGE_BPS`, `SWAP_MAX_PRICE_IMPACT_PCT`, `SWAP_QUOTE_TTL_SECONDS`        | Buy and sell of a stock token, see below                                   |
+| `AFTER_HOURS_CACHE_TTL_SECONDS`, `TICKER_MAP_TTL_SECONDS`, `STABLECOIN_CATEGORIES`, `STABLECOIN_TTL_SECONDS`, `COINGECKO_USAGE_LOG_SECONDS` | How long the shared Coingecko reads are kept, and the usage log, see below |
+| `DEMO_MODE`                                                                                                                                 | `true` serves the recorded fixtures, `false` forces live mode              |
 
 The API refuses to start with a missing or malformed value and names the fields, not their values.
 
@@ -72,6 +73,50 @@ that append to `X-Forwarded-For` (1 for one proxy): the client is then the addre
 the client wrote before it is ignored. Do not set it when the API can be reached without the proxy, because then a
 client could choose its own address. If the header has fewer entries than `RATE_LIMIT_PROXY_HOPS`, or the address is not
 known, the request is not counted and the log says so once. A shared counter would let one caller block everyone.
+
+### Coingecko call rate
+
+One Coingecko key (500,000 calls a month, about 690 an hour on average) is shared by every instance, so the API counts
+what it uses. In live mode it writes one line each `COINGECKO_USAGE_LOG_SECONDS` (60; 0 turns it off) in which there was a
+call, with counts only (no key, no address):
+
+```text
+coingecko calls in 60s: 23 | by origin: GET /after-hours=14 GET /news=5 GET /portfolio/:address=4 | by endpoint: /onchain/networks/solana/pools/:address/ohlcv/hour=11 ...
+```
+
+An origin is a route, or a read that no request waits for: `ticker-map` (the map of tokenized stocks), `stablecoins` (the
+stablecoin set) and `solana-mints` (the list of Solana mints that both read). Nothing runs without a request: a cache that
+has expired is read again by the next request that needs it (the old value is served meanwhile), so an idle API makes no
+call and logs nothing.
+
+What a call costs, measured on the live API on 8 December 2026:
+
+| Read                                           | Calls                                                           | Repeats                                          |
+| ---------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| After Hours feed (`/after-hours`)              | 14 (11 of them candle series)                                   | at most once per `AFTER_HOURS_CACHE_TTL_SECONDS` |
+| Ticker map (one read of each category)         | 14                                                              | once per `TICKER_MAP_TTL_SECONDS`                |
+| Stablecoin set (2 pages of the category)       | 2                                                               | once per `STABLECOIN_TTL_SECONDS`                |
+| List of Solana mints (shared by the two above) | 1                                                               | once per `TICKER_MAP_TTL_SECONDS`                |
+| News of a wallet (`/news`, `/alerts`)          | 2 for all its tokens, and one candle series per token with news | per wallet, once per `CACHE_TTL_SECONDS`         |
+| Portfolio of the sample wallet                 | 4                                                               | per wallet, once per `CACHE_TTL_SECONDS`         |
+| Earnings events, swap                          | 0 (they read the map and the SEC)                               |                                                  |
+
+Measured per hour with one request a minute to each of `/after-hours`, `/earnings-events` (3 tickers), `/news` (2 tokens),
+`/portfolio` (the sample wallet) and `/swap`, in 11 to 13 minute runs of the live API with the counter above:
+
+| Settings                                                                                                                                          | Calls per hour |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Before this change (every cache 60 s, map 600 s, the swap route with a map of its own)                                                            | 1560           |
+| One map for the feed, the earnings events and the swap, one list of mints; the old times                                                          | 1482           |
+| The defaults now: map and stablecoin set 3600 s, feed 300 s (`TICKER_MAP_TTL_SECONDS`, `STABLECOIN_TTL_SECONDS`, `AFTER_HOURS_CACHE_TTL_SECONDS`) | 725            |
+
+The key allows about 690 calls an hour on average, so the third row is about the limit for this one use of one request a
+minute per route; the news and the portfolio of each wallet add to it (see below). The feed was the largest cost, and it
+does not depend on the number of clients: it was built once a minute as long as anyone asked (840 calls an hour), and
+with 300 seconds it is 168. The moves in it come from hourly candles, and the map and the stablecoin set are served stale
+while they are read again, so the longer times show no difference to a user. The news of a wallet used to cost 2 calls
+per token (a wallet of 11 tokens: 23 calls, now 3). The calls per wallet grow with the number of different wallets that
+ask within `CACHE_TTL_SECONDS`, so raise that if the use is high.
 
 ### Buy and sell
 

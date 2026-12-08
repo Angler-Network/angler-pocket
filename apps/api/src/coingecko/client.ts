@@ -3,6 +3,7 @@ import type { z } from 'zod'
 
 import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../upstream'
+import { coingeckoCalls } from './usage'
 import {
   categoryCoinsSchema,
   coinPlatformsSchema,
@@ -34,11 +35,12 @@ export type CoingeckoClient = ReturnType<typeof createCoingeckoClient>
 
 /** One authenticated GET against the configured Coingecko host, validated with `schema`. */
 export function createCoingeckoGet(config: Config, fetchImpl: Fetch) {
-  const { baseUrl, apiKey, keyHeader } = config.coingecko
+  const { baseUrl, apiKey, keyHeader, usageLogSeconds } = config.coingecko
   const headers = new Headers({ accept: 'application/json' })
   if (apiKey !== undefined) headers.set(keyHeader, apiKey)
 
   return function get<T>(path: string, schema: z.ZodType<T>, params: Record<string, string | number> = {}) {
+    if (usageLogSeconds > 0) coingeckoCalls.record(path)
     const url = new URL(`${baseUrl.replace(/\/$/, '')}${path}`)
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value))
     return fetchJson({
