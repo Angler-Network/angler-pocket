@@ -24,6 +24,8 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
     ...data.snapshots,
     ...afterHours.snapshots.map((snapshot) => [snapshot.mint, snapshot] as const),
   ])
+  // The stablecoins of the recording are the coins of the stablecoin category of Coingecko.
+  const recordedStablecoins = data.tokens.filter((token) => token.stablecoin)
   const hourlyCandles = new Map(Object.entries(afterHours.candles))
   const mintOfPool = new Map([...snapshots.values()].map((s) => [s.topPoolAddress, s.mint]))
 
@@ -74,11 +76,23 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
       return rows ? jsonResponse({ data: { attributes: { ohlcv_list: rows } } }) : jsonResponse({}, 404)
     }
     if (path === '/coins/markets') {
-      const rows = url.searchParams.get('category') === 'tokenized-stock' ? afterHours.tokens : []
-      return jsonResponse(rows.map((row) => ({ id: row.mint, symbol: row.symbol, name: row.name, image: row.logoUrl })))
+      const category = url.searchParams.get('category')
+      const rows =
+        category === 'tokenized-stock'
+          ? afterHours.tokens.map((row) => ({ id: row.mint, symbol: row.symbol, name: row.name, image: row.logoUrl }))
+          : category === testConfig.stablecoins.categories[0]
+            ? recordedStablecoins.map((token) => ({
+                id: token.mint,
+                symbol: token.symbol,
+                name: token.name,
+                image: null,
+              }))
+            : []
+      return jsonResponse(rows)
     }
     if (path === '/coins/list') {
-      return jsonResponse(afterHours.tokens.map((row) => ({ id: row.mint, platforms: { solana: row.mint } })))
+      const listed = [...afterHours.tokens, ...recordedStablecoins]
+      return jsonResponse(listed.map((row) => ({ id: row.mint, platforms: { solana: row.mint } })))
     }
     return jsonResponse({}, 404)
   }

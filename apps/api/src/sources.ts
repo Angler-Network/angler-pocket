@@ -1,17 +1,31 @@
 import { createCoingeckoClient } from './coingecko/client'
+import { createStablecoinMints } from './coingecko/stablecoins'
 import type { Config } from './config'
+import { createRefreshing } from './refreshing'
 import { createSecClient } from './sec/client'
 import { createTickerMap } from './ticker-map/service'
 import type { Fetch } from './upstream'
 
+const MS_PER_SECOND = 1000
+
 /**
  * The live sources that more than one feature reads. They are made once, so the features share the SEC pacing, the SEC
- * and Coingecko caches and the ticker map.
+ * and Coingecko caches, the ticker map and the one read of the Solana mints (a large list) that the ticker map and the
+ * stablecoin set both need. That list is kept for the time of the ticker map (`TICKER_MAP_TTL_SECONDS`), served stale
+ * while it is read again and when the read fails.
  */
 export function createLiveSources(config: Config, fetchImpl: Fetch = fetch) {
+  const client = createCoingeckoClient(config, fetchImpl)
+  const mints = createRefreshing({
+    label: 'Solana mints',
+    ttlMs: config.tickerMap.ttlSeconds * MS_PER_SECOND,
+    build: () => client.solanaMints(),
+  })
+  const shared = { ...client, solanaMints: () => mints.get() }
   return {
     sec: createSecClient(config, fetchImpl),
-    tickerMap: createTickerMap(config, createCoingeckoClient(config, fetchImpl)),
+    tickerMap: createTickerMap(config, shared),
+    stablecoins: createStablecoinMints(config, shared),
   }
 }
 

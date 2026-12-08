@@ -30,19 +30,19 @@ export function createApp(config: Config) {
 
   const coingecko = createCoingeckoData(config)
   // The news and portfolio services (and their caches) are shared by the routes that need them.
-  const news = createNewsDeps(config, coingecko)
+  const sources = config.demo ? null : createLiveSources(config)
+  const news = createNewsDeps(config, coingecko, sources)
   const portfolioDeps = createPortfolioDeps(config, coingecko, fetch)
   const portfolios = createPortfolioService(config, portfolioDeps.balances, portfolioDeps.market)
   // A missing or invalid sessions file or recording fails the start here, not a request.
   const marketState = loadMarketState()
-  const sources = config.demo ? null : createLiveSources(config)
   const afterHours = createAfterHoursService(config, createAfterHoursDeps(config, coingecko, sources), marketState)
   app.route('/', afterHoursRoutes(afterHours))
   const earnings = createEarningsService(EARNINGS_TICKERS_MAX, createEarningsDeps(coingecko, sources), marketState)
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
-  app.route('/', newsRoutes(config, coingecko, news))
+  app.route('/', newsRoutes(config, news))
   app.route('/', alertsRoutes({ config, news, portfolios }))
   app.route('/', swapRoutes(config))
 

@@ -38,7 +38,9 @@ function coingeckoStub(known: readonly Known[], onOhlcv?: () => void): Fetch {
 }
 
 function marketFor(fetchImpl: Fetch) {
-  return createCoingeckoNewsMarket(createCoingeckoData(testConfig, fetchImpl), new Set([USDC_MINT]))
+  return createCoingeckoNewsMarket(createCoingeckoData(testConfig, fetchImpl), {
+    has: (mint) => Promise.resolve(mint === USDC_MINT),
+  })
 }
 
 describe('createCoingeckoNewsMarket tokens', () => {
@@ -51,7 +53,7 @@ describe('createCoingeckoNewsMarket tokens', () => {
     ]),
   )
 
-  it('resolves a mint to its upper-case symbol and flags the recorded stablecoin mints', async () => {
+  it('resolves a mint to its upper-case symbol and flags the stablecoin mints', async () => {
     expect(await market.tokens.byMint(JUP_MINT)).toEqual({ mint: JUP_MINT, symbol: 'JUP', stablecoin: false })
     expect(await market.tokens.byMint(USDC_MINT)).toMatchObject({ symbol: 'USDC', stablecoin: true })
   })

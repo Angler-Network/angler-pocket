@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
 import { createCoingeckoData } from '../coingecko'
+import { createNewsDeps } from '../news/create-deps'
+import { createLiveSources } from '../sources'
 import { WSOL_MINT } from '../solana/constants'
 import { address, jsonResponse, testConfig } from '../testing'
 import { newsRoutes } from './news'
@@ -58,8 +60,9 @@ describe('news routes in live mode', () => {
   it('answers 502 with a code, not a 500, when Coingecko fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const live = { ...testConfig, demo: false, angler: { baseUrl: 'https://angler.test', apiKey: 'k' } }
-    const coingecko = createCoingeckoData(live, () => Promise.resolve(jsonResponse({}, 401)))
-    const response = await newsRoutes(live, coingecko).request(`/tokens/${address(1)}/news`)
+    const down = () => Promise.resolve(jsonResponse({}, 401))
+    const deps = createNewsDeps(live, createCoingeckoData(live, down), createLiveSources(live, down))
+    const response = await newsRoutes(live, deps).request(`/tokens/${address(1)}/news`)
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ error: 'upstream_unavailable' })
     warn.mockRestore()

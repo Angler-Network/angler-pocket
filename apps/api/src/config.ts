@@ -60,6 +60,17 @@ const envSchema = z
     AFTER_HOURS_MAX_PAGES: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    STABLECOIN_CATEGORIES: z
+      .string()
+      .default('stablecoins')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((category) => category.trim())
+          .filter((category) => category !== ''),
+      )
+      .pipe(z.array(z.string()).min(1)),
+    STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
@@ -130,6 +141,7 @@ export type Config = {
     degradedTtlSeconds: number
   }
   tickerMap: { ttlSeconds: number }
+  stablecoins: { categories: string[]; ttlSeconds: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
   rateLimit: {
@@ -195,6 +207,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
+    stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },
     news: { maxMints: e.NEWS_MAX_MINTS },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     rateLimit: {

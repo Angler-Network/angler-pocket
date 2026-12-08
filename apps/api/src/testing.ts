@@ -35,6 +35,7 @@ export const testConfig: Config = {
   },
   afterHours: { newsLimit: 50, windowHours: 120, minImportance: 50, maxPages: 5, degradedTtlSeconds: 5 },
   tickerMap: { ttlSeconds: 600 },
+  stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
   news: { maxMints: 5 },
   alerts: { minImportance: 35 },
   rateLimit: {
