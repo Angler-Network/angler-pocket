@@ -38,19 +38,19 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, moreStories, now
         <View className="flex-row items-center gap-3">
           <TokenLogo logoUrl={item.token.logoUrl} symbol={item.ticker} />
           <View className="flex-1 gap-0.5">
-            <Text numberOfLines={1} weight="semibold">
+            <Text weight="semibold">
               {item.ticker} · {item.company}
             </Text>
             <AfterHoursUiMarketStatus asOfLabel={asOfLabel} market={item.market} />
           </View>
-          {isFollowed ? (
-            <Chip color="accent" size="sm" variant="soft">
-              Following
-            </Chip>
-          ) : null}
         </View>
-        {item.closedAtPublish || item.thinLiquidity ? (
+        {isFollowed || item.closedAtPublish || item.thinLiquidity ? (
           <View className="flex-row flex-wrap gap-2">
+            {isFollowed ? (
+              <Chip color="accent" size="sm" variant="soft">
+                Following
+              </Chip>
+            ) : null}
             {item.closedAtPublish ? (
               <Chip color="default" size="sm" variant="soft">
                 {formatCameOutAfterClose(item.closeBeforePublishAt)}

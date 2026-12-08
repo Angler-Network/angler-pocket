@@ -2,7 +2,7 @@ import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-// Follow carries the longest label, so it takes twice the width of Buy or Sell.
+// Follow carries the longest label, so it takes twice the spare width of Buy or Sell.
 const FOLLOW_WEIGHT = 2
 
 type AfterHoursUiActionsProps = {
@@ -15,7 +15,10 @@ type AfterHoursUiActionsProps = {
   onSell: () => void
 }
 
-/** Pinned to the bottom of the story screen, so Follow, Buy and Sell are in reach without a scroll. */
+/**
+ * Pinned to the bottom of the story screen, so Follow, Buy and Sell are in reach without a scroll. Each button is as wide
+ * as its label; on a narrow screen or a large font the last one wraps to a second row rather than break a word.
+ */
 export function AfterHoursUiActions({
   followLoaded,
   isFollowed,
@@ -28,22 +31,22 @@ export function AfterHoursUiActions({
 
   return (
     <View className="border-t border-app-hairline bg-app-card" style={{ paddingBottom: bottom }}>
-      <View className="w-full max-w-content flex-row gap-3 self-center px-4 py-3">
+      <View className="w-full max-w-content flex-row flex-wrap gap-3 self-center px-4 py-3">
         <Button
           accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
           isDisabled={!followLoaded}
           onPress={onToggleFollow}
           size="lg"
-          style={{ flexGrow: FOLLOW_WEIGHT, flexShrink: 1, flexBasis: 0 }}
+          style={{ flexGrow: FOLLOW_WEIGHT, flexShrink: 0 }}
           testID="follow-button"
           variant={isFollowed ? 'outline' : 'primary'}
         >
           {isFollowed ? 'Following' : `Follow ${ticker}`}
         </Button>
-        <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
+        <Button className="shrink-0 grow" onPress={onBuy} size="lg" testID="buy-button">
           Buy
         </Button>
-        <Button className="flex-1" onPress={onSell} size="lg" testID="sell-button" variant="outline">
+        <Button className="shrink-0 grow" onPress={onSell} size="lg" testID="sell-button" variant="outline">
           Sell
         </Button>
       </View>
