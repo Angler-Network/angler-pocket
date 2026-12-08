@@ -244,3 +244,53 @@ describe('api client getAlerts', () => {
     expect(await client.getAlerts(WALLET, new Date(0))).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
+
+describe('api client getAfterHours', () => {
+  // The shape of the contract (afterHoursFeedSchema), written out here because the route may not be live yet.
+  const feed = {
+    items: [
+      {
+        id: 'n1',
+        title: 'Nvidia news on a Saturday',
+        summary: null,
+        url: 'https://example.com/a',
+        source: 'Example Wire',
+        publishedAt: '2026-12-05T15:00:00.000Z',
+        ticker: 'NVDA',
+        company: 'NVIDIA',
+        closedAtPublish: true,
+        market: {
+          exchange: 'XNAS',
+          isOpen: false,
+          lastCloseAt: '2026-12-04T21:00:00.000Z',
+          nextOpenAt: '2026-12-07T14:30:00.000Z',
+        },
+        token: {
+          mint: MINT,
+          symbol: 'NVDAx',
+          name: 'NVIDIA xStock',
+          issuer: 'xstocks-ecosystem',
+          logoUrl: null,
+          priceUsd: 140.2,
+          liquidityUsd: null,
+        },
+        closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+        moveSinceClosePct: 1.2,
+        moveSincePublishPct: null,
+      },
+    ],
+    asOf: '2026-12-06T10:00:00.000Z',
+  }
+
+  it('parses the feed, keeping unknown moves and liquidity as null', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(feed))
+    expect(await client.getAfterHours()).toEqual({ ok: true, data: feed })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/after-hours')
+  })
+
+  it('rejects an item whose token has no Solana mint', async () => {
+    const broken = { ...feed, items: [{ ...feed.items[0], token: { ...feed.items[0]?.token, mint: 'NVDA' } }] }
+    const { client } = clientReplying(() => Response.json(broken))
+    expect(await client.getAfterHours()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})

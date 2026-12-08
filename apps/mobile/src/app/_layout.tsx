@@ -36,6 +36,7 @@ function AppTabs() {
 
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         ...navigationHeaderOptions,
         sceneStyle: { backgroundColor },
@@ -46,11 +47,13 @@ function AppTabs() {
         tabBarStyle: { backgroundColor: cardColor, borderTopColor: hairlineColor },
       }}
     >
+      <Tabs.Screen name="index" options={{ tabBarIcon: tabIcon('moon', 'moon-outline'), title: 'After Hours' }} />
       <Tabs.Screen
-        name="index"
+        name="portfolio"
         options={{ tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline'), title: 'Portfolio' }}
       />
       <Tabs.Screen name="news" options={{ tabBarIcon: tabIcon('newspaper', 'newspaper-outline'), title: 'News' }} />
+      <Tabs.Screen name="after-hours/[id]" options={{ href: null, title: 'After Hours' }} />
       <Tabs.Screen name="token/[mint]" options={{ href: null, title: 'Token' }} />
       <Tabs.Screen
         name="settings"
