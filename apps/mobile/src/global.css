@@ -17,6 +17,8 @@
   --font-sora-semibold: 'Sora_600SemiBold';
   --font-sora-bold: 'Sora_700Bold';
 
+  --container-content: 42rem;
+
   --radius-card: 1rem;
   --radius-inset: 0.75rem;
   --radius-control: 0.5rem;

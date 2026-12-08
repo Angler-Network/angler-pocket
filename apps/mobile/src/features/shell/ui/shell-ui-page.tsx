@@ -15,7 +15,7 @@ export function ShellUiPage({ children, contentClassName, refreshControl }: Shel
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={refreshControl}
     >
-      <View className={cn('w-full max-w-2xl gap-5', contentClassName)}>{children}</View>
+      <View className={cn('w-full max-w-content gap-5', contentClassName)}>{children}</View>
     </ScrollView>
   )
 }
