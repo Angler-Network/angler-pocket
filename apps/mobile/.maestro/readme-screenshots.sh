@@ -3,7 +3,7 @@
 # server of the runner already running and the API in demo mode (see run-e2e.sh, which calls this before it stops the API).
 # The story and the token are picked from the API's own data, so no id is written here and a new recording needs no change:
 #   the story  the feed item of a liquid stock whose token has a multiplier (the chart and the multiplier line show)
-#   the token  the largest holding of the sample wallet
+#   the token  the largest holding of the recorded wallet
 # The status bar is the demo status bar of Android (a fixed clock, a full battery), so the images do not carry the time of
 # the run. The images are in readme-screenshots/, 1080x2400 (Pixel 8), named 01 to 07 in the order of the README.
 #   API_PORT  the port of the API (default 8787)

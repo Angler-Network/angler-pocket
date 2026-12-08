@@ -1,4 +1,4 @@
-# The screenshots of the README, in demo mode (recorded data, the sample wallet), one per main screen. Run by
+# The screenshots of the README, in demo mode (recorded data, the Fake Wallet connected), one per main screen. Run by
 # readme-screenshots.sh, which picks the story and the token from the API and passes them as STORY_ID and TOKEN_MINT.
 # The numbers of the file names give the order of the README.
 appId: network.angler.pocket
@@ -14,12 +14,9 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 01-after-hours
 
-# The sample wallet stays chosen for the screens that need a wallet (the swap), as a judge without a wallet would see them.
-- tapOn: Portfolio
-- tapOn: Try a sample wallet
-- extendedWaitUntil:
-    visible: Holdings
-    timeout: 60000
+# The Fake Wallet is connected, as in the buy-quote flow: the sample wallet cannot sign, so it would stop the swap screen. The demo
+# API serves the recorded portfolio for any wallet, so this is the portfolio of the recording.
+- runFlow: ../subflows/connect-wallet.yaml
 - waitForAnimationToEnd
 - takeScreenshot: 04-portfolio
 
@@ -52,7 +49,7 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 03-buy-quote
 
-# The screen of a token of the sample wallet.
+# The screen of a token of the recorded wallet.
 - openLink: anglerpocket://token/${TOKEN_MINT}
 - extendedWaitUntil:
     visible: Low .*
