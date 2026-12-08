@@ -30,6 +30,14 @@ export const testConfig: Config = {
   news: { maxMints: 5 },
   alerts: { minImportance: 35 },
   rateLimit: { windowMs: 60_000, maxRequests: 1000, rpcMaxRequests: 1000, maxClients: 100, proxyHops: 0 },
+  swap: {
+    jupiterBaseUrl: 'https://jupiter.test/swap/v2',
+    jupiterApiKey: undefined,
+    quoteMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+    slippageBps: 50,
+    maxPriceImpactPct: 5,
+    quoteTtlSeconds: 30,
+  },
   demo: true,
 }
 
