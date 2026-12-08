@@ -5,7 +5,8 @@ import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import { createPortfolioDeps, type PortfolioDeps } from '../portfolio/create-deps'
 import { createPortfolioService, type PortfolioService } from '../portfolio/service'
-import { UpstreamError, type Fetch } from '../upstream'
+import type { Fetch } from '../upstream'
+import { upstreamErrors } from './errors'
 
 type PortfolioRoutesDeps = {
   config: Config
@@ -30,13 +31,7 @@ export function portfolioRoutes({
 
   const routes = new Hono()
 
-  routes.onError((error, c) => {
-    if (error instanceof UpstreamError) {
-      console.warn(error.message, error.cause instanceof Error ? `(${error.cause.name}: ${error.cause.message})` : '')
-      return c.json({ error: 'upstream_unavailable' }, 502)
-    }
-    throw error
-  })
+  routes.onError(upstreamErrors)
 
   routes.get('/portfolio/:wallet', async (c) => {
     const wallet = solanaAddressSchema.safeParse(c.req.param('wallet'))

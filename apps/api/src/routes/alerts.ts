@@ -7,7 +7,7 @@ import { createAlertsService } from '../alerts/service'
 import type { Config } from '../config'
 import type { NewsDeps } from '../news/service'
 import type { PortfolioService } from '../portfolio/service'
-import { UpstreamError } from '../upstream'
+import { upstreamErrors } from './errors'
 
 const sinceSchema = z.iso.datetime().transform((value) => new Date(value))
 
@@ -23,13 +23,7 @@ export function alertsRoutes({ config, news, portfolios }: AlertsRoutesDeps) {
   })
   const routes = new Hono()
 
-  routes.onError((error, c) => {
-    if (error instanceof UpstreamError) {
-      console.warn(error.message, error.cause instanceof Error ? `(${error.cause.name}: ${error.cause.message})` : '')
-      return c.json({ error: 'upstream_unavailable' }, 502)
-    }
-    throw error
-  })
+  routes.onError(upstreamErrors)
 
   routes.get('/alerts', async (c) => {
     const wallet = solanaAddressSchema.safeParse(c.req.query('wallet'))

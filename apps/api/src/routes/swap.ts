@@ -9,7 +9,8 @@ import { createMintReader } from '../swap/mint-info'
 import { createStockMints } from '../swap/stock-mints'
 import { SwapRefused } from '../swap/refused'
 import { createSwapService, type SwapService } from '../swap/service'
-import { UpstreamError, type Fetch } from '../upstream'
+import type { Fetch } from '../upstream'
+import { upstreamErrors } from './errors'
 
 const MAX_BODY_BYTES = 1024
 const REFUSAL_STATUS = {
@@ -51,11 +52,7 @@ export function swapRoutes(config: Config, swap: SwapService) {
       if (error.retryAfterSeconds !== undefined) c.header('retry-after', String(error.retryAfterSeconds))
       return c.json({ error: error.code }, REFUSAL_STATUS[error.code])
     }
-    if (error instanceof UpstreamError) {
-      console.warn(error.message, error.cause instanceof Error ? `(${error.cause.name}: ${error.cause.message})` : '')
-      return c.json({ error: 'upstream_unavailable' }, 502)
-    }
-    throw error
+    return upstreamErrors(error, c)
   })
 
   routes.post(
