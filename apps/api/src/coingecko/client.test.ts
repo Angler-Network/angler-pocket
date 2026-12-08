@@ -120,5 +120,6 @@ describe('coingecko client', () => {
     expect(candles.map((c) => c.time)).toEqual([100, 200])
     expect(requested.searchParams.get('token')).toBe(address(1))
     expect(requested.searchParams.get('currency')).toBe('usd')
+    expect(requested.searchParams.get('include_empty_intervals')).toBe('true')
   })
 })

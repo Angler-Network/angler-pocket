@@ -68,6 +68,7 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         aggregate,
         limit,
         currency: 'usd',
+        include_empty_intervals: 'true',
         token: mint,
         ...(beforeTimestamp === undefined ? {} : { before_timestamp: beforeTimestamp }),
       })
