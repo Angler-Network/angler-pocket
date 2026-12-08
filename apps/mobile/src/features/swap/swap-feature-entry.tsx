@@ -19,6 +19,7 @@ import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
 import { SwapUiSent } from '@/features/swap/ui/swap-ui-sent'
 import { SwapUiWalletError } from '@/features/swap/ui/swap-ui-wallet-error'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
+import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 
 type SwapParams = { id?: string; side?: string; prepared?: string }
@@ -62,8 +63,9 @@ export function SwapFeatureEntry() {
 
 /** A swap is signed by the wallet, so it needs a connected wallet: a sample wallet is only an address and cannot sign. */
 function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepared: boolean; side: SwapSide }) {
-  const { account, connect } = useMobileWallet()
-  if (account === null || account === undefined) {
+  const { connect } = useMobileWallet()
+  const { address, isSample } = useActiveWallet()
+  if (address === null || isSample) {
     return (
       <WalletFeatureConnectCard
         connect={connect}
@@ -73,7 +75,7 @@ function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepar
     )
   }
   // Keyed by the wallet, so a quote for one wallet never reaches another.
-  return <SwapScreen item={item} key={account.address} prepared={prepared} side={side} wallet={account.address} />
+  return <SwapScreen item={item} key={address} prepared={prepared} side={side} wallet={address} />
 }
 
 type SwapScreenProps = { item: AfterHoursItem; prepared: boolean; side: SwapSide; wallet: string }
