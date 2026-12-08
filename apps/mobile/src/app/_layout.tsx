@@ -1,9 +1,20 @@
-import '../global.css'
-
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import type { ComponentProps } from 'react'
+import type { ColorValue } from 'react-native'
+
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+
+type IconName = ComponentProps<typeof Ionicons>['name']
+
+function tabIcon(active: IconName, inactive: IconName) {
+  return function TabIcon({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) {
+    return (
+      <Ionicons color={typeof color === 'string' ? color : undefined} name={focused ? active : inactive} size={size} />
+    )
+  }
+}
 
 export default function Layout() {
   return (
@@ -14,48 +25,28 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+  const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()
 
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
+        ...navigationHeaderOptions,
         sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
+        tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
-        },
+        tabBarLabelStyle: { fontFamily: 'Sora_500Medium' },
+        tabBarStyle: { backgroundColor: cardColor, borderTopColor: hairlineColor },
       }}
     >
       <Tabs.Screen
-        name="(wallet)"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
-          title: 'Wallet',
-        }}
+        name="index"
+        options={{ tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline'), title: 'Portfolio' }}
       />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
-        }}
-      />
+      <Tabs.Screen name="news" options={{ tabBarIcon: tabIcon('newspaper', 'newspaper-outline'), title: 'News' }} />
       <Tabs.Screen
         name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
+        options={{ tabBarIcon: tabIcon('settings', 'settings-outline'), title: 'Settings' }}
       />
     </Tabs>
   )

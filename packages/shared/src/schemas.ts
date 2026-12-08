@@ -1,7 +1,6 @@
-import { isAddress } from '@solana/kit'
 import { z } from 'zod'
 
-export const solanaAddressSchema = z.string().refine((value): boolean => isAddress(value), 'not a Solana address')
+export const solanaAddressSchema = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, 'not a base58 Solana address')
 
 export const holdingSchema = z.object({
   mint: solanaAddressSchema,
@@ -25,11 +24,7 @@ export const portfolioSchema = z.object({
 })
 export type Portfolio = z.infer<typeof portfolioSchema>
 
-export const ohlcvTimeframeSchema = z.enum(['1h', '24h', '7d', '30d', '90d'])
-export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>
-
 export const ohlcvCandleSchema = z.object({
-  // Unix seconds, start of the candle.
   time: z.number().int(),
   open: z.number(),
   high: z.number(),

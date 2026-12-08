@@ -25,7 +25,7 @@ The code in this repository was written from 8 December 2026 for the hackathon, 
 Reused from our existing Angler apps:
 
 - News data comes from the Angler API, our existing crypto and finance news product, used as an external data source.
-- The visual design (colors, type, components, chart style) is adapted from our Angler News and Angler Terminal web apps.
+- The visual design is ported from our Angler News and Angler Terminal web apps: the `--app-*` color tokens (light and dark theme), the up and down colors, the radius scale, the Sora type face and the Angler logo mark, which became the app icon and splash. The tokens live in `apps/mobile/src/global.css`. The components are rebuilt natively; no web code or view came along.
 - To be completed with every other reused part as it is added.
 
 ## Setup
@@ -44,7 +44,7 @@ pnpm --filter @angler-pocket/mobile android # build and start the app on the emu
 
 Checks: `pnpm check` runs format, lint, typecheck and tests. The pre-commit hook runs gitleaks.
 
-Architecture: [docs/architecture.md](docs/architecture.md).
+Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md).
 
 ## Screenshots
 

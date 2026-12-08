@@ -1,17 +1,9 @@
 import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
-import { Uniwind, useUniwind } from 'uniwind'
+import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
-
-const ACTIVE_TINT = '#208AEF'
-const BG_DARK = '#000000'
-const BG_LIGHT = '#FFFFFF'
-const FG_DARK = '#FAFAFA'
-const FG_LIGHT = '#111827'
-const MUTED_DARK = '#A3A3A3'
-const MUTED_LIGHT = '#6B7280'
 
 const themes: ThemeOption[] = [
   { label: 'Dark', name: 'dark' },
@@ -19,21 +11,21 @@ const themes: ThemeOption[] = [
   { label: 'System', name: 'system' },
 ]
 
+// Colors for props that cannot take a className (navigation, icons). The values come from the tokens in global.css.
 export interface UseThemeResult {
   activeTheme: Theme
   backgroundColor: string
+  cardColor: string
   foregroundColor: string
-  iconColor: { default: string; selected: string }
-  indicatorColor: string
-  isDark: boolean
+  hairlineColor: string
   isLight: boolean
   mutedColor: string
   navigationHeaderOptions: {
     headerShadowVisible: false
     headerStyle: { backgroundColor: string }
-    headerTitleAlign: 'left'
     headerTintColor: string
-    headerTitleStyle: { color: string }
+    headerTitleAlign: 'left'
+    headerTitleStyle: { color: string; fontFamily: string }
   }
   theme: 'dark' | 'light'
   themes: ThemeOption[]
@@ -44,13 +36,18 @@ export function setTheme(theme: Theme) {
   Uniwind.setTheme(theme)
 }
 
+function asColor(value: string | number | undefined): string {
+  return typeof value === 'string' ? value : 'transparent'
+}
+
 export function useTheme(): UseThemeResult {
   const { hasAdaptiveThemes, theme } = useUniwind()
-  const isDark = theme === 'dark'
-  const isLight = theme === 'light'
-  const backgroundColor = isLight ? BG_LIGHT : BG_DARK
-  const foregroundColor = isLight ? FG_LIGHT : FG_DARK
-  const mutedColor = isLight ? MUTED_LIGHT : MUTED_DARK
+  const backgroundColor = asColor(useCSSVariable('--color-app-panel'))
+  const cardColor = asColor(useCSSVariable('--color-app-card'))
+  const foregroundColor = asColor(useCSSVariable('--color-app-ink'))
+  const hairlineColor = asColor(useCSSVariable('--color-app-hairline'))
+  const mutedColor = asColor(useCSSVariable('--color-app-muted'))
+  const tintColor = asColor(useCSSVariable('--color-app-brand'))
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
@@ -59,21 +56,20 @@ export function useTheme(): UseThemeResult {
   return {
     activeTheme: hasAdaptiveThemes ? 'system' : theme,
     backgroundColor,
+    cardColor,
     foregroundColor,
-    iconColor: { default: mutedColor, selected: ACTIVE_TINT },
-    indicatorColor: isLight ? '#E6F4FE' : '#102A43',
-    isDark,
-    isLight,
+    hairlineColor,
+    isLight: theme === 'light',
     mutedColor,
     navigationHeaderOptions: {
       headerShadowVisible: false,
       headerStyle: { backgroundColor },
+      headerTintColor: foregroundColor,
       headerTitleAlign: 'left',
-      headerTintColor: ACTIVE_TINT,
-      headerTitleStyle: { color: foregroundColor },
+      headerTitleStyle: { color: foregroundColor, fontFamily: 'Sora_600SemiBold' },
     },
     theme,
     themes,
-    tintColor: ACTIVE_TINT,
+    tintColor,
   }
 }

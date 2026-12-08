@@ -1,9 +1,7 @@
 import type { Health } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
-import { createCoingeckoData } from './coingecko'
 import type { Config } from './config'
-import { portfolioRoutes } from './routes/portfolio'
 import { rpcRoutes } from './routes/rpc'
 
 export function createApp(config: Config) {
@@ -11,9 +9,7 @@ export function createApp(config: Config) {
 
   app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo }))
 
-  const coingecko = createCoingeckoData(config)
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
-  app.route('/', portfolioRoutes({ config, coingecko }))
 
   return app
 }

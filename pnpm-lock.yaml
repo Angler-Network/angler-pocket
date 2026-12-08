@@ -239,24 +239,15 @@ importers:
       '@expo/vector-icons':
         specifier: ^15.0.2
         version: 15.1.1(expo-font@58.0.12(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      '@nanostores/react':
-        specifier: ^1.1.0
-        version: 1.1.0(nanostores@1.5.5)(react@19.3.0)
       '@solana-mobile/skr-domain':
         specifier: ^1.1.1
         version: 1.1.1(@solana/kit@8.6.0(typescript@6.0.3))
       '@solana-mobile/skr-genesis-token':
         specifier: ^1.0.1
         version: 1.0.1(@solana/kit@8.6.0(typescript@6.0.3))
-      '@solana-program/memo':
-        specifier: ^0.15.0
-        version: 0.15.0(@solana/kit@8.6.0(typescript@6.0.3))
       '@solana/kit':
         specifier: ^8.5.0
         version: 8.6.0(typescript@6.0.3)
-      '@solana/kit-plugin-rpc':
-        specifier: ^0.19.0
-        version: 0.19.0(@solana/kit@8.6.0(typescript@6.0.3))
       '@tanstack/react-query':
         specifier: ^5.100.14
         version: 5.108.6(@types/react@19.3.3)(react@19.3.0)
@@ -293,9 +284,6 @@ importers:
       heroui-native:
         specifier: ^1.0.3
         version: 1.1.1(f7a7a0a3268f59c30a6da4cdc943c44e)
-      nanostores:
-        specifier: ^1.2.0
-        version: 1.5.5
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -308,9 +296,6 @@ importers:
       react-native-gesture-handler:
         specifier: ~3.3.0
         version: 3.3.0(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      react-native-mmkv:
-        specifier: ^4.3.1
-        version: 4.3.2(react-native-nitro-modules@0.36.5(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-nitro-modules:
         specifier: ^0.36.5
         version: 0.36.5(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -360,9 +345,6 @@ importers:
 
   packages/shared:
     dependencies:
-      '@solana/kit':
-        specifier: ^8.6.0
-        version: 8.6.0(typescript@6.0.3)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1711,11 +1693,6 @@ packages:
     peerDependencies:
       '@solana/kit': '>=5.0.0'
 
-  '@solana-program/memo@0.15.0':
-    resolution: {integrity: sha512-OofePobs2d+mZpCYq/dJ1Mv4//TVBHiYZN1is9CfsrkuMJboVK3ghv9T1bzdbM4OcywGLEyvZ4HjCByfg3RWwg==}
-    peerDependencies:
-      '@solana/kit': ^8.3.0
-
   '@solana/accounts@8.6.0':
     resolution: {integrity: sha512-yIcrKjbUXzs1K6KkcRJfAHFOsn8Jpp9AeczcHOHQoBv11AxHM5KmdCTv8rnv7OObq696sd3gpbamVxtqnL0meQ==}
     engines: {node: '>=20.18.0'}
@@ -1854,16 +1831,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@solana/kit-plugin-instruction-plan@0.19.0':
-    resolution: {integrity: sha512-62gh9R3jTMuU3UOPNuerQF9QRGM3TTRlVjD4Ukt78Vt3pdKpjx7g311DEDoP3SkKLw1q9UNc0KSKSbIsShFLwg==}
-    peerDependencies:
-      '@solana/kit': ^8.2.0
-
-  '@solana/kit-plugin-rpc@0.19.0':
-    resolution: {integrity: sha512-N3nOdC4AEKJ5q9dT6pb7HEPpPelSHNWFkEUeKuf7fy9/9ErLAhYSZD7U6gOyRcCYK5oNyK5YZoCY5IHeqbOuOQ==}
-    peerDependencies:
-      '@solana/kit': ^8.2.0
 
   '@solana/kit@8.6.0':
     resolution: {integrity: sha512-UaigU+LiTzkU237FxfiJhxufvEfb1J02djJOnGpSz1GAjZtbZ8oc4EkQ1bS4sHewSRyR9RUk6yhBb5bLHG0w4w==}
@@ -4776,13 +4743,6 @@ packages:
       react: '*'
       react-native: '*'
 
-  react-native-mmkv@4.3.2:
-    resolution: {integrity: sha512-49OAyfkg0/TMWiWELZN6VuVQPZPhizwL4DTmp8b7B1md3dB/s3LH3mGfC3T+lp9W0y/rqxZMEnotLFTIbOAenQ==}
-    peerDependencies:
-      react: '*'
-      react-native: '*'
-      react-native-nitro-modules: '*'
-
   react-native-nitro-modules@0.36.5:
     resolution: {integrity: sha512-SJby84+hovD70JmQ1fq+56tw3oapJeChehUqXA4Gqjm+ktJhMAcj8LGwoAjStSOUwRaK7czbzBPB0Widj+EDoQ==}
     peerDependencies:
@@ -7050,10 +7010,6 @@ snapshots:
     dependencies:
       '@solana/kit': 8.6.0(typescript@6.0.3)
 
-  '@solana-program/memo@0.15.0(@solana/kit@8.6.0(typescript@6.0.3))':
-    dependencies:
-      '@solana/kit': 8.6.0(typescript@6.0.3)
-
   '@solana/accounts@8.6.0(typescript@6.0.3)':
     dependencies:
       '@solana/addresses': 8.6.0(typescript@6.0.3)
@@ -7181,15 +7137,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
-
-  '@solana/kit-plugin-instruction-plan@0.19.0(@solana/kit@8.6.0(typescript@6.0.3))':
-    dependencies:
-      '@solana/kit': 8.6.0(typescript@6.0.3)
-
-  '@solana/kit-plugin-rpc@0.19.0(@solana/kit@8.6.0(typescript@6.0.3))':
-    dependencies:
-      '@solana/kit': 8.6.0(typescript@6.0.3)
-      '@solana/kit-plugin-instruction-plan': 0.19.0(@solana/kit@8.6.0(typescript@6.0.3))
 
   '@solana/kit@8.6.0(typescript@6.0.3)':
     dependencies:
@@ -10594,12 +10541,6 @@ snapshots:
     dependencies:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
-
-  react-native-mmkv@4.3.2(react-native-nitro-modules@0.36.5(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
-    dependencies:
-      react: 19.3.0
-      react-native: 0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
-      react-native-nitro-modules: 0.36.5(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
 
   react-native-nitro-modules@0.36.5(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:

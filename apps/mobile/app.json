@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#030C15",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -19,6 +19,7 @@
     "name": "Angler Pocket",
     "orientation": "portrait",
     "plugins": [
+      "./plugins/with-gradle-limits.js",
       [
         "expo-dev-client",
         {
@@ -32,13 +33,23 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 160
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#030C15"
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Sora_400Regular.ttf",
+            "./assets/fonts/Sora_500Medium.ttf",
+            "./assets/fonts/Sora_600SemiBold.ttf",
+            "./assets/fonts/Sora_700Bold.ttf"
+          ]
+        }
+      ]
     ],
     "scheme": "anglerpocket",
     "slug": "angler-pocket",

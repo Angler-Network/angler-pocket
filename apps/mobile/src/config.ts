@@ -22,3 +22,12 @@ export const config = {
 } as const
 
 export type AppConfig = typeof config
+
+export const app = {
+  domain: 'anglerpocket',
+  name: 'Angler Pocket',
+} as const
+
+export const links = {
+  coingecko: 'https://www.coingecko.com/en/api?utm_source=angler-pocket&utm_medium=referral',
+} as const

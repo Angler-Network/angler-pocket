@@ -1,4 +1,4 @@
-import { Account, SignInOutput, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
+import { type Account, type SignInOutput, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { createSignInPayload } from '@/features/wallet/util/create-sign-in-payload'
 
 export type WalletSignInSession = {
