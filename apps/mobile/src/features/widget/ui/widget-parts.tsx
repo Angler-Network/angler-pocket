@@ -6,7 +6,7 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/change'
 
-import { widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
+import { widgetGap, widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
 
 type ThemeColor = (typeof widgetTheme)[keyof typeof widgetTheme]
 
@@ -18,7 +18,7 @@ export const widgetFrame = {
   padding: widgetPadding,
   flexDirection: 'column',
   justifyContent: 'flex-start',
-  flexGap: 8,
+  flexGap: widgetGap,
 } as const
 
 const toneColor: Record<ChangeDirection, ThemeColor> = {

@@ -9,9 +9,19 @@ Android classes at prebuild), and both show the dark Angler colors from `global.
 | `Portfolio`  | 4x2  | Portfolio value, 24 h change, the holding that moved the most, and the time of the data                                                                                                                          |
 | `AfterHours` | 4x3  | "Market closed: what the chain says" for the stocks you follow or hold (up to 3), move since the last close, and the multiplier ("x8 adj.") next to the ticker of a scaled stock; a tap on a row opens the story |
 
-The rows sit at the top of the widget, one under the other. The widget picker shows a preview image of each widget
-(`apps/mobile/assets/widget-preview`, drawn with the widget colors and the Sora font from sample values). An empty wallet shows
-"$0.00", as the Portfolio tab does; a dash means the holdings have no price.
+The rows sit at the top of the widget, one under the other. An empty wallet shows "$0.00", as the Portfolio tab does; a dash
+means the holdings have no price.
+
+The widget picker shows a preview image of each widget (`apps/mobile/assets/widget-preview`, declared as `previewImage` in
+`app.json`). The images are crops of the real widgets, drawn by an emulator from the recorded demo data. To make them again:
+
+1. Start the API in demo mode (`DEMO_MODE=true`, see `apps/api/.env.example`).
+2. Print the storage entries: `tsx apps/mobile/scripts/widget-demo-snapshot.ts <api url> <sample wallet> 3 NVDA,ORCL,MU`. The
+   script builds the snapshot with the code the app uses and refuses an API that is not in demo mode.
+3. Install a release APK on an emulator, start the app once, stop it, and write the two entries into its storage
+   (`adb root`, then `sqlite3` on `databases/RKStorage`, table `catalystLocalStorage`). Switch on airplane mode, so the widget
+   refresh cannot replace the snapshot with live data.
+4. Add both widgets from the launcher, take a screenshot of each, and crop the widget with its rounded corners.
 
 Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked "Demo data", and the After Hours widget
 says "Recorded, as of ..." because the market state of a recording is the state of the recording.
