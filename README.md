@@ -14,11 +14,33 @@ To be written as features land.
 
 ## How Coingecko API is used
 
-To be written.
+Coingecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
+screen that shows Coingecko data says "Powered by CoinGecko API" and links to coingecko.com.
+
+| What the user sees                                                                                      | Coingecko endpoint                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which tokens on Solana are tokenized stocks, and for which ticker                                       | `/coins/markets?category=…` for the tokenized-stock categories (`tokenized-stock`, `xstocks-ecosystem` and the other issuer categories), `/coins/list?include_platform=true` for the Solana mint of each coin |
+| The price, 24 h change and liquidity of a token, and of each wallet holding                             | `/onchain/networks/solana/tokens/multi/{mints}` and `/onchain/simple/networks/solana/token_price/{mints}`                                                                                                     |
+| The move on Solana since the exchange closed, since an article and since an earnings release; the chart | `/onchain/networks/solana/pools/{top pool}/ohlcv/{minute,hour,day}`                                                                                                                                           |
+| The sample wallet of demo mode, picked from data                                                        | `/onchain/networks/solana/tokens/{mint}/top_holders`                                                                                                                                                          |
+
+The ticker map is built from these categories at run time and kept in memory for minutes, never written down: on
+8 December 2026 the four tokenized-stock categories had 2,042 coins, of which 614 have a Solana mint and map to 490
+US tickers. Prices are cached for one minute. The recorded fixtures of demo mode come from one committed script
+(`pnpm --filter @angler-pocket/api record-fixtures`) that picks every token from Coingecko data.
 
 ## How Solana Mobile is used
 
-To be written.
+The app was scaffolded with `npx solana-mobile@latest create` from the official `expo-kit-wallet` template.
+
+- **Mobile Wallet Adapter**: connect, Sign-In With Solana, and sign-and-send of a buy or a sell of a tokenized stock.
+  The app checks that the fee payer of the transaction is the connected wallet before the wallet sees it. It works
+  with Seeker's wallet, Phantom and the Solana Mobile Fake Wallet.
+- **Seeker**: the wallet's primary `.skr` name and the Seeker Genesis Token badge on the portfolio, and SKR always
+  shown in the portfolio.
+- **Android native**: two home-screen widgets (Portfolio, and After Hours: "market closed: what the chain says"), and
+  notifications with Buy and Sell actions that open the prepared swap.
+- **Solana**: wallet balances (SPL and Token-2022) through our backend's RPC proxy, so no RPC key is in the app.
 
 ## What is new in this repository
 
