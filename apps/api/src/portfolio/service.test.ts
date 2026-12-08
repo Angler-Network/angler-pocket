@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from '../coingecko/client'
 import { createMarket } from '../coingecko/market'
 import { createBalanceReader } from '../solana/balances'
+import { SKR_MINT } from '../solana/constants'
 import { address, jsonResponse, requestUrl, testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import type { Fetch } from '../upstream'
@@ -107,6 +108,15 @@ describe('portfolio service', () => {
     expect(priced).toHaveLength(3)
     expect(priced).not.toContain(address(90))
     expect(portfolio.holdings).toHaveLength(3)
+  })
+
+  it('keeps SKR when the cap cuts the list, even as the last token', async () => {
+    const accounts = [...held(5), { mint: SKR_MINT, amount: '10' }]
+    const harness = upstreams(accounts)
+    const config = { ...testConfig, portfolio: { ...testConfig.portfolio, maxTokens: 3 } }
+    const portfolio = await serviceOver(harness, config).get(wallet)
+    expect(harness.pricedRequests().flat()).toContain(SKR_MINT)
+    expect(portfolio.holdings.map((h) => h.mint)).toContain(SKR_MINT)
   })
 
   it('merges identical concurrent requests into one set of upstream calls', async () => {

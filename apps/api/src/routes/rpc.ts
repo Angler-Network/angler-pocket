@@ -4,14 +4,13 @@ import { z } from 'zod'
 
 const MAX_BODY_BYTES = 16 * 1024
 
-// Only the reads the app makes: wallet balance and fees, the .skr domain and the Genesis Token lookup.
+// Only the reads the app makes: wallet balance and fees, the .skr domain and the Genesis Token lookup. No program scans.
 const ALLOWED_METHODS = [
   'getAccountInfo',
   'getBalance',
   'getFeeForMessage',
   'getLatestBlockhash',
   'getMultipleAccounts',
-  'getProgramAccounts',
   'getSignaturesForAddress',
   'getTokenAccountsByOwner',
 ] as const
@@ -31,12 +30,6 @@ const requestSchema = z.object({
   params: z.array(z.unknown()).optional(),
 })
 
-// An unfiltered getProgramAccounts scans a whole program; the app always filters and slices.
-const programAccountsOptionsSchema = z.object({
-  filters: z.array(z.unknown()).min(1),
-  dataSlice: z.object({ offset: z.number(), length: z.number() }),
-})
-
 type JsonRpcId = z.infer<typeof idSchema>
 
 function rpcError(id: JsonRpcId, code: number, message: string, status: 400 | 413 | 502 | 504) {
@@ -45,11 +38,6 @@ function rpcError(id: JsonRpcId, code: number, message: string, status: 400 | 41
 
 function isAllowed(method: string): boolean {
   return (ALLOWED_METHODS as readonly string[]).includes(method)
-}
-
-function hasBoundedParams(method: string, params: unknown[] | undefined): boolean {
-  if (method !== 'getProgramAccounts') return true
-  return programAccountsOptionsSchema.safeParse(params?.[1]).success
 }
 
 export function rpcRoutes(solanaRpcUrl: string, timeoutMs: number, fetchImpl: typeof fetch = fetch) {
@@ -65,7 +53,7 @@ export function rpcRoutes(solanaRpcUrl: string, timeoutMs: number, fetchImpl: ty
       const parsed = requestSchema.safeParse(await c.req.json().catch(() => undefined))
       if (!parsed.success) return rpcError(null, JSON_RPC_ERRORS.invalidRequest, 'invalid request', 400)
       const request = parsed.data
-      if (!isAllowed(request.method) || !hasBoundedParams(request.method, request.params)) {
+      if (!isAllowed(request.method)) {
         return rpcError(request.id, JSON_RPC_ERRORS.methodNotFound, 'method not allowed', 400)
       }
 

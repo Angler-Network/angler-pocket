@@ -33,7 +33,7 @@ describe('rpc proxy', () => {
 
   it.each([
     ['a method outside the allowlist', -32601, { jsonrpc: '2.0', id: 1, method: 'sendTransaction', params: ['tx'] }],
-    ['an unfiltered program scan', -32601, { jsonrpc: '2.0', id: 1, method: 'getProgramAccounts', params: ['p', {}] }],
+    ['a program scan', -32601, { jsonrpc: '2.0', id: 1, method: 'getProgramAccounts', params: ['p', {}] }],
     ['a batch', -32600, [{ jsonrpc: '2.0', id: 1, method: 'getBalance', params: ['x'] }]],
     ['a body that is not JSON', -32600, 'not json'],
   ])('refuses %s without calling the RPC', async (_name, code, body) => {

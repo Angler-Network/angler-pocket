@@ -1,34 +1,36 @@
 import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
 import { Text } from '@/components/text'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
-type PortfolioUiSeekerHeaderProps = {
+type WalletUiIdentityProps = {
   address: string
-  /** The primary .skr name; null or undefined when the wallet has none. */
+  /** The primary .skr name; null or undefined when the wallet has none or the lookup is not done. */
   domain: string | null | undefined
+  isDemo: boolean
   isSeekerVerified: boolean | undefined
 }
 
-/** Shows the Seeker identity of a wallet, and nothing at all for a wallet without one. */
-export function PortfolioUiSeekerHeader({ address, domain, isSeekerVerified }: PortfolioUiSeekerHeaderProps) {
-  if (!domain && !isSeekerVerified) return null
-
+/** The height is fixed, so the name and the badge arriving late do not move what sits below. */
+export function WalletUiIdentity({ address, domain, isDemo, isSeekerVerified }: WalletUiIdentityProps) {
   return (
-    <Card className="flex-row items-center justify-between gap-3 p-4">
+    <View className="min-h-12 flex-row items-center justify-between gap-3">
       <View className="flex-1 gap-0.5">
         <Text numberOfLines={1} weight="semibold">
           {domain ?? ellipsify(address)}
         </Text>
         {domain ? <Text className="text-sm text-app-muted">{ellipsify(address)}</Text> : null}
       </View>
-      {isSeekerVerified ? (
+      {isDemo ? (
+        <Chip color="warning" size="sm" variant="soft">
+          Demo data
+        </Chip>
+      ) : isSeekerVerified ? (
         <Chip color="success" size="sm" variant="soft">
           Seeker verified
         </Chip>
       ) : null}
-    </Card>
+    </View>
   )
 }

@@ -1,4 +1,4 @@
-import { getPrimarySkrDomain, getSkrDomains } from '@solana-mobile/skr-domain'
+import { getPrimarySkrDomain } from '@solana-mobile/skr-domain'
 import { hasSeekerGenesisToken } from '@solana-mobile/skr-genesis-token'
 import { createSolanaRpc, type Address } from '@solana/kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,9 +8,8 @@ import { rpcRoutes } from './rpc'
 const OWNER = '11111111111111111111111111111111' as Address
 const CONTEXT = { slot: 1 }
 
-// An empty wallet: no name accounts, no Token-2022 accounts, no mint.
+// An empty wallet: no primary name, no Token-2022 accounts, no mint.
 const upstreamResults: Record<string, unknown> = {
-  getProgramAccounts: [],
   getMultipleAccounts: { context: CONTEXT, value: [] },
   getTokenAccountsByOwner: { context: CONTEXT, value: [] },
   getAccountInfo: { context: CONTEXT, value: null },
@@ -36,18 +35,12 @@ afterEach(() => {
 })
 
 // The app reads the .skr domain and the Genesis Token through POST /rpc. A library update that starts to use
-// another method, or an unfiltered program scan, must fail here and not on a device.
+// another method, such as a program scan, must fail here and not on a device.
 describe('rpc proxy with the Seeker libraries', () => {
   it('lets the primary .skr domain lookup through', async () => {
     const { rpc, seen } = seekerRpc()
     await expect(getPrimarySkrDomain(rpc, OWNER)).resolves.toBeNull()
     expect(seen).toContain('getAccountInfo')
-  })
-
-  it('lets the filtered scan for the .skr names of a wallet through', async () => {
-    const { rpc, seen } = seekerRpc()
-    await expect(getSkrDomains(rpc, OWNER)).resolves.toEqual([])
-    expect(seen).toContain('getProgramAccounts')
   })
 
   it('lets the Genesis Token lookup through', async () => {
