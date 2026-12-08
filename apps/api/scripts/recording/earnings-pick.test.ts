@@ -59,7 +59,13 @@ describe('pickEarningsMoment', () => {
     expect(asked.sort()).toEqual([`CRDO@${night}`, `MRVL@${night}`])
   })
 
-  it('fails and names the releases when no token moved', async () => {
-    await expect(pickEarningsMoment([tonight, old], night, HOUR, moves({}))).rejects.toThrow(/MRVL.*NNE/)
+  it('takes the newest release whose token has a price when none moved, and says it is not under way', async () => {
+    const pick = await pickEarningsMoment([tonight, old], night, HOUR, moves({ MRVL: 0, NNE: 0 }))
+    expect(pick.underWay).toBe(false)
+    expect(pick.chosen.ticker).toBe('MRVL')
+  })
+
+  it('fails and names the releases when no token has a price', async () => {
+    await expect(pickEarningsMoment([tonight, old], night, HOUR, moves({}))).rejects.toThrow(/MRVL.*no price.*NNE/)
   })
 })
