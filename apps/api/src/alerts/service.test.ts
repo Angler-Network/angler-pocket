@@ -40,7 +40,9 @@ describe('alerts service', () => {
     const service = createAlertsService({
       news,
       heldTokens: () => Promise.resolve([{ mint: SOL.mint, symbol: 'SOL' }]),
+      maxTokens: 10,
       maxMints: 5,
+      minImportance: 0,
     })
     const alerts = await service.alertsFor(address(9), SINCE)
     expect(alerts).toMatchObject([{ id: '1', mint: SOL.mint, symbol: 'SOL', changePct: 10 }])
@@ -50,9 +52,34 @@ describe('alerts service', () => {
     const service = createAlertsService({
       news,
       heldTokens: () => Promise.resolve([{ mint: USDC.mint, symbol: 'USDC' }]),
+      maxTokens: 10,
       maxMints: 5,
+      minImportance: 0,
     })
     expect(await service.alertsFor(address(9), SINCE)).toEqual([])
+  })
+
+  it('leaves out news below the minimum importance', async () => {
+    const service = createAlertsService({
+      news,
+      heldTokens: () => Promise.resolve([{ mint: SOL.mint, symbol: 'SOL' }]),
+      maxTokens: 10,
+      maxMints: 5,
+      minImportance: 51,
+    })
+    expect(await service.alertsFor(address(9), SINCE)).toEqual([])
+  })
+
+  it('gives the news of a symbol to the most valuable token that has it', async () => {
+    const spam = { mint: address(3), symbol: 'SOL' }
+    const service = createAlertsService({
+      news,
+      heldTokens: () => Promise.resolve([{ mint: SOL.mint, symbol: 'SOL' }, spam]),
+      maxTokens: 10,
+      maxMints: 5,
+      minImportance: 0,
+    })
+    expect((await service.alertsFor(address(9), SINCE)).map((alert) => alert.mint)).toEqual([SOL.mint])
   })
 
   it('counts a mint once and answers nothing for a wallet without tokens', async () => {
@@ -63,11 +90,19 @@ describe('alerts service', () => {
           { mint: SOL.mint, symbol: 'SOL' },
           { mint: SOL.mint, symbol: 'SOL' },
         ]),
+      maxTokens: 10,
       maxMints: 5,
+      minImportance: 0,
     })
     expect(await twice.alertsFor(address(9), SINCE)).toHaveLength(1)
 
-    const empty = createAlertsService({ news, heldTokens: () => Promise.resolve([]), maxMints: 5 })
+    const empty = createAlertsService({
+      news,
+      heldTokens: () => Promise.resolve([]),
+      maxTokens: 10,
+      maxMints: 5,
+      minImportance: 0,
+    })
     expect(await empty.alertsFor(address(9), SINCE)).toEqual([])
   })
 })

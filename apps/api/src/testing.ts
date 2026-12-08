@@ -25,6 +25,7 @@ export const testConfig: Config = {
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
   news: { maxMints: 5 },
+  alerts: { minImportance: 35 },
   demo: true,
 }
 

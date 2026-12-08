@@ -57,3 +57,5 @@ export function createPortfolioService(
     },
   }
 }
+
+export type PortfolioService = ReturnType<typeof createPortfolioService>

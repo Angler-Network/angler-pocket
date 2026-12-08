@@ -2,29 +2,24 @@ import { alertsSchema, solanaAddressSchema, type Alerts } from '@angler-pocket/s
 import { Hono } from 'hono'
 import { z } from 'zod'
 
-import { createAlertsService } from '../alerts/service'
 import { createHeldTokens } from '../alerts/held-tokens'
-import type { CoingeckoData } from '../coingecko'
+import { createAlertsService } from '../alerts/service'
 import type { Config } from '../config'
-import { createNewsDeps } from '../news/create-deps'
-import { createPortfolioService } from '../portfolio/service'
-import { createBalanceReader } from '../solana/balances'
-import { UpstreamError, type Fetch } from '../upstream'
+import type { NewsDeps } from '../news/service'
+import type { PortfolioService } from '../portfolio/service'
+import { UpstreamError } from '../upstream'
 
-const querySchema = z.object({
-  wallet: solanaAddressSchema,
-  since: z.iso.datetime().transform((value) => new Date(value)),
-})
+const sinceSchema = z.iso.datetime().transform((value) => new Date(value))
 
-type AlertsRoutesDeps = { config: Config; coingecko: CoingeckoData; fetchImpl?: Fetch }
+type AlertsRoutesDeps = { config: Config; news: NewsDeps; portfolios: PortfolioService }
 
-export function alertsRoutes({ coingecko, config, fetchImpl = fetch }: AlertsRoutesDeps) {
-  const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
-  const portfolios = createPortfolioService(config, balances, coingecko.market)
+export function alertsRoutes({ config, news, portfolios }: AlertsRoutesDeps) {
   const alerts = createAlertsService({
-    news: createNewsDeps(config, coingecko),
+    news,
     heldTokens: createHeldTokens(config, portfolios),
+    maxTokens: config.portfolio.maxTokens,
     maxMints: config.news.maxMints,
+    minImportance: config.alerts.minImportance,
   })
   const routes = new Hono()
 
@@ -37,9 +32,11 @@ export function alertsRoutes({ coingecko, config, fetchImpl = fetch }: AlertsRou
   })
 
   routes.get('/alerts', async (c) => {
-    const query = querySchema.safeParse(c.req.query())
-    if (!query.success) return c.json({ error: 'invalid_query' }, 400)
-    const items = await alerts.alertsFor(query.data.wallet, query.data.since)
+    const wallet = solanaAddressSchema.safeParse(c.req.query('wallet'))
+    const since = sinceSchema.safeParse(c.req.query('since'))
+    if (!wallet.success) return c.json({ error: 'invalid_wallet' }, 400)
+    if (!since.success) return c.json({ error: 'invalid_query' }, 400)
+    const items = await alerts.alertsFor(wallet.data, since.data)
     return c.json<Alerts>(alertsSchema.parse({ items }))
   })
 

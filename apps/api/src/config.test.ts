@@ -48,4 +48,10 @@ describe('loadConfig', () => {
   it('names the bad fields without echoing their values', () => {
     expect(() => loadConfig({ ...base, PORT: 'secret-value' })).toThrow(/^invalid environment: PORT$/)
   })
+
+  it('reads the minimum alert importance, 0 to 100, with a default', () => {
+    expect(loadConfig(base).alerts.minImportance).toBe(35)
+    expect(loadConfig({ ...base, ALERTS_MIN_IMPORTANCE: '60' }).alerts.minImportance).toBe(60)
+    expect(() => loadConfig({ ...base, ALERTS_MIN_IMPORTANCE: '101' })).toThrow(/ALERTS_MIN_IMPORTANCE/)
+  })
 })

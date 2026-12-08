@@ -26,7 +26,9 @@ describe('GET /alerts in demo mode', () => {
 
   it('rejects a missing or malformed wallet or since', async () => {
     expect((await app.request(`/alerts?since=${LONG_AGO}`)).status).toBe(400)
-    expect((await app.request(`/alerts?wallet=nope&since=${LONG_AGO}`)).status).toBe(400)
+    const badWallet = await app.request(`/alerts?wallet=nope&since=${LONG_AGO}`)
+    expect(badWallet.status).toBe(400)
+    expect(await badWallet.json()).toEqual({ error: 'invalid_wallet' })
     expect((await app.request(`/alerts?wallet=${WALLET}`)).status).toBe(400)
     expect((await app.request(`/alerts?wallet=${WALLET}&since=yesterday`)).status).toBe(400)
   })
