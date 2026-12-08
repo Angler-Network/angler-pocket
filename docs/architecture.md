@@ -89,11 +89,18 @@ The headline feature. Issues #30 to #35.
    London ticker has a suffix (`LLOY.L`), and a US share class has a dot (`BF.B`). The backend drops the other
    tickers and counts them. The map matches share classes with `.`, `-` or no separator, so a caller must pass SEC
    verified tickers only: `BP.L` and `BPL` have the same key.
-4. Feed (#32). `GET /after-hours` reads Angler news items with `equity` entities, whose `canonical_id` is the ticker.
-   It keeps the items whose ticker maps to a Solana token. It adds the market state at publication and now, and a flag
-   for news that came out while the market was closed. It adds the token's move on Solana since the last exchange
-   close and since publication, from the Coingecko onchain OHLCV of the token's top pool. It adds the pool liquidity
-   in USD and the mint. The contract is `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data.
+4. Feed (#32). `GET /after-hours` reads the Angler news of the last `AFTER_HOURS_WINDOW_HOURS` hours (at least
+   `AFTER_HOURS_MIN_IMPORTANCE`, paged by cursor) and keeps the items that have an `equity` entity with the role
+   `primary`; its `canonical_id` is the ticker. A ticker counts when the SEC lists it as a US company and the ticker map
+   has a Solana token for it. When a ticker has several tokens, the one with the deepest top pool wins. The item has the
+   market state at publication and now, `closedAtPublish`, and the last close before publication
+   (`closeBeforePublishAt`), which is the reference of `moveSinceClosePct`. The moves come from the hourly Coingecko
+   onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
+   liquidity in USD and the mint. Open-hours news stays in the feed, so the app can show both. The contract is
+   `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose
+   publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
+   is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
+   at its recording time (`asOf`), so the market state and the prices stay as recorded.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.

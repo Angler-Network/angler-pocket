@@ -19,4 +19,5 @@ export type AnglerNewsItem = z.infer<typeof anglerNewsItemSchema>
 export const anglerNewsPageSchema = z.object({
   // An empty page comes as `null`, not `[]`.
   items: z.array(z.unknown()).nullable(),
+  next_cursor: z.string().nullish(),
 })

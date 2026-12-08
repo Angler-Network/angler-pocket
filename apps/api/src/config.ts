@@ -39,6 +39,12 @@ const envSchema = z
     RATE_LIMIT_RPC_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
     RATE_LIMIT_MAX_CLIENTS: z.coerce.number().int().positive().default(10_000),
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+    SEC_BASE_URL: z.httpUrl().default('https://www.sec.gov'),
+    SEC_USER_AGENT: optionalSecret,
+    SEC_TICKERS_TTL_SECONDS: z.coerce.number().int().positive().default(21_600),
+    AFTER_HOURS_NEWS_LIMIT: z.coerce.number().int().positive().default(500),
+    AFTER_HOURS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(50),
+    AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().default(120),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
@@ -74,6 +80,8 @@ export type Config = {
   cacheTtlSeconds: number
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
+  sec: { baseUrl: string; userAgent: string | undefined; tickersTtlSeconds: number }
+  afterHours: { newsLimit: number; windowHours: number; minImportance: number }
   tickerMap: { ttlSeconds: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
@@ -104,6 +112,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minValueUsd: e.PORTFOLIO_MIN_VALUE_USD,
       minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD,
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
+    },
+    sec: { baseUrl: e.SEC_BASE_URL, userAgent: e.SEC_USER_AGENT, tickersTtlSeconds: e.SEC_TICKERS_TTL_SECONDS },
+    afterHours: {
+      newsLimit: e.AFTER_HOURS_NEWS_LIMIT,
+      windowHours: e.AFTER_HOURS_WINDOW_HOURS,
+      minImportance: e.AFTER_HOURS_MIN_IMPORTANCE,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     news: { maxMints: e.NEWS_MAX_MINTS },

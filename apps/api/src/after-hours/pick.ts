@@ -1,0 +1,51 @@
+import type { TickerMapRow } from '../ticker-map/build'
+import type { AfterHoursDeps } from './deps'
+import type { EquityEntity, EquityNewsItem } from './equity-news'
+
+/** Angler names the company that the news is about `primary`; a company that is only mentioned or the source is not it. */
+const ABOUT_ROLE = 'primary'
+
+export type CompanyPick = { item: EquityNewsItem; entity: EquityEntity; tokens: readonly TickerMapRow[] }
+
+/**
+ * The company that a news item is about, when it is a US listing that has a token on Solana. Of several such companies
+ * the one that Angler is surest of wins. Items with no such company, and the count of those that name a non-US
+ * company, are left out.
+ */
+export async function pickCompanies(
+  deps: Pick<AfterHoursDeps, 'isUsListed' | 'tokens'>,
+  news: readonly EquityNewsItem[],
+): Promise<{ picks: CompanyPick[]; notUs: number }> {
+  const usByTicker = new Map<string, Promise<boolean>>()
+  const isUs = (ticker: string) => {
+    const known = usByTicker.get(ticker)
+    if (known) return known
+    const asked = deps.isUsListed(ticker)
+    usByTicker.set(ticker, asked)
+    return asked
+  }
+
+  const picks: CompanyPick[] = []
+  let notUs = 0
+  for (const item of news) {
+    const entities = item.entities
+      .filter((entity) => entity.role === ABOUT_ROLE)
+      .sort((a, b) => b.confidence - a.confidence)
+    let found: CompanyPick | undefined
+    let named = false
+    for (const entity of entities) {
+      if (!(await isUs(entity.canonical_id))) {
+        named = true
+        continue
+      }
+      const tokens = await deps.tokens(entity.canonical_id)
+      if (tokens.length > 0) {
+        found = { item, entity, tokens }
+        break
+      }
+    }
+    if (found) picks.push(found)
+    else if (named) notUs += 1
+  }
+  return { picks, notUs }
+}
