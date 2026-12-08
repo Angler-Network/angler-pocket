@@ -87,7 +87,10 @@ match; past that cap `/swap` answers `429 busy`. The key stays on the backend. `
 
 ## Release APK
 
-`apps/mobile/scripts/build-release-apk.sh` (also `pnpm --filter @angler-pocket/mobile android:release`) builds a signed
+In CI, the `release-apk` workflow (Actions, run it with a tag such as `v0.1.0`) builds the signed APK on a GitHub-hosted
+runner with the keystore from repository secrets (`ANGLER_KEYSTORE_BASE64`, `ANGLER_KEYSTORE_PASSWORD`,
+`ANGLER_KEY_ALIAS`, `ANGLER_KEY_PASSWORD`) and the backend URL from the repository variable `LIVE_API_URL`, and attaches
+it to a draft GitHub release. Locally, `apps/mobile/scripts/build-release-apk.sh` (also `pnpm --filter @angler-pocket/mobile android:release`) builds a signed
 release APK. It needs Node, a JDK and the Android SDK (see `docs/android-dev.md`). Set these in the shell, not in a file
 of the repository:
 
