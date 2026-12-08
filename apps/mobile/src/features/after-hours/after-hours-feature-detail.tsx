@@ -1,0 +1,95 @@
+import type { AfterHoursItem } from '@angler-pocket/shared'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { RefreshControl } from 'react-native'
+
+import { EmptyState } from '@/components/empty-state'
+import { LoadingState } from '@/components/loading-state'
+import { NEWS_CLOCK_MS } from '@/config'
+import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
+import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
+import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
+import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
+import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { useNow } from '@/features/shell/data-access/use-now'
+import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
+import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
+
+type DetailParams = { id?: string }
+
+/** The story comes from the cached feed, so nothing but its id travels through the route. */
+export function AfterHoursFeatureDetail() {
+  const { id } = useLocalSearchParams<DetailParams>()
+  const feed = useAfterHours()
+  const item = feed.data?.items.find((candidate) => candidate.id === id)
+
+  if (item !== undefined && feed.data !== undefined) {
+    const related = feed.data.items.filter((other) => other.ticker === item.ticker && other.id !== item.id)
+    return <AfterHoursDetail item={item} key={item.id} related={related} />
+  }
+  if (feed.data !== undefined) {
+    return (
+      <ShellUiPage>
+        <EmptyState
+          description="This story is no longer in the feed."
+          icon="alert-circle-outline"
+          title="Story not found"
+        />
+      </ShellUiPage>
+    )
+  }
+  return (
+    <ShellUiPage>
+      {feed.error === null ? (
+        <LoadingState label="Loading news" />
+      ) : (
+        <ApiUiError error={feed.error.error} onRetry={() => void feed.refetch()} />
+      )}
+    </ShellUiPage>
+  )
+}
+
+type AfterHoursDetailProps = {
+  item: AfterHoursItem
+  related: readonly AfterHoursItem[]
+}
+
+function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
+  const router = useRouter()
+  const feed = useAfterHours()
+  const { followed, loaded, toggle } = useFollowing()
+  const now = useNow(NEWS_CLOCK_MS)
+  const price = useTokenPriceView(item.token.mint, { priceUsd: item.token.priceUsd, change24hPct: null })
+
+  return (
+    <ShellUiPage
+      refreshControl={
+        <RefreshControl
+          onRefresh={() => {
+            price.refetch()
+            void feed.refetch()
+          }}
+          refreshing={price.isRefetching || feed.isRefetching}
+        />
+      }
+    >
+      <TokenUiPriceSection {...price.section} name={item.token.name} symbol={item.token.symbol} />
+      <AfterHoursUiSummary item={item} />
+      <AfterHoursUiArticle item={item} now={now} />
+      <AfterHoursUiRelated
+        items={related}
+        now={now}
+        onSelect={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
+        ticker={item.ticker}
+      />
+      <AfterHoursUiActions
+        followLoaded={loaded}
+        isFollowed={followed.includes(item.ticker)}
+        onToggleFollow={() => void toggle(item.ticker)}
+        ticker={item.ticker}
+      />
+    </ShellUiPage>
+  )
+}

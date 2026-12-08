@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+
+import { formatMarketState, formatNextOpen } from './market-label'
+
+const market = {
+  exchange: 'XNAS',
+  isOpen: false,
+  lastCloseAt: '2026-12-04T21:00:00.000Z',
+  nextOpenAt: '2026-12-07T14:30:00.000Z',
+}
+
+describe('formatNextOpen', () => {
+  it('shows the weekday and the time in the given time zone', () => {
+    expect(formatNextOpen(market.nextOpenAt, 'America/New_York')).toBe('Mon, 9:30 AM EST')
+    expect(formatNextOpen(market.nextOpenAt, 'UTC')).toBe('Mon, 2:30 PM UTC')
+  })
+})
+
+describe('formatMarketState', () => {
+  it('names the next open of a closed market', () => {
+    expect(formatMarketState(market, 'America/New_York')).toBe('Market closed · opens Mon, 9:30 AM EST')
+  })
+
+  it('does not name an open when the market is open', () => {
+    expect(formatMarketState({ ...market, isOpen: true }, 'UTC')).toBe('Market open')
+  })
+})

@@ -76,6 +76,17 @@ The headline feature. Issues #30 to #35.
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.
 
+### App screens (#33)
+
+- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The app reads the
+  first page only; `nextCursor` is not used yet. The detail screen is `after-hours/[id]`: it finds the story in the cached
+  feed by id, so nothing but the id travels through the route. It reuses the token chart and the OHLCV route of
+  `/tokens/:mint/ohlcv`. Portfolio moved to its own tab route `portfolio`.
+- The next open is shown in the time zone of the device.
+- Follow is a list of tickers in local storage (`angler-pocket.following`). Alerts for followed stocks come with #35.
+- Buy and Sell are disabled until #34.
+- The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.
+
 ## Stack
 
 Versions checked on 8 December 2026 with `npm view` and the GitHub releases API.

@@ -1,6 +1,7 @@
 import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
+import { DemoChip } from '@/components/demo-chip'
 import { Text } from '@/components/text'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
@@ -23,9 +24,7 @@ export function WalletUiIdentity({ address, domain, isDemo, isSeekerVerified }: 
         {domain ? <Text className="text-sm text-app-muted">{ellipsify(address)}</Text> : null}
       </View>
       {isDemo ? (
-        <Chip color="warning" size="sm" variant="soft">
-          Demo data
-        </Chip>
+        <DemoChip />
       ) : isSeekerVerified ? (
         <Chip color="success" size="sm" variant="soft">
           Seeker verified

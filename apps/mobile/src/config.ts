@@ -83,6 +83,13 @@ export const TOKEN_QUERY_STALE_MS = 5 * 60 * 1000
 // News ages read "5m ago"; once a minute is fine enough.
 export const NEWS_CLOCK_MS = 60 * 1000
 
+// The feed follows the news and the moves; the backend caches them for CACHE_TTL_SECONDS as well.
+export const AFTER_HOURS_QUERY_STALE_MS = 2 * 60 * 1000
+
+export const following = {
+  storageKey: 'angler-pocket.following',
+} as const
+
 export const alerts = {
   // Android WorkManager runs periodic work at most every 15 minutes.
   pollMinutes: 15,

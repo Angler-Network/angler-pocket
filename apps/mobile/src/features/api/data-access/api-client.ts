@@ -1,10 +1,12 @@
 import {
+  afterHoursFeedSchema,
   alertsSchema,
   apiErrorSchema,
   healthSchema,
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  type AfterHoursFeed,
   type Alerts,
   type Health,
   type NewsFeed,
@@ -101,6 +103,7 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       ),
     getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
       get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
+    getAfterHours: (): Promise<ApiResult<AfterHoursFeed>> => get('/after-hours', afterHoursFeedSchema),
     getNews: (mints: readonly string[], limit: number): Promise<ApiResult<NewsFeed>> =>
       get(`/news?mints=${mints.map(encodeURIComponent).join(',')}&limit=${limit}`, newsFeedSchema),
   }
