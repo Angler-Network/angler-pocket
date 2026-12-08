@@ -1,15 +1,9 @@
 import { z } from 'zod'
 
-import { fetchJson, UpstreamError, type Fetch } from '../upstream'
+import { UpstreamError, type Fetch } from '../upstream'
 import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './constants'
+import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from './rpc'
 import type { RawBalance } from '../portfolio/types'
-
-const SERVICE = 'solana-rpc'
-
-const rpcEnvelope = z.object({
-  result: z.unknown().optional(),
-  error: z.object({ message: z.string() }).optional(),
-})
 
 const lamportsSchema = z.object({ value: z.number().int().nonnegative() })
 
@@ -34,21 +28,11 @@ type RpcConfig = { url: string; timeoutMs: number }
 
 export function createBalanceReader({ url, timeoutMs }: RpcConfig, fetchImpl: Fetch) {
   async function call<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
-    const envelope = await fetchJson({
-      fetchImpl,
-      service: SERVICE,
-      url: new URL(url),
-      init: {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      },
-      schema: rpcEnvelope,
-      timeoutMs,
-    })
-    if (envelope.error) throw new UpstreamError(SERVICE, `${SERVICE} error on ${method}: ${envelope.error.message}`)
+    const envelope = await rpcRequest({ fetchImpl, url, timeoutMs, method, params, schema: rpcEnvelopeSchema })
+    if (envelope.error)
+      throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} error on ${method}: ${envelope.error.message}`)
     const parsed = schema.safeParse(envelope.result)
-    if (!parsed.success) throw new UpstreamError(SERVICE, `${SERVICE} ${method} result failed validation`)
+    if (!parsed.success) throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} ${method} result failed validation`)
     return parsed.data
   }
 

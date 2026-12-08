@@ -4,7 +4,7 @@ import { z } from 'zod'
 import type { Config } from '../../src/config'
 import type { RawBalance } from '../../src/portfolio/types'
 import { WSOL_MINT } from '../../src/solana/constants'
-import { fetchJson } from '../../src/upstream'
+import { rpcEnvelopeSchema, rpcRequest } from '../../src/solana/rpc'
 import { RECORDER } from './config'
 import { retryingFetch } from './retry'
 import { createChainReader, readHeldBalances } from './wallet'
@@ -42,22 +42,17 @@ export function chooseSampleWallet(candidates: readonly Candidate[], minNewsToke
 }
 
 const programOwnersSchema = z.object({ value: z.array(z.object({ owner: z.string() }).nullable()) })
-const rpcEnvelope = z.object({ result: z.unknown().optional(), error: z.object({ message: z.string() }).optional() })
 
 function createRpc(config: Config) {
   const fetchImpl = retryingFetch(config.rpcTimeoutMs)
   return async function call<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
-    const envelope = await fetchJson({
+    const envelope = await rpcRequest({
       fetchImpl,
-      service: 'solana-rpc',
-      url: new URL(config.solanaRpcUrl),
-      init: {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      },
-      schema: rpcEnvelope,
+      url: config.solanaRpcUrl,
       timeoutMs: config.rpcTimeoutMs,
+      method,
+      params,
+      schema: rpcEnvelopeSchema,
     })
     if (envelope.error) throw new Error(`${method}: ${envelope.error.message}`)
     return schema.parse(envelope.result)
