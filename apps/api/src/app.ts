@@ -15,6 +15,7 @@ import { alertsRoutes } from './routes/alerts'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
 import { rpcRoutes } from './routes/rpc'
+import { swapRoutes } from './routes/swap'
 
 export function createApp(config: Config) {
   const app = new Hono()
@@ -35,6 +36,7 @@ export function createApp(config: Config) {
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, coingecko, news))
   app.route('/', alertsRoutes({ config, news, portfolios }))
+  app.route('/', swapRoutes(config))
 
   return app
 }

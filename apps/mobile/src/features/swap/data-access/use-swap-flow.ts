@@ -1,0 +1,74 @@
+import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
+import { useState } from 'react'
+
+import { SWAP_CLOCK_MS } from '@/config'
+import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
+import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
+import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
+import { useSwapQuote } from '@/features/swap/data-access/use-swap-quote'
+import { cleanAmountInput, isSwapAmount } from '@/features/swap/util/amount-input'
+import { quoteSecondsLeft } from '@/features/swap/util/quote-clock'
+import { exceedsBalance, maxAmountText } from '@/features/swap/util/sell-limit'
+
+/**
+ * The steps of one swap: type an amount, get a quote, sign it in the wallet. `wallet` is the address that signs; the
+ * screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it.
+ */
+export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string) {
+  // A sell cannot be more than the wallet holds, and the Max button needs the balance before there is a quote.
+  const sellLimit = useHoldingBalance(wallet, side === 'sell' ? item.token.mint : null)
+  const [amountText, setAmountText] = useState('')
+  const [, recheck] = useState(0)
+  const quote = useSwapQuote()
+  const send = useSendSwap()
+  const now = useMonotonicNow(SWAP_CLOCK_MS)
+
+  // Whatever the quote costs must be in the wallet: this covers the USDC of a buy as well as the stock of a sell.
+  const spend = useHoldingBalance(wallet, quote.data?.quote.spendMint ?? null)
+  const insufficient = quote.data !== undefined && exceedsBalance(String(quote.data.quote.spendAmount), spend.balance)
+
+  const overBalance = exceedsBalance(amountText, sellLimit.balance)
+  const secondsLeft = quote.data === undefined ? 0 : quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, now)
+
+  const requestQuote = () => {
+    send.reset()
+    quote.mutate({ taker: wallet, mint: item.token.mint, side, amount: amountText })
+  }
+
+  const clear = () => {
+    quote.reset()
+    send.reset()
+  }
+
+  return {
+    amountText,
+    balance: sellLimit.balance,
+    // A new amount makes the old quote and its transaction wrong, so they go.
+    changeAmount: (text: string) => {
+      clear()
+      setAmountText(cleanAmountInput(text))
+    },
+    // The whole balance, for a sell that closes the position.
+    fillMax: () => {
+      if (sellLimit.balance === null) return
+      clear()
+      setAmountText(maxAmountText(sellLimit.balance))
+    },
+    canQuote: isSwapAmount(amountText) && !overBalance && !sellLimit.loading && !quote.isPending,
+    insufficient,
+    overBalance,
+    quote,
+    requestQuote,
+    secondsLeft,
+    send,
+    // The clock is read again here, not only at the last render: a quote that ran out a moment ago is not signed.
+    sign: () => {
+      if (quote.data === undefined || insufficient || spend.loading) return
+      if (quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, performance.now()) === 0) {
+        recheck((count) => count + 1)
+        return
+      }
+      send.mutate(quote.data)
+    },
+  }
+}

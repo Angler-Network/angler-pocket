@@ -12,6 +12,20 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     description: 'Our data provider did not answer. Try again in a moment.',
   },
   invalid_response: { title: 'Unexpected answer', description: 'The server sent data the app does not understand.' },
+  invalid_swap: { title: 'Cannot swap this amount', description: 'Check the amount and try again.' },
+  no_route: {
+    title: 'No route for this swap',
+    description: 'There is not enough liquidity to swap this amount right now. Try a smaller amount.',
+  },
+  unsupported_token: {
+    title: 'This token cannot be swapped here',
+    description: 'It is not a tokenized stock this app lists, or its transfers take a fee or run extra code.',
+  },
+  busy: { title: 'Swaps are busy', description: 'Too many requests right now. Try again in a minute.' },
+  price_impact_too_high: {
+    title: 'Price impact is too high',
+    description: 'This amount would move the price too much. Try a smaller amount.',
+  },
   http: { title: 'Something went wrong', description: 'The server could not load this data.' },
 }
 

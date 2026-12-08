@@ -6,6 +6,7 @@ import type { Config } from './config'
 
 const HEALTH_PATH = '/health'
 const RPC_PATH = '/rpc'
+const SWAP_PATH = '/swap'
 const MS_PER_SECOND = 1000
 const IPV6_GROUPS = 8
 // A subscriber of an ISP gets a /64 or more, and can use every address in it.
@@ -81,14 +82,17 @@ export function clientOf(c: Context, proxyHops: number): string | undefined {
 }
 
 /**
- * Limits every route, so that a route added later is limited as well. Two exceptions: /health is the probe of the host,
- * and /rpc has its own counter, because it is the one route that costs a call to a paid RPC for each request.
+ * Limits every route, so that a route added later is limited as well. /health is the probe of the host and is not
+ * limited. /rpc and /swap have their own counters: each request there costs a call to a metered service (the paid RPC,
+ * and the Jupiter quota of the whole backend).
  * A request whose client is not known is not counted: one shared counter would let a single caller block everyone.
  */
 export function rateLimit(settings: Config['rateLimit']): MiddlewareHandler {
-  const { windowMs, maxRequests, rpcMaxRequests, maxClients, proxyHops } = settings
+  const { windowMs, maxRequests, rpcMaxRequests, swapMaxRequests, maxClients, proxyHops } = settings
   const general = createRateLimiter(windowMs, maxRequests, maxClients)
   const rpc = createRateLimiter(windowMs, rpcMaxRequests, maxClients)
+  const swap = createRateLimiter(windowMs, swapMaxRequests, maxClients)
+  const limiterOf = (path: string) => (path === RPC_PATH ? rpc : path === SWAP_PATH ? swap : general)
   let warned = false
 
   return async (c, next) => {
@@ -105,7 +109,7 @@ export function rateLimit(settings: Config['rateLimit']): MiddlewareHandler {
       }
       return next()
     }
-    const { allowed, retryAfterSeconds } = (c.req.path === RPC_PATH ? rpc : general).hit(client)
+    const { allowed, retryAfterSeconds } = limiterOf(c.req.path).hit(client)
     if (!allowed) {
       c.header('retry-after', String(retryAfterSeconds))
       return c.json({ error: 'rate_limited' }, 429)

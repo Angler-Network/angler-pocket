@@ -42,6 +42,7 @@ is required.
 | `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                                            | Cache time and timeout for Coingecko and Angler calls                  |
 | `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`              | Dust rules, caps and the news alert threshold                          |
 | `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS` | Per client rate limit, see below                                       |
+| `JUPITER_BASE_URL`, `JUPITER_API_KEY`, `SWAP_QUOTE_MINT`, `SWAP_SLIPPAGE_BPS`, `SWAP_MAX_PRICE_IMPACT_PCT`, `SWAP_QUOTE_TTL_SECONDS`     | Buy and sell of a stock token, see below                               |
 | `DEMO_MODE`                                                                                                                              | `true` serves the recorded fixtures, `false` forces live mode          |
 
 The API refuses to start with a missing or malformed value and names the fields, not their values.
@@ -71,6 +72,18 @@ that append to `X-Forwarded-For` (1 for one proxy): the client is then the addre
 the client wrote before it is ignored. Do not set it when the API can be reached without the proxy, because then a
 client could choose its own address. If the header has fewer entries than `RATE_LIMIT_PROXY_HOPS`, or the address is not
 known, the request is not counted and the log says so once. A shared counter would let one caller block everyone.
+
+### Buy and sell
+
+`POST /swap` takes `{ taker, mint, side, amount }` and answers with a quote and an unsigned transaction from the Jupiter
+Swap API v2 (`/quote`, then `/swap`). The backend signs nothing and holds no wallet: the app signs the transaction in the
+user's wallet through Mobile Wallet Adapter, and the wallet sends it. A buy spends `SWAP_QUOTE_MINT` (USDC); a sell spends
+the stock token for it. The backend refuses a quote whose price impact is above `SWAP_MAX_PRICE_IMPACT_PCT`.
+
+Jupiter answers without a key at 30 requests a minute for the whole backend (a swap is two requests). Set
+`JUPITER_API_KEY` (free, from developers.jup.ag) for 60 a minute or more, and raise `JUPITER_MAX_CALLS_PER_MINUTE` to
+match; past that cap `/swap` answers `429 busy`. The key stays on the backend. `/swap` has its own counter per client
+(`RATE_LIMIT_SWAP_MAX_REQUESTS`, 6 by default, below the general limit).
 
 ## Release APK
 

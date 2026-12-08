@@ -45,6 +45,7 @@ export const app = {
 
 export const links = {
   coingecko: 'https://www.coingecko.com/en/api?utm_source=angler-pocket&utm_medium=referral',
+  explorerTransaction: 'https://solscan.io/tx/',
 } as const
 
 export const fonts = {
@@ -85,6 +86,9 @@ export const NEWS_CLOCK_MS = 60 * 1000
 
 // The feed follows the news and the moves; the backend caches them for CACHE_TTL_SECONDS as well.
 export const AFTER_HOURS_QUERY_STALE_MS = 2 * 60 * 1000
+
+// The quote of a swap is signed within the seconds the backend gives it; the clock of the screen ticks this often.
+export const SWAP_CLOCK_MS = 1000
 
 export const following = {
   storageKey: 'angler-pocket.following',

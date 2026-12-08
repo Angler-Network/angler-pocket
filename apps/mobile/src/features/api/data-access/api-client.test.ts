@@ -294,3 +294,20 @@ describe('api client getAfterHours', () => {
     expect(await client.getAfterHours()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
+
+describe('api client postSwap', () => {
+  const request = { taker: WALLET, mint: MINT, side: 'buy', amount: '10' } as const
+
+  // Each code of the backend has its own message in the app, so a code that maps to the wrong kind shows the wrong advice.
+  it.each([
+    ['no_route', 422, 'no_route'],
+    ['price_impact_too_high', 422, 'price_impact_too_high'],
+    ['busy', 429, 'busy'],
+    ['rate_limited', 429, 'busy'],
+    ['unsupported_mint', 422, 'unsupported_token'],
+    ['unknown_mint', 400, 'invalid_swap'],
+  ])('maps the code %s to the error kind %s', async (code, status, kind) => {
+    const { client } = clientReplying(() => Response.json({ error: code }, { status }))
+    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind } })
+  })
+})

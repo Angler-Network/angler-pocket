@@ -1,0 +1,84 @@
+import type { SwapQuote } from '@angler-pocket/shared'
+import { Button } from 'heroui-native/button'
+import { View } from 'react-native'
+
+import { Card } from '@/components/card'
+import { Text } from '@/components/text'
+import { formatAmount } from '@/lib/format'
+
+type SwapUiQuoteSummaryProps = {
+  quote: SwapQuote
+  spendSymbol: string
+  receiveSymbol: string
+  /** Whole seconds until the quote expires; 0 when it has. */
+  secondsLeft: number
+  /** The wallet does not hold what the quote spends. */
+  insufficient: boolean
+  isSigning: boolean
+  onSign: () => void
+  /** Asks for a fresh quote with the same amount. */
+  onRefresh: () => void
+}
+
+function Row({ danger = false, label, value }: { danger?: boolean; label: string; value: string }) {
+  return (
+    <View className="flex-row items-start justify-between gap-4">
+      <Text className={danger ? 'text-sm text-app-danger' : 'text-sm text-app-muted'}>{label}</Text>
+      <Text
+        className={danger ? 'flex-1 text-right text-sm text-app-danger' : 'flex-1 text-right text-sm'}
+        weight="medium"
+      >
+        {value}
+      </Text>
+    </View>
+  )
+}
+
+export function SwapUiQuoteSummary({
+  insufficient,
+  isSigning,
+  onRefresh,
+  onSign,
+  quote,
+  receiveSymbol,
+  secondsLeft,
+  spendSymbol,
+}: SwapUiQuoteSummaryProps) {
+  const expired = secondsLeft === 0
+
+  return (
+    <Card className="gap-3 p-4">
+      <Row label="You pay" value={`${formatAmount(quote.spendAmount)} ${spendSymbol}`} />
+      <Row label="You get, about" value={`${formatAmount(quote.receiveAmount)} ${receiveSymbol}`} />
+      <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
+      <Row danger={quote.highPriceImpact} label="Price impact" value={`${quote.priceImpactPct.toFixed(2)}%`} />
+      {quote.highPriceImpact ? (
+        <Text className="text-xs text-app-danger">
+          High price impact: you get noticeably less than the market price. A smaller amount costs less.
+        </Text>
+      ) : null}
+      <Row label="Slippage allowed" value={`${(quote.slippageBps / 100).toFixed(2)}%`} />
+      <Row label="Route" value={quote.route.length === 0 ? 'Metis' : quote.route.join(', ')} />
+      {insufficient ? (
+        <Text accessibilityRole="alert" className="text-sm text-app-danger">
+          Not enough balance in this wallet for this swap.
+        </Text>
+      ) : null}
+      {expired ? (
+        <Button onPress={onRefresh} size="lg">
+          Quote expired, get a new one
+        </Button>
+      ) : (
+        <>
+          <Button isDisabled={isSigning || insufficient} onPress={onSign} size="lg">
+            {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
+          </Button>
+          <Text className="text-center text-xs text-app-faint">
+            Valid for {secondsLeft}s. Your wallet shows it again.
+          </Text>
+        </>
+      )}
+      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Metis Swap API</Text>
+    </Card>
+  )
+}

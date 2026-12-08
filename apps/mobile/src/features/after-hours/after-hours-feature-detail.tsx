@@ -89,6 +89,8 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
       <AfterHoursUiActions
         followLoaded={loaded}
         isFollowed={followed.includes(item.ticker)}
+        onBuy={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'buy' } })}
+        onSell={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'sell' } })}
         onToggleFollow={() => void toggle(item.ticker)}
         ticker={item.ticker}
       />

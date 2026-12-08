@@ -1,3 +1,4 @@
+import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { SEC_HOSTS } from './sec/hosts'
@@ -7,6 +8,9 @@ const MAX_IMPORTANCE = 100
 // The moves of the After Hours feed come from 7 days of hourly candles.
 const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
+const MAX_BPS = 10_000
+// Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
+const DEFAULT_QUOTE_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
 const COINGECKO_KEY_HEADERS = {
   demo: 'x-cg-demo-api-key',
@@ -54,6 +58,16 @@ const envSchema = z
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
+    JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
+    JUPITER_API_KEY: optionalSecret,
+    SWAP_QUOTE_MINT: solanaAddressSchema.default(DEFAULT_QUOTE_MINT),
+    SWAP_SLIPPAGE_BPS: z.coerce.number().int().min(0).max(MAX_BPS).default(50),
+    SWAP_MAX_PRICE_IMPACT_PCT: z.coerce.number().positive().default(5),
+    SWAP_WARN_PRICE_IMPACT_PCT: z.coerce.number().positive().default(1),
+    SWAP_MINT_CACHE_SIZE: z.coerce.number().int().positive().default(500),
+    JUPITER_MAX_CALLS_PER_MINUTE: z.coerce.number().int().positive().default(30),
+    RATE_LIMIT_SWAP_MAX_REQUESTS: z.coerce.number().int().positive().default(6),
+    SWAP_QUOTE_TTL_SECONDS: z.coerce.number().int().positive().default(30),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
@@ -106,7 +120,25 @@ export type Config = {
   tickerMap: { ttlSeconds: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
-  rateLimit: { windowMs: number; maxRequests: number; rpcMaxRequests: number; maxClients: number; proxyHops: number }
+  rateLimit: {
+    windowMs: number
+    maxRequests: number
+    rpcMaxRequests: number
+    swapMaxRequests: number
+    maxClients: number
+    proxyHops: number
+  }
+  swap: {
+    jupiterBaseUrl: string
+    jupiterApiKey: string | undefined
+    quoteMint: string
+    slippageBps: number
+    maxPriceImpactPct: number
+    warnPriceImpactPct: number
+    mintCacheSize: number
+    jupiterMaxCallsPerMinute: number
+    quoteTtlSeconds: number
+  }
   demo: boolean
 }
 
@@ -149,8 +181,20 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,
       maxRequests: e.RATE_LIMIT_MAX_REQUESTS,
       rpcMaxRequests: e.RATE_LIMIT_RPC_MAX_REQUESTS,
+      swapMaxRequests: e.RATE_LIMIT_SWAP_MAX_REQUESTS,
       maxClients: e.RATE_LIMIT_MAX_CLIENTS,
       proxyHops: e.RATE_LIMIT_PROXY_HOPS,
+    },
+    swap: {
+      jupiterBaseUrl: e.JUPITER_BASE_URL,
+      jupiterApiKey: e.JUPITER_API_KEY,
+      quoteMint: e.SWAP_QUOTE_MINT,
+      slippageBps: e.SWAP_SLIPPAGE_BPS,
+      maxPriceImpactPct: e.SWAP_MAX_PRICE_IMPACT_PCT,
+      warnPriceImpactPct: e.SWAP_WARN_PRICE_IMPACT_PCT,
+      mintCacheSize: e.SWAP_MINT_CACHE_SIZE,
+      jupiterMaxCallsPerMinute: e.JUPITER_MAX_CALLS_PER_MINUTE,
+      quoteTtlSeconds: e.SWAP_QUOTE_TTL_SECONDS,
     },
     demo: isDemo(e),
   }

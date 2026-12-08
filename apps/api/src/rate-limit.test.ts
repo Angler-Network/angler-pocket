@@ -63,7 +63,14 @@ describe('clientKey', () => {
 })
 
 describe('rate limit on the routes', () => {
-  const settings = { windowMs: 60_000, maxRequests: 3, rpcMaxRequests: 1, maxClients: 100, proxyHops: 1 }
+  const settings = {
+    windowMs: 60_000,
+    maxRequests: 3,
+    rpcMaxRequests: 1,
+    swapMaxRequests: 2,
+    maxClients: 100,
+    proxyHops: 1,
+  }
   const config = { ...testConfig, rateLimit: settings }
   const direct = { ...testConfig, rateLimit: { ...settings, proxyHops: 0 } }
 
@@ -102,6 +109,16 @@ describe('rate limit on the routes', () => {
     expect((await app.request('/rpc', rpc('4.4.4.4'))).status).toBe(400)
     expect((await app.request('/rpc', rpc('4.4.4.4'))).status).toBe(429)
     expect((await app.request('/news', from('4.4.4.4'))).status).toBe(400)
+  })
+
+  it('limits /swap by its own counter, below the general one', async () => {
+    const app = createApp(config)
+    const swap = (client: string) =>
+      app.request('/swap', rpc(client).method === 'POST' ? { ...rpc(client), body: '{}' } : {})
+    expect((await swap('8.8.8.8')).status).toBe(400)
+    expect((await swap('8.8.8.8')).status).toBe(400)
+    expect((await swap('8.8.8.8')).status).toBe(429)
+    expect((await app.request('/news', from('8.8.8.8'))).status).toBe(400)
   })
 
   it('trusts only the address that the nearest proxy appended, not what the client wrote', async () => {
