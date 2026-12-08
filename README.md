@@ -2,7 +2,7 @@
 
 When the stock market is closed, the chain is not. Angler Pocket is a native Android app for Solana Seeker.
 
-> Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track. Work in progress: this section describes the target product, and "Features" lists what works now.
+> Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track.
 
 **After Hours.** News about Nvidia breaks on a Saturday. Nasdaq is closed, so there is no regular-session price to react. On Solana, the tokenized Nvidia stock trades all weekend. Angler Pocket shows the news and that the market is closed. It shows what the tokenized stock did on Solana since the last close and since the article, and how deep its liquidity is. You can buy or sell it from your wallet. You get a notification for the stocks you follow or hold. A home-screen widget shows "market closed: what the chain says".
 
@@ -10,7 +10,43 @@ When the stock market is closed, the chain is not. Angler Pocket is a native And
 
 ## Features
 
-To be written as features land.
+What the code on `main` does. Each screen works in demo mode (recorded data, no keys) and in live mode.
+
+**After Hours** (first tab)
+
+- News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed has an "After hours" tag.
+- For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
+- The price is the price of one share-equivalent. The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the story screen shows it and the onchain price next to the price. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
+- The story screen has the price chart, the article, related stories, and Buy, Sell and Follow.
+- There is no exchange close price. No source with terms that allow showing it was found, so the moves start from the price of the token on Solana at the close.
+
+**Buy and sell.** Buy or sell a tokenized stock from your wallet. The backend asks Jupiter for the quote and the transaction; the app shows the amount, the quote and the price impact (a warning when it is high); you tap "Confirm in wallet" and Mobile Wallet Adapter signs and sends. The app checks that the fee payer is your wallet first. Only tokenized stocks, paid for or sold into USDC. In demo mode the backend gives a quote at the recorded price and no transaction.
+
+**Notifications.** Local notifications from a background task that Android runs about every 15 minutes. You turn them on in Settings.
+
+- After Hours: a followed or held stock has news while its exchange is closed. The notification has the move on Solana and the headline, and Buy and Sell buttons (Sell only when you hold the token). A button opens the swap screen with the amount and the quote ready; it never opens the wallet by itself.
+- Held tokens: news about a token you hold, with the price move since the article.
+- Earnings night: a followed or held company reports after the close. One ongoing notification with the price of its tokenized stock and the move since the release, updated in place, until the exchange opens.
+
+**Widgets.** Two home-screen widgets: Portfolio (value, 24 h change, the biggest mover) and After Hours ("market closed: what the chain says" for up to three followed or held stocks). Android refreshes them at most every 30 minutes.
+
+**Portfolio.** Connect a wallet (Mobile Wallet Adapter) or load a sample wallet without one. SPL and Token-2022 tokens with value and 24 h change; dust and illiquid tokens are hidden. On a Seeker: the primary `.skr` name and the Seeker Genesis Token badge, and SKR is always listed. Settings has Sign-In With Solana.
+
+**Token screen.** Price chart (1 hour to 90 days), liquidity, and the news about the token with the price reaction after each article.
+
+**News tab.** News about the tokens you hold, each with the price at the article and now.
+
+**Demo mode.** Without an Angler key the backend serves the recording of 8 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, and each market state is marked "Recorded data, as of ...". The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed.
+
+**What an emulator cannot show**
+
+The steps to check these on a real phone are in [docs/device-checklist.md](docs/device-checklist.md).
+
+- The `.skr` name and the Seeker badge: they need a Seeker wallet. The Fake Wallet has neither.
+- A completed swap: the Fake Wallet signs, but the transaction is for Solana mainnet and the Fake Wallet holds no funds. A swap that is signed and confirmed needs a real wallet with USDC or the stock.
+- Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
+- The widgets were not yet drawn on a device or an emulator.
+- The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see Setup).
 
 ## How Coingecko API is used
 
@@ -60,7 +96,8 @@ Reused from our existing Angler apps:
 - News data comes from the Angler API, our existing crypto and finance news product, used as an external data source.
 - The visual design is ported from our Angler News and Angler Terminal web apps: the `--app-*` color tokens (light and dark theme), the up and down colors, the radius scale, the Sora type face and the Angler logo mark, which became the app icon and splash. The tokens live in `apps/mobile/src/global.css`. The components are rebuilt natively; no web code or view came along.
 - The recipe that makes a swap transaction one that Phantom and Seeker sign and send (Jupiter Swap V2 without the JupiterZ market makers, simulation on our RPC, explicit compute and loaded-accounts limits sized from it, a priority fee from the recent fees) is ported from the Angler Terminal (`lib/solana/simulate-server.ts`, `lib/venues/titan/server.ts` and `docs/venues/jupiter.md`). It is rewritten here in TypeScript on `@solana/kit` for this backend: `apps/api/src/swap/wallet-transaction.ts`.
-- To be completed with every other reused part as it is added.
+
+Everything else is new: the ticker map, the market state, the After Hours feed, the Token-2022 price correction, earnings from SEC EDGAR, the swap route, the alerts, the widgets and the app screens.
 
 ## Third-party services
 
@@ -71,23 +108,32 @@ Reused from our existing Angler apps:
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
 
-Keys: live prices need a Coingecko API key in `apps/api/.env` (a free [Demo key](https://www.coingecko.com/en/api) works). Without an Angler key the backend serves news from the recorded fixtures (demo mode).
+**Judge path.** Install the signed release APK from the GitHub release on a Seeker or an arm64 phone. It talks to our hosted backend. The release APK needs no key and no setup.
+
+**Backend in demo mode.** No key is needed: with an empty `ANGLER_API_KEY` the backend serves the recorded fixtures.
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env      # add COINGECKO_API_KEY; an empty ANGLER_API_KEY means demo mode
+cp apps/api/.env.example apps/api/.env
 cp apps/mobile/.env.example apps/mobile/.env
 pnpm --filter @angler-pocket/api dev        # backend on http://localhost:8787
-pnpm --filter @angler-pocket/mobile android # build and start the app on the emulator
+curl localhost:8787/health                  # {"status":"ok","demo":true}
+curl localhost:8787/after-hours             # the recorded After Hours feed
 ```
 
-The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator
-takes the `-x86_64` release asset when one is attached, or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and
-a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see [docs/android-dev.md](docs/android-dev.md)).
+**Backend in live mode.** Set these in `apps/api/.env`: `ANGLER_API_KEY` (live mode starts when it is set; `DEMO_MODE=true` forces demo mode), `COINGECKO_API_KEY` (a free [Demo key](https://www.coingecko.com/en/api) works), and `SEC_USER_AGENT` (the SEC asks for a contact in the User-Agent). The keys stay on the backend; the app holds none. `SOLANA_RPC_URL` is the public endpoint by default and is rate limited, so use your own RPC URL for more than a try.
 
-Checks: `pnpm check` runs format, lint, typecheck and tests. The pre-commit hook runs gitleaks.
+**App.** With the backend running and an emulator or a device connected:
 
-Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md).
+```bash
+pnpm --filter @angler-pocket/mobile android # build, install and start the app; it reaches the backend at 10.0.2.2:8787
+```
+
+The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/android-dev.md](docs/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator takes the `-x86_64` release asset when one is attached (the `release-apk` workflow builds it with `abi: x86_64`), or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
+
+Checks: `pnpm check` runs format, lint, typecheck and tests (under a minute with warm caches). The pre-commit hook runs gitleaks.
+
+Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md). Deploy: [docs/deploy.md](docs/deploy.md).
 
 ## Screenshots
 
