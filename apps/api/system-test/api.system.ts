@@ -98,7 +98,10 @@ describe('the API in demo mode, with no keys', () => {
   it('serves the After Hours feed with news from closed hours and a move on Solana', async () => {
     const feed = afterHoursFeedSchema.parse(await get('/after-hours'))
     expect(feed.items.some((item) => item.closedAtPublish)).toBe(true)
-    expect(feed.items.some((item) => item.moveSinceClosePct !== null && item.token.liquidityUsd !== null)).toBe(true)
+    // The headline move of the card is the one since the last close.
+    expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && item.token.liquidityUsd !== null)).toBe(
+      true,
+    )
   })
 
   it('refuses an RPC method outside the allowlist, without calling a Solana node', async () => {

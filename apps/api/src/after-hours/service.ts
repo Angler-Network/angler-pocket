@@ -67,7 +67,8 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     const series = new Map([...read.candles].map(([mint, candles]) => [mint, hourlySeries(candles)]))
 
     // A calendar that does not reach asOf is an operator error for the whole feed, not for one item.
-    const now = marketOf(marketState(TOKENIZED_STOCK_EXCHANGE, asOf))
+    const nowState = marketState(TOKENIZED_STOCK_EXCHANGE, asOf)
+    const now = marketOf(nowState)
     const items: AfterHoursItem[] = []
     let outOfCalendar = 0
     for (const { pick, token } of chosen) {
@@ -87,7 +88,11 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
           tokenOf(token, snapshots.get(token.mint)),
           atPublish,
           now,
-          [moveSince(token.mint, prices, atPublish.lastClose), moveSince(token.mint, prices, published)],
+          [
+            moveSince(token.mint, prices, nowState.lastClose),
+            moveSince(token.mint, prices, atPublish.lastClose),
+            moveSince(token.mint, prices, published),
+          ],
           liquidityFloorUsd,
         ),
       )
@@ -101,7 +106,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     console.log(
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
         `${items.length} in the feed (${items.filter((item) => item.closedAtPublish).length} closed at publish, ` +
-        `${items.filter((item) => item.moveSinceClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
+        `${items.filter((item) => item.moveSinceLastClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
         `${noToken} no token, ${outOfCalendar} outside the calendar; ${failed} candle reads failed`,
     )
     return { feed: parsed.data, degraded: failed > 0 }
@@ -129,7 +134,7 @@ function itemOf(
   token: TokenizedStock,
   atPublish: MarketState,
   market: AfterHoursItem['market'],
-  [moveSinceClosePct, moveSincePublishPct]: [number | null, number | null],
+  [moveSinceLastClosePct, moveSinceClosePct, moveSincePublishPct]: [number | null, number | null, number | null],
   liquidityFloorUsd: number,
 ): AfterHoursItem {
   return {
@@ -145,6 +150,7 @@ function itemOf(
     market,
     token,
     closeBeforePublishAt: atPublish.lastClose.toISOString(),
+    moveSinceLastClosePct,
     moveSinceClosePct,
     moveSincePublishPct,
     thinLiquidity: isThin(token.liquidityUsd, liquidityFloorUsd),

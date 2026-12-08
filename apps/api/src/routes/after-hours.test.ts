@@ -27,7 +27,11 @@ describe('GET /after-hours in demo mode', () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
     expect(feed.items.some((item) => item.closedAtPublish)).toBe(true)
     expect(feed.items.some((item) => !item.closedAtPublish)).toBe(true)
-    expect(feed.items.some((item) => item.moveSinceClosePct !== null && item.moveSincePublishPct !== null)).toBe(true)
+    // The headline of the card is the move since the last close: a recording where it is null everywhere shows dashes.
+    expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && item.moveSincePublishPct !== null)).toBe(
+      true,
+    )
+    expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && !item.market.isOpen)).toBe(true)
   })
 
   it('has each news item once, and the thin pools after the others', async () => {

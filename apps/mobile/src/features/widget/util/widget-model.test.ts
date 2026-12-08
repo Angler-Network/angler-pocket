@@ -74,7 +74,8 @@ const story = (id: string, ticker: string, mint: string, publishedAt: string): A
     liquidityUsd: null,
   },
   closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
-  moveSinceClosePct: 1.5,
+  moveSinceLastClosePct: 1.5,
+  moveSinceClosePct: 0.5,
   moveSincePublishPct: null,
   thinLiquidity: false,
 })
@@ -93,6 +94,22 @@ describe('toAfterHoursRows', () => {
   it('keeps the followed and the held stocks, one row each, with the newest story', () => {
     const rows = toAfterHoursRows(feed, new Set(['AAPL']), new Set([MINT]), 5)
     expect(rows.map((row) => `${row.ticker}:${row.id}`)).toEqual(['NVDA:n2', 'AAPL:a1'])
+  })
+
+  // The widget has no article: its row starts at the last close of the exchange, not at the one before an article.
+  it('measures the row from the last close', () => {
+    const [row] = toAfterHoursRows(feed, new Set(['NVDA']), new Set(), 5)
+    expect(row).toMatchObject({ moveSinceLastClosePct: 1.5, closeAt: '2026-12-04T21:00:00.000Z' })
+    const [later] = toAfterHoursRows(
+      {
+        ...feed,
+        items: [{ ...feed.items[1], market: { ...feed.items[1]?.market, lastCloseAt: '2026-12-07T21:00:00.000Z' } }],
+      } as typeof feed,
+      new Set(['NVDA']),
+      new Set(),
+      5,
+    )
+    expect(later?.closeAt).toBe('2026-12-07T21:00:00.000Z')
   })
 
   it('stops at the limit and shows nothing for a user who follows nothing', () => {

@@ -66,8 +66,8 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, moreStories, now
           <Text className="text-xs text-app-faint">{meta}</Text>
         </View>
         <AfterHoursUiMoves
-          sinceCloseLabel={formatSinceClose(item.closeBeforePublishAt)}
-          sinceClosePct={item.moveSinceClosePct}
+          sinceCloseLabel={formatSinceClose(item.market.lastCloseAt)}
+          sinceClosePct={item.moveSinceLastClosePct}
           sincePublishPct={item.moveSincePublishPct}
         />
         <AfterHoursUiLiquidity liquidityUsd={item.token.liquidityUsd} />

@@ -19,6 +19,7 @@ describe('the feed order and the thin flag', () => {
   const items = stories.map(([id, publishedAt, liquidityUsd, move]) => ({
     id,
     publishedAt,
+    moveSinceLastClosePct: move,
     moveSinceClosePct: move,
     moveSincePublishPct: move,
     thinLiquidity: isThin(liquidityUsd, FLOOR),

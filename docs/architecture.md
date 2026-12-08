@@ -95,7 +95,11 @@ The headline feature. Issues #30 to #35.
    `primary`; its `canonical_id` is the ticker. A ticker counts when the SEC lists it as a US company and the ticker map
    has a Solana token for it. When a ticker has several tokens, the one with the deepest top pool wins. The item has the
    market state at publication and now, `closedAtPublish`, and the last close before publication
-   (`closeBeforePublishAt`), which is the reference of `moveSinceClosePct`. The moves come from the hourly Coingecko
+   (`closeBeforePublishAt`), which is the reference of `moveSinceClosePct`. The headline move is `moveSinceLastClosePct`: from
+   the last close of the exchange at `asOf` (`market.lastCloseAt`, so "since Tue close" on Tuesday night), whatever came before
+   the article; the card, the widget and the notification show it, with `moveSincePublishPct` ("since the article") as the
+   second number. The story screen adds `moveSinceClosePct` as a third line, "since Mon close, before the article", only when
+   the close before the article is not the last one. The moves come from the hourly Coingecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
    liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). Open-hours news stays in the feed, so the app can show both. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose

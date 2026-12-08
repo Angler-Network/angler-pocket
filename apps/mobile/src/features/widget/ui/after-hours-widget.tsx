@@ -26,10 +26,10 @@ function Row({ row }: { row: AfterHoursRow }) {
       </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
         <WidgetLabel size={11} text={formatSinceClose(row.closeAt).replace('On Solana ', '')} />
-        {row.moveSinceClosePct === null ? (
+        {row.moveSinceLastClosePct === null ? (
           <WidgetLabel text={UNPRICED} />
         ) : (
-          <WidgetChange percent={row.moveSinceClosePct} size={13} />
+          <WidgetChange percent={row.moveSinceLastClosePct} size={13} />
         )}
       </FlexWidget>
     </FlexWidget>

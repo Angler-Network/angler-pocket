@@ -26,7 +26,8 @@ const afterHoursRowSchema = z.object({
   /** The Angler news id, for the link into the app. */
   id: z.string(),
   ticker: z.string(),
-  moveSinceClosePct: z.number().nullable(),
+  /** The move since the last close of the exchange (`closeAt`); a snapshot saved before this field has none until it refreshes. */
+  moveSinceLastClosePct: z.number().nullable().default(null),
   /** The UI amount multiplier of the token (1 when none); the widget says so when it is not 1. A snapshot saved before this has 1. */
   multiplier: z.number().positive().default(1),
   /** The close the move starts from, so the widget can say "since Fri close". */
@@ -93,9 +94,9 @@ export function toAfterHoursRows(
     rows.push({
       id: item.id,
       ticker: item.ticker,
-      moveSinceClosePct: item.moveSinceClosePct,
+      moveSinceLastClosePct: item.moveSinceLastClosePct,
       multiplier: item.token.multiplier,
-      closeAt: item.closeBeforePublishAt,
+      closeAt: item.market.lastCloseAt,
       market: item.market satisfies MarketState,
     })
     if (rows.length === limit) break

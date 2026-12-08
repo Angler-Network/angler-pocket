@@ -41,9 +41,12 @@ export type AfterHoursNotificationContent = {
   data: { storyId: string; mint: string }
 }
 
-/** For example the title "NVDA +1.20% on Solana" and the body "Market closed · Nvidia unveils a new chip". */
+/**
+ * For example the title "NVDA +1.20% on Solana" and the body "Market closed · Nvidia unveils a new chip". The number is the
+ * move since the last close of the exchange, as on the card and the widget.
+ */
 export function toAfterHoursNotification(item: AfterHoursItem): AfterHoursNotificationContent {
-  const move = item.moveSincePublishPct ?? item.moveSinceClosePct
+  const move = item.moveSinceLastClosePct ?? item.moveSincePublishPct
   return {
     title: move === null ? `${item.ticker} news, market closed` : `${item.ticker} ${formatChange(move)} on Solana`,
     body: `Market closed · ${item.title}`,

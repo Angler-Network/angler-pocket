@@ -34,7 +34,7 @@ tickers (local storage) and the mints of the wallet (the portfolio of the wallet
   app and by the widget refresh, so the poll makes no portfolio request),
 - its id has not alerted yet (one list of ids for both kinds of alert).
 
-The notification is `NVDA +0.40% on Solana` (the move since the article, else since the close, else no move) and the body
+The notification is `NVDA +1.20% on Solana` (the move since the last close, as on the card, else since the article, else no move) and the body
 `Market closed · <headline>`. A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
 and the one summary; a story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
 If the feed or the followed list cannot be read, the poll shows what it has, remembers the ids and does not move the last

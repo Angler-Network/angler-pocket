@@ -113,6 +113,54 @@ describe('after hours feed', () => {
     expect(item?.moveSinceClosePct).toBeCloseTo(10)
   })
 
+  // The headline move starts at the last close of the exchange, whatever came before the news. Here the market is open on
+  // Tuesday 15:00, so the last close is Monday's; the night after a close is the next test.
+  it.each([
+    ['an article from the weekend, before the last close', '1', FRIDAY_CLOSE, 21, 10],
+    ['an article after the last close', '2', '2026-12-07T21:00:00.000Z', 10, 10],
+  ])(
+    'measures the headline move from the last close for %s',
+    async (_name, id, closeBefore, sinceThatClose, sinceLastClose) => {
+      const item = (await service(fakeDeps()).feed()).items.find((entry) => entry.id === id)
+      expect(item?.closeBeforePublishAt).toBe(closeBefore)
+      expect(item?.market.lastCloseAt).toBe('2026-12-07T21:00:00.000Z')
+      expect(item?.moveSinceClosePct).toBeCloseTo(sinceThatClose)
+      // The price was 110 at Monday's close and is 121 now.
+      expect(item?.moveSinceLastClosePct).toBeCloseTo(sinceLastClose)
+    },
+  )
+
+  // Tuesday night: the exchange closed at 21:00 UTC, an article from the afternoon has Monday's close before it, and the
+  // headline move is the one since Tuesday's close (the price was 121 then and is 133.1 now), not the 21% since Monday's.
+  it('leads with the move since the close of the same day on a night after it', async () => {
+    const night = new Date('2026-12-08T23:00:00Z')
+    const candles = weekendCandles().concat(
+      [
+        at('2026-12-08T15:00:00Z'),
+        at('2026-12-08T20:00:00Z'),
+        at('2026-12-08T21:00:00Z'),
+        at('2026-12-08T22:00:00Z'),
+      ].map((time) => {
+        // The candle that starts at the close opens at the close price (121) and the evening trades above it.
+        const open = time <= at('2026-12-08T21:00:00Z') ? 121 : 133.1
+        const close = time < at('2026-12-08T21:00:00Z') ? 121 : 133.1
+        return { time, open, high: 133.1, low: 121, close, volume: 1 }
+      }),
+    )
+    const feed = await service(
+      fakeDeps({
+        now: () => night,
+        news: () => Promise.resolve([news(3, '2026-12-08T19:54:00Z')]),
+        candles: () => Promise.resolve(candles),
+      }),
+    ).feed()
+    const item = feed.items[0]
+    expect(item?.market).toMatchObject({ isOpen: false, lastCloseAt: '2026-12-08T21:00:00.000Z' })
+    expect(item?.closeBeforePublishAt).toBe('2026-12-07T21:00:00.000Z')
+    expect(item?.moveSinceClosePct).toBeCloseTo(21)
+    expect(item?.moveSinceLastClosePct).toBeCloseTo(10)
+  })
+
   it('states the market at the time of the feed', async () => {
     const feed = await service(fakeDeps()).feed()
     expect(feed.asOf).toBe(AS_OF.toISOString())
@@ -166,7 +214,7 @@ describe('after hours feed', () => {
       snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, null, null)]))),
     })
     const item = (await service(deps).feed()).items[0]
-    expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
+    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
     expect(item?.token).toMatchObject({ priceUsd: null, liquidityUsd: null })
   })
 
@@ -175,7 +223,7 @@ describe('after hours feed', () => {
     const item = (await service(fakeDeps({ candles: () => Promise.resolve(late) })).feed()).items.find(
       (entry) => entry.id === '1',
     )
-    expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
+    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
   })
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {

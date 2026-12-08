@@ -229,6 +229,7 @@ describe('api client getAfterHours', () => {
           liquidityUsd: null,
         },
         closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+        moveSinceLastClosePct: 1.3,
         moveSinceClosePct: 1.2,
         moveSincePublishPct: null,
         thinLiquidity: false,
