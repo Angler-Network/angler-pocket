@@ -1,0 +1,57 @@
+export type EarningsCandidate = {
+  ticker: string
+  /** When the SEC accepted the release, in ms. */
+  acceptedAt: number
+  /** The open that ends the event, in ms. */
+  nextOpen: number
+}
+
+export type EarningsMoment<C extends EarningsCandidate> = {
+  chosen: C
+  /** The time the demo replays. */
+  asOf: Date
+  /** The event is under way at the time of the recording, not only at a time after its release. */
+  underWay: boolean
+  /** The candidates under way at `asOf` whose token has a price and a move, the chosen one first. */
+  events: C[]
+}
+
+/**
+ * Which release the demo shows, and at what time. The best is an event under way at the time of the recording (released
+ * since the last close, not yet ended), replayed at that time, with a price and a move: it reads like the rest of the demo.
+ * When no company reported since the close, the newest release of the last days is replayed `offsetMs` after it. `moveAt` is the
+ * move of the token since a candidate's release at a time: null when it has no price there, 0 when it did not move.
+ */
+export async function pickEarningsMoment<C extends EarningsCandidate>(
+  candidates: readonly C[],
+  now: number,
+  offsetMs: number,
+  moveAt: (candidate: C, at: Date) => Promise<number | null>,
+): Promise<EarningsMoment<C>> {
+  const newestFirst = [...candidates].sort((a, b) => b.acceptedAt - a.acceptedAt)
+  const underWayAt = (at: Date) =>
+    newestFirst.filter((candidate) => candidate.acceptedAt <= at.getTime() && at.getTime() < candidate.nextOpen)
+  const moved = async (candidate: C, at: Date) => {
+    const move = await moveAt(candidate, at)
+    return move !== null && move !== 0
+  }
+  const tried: string[] = []
+
+  const atNow = new Date(now)
+  for (const candidate of underWayAt(atNow)) {
+    if (await moved(candidate, atNow)) return momentOf(candidate, atNow, true)
+    tried.push(`${candidate.ticker} ${new Date(candidate.acceptedAt).toISOString()}`)
+  }
+  for (const candidate of newestFirst) {
+    const at = new Date(Math.min(candidate.acceptedAt + offsetMs, now))
+    if (await moved(candidate, at)) return momentOf(candidate, at, false)
+    tried.push(`${candidate.ticker} ${new Date(candidate.acceptedAt).toISOString()}`)
+  }
+  throw new Error(`no recent earnings release has a token whose price moved after it: ${tried.join(', ')}`)
+
+  async function momentOf(chosen: C, asOf: Date, underWay: boolean): Promise<EarningsMoment<C>> {
+    const others: C[] = []
+    for (const other of underWayAt(asOf)) if (other !== chosen && (await moved(other, asOf))) others.push(other)
+    return { chosen, asOf, underWay, events: [chosen, ...others] }
+  }
+}
