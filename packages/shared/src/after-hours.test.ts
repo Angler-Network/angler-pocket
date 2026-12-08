@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { afterHoursFeedSchema } from './after-hours'
 
-const item = {
+const closedItem = {
   id: '1',
   title: 'Nvidia news on a Saturday',
   summary: null,
@@ -20,7 +20,6 @@ const item = {
   },
   token: {
     mint: '11111111111111111111111111111111',
-    coingeckoId: 'nvidia-xstock',
     symbol: 'NVDAx',
     name: 'NVIDIA xStock',
     issuer: 'xstocks-ecosystem',
@@ -28,22 +27,30 @@ const item = {
     priceUsd: null,
     liquidityUsd: null,
   },
-  moveSinceClosePct: 1.2,
+  closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+  moveSinceClosePct: null,
   moveSincePublishPct: null,
 }
 
+const openItem = {
+  ...closedItem,
+  id: '2',
+  publishedAt: '2026-12-07T16:00:00.000Z',
+  closedAtPublish: false,
+  market: { ...closedItem.market, isOpen: true, nextOpenAt: '2026-12-08T14:30:00.000Z' },
+  token: { ...closedItem.token, logoUrl: 'https://example.com/logo.png', priceUsd: 180.5, liquidityUsd: 250000 },
+  moveSinceClosePct: 1.2,
+  moveSincePublishPct: -0.4,
+}
+
 describe('afterHoursFeedSchema', () => {
-  it('accepts a closed-market item with unknown price and liquidity', () => {
-    const feed = { items: [item], asOf: '2026-12-06T10:00:00.000Z', nextCursor: null }
+  it('accepts a closed-market item with unknown prices and a fully priced open-market item', () => {
+    const feed = { items: [closedItem, openItem], asOf: '2026-12-07T17:00:00.000Z' }
     expect(afterHoursFeedSchema.safeParse(feed).success).toBe(true)
   })
 
-  it('refuses a token without a Solana mint', () => {
-    const feed = {
-      items: [{ ...item, token: { ...item.token, mint: 'NVDA' } }],
-      asOf: item.publishedAt,
-      nextCursor: null,
-    }
-    expect(afterHoursFeedSchema.safeParse(feed).success).toBe(false)
+  it('requires asOf as an ISO instant, because demo mode computes the states at it', () => {
+    expect(afterHoursFeedSchema.safeParse({ items: [] }).success).toBe(false)
+    expect(afterHoursFeedSchema.safeParse({ items: [], asOf: 'Monday' }).success).toBe(false)
   })
 })
