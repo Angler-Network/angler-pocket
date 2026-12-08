@@ -12,18 +12,20 @@
     "test": "pnpm -r run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm test",
     "secrets": "gitleaks git --staged --redact",
-    "prepare": "if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then lefthook install; fi"
+    "prepare": "if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then lefthook install; fi",
+    "knip": "knip"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.0",
+    "knip": "6.53.0",
     "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
-    "@eslint/js": "^9.39.0",
-    "eslint": "^9.39.0",
-    "typescript-eslint": "^8.75.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2",
-    "@types/node": "^24.0.0"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }
