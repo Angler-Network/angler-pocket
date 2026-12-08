@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
-// Coingecko sends every number as a decimal string.
+// Coingecko sends every number as a decimal string, and an empty string or null when it has no value.
 const decimal = z.string().min(1).transform(Number).pipe(z.number())
-const decimalByAddress = z.record(z.string(), decimal.nullable())
+const optionalDecimal = z.union([z.literal('').transform(() => null), decimal]).nullable()
+const decimalByAddress = z.record(z.string(), optionalDecimal)
 
 export const tokenPriceResponseSchema = z.object({
   data: z.object({
