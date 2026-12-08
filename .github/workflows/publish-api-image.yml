@@ -12,13 +12,16 @@ permissions:
 
 concurrency:
   group: publish-api-image
-  cancel-in-progress: true
+  # Every main commit gets its sha tag, so a later push queues instead of cancelling.
+  cancel-in-progress: false
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}-api
 
 jobs:
   publish:
+    # A manual run from another branch must not overwrite :main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

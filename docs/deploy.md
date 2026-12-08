@@ -11,6 +11,9 @@ GitHub Actions builds the image on a GitHub-hosted runner on every push to `main
 - `ghcr.io/angler-network/angler-pocket-api:main`: the latest `main`.
 - `ghcr.io/angler-network/angler-pocket-api:sha-<short commit>`: a fixed build, to pin or roll back.
 
+A package that GHCR creates on the first push is private. It is set to public after that push; until then the host
+must run `docker login ghcr.io` with a token that can read packages.
+
 ```bash
 docker pull ghcr.io/angler-network/angler-pocket-api:main
 docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env ghcr.io/angler-network/angler-pocket-api:main
