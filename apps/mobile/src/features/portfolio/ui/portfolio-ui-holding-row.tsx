@@ -5,9 +5,7 @@ import { ChangeBadge } from '@/components/change-badge'
 import { ListRow } from '@/components/list-row'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
-import { formatAmount, formatUsd } from '@/lib/format'
-
-const UNPRICED = '—'
+import { formatAmount, formatUsd, UNPRICED } from '@/lib/format'
 
 export function PortfolioUiHoldingRow({ holding }: { holding: Holding }) {
   return (

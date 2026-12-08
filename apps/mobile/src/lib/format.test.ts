@@ -22,4 +22,9 @@ describe('format', () => {
     expect(formatAmount(25_106_814.08)).toBe('25.11M')
     expect(formatAmount(0.000000123)).toBe('0.00000012')
   })
+
+  it('never shows a nonzero dust balance as 0', () => {
+    expect(formatAmount(0.000000004)).toBe('<0.00000001')
+    expect(formatAmount(0)).toBe('0')
+  })
 })
