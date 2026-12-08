@@ -12,6 +12,12 @@ directory and moves the result in at the end, so a failed run keeps the old reco
   asked about, the ticker map rows of those tickers, the snapshots of their tokens and the hourly candles of the tokens
   it chose. The feed replays it at `recordedAt`. The run needs `SEC_USER_AGENT` too. `pnpm --filter @angler-pocket/api
   record-after-hours` records only this file.
+- `earnings.json`: what the earnings events read in the same run: the companies and their 8-K item 2.02 filings, the map
+  rows of their tokens, the snapshots (with the price of the candles at `asOf`) and the candles. The recorder looks at
+  every ticker of the ticker map, takes the newest release of the last 6.9 days that came while the market was closed
+  and whose token moved in the hour after it, and records the events under way then; that time is `asOf`, so the demo
+  shows an event even when nobody reports on the night of the recording. `pnpm --filter @angler-pocket/api
+  record-earnings` records only this file.
 - `manifest.json`: the recording time and the token directory of the news tokens (symbol, Solana mint, stablecoin flag).
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
 - `ohlcv/<mint>.json`: the pool OHLCV that `/tokens/:mint/ohlcv` serves, for each timeframe (`1h` to `90d`), as

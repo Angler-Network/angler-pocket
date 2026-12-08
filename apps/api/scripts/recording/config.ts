@@ -32,6 +32,11 @@ export const RECORDER = {
   newsLanguage: 'en',
   /** Pause between two Coingecko calls; the Analyst plan allows far more, this only avoids a burst. */
   requestGapMs: 250,
+  /** Earnings releases are looked for this far back; the hourly candles reach back 7 days, and the demo shows the hour after. */
+  earningsLookbackDays: 6.9,
+  /** The demo replays the newest release at this time after it. No company needs to report on the night of the recording. */
+  earningsDemoOffsetMs: 3_600_000,
+  earningsMaxEvents: 5,
   /** A request that fails with a rate limit, a 5xx, a timeout or a network error is tried again, with backoff. */
   retry: { maxAttempts: 6, baseWaitMs: 5_000, maxWaitMs: 120_000 },
   /** How the sample wallet is picked from the owners of the news tokens. */

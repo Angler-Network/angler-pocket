@@ -5,6 +5,7 @@ import {
   type TokenizedStock,
 } from '@angler-pocket/shared'
 
+import { readCandles } from '../batch'
 import { TtlCache } from '../cache'
 import type { Config } from '../config'
 import { TOKENIZED_STOCK_EXCHANGE } from '../market/exchange'
@@ -12,8 +13,7 @@ import { MarketCalendarRangeError, type MarketState } from '../market/state'
 import { hourlySeries } from '../news/coingecko-market'
 import type { PriceSeries } from '../news/market'
 import { computeReaction } from '../news/reaction'
-import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
-import type { TickerMapRow } from '../ticker-map/build'
+import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
 import { pickCompanies, type CompanyPick } from './pick'
@@ -21,30 +21,8 @@ import { pickCompanies, type CompanyPick } from './pick'
 const MS_PER_HOUR = 3_600_000
 const MS_PER_SECOND = 1000
 const CACHE_KEY = 'after-hours'
-// Candles are read a few at a time: each read can be several Coingecko requests.
-const MAX_PARALLEL_CANDLES = 4
 
 type MarketStateOf = (exchange: typeof TOKENIZED_STOCK_EXCHANGE, at: Date) => MarketState
-
-/** The token of a ticker with the deepest pool; with no known pool depth, the first one. */
-function mostLiquid(tokens: readonly TickerMapRow[], snapshots: SnapshotMap): TickerMapRow | undefined {
-  const depth = (token: TickerMapRow) => snapshots.get(token.mint)?.reserveUsd ?? -1
-  return [...tokens].sort((a, b) => depth(b) - depth(a))[0]
-}
-
-function tokenOf(row: TickerMapRow, snapshot: TokenSnapshot | null | undefined): TokenizedStock {
-  const priceUsd = snapshot?.priceUsd ?? null
-  const liquidityUsd = snapshot?.reserveUsd ?? null
-  return {
-    mint: row.mint,
-    symbol: row.symbol,
-    name: row.name,
-    issuer: row.issuer,
-    logoUrl: row.logoUrl,
-    priceUsd: priceUsd !== null && priceUsd > 0 ? priceUsd : null,
-    liquidityUsd: liquidityUsd !== null && liquidityUsd >= 0 ? liquidityUsd : null,
-  }
-}
 
 function moveSince(mint: string, series: PriceSeries | null, at: Date): number | null {
   return series === null ? null : (computeReaction(mint, series.priceAt(at), series.priceNow)?.changePct ?? null)
@@ -70,28 +48,6 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
   const degradedCache = new TtlCache<AfterHoursFeed>(degradedTtlSeconds * MS_PER_SECOND)
   let building: Promise<AfterHoursFeed> | undefined
 
-  /** Candles of each token, a few requests at a time. A failed read is counted and the token has no moves. */
-  async function readSeries(mints: readonly string[]) {
-    const series = new Map<string, PriceSeries | null>()
-    let failed = 0
-    for (let i = 0; i < mints.length; i += MAX_PARALLEL_CANDLES) {
-      await Promise.all(
-        mints.slice(i, i + MAX_PARALLEL_CANDLES).map(async (mint) => {
-          try {
-            series.set(mint, hourlySeries(await deps.candles(mint)))
-          } catch (error) {
-            failed += 1
-            series.set(mint, null)
-            console.warn(
-              `after hours: no candles for ${mint}: ${error instanceof Error ? error.message : 'unknown error'}`,
-            )
-          }
-        }),
-      )
-    }
-    return { series, failed }
-  }
-
   async function build(): Promise<{ feed: AfterHoursFeed; degraded: boolean }> {
     const asOf = deps.now()
     const news = await deps.news(new Date(asOf.getTime() - windowHours * MS_PER_HOUR), newsLimit)
@@ -103,7 +59,11 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       const token = mostLiquid(pick.tokens, snapshots)
       return token === undefined ? [] : [{ pick, token }]
     })
-    const { series, failed } = await readSeries([...new Set(chosen.map(({ token }) => token.mint))])
+    const read = await readCandles('after hours', [...new Set(chosen.map(({ token }) => token.mint))], (mint) =>
+      deps.candles(mint),
+    )
+    const failed = read.failed
+    const series = new Map([...read.candles].map(([mint, candles]) => [mint, hourlySeries(candles)]))
 
     // A calendar that does not reach asOf is an operator error for the whole feed, not for one item.
     const now = marketOf(marketState(TOKENIZED_STOCK_EXCHANGE, asOf))

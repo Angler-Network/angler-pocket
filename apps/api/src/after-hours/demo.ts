@@ -11,7 +11,7 @@ import { equityNewsItemSchema } from './equity-news'
 
 export const AFTER_HOURS_FIXTURE = 'after-hours.json'
 
-const tokenRowSchema = z.object({
+export const tokenRowSchema = z.object({
   ticker: z.string(),
   mint: solanaAddressSchema,
   symbol: z.string(),

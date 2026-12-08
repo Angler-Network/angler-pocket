@@ -104,6 +104,22 @@ The headline feature. Issues #30 to #35.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.
+6. Earnings events (#37, the API part; the app part is #61). No free forward earnings calendar allows showing its data to
+   other users, so the API reads what the SEC publishes after the fact. `GET /earnings-events?tickers=NVDA,CRM` takes
+   the followed or held tickers. A ticker that has no Solana token in the ticker map costs nothing; for the others the
+   API reads the recent filings of the company (`company_tickers.json` gives the CIK, `data.sec.gov/submissions` the
+   filings, kept in memory for 5 minutes). An 8-K with item 2.02 is the earnings release. When EDGAR accepted it while
+   the exchange was closed (after the close, before the open, a weekend or a holiday), an earnings event runs from that
+   time until the next open. The event has the filing link, the most liquid token, the price of the token at the release
+   (the open of the candle that holds the release) and its move on Solana since then (to the latest close). A release of
+   the last 24 hours is priced from 15 minute candles, an older one from hourly candles. The SEC client spaces its
+   requests (`SEC_REQUEST_GAP_MS`), under the 10 requests per second that the SEC allows, refuses a request that would
+   wait longer than `SEC_MAX_WAIT_MS` (503 `busy`), and shares the company list with the After Hours feed. A ticker whose
+   filings could not be read is named in `unavailable`, so the app does not read "no event" as "no release"; when every
+   ticker fails the answer is 502. Demo mode replays `fixtures/earnings.json`: no company needs to report on the night
+   of the recording, so the recorder takes the newest release of the last 6.9 days whose token moved in the hour after
+   it, and records the events under way then (`asOf` is that time, and the token prices are the ones of the candles at
+   that time).
 
 ### App screens (#33)
 

@@ -1,5 +1,3 @@
-import type { OhlcvCandle } from '@angler-pocket/shared'
-
 import { createLiveAfterHoursDeps } from '../../src/after-hours/create-deps'
 import type { AfterHoursFixture } from '../../src/after-hours/demo'
 import type { AfterHoursDeps } from '../../src/after-hours/deps'
@@ -8,20 +6,19 @@ import { createAfterHoursService } from '../../src/after-hours/service'
 import type { CoingeckoData } from '../../src/coingecko'
 import type { Config } from '../../src/config'
 import { loadMarketState } from '../../src/market/state'
-import type { TokenSnapshot } from '../../src/portfolio/types'
-import type { TickerMapRow } from '../../src/ticker-map/build'
+import { createLiveSources } from '../../src/sources'
 import type { Fetch } from '../../src/upstream'
+import { recordMarketReads } from './market-reads'
 
 /** Passes every call to the live dependencies and keeps what they answered, as the fixture that the demo replays. */
 export function recordDeps(live: AfterHoursDeps) {
   let recordedAt = new Date()
   let news: EquityNewsItem[] = []
   const usListed = new Set<string>()
-  const tokens = new Map<string, TickerMapRow>()
-  const snapshots = new Map<string, TokenSnapshot>()
-  const candles = new Map<string, OhlcvCandle[]>()
+  const reads = recordMarketReads(live)
 
   const deps: AfterHoursDeps = {
+    ...reads.deps,
     now() {
       recordedAt = live.now()
       return recordedAt
@@ -35,21 +32,6 @@ export function recordDeps(live: AfterHoursDeps) {
       if (listed) usListed.add(ticker)
       return listed
     },
-    async tokens(ticker) {
-      const rows = await live.tokens(ticker)
-      for (const row of rows) tokens.set(row.mint, row)
-      return rows
-    },
-    async snapshots(mints) {
-      const found = await live.snapshots(mints)
-      for (const [mint, snapshot] of found) if (snapshot) snapshots.set(mint, snapshot)
-      return found
-    },
-    async candles(mint) {
-      const found = await live.candles(mint)
-      if (found?.length) candles.set(mint, found)
-      return found
-    },
   }
 
   return {
@@ -61,14 +43,7 @@ export function recordDeps(live: AfterHoursDeps) {
         recordedAt: recordedAt.toISOString(),
         news: used,
         usListed: [...usListed].sort(),
-        tokens: [...tokens.values()],
-        snapshots: [...snapshots.values()],
-        candles: Object.fromEntries(
-          [...candles].map(([mint, rows]) => [
-            mint,
-            rows.map((c) => [c.time, c.open, c.high, c.low, c.close, c.volume] as const),
-          ]),
-        ),
+        ...reads.recorded(),
       }
     },
   }
@@ -86,7 +61,9 @@ export async function recordAfterHours(
   coingecko: CoingeckoData,
   fetchImpl: Fetch,
 ): Promise<AfterHoursRecording> {
-  const recording = recordDeps(createLiveAfterHoursDeps(config, coingecko, fetchImpl))
+  const recording = recordDeps(
+    createLiveAfterHoursDeps(config, coingecko, createLiveSources(config, fetchImpl), fetchImpl),
+  )
   const feed = await createAfterHoursService(
     { ...config, cacheTtlSeconds: 1 },
     recording.deps,
@@ -100,7 +77,7 @@ export async function recordAfterHours(
 }
 
 /** Indented JSON with each candle row on one line, so the file diffs by candle. */
-export function fixtureJson(fixture: AfterHoursFixture): string {
+export function fixtureJson(fixture: object): string {
   return JSON.stringify(fixture, null, 2).replace(
     /\[\s*(-?[\d.eE+-]+(?:,\s*-?[\d.eE+-]+)+)\s*\]/g,
     (_, numbers: string) => `[${numbers.replace(/\s+/g, ' ')}]`,
