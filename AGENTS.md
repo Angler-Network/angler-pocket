@@ -4,13 +4,19 @@ These instructions apply to every coding agent and contributor. Read them before
 
 ## Product
 
-Angler Pocket is a native Android app for Solana Seeker. The user connects a Solana wallet. The app shows what the tokens in that wallet are worth, why they moved, and the news about them. It sends a push notification when news about a held token arrives, with the price reaction next to it. A home-screen widget shows the portfolio.
+Angler Pocket is a native Android app for Solana Seeker.
+
+Headline feature, "After Hours": news about a listed company breaks while its stock exchange is closed (night, weekend, holiday). There is no regular-session price, but the tokenized stock on Solana trades. The app shows the news and that the market is closed. It shows the tokenized stock's move on Solana since the last exchange close and since the article, and its liquidity. The user can buy or sell through the wallet. The app sends a notification for stocks the user follows or holds. A home-screen widget shows "market closed: what the chain says" for those stocks.
+
+The wallet side stays and keeps working. The user connects a Solana wallet and sees what the tokens are worth, why they moved and the news about them. A notification arrives when news about a held token breaks, with the price reaction. A widget shows the portfolio.
 
 Data:
 
-- Coingecko API: token prices, onchain token data, OHLCV, wallet PnL. Coingecko data is the core of the product.
-- Angler API: crypto and finance news, tagged with coins (our existing news product, used as an external API).
-- Solana: the wallet (Mobile Wallet Adapter or Seeker Connect), onchain token balances.
+- Coingecko API: token prices, onchain token data, OHLCV, wallet PnL, and the tokenized stocks on Solana (categories such as `xstocks-ecosystem`, coin platforms for the Solana mint). Coingecko data is the core of the product.
+- Angler API: crypto and finance news, tagged with coins and with equity entities that carry tickers (our existing news product, used as an external API).
+- Solana: the wallet (Mobile Wallet Adapter or Seeker Connect), onchain token balances, swaps signed in the wallet.
+- Exchange hours: from a maintained exchange-calendar source, never a hand-written holiday list.
+- The map from an equity ticker to its tokenized tokens on Solana is generated from Coingecko data, never a hand list.
 
 Built for the Long Tail hackathon (Coingecko API x Superteam), Seeker Mobile Apps track, 1 to 15 December 2026.
 
