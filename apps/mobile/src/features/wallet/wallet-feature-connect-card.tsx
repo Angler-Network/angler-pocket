@@ -9,9 +9,17 @@ type WalletFeatureConnectCardProps = {
   connect: () => Promise<unknown>
   /** An extra action under the connect button, for example a sample wallet. */
   secondaryAction?: ReactNode
+  /** What the connection is for, when it is not the portfolio. */
+  description?: string
+  title?: string
 }
 
-export function WalletFeatureConnectCard({ connect, secondaryAction }: WalletFeatureConnectCardProps) {
+export function WalletFeatureConnectCard({
+  connect,
+  description = 'Connect a Solana wallet to see what your tokens are worth. The app only reads the public address.',
+  secondaryAction,
+  title = 'No wallet connected',
+}: WalletFeatureConnectCardProps) {
   return (
     <Card>
       <EmptyState
@@ -21,9 +29,9 @@ export function WalletFeatureConnectCard({ connect, secondaryAction }: WalletFea
             {secondaryAction}
           </View>
         }
-        description="Connect a Solana wallet to see what your tokens are worth. The app only reads the public address."
+        description={description}
         icon="wallet-outline"
-        title="No wallet connected"
+        title={title}
       />
     </Card>
   )
