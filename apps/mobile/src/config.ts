@@ -74,3 +74,17 @@ export const TOKEN_QUERY_STALE_MS = 5 * 60 * 1000
 
 // News ages read "5m ago"; once a minute is fine enough.
 export const NEWS_CLOCK_MS = 60 * 1000
+
+export const alerts = {
+  // Android WorkManager runs periodic work at most every 15 minutes.
+  pollMinutes: 15,
+  // A poll asks this far before its last check, so news that reached the backend late is still found; ids stop repeats.
+  overlapMinutes: 30,
+  rememberedIds: 100,
+  // More new items than this in one poll become one summary notification.
+  maxPerPoll: 3,
+  channelId: 'news-alerts',
+  channelName: 'News alerts',
+  storageKey: 'angler-pocket.alerts',
+  taskName: 'angler-pocket.alerts-poll',
+} as const

@@ -67,6 +67,22 @@ export const newsFeedSchema = z.object({
 })
 export type NewsFeed = z.infer<typeof newsFeedSchema>
 
+export const alertSchema = z.object({
+  /** The id of the news item; a phone shows each id once. */
+  id: z.string(),
+  mint: solanaAddressSchema,
+  symbol: z.string(),
+  title: z.string(),
+  url: z.httpUrl().nullable(),
+  publishedAt: z.iso.datetime(),
+  /** Price move from the publication of the news to now, in percent. */
+  changePct: z.number(),
+})
+export type Alert = z.infer<typeof alertSchema>
+
+export const alertsSchema = z.object({ items: z.array(alertSchema) })
+export type Alerts = z.infer<typeof alertsSchema>
+
 export const healthSchema = z.object({
   status: z.literal('ok'),
   demo: z.boolean(),

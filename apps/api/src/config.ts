@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 const MAX_PORT = 65_535
+const MAX_IMPORTANCE = 100
 
 const COINGECKO_KEY_HEADERS = {
   demo: 'x-cg-demo-api-key',
@@ -33,6 +34,7 @@ const envSchema = z
     PORTFOLIO_MIN_LIQUIDITY_USD: z.coerce.number().nonnegative().default(1000),
     PORTFOLIO_MAX_TOKENS: z.coerce.number().int().positive().default(150),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
+    ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
@@ -66,6 +68,7 @@ export type Config = {
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
   news: { maxMints: number }
+  alerts: { minImportance: number }
   demo: boolean
 }
 
@@ -94,6 +97,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
     },
     news: { maxMints: e.NEWS_MAX_MINTS },
+    alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     demo: isDemo(e),
   }
 }

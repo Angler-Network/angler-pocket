@@ -5,16 +5,16 @@ import { z } from 'zod'
 import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import { createNewsDeps } from '../news/create-deps'
-import { newsForMint, newsForMints } from '../news/service'
+import { DEFAULT_NEWS_LIMIT, MAX_NEWS_LIMIT, newsForMint, newsForMints, type NewsDeps } from '../news/service'
 import { UpstreamError } from '../upstream'
 
-const DEFAULT_LIMIT = 20
-const MAX_LIMIT = 50
+const limitSchema = z.coerce.number().int().min(1).max(MAX_NEWS_LIMIT).default(DEFAULT_NEWS_LIMIT)
 
-const limitSchema = z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT)
-
-export function newsRoutes(config: Config, coingecko: CoingeckoData) {
-  const deps = createNewsDeps(config, coingecko)
+export function newsRoutes(
+  config: Config,
+  coingecko: CoingeckoData,
+  deps: NewsDeps = createNewsDeps(config, coingecko),
+) {
   // A wallet sends every mint it holds, at most as many as the portfolio prices; the feed covers `news.maxMints` of them.
   const mintsSchema = z
     .string()

@@ -1,8 +1,10 @@
 import {
+  alertsSchema,
   apiErrorSchema,
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  type Alerts,
   type NewsFeed,
   type OhlcvCandle,
   type OhlcvTimeframe,
@@ -89,6 +91,11 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/portfolio/${encodeURIComponent(wallet)}`, portfolioSchema),
     getOhlcv: (mint: string, timeframe: OhlcvTimeframe): Promise<ApiResult<OhlcvCandle[]>> =>
       get(`/tokens/${encodeURIComponent(mint)}/ohlcv?timeframe=${timeframe}`, z.array(ohlcvCandleSchema)),
+    getAlerts: (wallet: string, since: Date): Promise<ApiResult<Alerts>> =>
+      get(
+        `/alerts?wallet=${encodeURIComponent(wallet)}&since=${encodeURIComponent(since.toISOString())}`,
+        alertsSchema,
+      ),
     getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
       get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
     getNews: (mints: readonly string[], limit: number): Promise<ApiResult<NewsFeed>> =>

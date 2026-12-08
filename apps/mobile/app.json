@@ -57,7 +57,9 @@
           ]
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-background-task",
+      "expo-notifications"
     ],
     "scheme": "anglerpocket",
     "slug": "angler-pocket",

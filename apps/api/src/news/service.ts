@@ -7,6 +7,9 @@ import { reactionFor } from './reaction'
 import { settleAll } from './settle'
 import type { NewsSource } from './source'
 
+export const DEFAULT_NEWS_LIMIT = 20
+export const MAX_NEWS_LIMIT = 50
+
 export type NewsDeps = { source: NewsSource; market: Market }
 
 type Subject = TokenInfo & { symbol: string }

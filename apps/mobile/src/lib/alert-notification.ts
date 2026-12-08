@@ -1,0 +1,32 @@
+import { type Alert, solanaAddressSchema } from '@angler-pocket/shared'
+
+import { formatChange } from './change'
+
+export type NotificationContent = {
+  title: string
+  body: string
+  data: { mint: string }
+}
+
+/** For example the title "SOL +3.20%" and the body "since: Listing announced". */
+export function toNotificationContent(alert: Alert): NotificationContent {
+  return {
+    title: `${alert.symbol} ${formatChange(alert.changePct)}`,
+    body: `since: ${alert.title}`,
+    data: { mint: alert.mint },
+  }
+}
+
+/** One notification for the news items that came beyond the per-poll cap. */
+export function toSummaryContent(count: number): { title: string; body: string } {
+  return {
+    title: 'News about your tokens',
+    body: `${count} more ${count === 1 ? 'item' : 'items'}. Open the app to read ${count === 1 ? 'it' : 'them'}.`,
+  }
+}
+
+/** The mint a tapped notification carries, or null when the data is not ours. */
+export function mintFromNotificationData(data: Record<string, unknown>): string | null {
+  const mint = solanaAddressSchema.safeParse(data.mint)
+  return mint.success ? mint.data : null
+}
