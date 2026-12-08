@@ -7,6 +7,8 @@ const COINGECKO_KEY_HEADERS = {
   pro: 'x-cg-pro-api-key',
 } as const
 
+const PRO_HOST_PREFIX = 'pro-api.'
+
 const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value)
 
 const optionalSecret = z.preprocess(blankToUndefined, z.string().trim().optional())
@@ -24,6 +26,7 @@ const envSchema = z
     ANGLER_BASE_URL: z.httpUrl(),
     ANGLER_API_KEY: optionalSecret,
     SOLANA_RPC_URL: z.httpUrl(),
+    RPC_TIMEOUT_MS: z.coerce.number().int().positive(),
     CACHE_TTL_SECONDS: z.coerce.number().int().positive(),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
@@ -31,12 +34,29 @@ const envSchema = z
     path: ['DEMO_MODE'],
     error: 'DEMO_MODE=false needs ANGLER_API_KEY',
   })
+  .refine((env) => isDemo(env) || env.COINGECKO_API_KEY !== undefined, {
+    path: ['COINGECKO_API_KEY'],
+    error: 'live mode needs COINGECKO_API_KEY',
+  })
+  // The pro key header is refused by the demo host and the reverse, so every call would answer 401.
+  .refine(
+    (env) => new URL(env.COINGECKO_BASE_URL).hostname.startsWith(PRO_HOST_PREFIX) === (env.COINGECKO_PLAN === 'pro'),
+    {
+      path: ['COINGECKO_PLAN'],
+      error: 'COINGECKO_PLAN does not match the COINGECKO_BASE_URL host',
+    },
+  )
+
+function isDemo(env: { DEMO_MODE?: boolean | undefined; ANGLER_API_KEY?: string | undefined }): boolean {
+  return env.DEMO_MODE ?? env.ANGLER_API_KEY === undefined
+}
 
 export type Config = {
   port: number
   coingecko: { baseUrl: string; apiKey: string | undefined; keyHeader: string }
   angler: { baseUrl: string; apiKey: string | undefined }
   solanaRpcUrl: string
+  rpcTimeoutMs: number
   cacheTtlSeconds: number
   demo: boolean
 }
@@ -57,7 +77,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     },
     angler: { baseUrl: e.ANGLER_BASE_URL, apiKey: e.ANGLER_API_KEY },
     solanaRpcUrl: e.SOLANA_RPC_URL,
+    rpcTimeoutMs: e.RPC_TIMEOUT_MS,
     cacheTtlSeconds: e.CACHE_TTL_SECONDS,
-    demo: e.DEMO_MODE ?? e.ANGLER_API_KEY === undefined,
+    demo: isDemo(e),
   }
 }

@@ -14,7 +14,7 @@ if (!parsed.success) {
   throw new Error('EXPO_PUBLIC_API_URL is missing or not an http(s) URL; copy apps/mobile/.env.example to .env')
 }
 
-const apiUrl = parsed.data.EXPO_PUBLIC_API_URL.replace(/\/$/, '')
+const apiUrl = parsed.data.EXPO_PUBLIC_API_URL.replace(/\/+$/, '')
 
 export const config = {
   apiUrl,

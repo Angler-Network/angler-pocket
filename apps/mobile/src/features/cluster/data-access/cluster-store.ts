@@ -120,13 +120,8 @@ function getStoredClusterState(value: unknown): StoredClusterState {
 
 function normalizeState(value: unknown) {
   const stored = getStoredClusterState(value)
-  const clusters = DEFAULT_CLUSTERS.map((cluster) => {
-    const storedCluster = stored.clusters?.find((item) => item.id === cluster.id)
-    return createAppCluster({
-      ...cluster,
-      url: storedCluster?.url ?? cluster.url,
-    })
-  })
+  // The URL always comes from config, so a rebuilt app never keeps an old API host from storage.
+  const clusters = DEFAULT_CLUSTERS.map((cluster) => createAppCluster(cluster))
   const fallbackCluster = findFallbackCluster(clusters, stored.clusterId)
 
   return fallbackCluster ? { clusterId: fallbackCluster.id, clusters } : createDefaultState()

@@ -8,6 +8,7 @@ const base = {
   COINGECKO_PLAN: 'demo',
   ANGLER_BASE_URL: 'https://angler.example',
   SOLANA_RPC_URL: 'https://rpc.example',
+  RPC_TIMEOUT_MS: '10000',
   CACHE_TTL_SECONDS: '60',
 }
 
@@ -18,7 +19,7 @@ describe('loadConfig', () => {
   })
 
   it('leaves demo mode when an Angler key is set, unless DEMO_MODE forces it', () => {
-    expect(loadConfig({ ...base, ANGLER_API_KEY: 'k' }).demo).toBe(false)
+    expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', COINGECKO_API_KEY: 'c' }).demo).toBe(false)
     expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', DEMO_MODE: 'true' }).demo).toBe(true)
   })
 
@@ -33,8 +34,15 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, PORT: '99999' })).toThrow(/PORT/)
   })
 
-  it('derives the key header from the plan', () => {
-    expect(loadConfig({ ...base, COINGECKO_PLAN: 'pro' }).coingecko.keyHeader).toBe('x-cg-pro-api-key')
+  it('derives the key header from the plan and refuses a plan that does not match the host', () => {
+    const pro = { ...base, COINGECKO_PLAN: 'pro', COINGECKO_BASE_URL: 'https://pro-api.coingecko.example/api/v3' }
+    expect(loadConfig(pro).coingecko.keyHeader).toBe('x-cg-pro-api-key')
+    expect(() => loadConfig({ ...base, COINGECKO_PLAN: 'pro' })).toThrow(/COINGECKO_PLAN/)
+    expect(() => loadConfig({ ...pro, COINGECKO_PLAN: 'demo' })).toThrow(/COINGECKO_PLAN/)
+  })
+
+  it('refuses live mode without a Coingecko key', () => {
+    expect(() => loadConfig({ ...base, ANGLER_API_KEY: 'k' })).toThrow(/COINGECKO_API_KEY/)
   })
 
   it('names the bad fields without echoing their values', () => {
