@@ -4,8 +4,10 @@ import { TtlCache } from '../cache'
 import { UpstreamError } from '../upstream'
 import type { Config } from '../config'
 import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
-import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
-import { OHLCV_QUERIES } from './timeframes'
+import type { MintMultipliers } from '../solana/mint-multipliers'
+import { MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
+import { adjustCandles, adjustChange24h, adjustPrice, multiplierOf } from './scaled-prices'
+import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
 const MS_PER_SECOND = 1000
 const MAX_PARALLEL_BATCHES = 4
@@ -21,11 +23,21 @@ function poolAddress(id: string): string {
   return id.startsWith(prefix) ? id.slice(prefix.length) : id
 }
 
+/**
+ * The price of a snapshot is per UI token: the onchain price per raw unit divided by the multiplier in force now. A mint
+ * whose multiplier is unknown is left out, as a mint whose pricing failed: no price that may be off by a split is served.
+ */
 async function fetchSnapshots(
   client: CoingeckoClient,
+  multipliers: MintMultipliers,
   mints: readonly string[],
+  nowMs: number,
 ): Promise<Map<string, TokenSnapshot | null>> {
-  const [prices, infos] = await Promise.all([client.tokenPrices(mints), client.tokenInfos(mints)])
+  const [prices, infos, scaledByMint] = await Promise.all([
+    client.tokenPrices(mints),
+    client.tokenInfos(mints),
+    multipliers.read(mints),
+  ])
   const infoByMint = new Map(infos.map((info) => [info.attributes.address, info]))
   const result = new Map<string, TokenSnapshot | null>()
   for (const mint of mints) {
@@ -35,14 +47,20 @@ async function fetchSnapshots(
       result.set(mint, null)
       continue
     }
+    const scaled = scaledByMint.get(mint)
+    if (scaled === undefined) continue
     const topPool = info?.relationships?.top_pools.data[0]
+    const change24hPct = prices.h24_price_change_percentage?.[mint] ?? null
     result.set(mint, {
       mint,
       symbol: info?.attributes.symbol ?? null,
       name: info?.attributes.name ?? null,
       logoUrl: info?.attributes.image_url ?? null,
-      priceUsd,
-      change24hPct: prices.h24_price_change_percentage?.[mint] ?? null,
+      priceUsd: priceUsd === null ? null : adjustPrice(priceUsd, scaled, nowMs),
+      rawPriceUsd: priceUsd,
+      multiplier: multiplierOf(scaled, nowMs),
+      multiplierSource: scaled === null ? 'none' : 'token-2022 scaledUiAmountConfig',
+      change24hPct: change24hPct === null ? null : adjustChange24h(change24hPct, scaled, nowMs),
       reserveUsd: prices.total_reserve_in_usd?.[mint] ?? null,
       topPoolAddress: topPool === undefined ? null : poolAddress(topPool.id),
     })
@@ -52,11 +70,7 @@ async function fetchSnapshots(
 
 export type Market = ReturnType<typeof createMarket>
 
-export function createMarket(
-  config: Config,
-  client: CoingeckoClient = createCoingeckoClient(config, fetch),
-  now = Date.now,
-) {
+export function createMarket(config: Config, client: CoingeckoClient, multipliers: MintMultipliers, now = Date.now) {
   const ttlMs = config.cacheTtlSeconds * MS_PER_SECOND
   const snapshotCache = new TtlCache<TokenSnapshot | null>(ttlMs, now)
   const candleCache = new TtlCache<OhlcvCandle[]>(ttlMs, now)
@@ -65,7 +79,7 @@ export function createMarket(
   const pending = new Map<string, Promise<TokenSnapshot | null | undefined>>()
 
   function startBatch(batch: readonly string[]): Promise<Map<string, TokenSnapshot | null> | undefined> {
-    const loading = fetchSnapshots(client, batch).then(
+    const loading = fetchSnapshots(client, multipliers, batch, now()).then(
       (fetched) => {
         for (const [mint, snapshot] of fetched) snapshotCache.set(mint, snapshot)
         return fetched
@@ -124,9 +138,16 @@ export function createMarket(
     async candles(mint: string, timeframe: OhlcvTimeframe): Promise<OhlcvCandle[] | null> {
       const pool = await topPool(mint)
       if (pool === null) return null
-      return candleCache.load(`${mint}:${timeframe}`, () =>
-        client.poolOhlcv({ pool, mint, ...OHLCV_QUERIES[timeframe] }),
-      )
+      // Each candle is divided by the multipliers of its own time, so a split inside the window is not a jump.
+      return candleCache.load(`${mint}:${timeframe}`, async () => {
+        const [candles, scaledByMint] = await Promise.all([
+          client.poolOhlcv({ pool, mint, ...OHLCV_QUERIES[timeframe] }),
+          multipliers.read([mint]),
+        ])
+        const scaled = scaledByMint.get(mint)
+        if (scaled === undefined) throw new UpstreamError('solana-rpc', 'the multiplier of the mint is unknown')
+        return adjustCandles(candles, scaled, candleSeconds(timeframe), now())
+      })
     },
   }
 }

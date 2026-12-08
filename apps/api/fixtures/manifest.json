@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-08T11:02:25.577Z",
+  "recordedAt": "2026-12-08T16:14:44.285Z",
   "tokens": [
     {
       "symbol": "SOL",
@@ -188,15 +188,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "USD.INFRA",
-      "name": "USD.infra",
-      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
-      "stablecoin": true
-    },
-    {
       "symbol": "FRXUSD",
       "name": "Frax USD",
       "mint": "GzX1ireZDU865FiMaKrdVB1H6AE8LAqWYCg6chrMrfBw",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD.INFRA",
+      "name": "USD.infra",
+      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
       "stablecoin": true
     },
     {
@@ -314,21 +314,27 @@
       "stablecoin": true
     },
     {
-      "symbol": "ZARU",
-      "name": "ZAR Universal",
-      "mint": "2WvREMqcoxtGuKTyyuzVMH7xDkeH8mY6phduvUofPRXN",
-      "stablecoin": true
-    },
-    {
       "symbol": "CNGN",
       "name": "Compliant Naira",
       "mint": "3jiqwBQVRC5zRwHyqvnkQurebJ5RNxg3F5fXMwaxgkv8",
       "stablecoin": true
     },
     {
+      "symbol": "AUDM",
+      "name": "Macropod",
+      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
+      "stablecoin": true
+    },
+    {
       "symbol": "TRYB",
       "name": "BiLira",
       "mint": "A94X2fRy3wydNShU4dRaDyap2UuoeWJGWyATtyp61WZf",
+      "stablecoin": true
+    },
+    {
+      "symbol": "ZARU",
+      "name": "ZAR Universal",
+      "mint": "2WvREMqcoxtGuKTyyuzVMH7xDkeH8mY6phduvUofPRXN",
       "stablecoin": true
     },
     {
@@ -341,12 +347,6 @@
       "symbol": "GYEN",
       "name": "GYEN",
       "mint": "Crn4x1Y2HUKko7ox2EZMT6N2t2ZyH7eKtwkBGVnhEq1g",
-      "stablecoin": true
-    },
-    {
-      "symbol": "AUDM",
-      "name": "Macropod",
-      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
       "stablecoin": true
     },
     {
@@ -404,15 +404,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "UXD",
-      "name": "UXD Stablecoin",
-      "mint": "7kbnvuGBxxj8AG9qp8Scn56muWGaRaFqxg1FsRp3PaFT",
-      "stablecoin": true
-    },
-    {
       "symbol": "BRS",
       "name": "Nora Brazilian Real Stablecoin",
       "mint": "BRSxQRUaGswjLs7ewcH7uXj3r7SgmfKSSLLXyCKHZtUo",
+      "stablecoin": true
+    },
+    {
+      "symbol": "UXD",
+      "name": "UXD Stablecoin",
+      "mint": "7kbnvuGBxxj8AG9qp8Scn56muWGaRaFqxg1FsRp3PaFT",
       "stablecoin": true
     },
     {

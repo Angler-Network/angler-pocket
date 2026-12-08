@@ -1,6 +1,8 @@
 import { createCoingeckoData } from './coingecko'
 import type { Config } from './config'
 import { portfolioRoutes } from './routes/portfolio'
+import type { MintMultipliers } from './solana/mint-multipliers'
+import type { ScaledUiAmount } from './solana/scaled-ui'
 import type { Fetch } from './upstream'
 
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
@@ -27,6 +29,8 @@ export const testConfig: Config = {
   solanaRpcUrl: 'https://rpc.test',
   rpcTimeoutMs: 1000,
   cacheTtlSeconds: 60,
+  mintMultiplierTtlSeconds: 300,
+  mintMultiplierStaleSeconds: 86_400,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
   sec: {
@@ -72,6 +76,22 @@ export const testConfig: Config = {
   demo: true,
 }
 
+/** Multipliers of mints without a scaled UI amount, or the given ones, for tests that do not read the chain. */
+export function fixedMultipliers(scaled: Record<string, ScaledUiAmount> = {}): MintMultipliers {
+  return { read: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, scaled[mint] ?? null]))) }
+}
+
+/** Answers `getMultipleAccounts` on `rpc.test` as mints without a scaled UI amount, and passes every other call on. */
+export function withChainReads(fetchImpl: Fetch): Fetch {
+  return (input, init) => {
+    if (requestUrl(input).hostname !== 'rpc.test') return fetchImpl(input, init)
+    const { params } = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { params: [string[]] }
+    return Promise.resolve(
+      jsonResponse({ result: { value: params[0].map(() => ({ data: { parsed: { type: 'mint', info: {} } } })) } }),
+    )
+  }
+}
+
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 }
@@ -83,5 +103,5 @@ export function requestUrl(input: Parameters<Fetch>[0]): URL {
 }
 
 export function routesWith(fetchImpl: Fetch, config: Config = { ...testConfig, demo: false }) {
-  return portfolioRoutes({ config, coingecko: createCoingeckoData(config, fetchImpl), fetchImpl })
+  return portfolioRoutes({ config, coingecko: createCoingeckoData(config, withChainReads(fetchImpl)), fetchImpl })
 }

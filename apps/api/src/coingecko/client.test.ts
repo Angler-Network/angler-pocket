@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { address, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from './client'
 import { createMarket } from './market'
@@ -50,7 +50,7 @@ function fakeCoingecko() {
 describe('market snapshots', () => {
   it('batches addresses, sends the key (the fake rejects requests without it), parses decimal strings, and serves repeats from the cache', async () => {
     const fetchImpl = fakeCoingecko()
-    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl))
+    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl), fixedMultipliers())
 
     const snapshots = await market.snapshots(mints)
     expect(fetchImpl).toHaveBeenCalledTimes(6)
@@ -73,7 +73,7 @@ describe('market snapshots', () => {
       const body = path.includes('token_price') ? pricesBody([known]) : infosBody([known])
       return Promise.resolve(jsonResponse(body))
     })
-    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl))
+    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl), fixedMultipliers())
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     const first = await market.snapshots([known, unknown])

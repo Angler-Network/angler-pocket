@@ -4,7 +4,7 @@ import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from '../coingecko/c
 import { createMarket } from '../coingecko/market'
 import { createBalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
-import { address, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import type { Fetch } from '../upstream'
 import { createPortfolioService } from './service'
@@ -51,10 +51,10 @@ function upstreams(
   return { fetchImpl, pricedRequests: () => priced }
 }
 
-function serviceOver({ fetchImpl }: Harness, config = testConfig) {
+function serviceOver({ fetchImpl }: Harness, config = testConfig, multipliers = fixedMultipliers()) {
   const client = createCoingeckoClient(config, fetchImpl)
   const reader = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.upstreamTimeoutMs }, fetchImpl)
-  return createPortfolioService(config, reader, createMarket(config, client))
+  return createPortfolioService(config, reader, createMarket(config, client, multipliers))
 }
 
 const wallet = address(500)
@@ -119,6 +119,23 @@ describe('portfolio service', () => {
     expect(portfolio.holdings.map((h) => h.mint)).toContain(SKR_MINT)
   })
 
+  it('values a scaled stock as its UI amount times the price per UI token, and leaves the amount as the node gave it', async () => {
+    const [stock, plain] = [address(1), address(2)] as [string, string]
+    const split = { multiplier: '1', newMultiplier: '8', newMultiplierEffectiveTimestamp: 0 }
+    const accounts = [
+      { mint: stock, amount: '10' },
+      { mint: plain, amount: '10' },
+    ]
+    const portfolio = await serviceOver(upstreams(accounts), testConfig, fixedMultipliers({ [stock]: split })).get(
+      wallet,
+    )
+    const byMint = new Map(portfolio.holdings.map((holding) => [holding.mint, holding]))
+    // The raw price of every token is 3: one UI token of the stock costs 3 / 8.
+    expect(byMint.get(stock)).toMatchObject({ amount: 10, priceUsd: 0.375, valueUsd: 3.75 })
+    expect(byMint.get(plain)).toMatchObject({ amount: 10, priceUsd: 3, valueUsd: 30 })
+    expect(portfolio.totalValueUsd).toBeCloseTo(33.75, 10)
+  })
+
   it('merges identical concurrent requests into one set of upstream calls', async () => {
     const harness = upstreams(held(3))
     const service = serviceOver(harness)
@@ -131,7 +148,7 @@ describe('portfolio service', () => {
     const harness = upstreams(held(3))
     const config = testConfig
     const client = createCoingeckoClient(config, harness.fetchImpl)
-    const market = createMarket(config, client)
+    const market = createMarket(config, client, fixedMultipliers())
     const mints = held(3).map((account) => account.mint)
     await Promise.all([market.snapshots(mints), market.snapshots(mints.slice(1))])
     expect(harness.pricedRequests()).toHaveLength(1)

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 
-import { ohlcvTimeframeSchema } from '@angler-pocket/shared'
+import { multiplierSourceSchema, ohlcvTimeframeSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { ohlcvRowSchema, type OhlcvRow } from '../coingecko/schemas'
@@ -42,6 +42,9 @@ export const snapshotRowSchema = z.object({
   name: z.string().nullable(),
   logoUrl: z.string().nullable(),
   priceUsd: z.number().nullable(),
+  rawPriceUsd: z.number().nullable(),
+  multiplier: z.number().positive(),
+  multiplierSource: multiplierSourceSchema,
   change24hPct: z.number().nullable(),
   reserveUsd: z.number().nullable(),
   topPoolAddress: z.string().nullable(),

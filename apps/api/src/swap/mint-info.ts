@@ -1,26 +1,15 @@
 import { z } from 'zod'
 
 import { RPC_SERVICE, rpcRequest } from '../solana/rpc'
+import { extensionSchema, multiplierAt, scaledUiAmountOf, type Extension } from '../solana/scaled-ui'
 import { UpstreamError, type Fetch } from '../upstream'
 import { SwapRefused } from './refused'
 
-const MS_PER_SECOND = 1000
 // The multiplier of a scaled mint moves with corporate actions, so it is read again when the saved one is this old.
 const MULTIPLIER_MAX_AGE_MS = 60_000
-const NO_MULTIPLIER = '1'
 
-const decimalString = z.string().regex(/^\d+(\.\d+)?$/)
-
-const scaledSchema = z.object({
-  multiplier: decimalString,
-  newMultiplier: decimalString,
-  newMultiplierEffectiveTimestamp: z.number(),
-})
 const transferHookSchema = z.object({ programId: z.string().nullable() })
 const pausableSchema = z.object({ paused: z.boolean() })
-
-const extensionSchema = z.object({ extension: z.string(), state: z.unknown().optional() })
-type Extension = z.infer<typeof extensionSchema>
 
 const accountSchema = z.object({
   result: z
@@ -55,17 +44,6 @@ function isSwappable(extensions: readonly Extension[] | undefined): boolean {
     if (extension === 'pausableConfig' && pausableSchema.safeParse(state).data?.paused !== false) return false
   }
   return true
-}
-
-/** The multiplier in force now; "1" for a mint without a scaled UI amount. */
-function multiplierNow(extensions: readonly Extension[] | undefined, nowMs: number): string {
-  const scaled = extensions?.find(({ extension }) => extension === 'scaledUiAmountConfig')
-  if (scaled === undefined) return NO_MULTIPLIER
-  const state = scaledSchema.safeParse(scaled.state)
-  if (!state.success)
-    throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} sent a scaled UI amount that failed validation`)
-  const { multiplier, newMultiplier, newMultiplierEffectiveTimestamp } = state.data
-  return nowMs >= newMultiplierEffectiveTimestamp * MS_PER_SECOND ? newMultiplier : multiplier
 }
 
 type RpcConfig = { url: string; timeoutMs: number; cacheSize: number; now?: () => number }
@@ -111,11 +89,12 @@ export function createMintReader({ cacheSize, now = Date.now, timeoutMs, url }: 
     if (parsed?.type !== 'mint' || parsed.info.decimals === undefined) throw new SwapRefused('unknown_mint')
     if (!isSwappable(parsed.info.extensions)) throw new SwapRefused('unsupported_mint')
 
+    const scaled = scaledUiAmountOf(parsed.info.extensions)
     const info: Saved = {
       decimals: parsed.info.decimals,
-      multiplier: multiplierNow(parsed.info.extensions, now()),
+      multiplier: multiplierAt(scaled, now()),
       readAt: now(),
-      scaled: parsed.info.extensions?.some(({ extension }) => extension === 'scaledUiAmountConfig') ?? false,
+      scaled: scaled !== null,
     }
     known.delete(mint)
     known.set(mint, info)

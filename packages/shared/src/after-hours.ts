@@ -11,6 +11,10 @@ export const marketStateSchema = z.object({
 })
 export type MarketState = z.infer<typeof marketStateSchema>
 
+/** Where the multiplier of a token comes from; `none` for a token whose amount is not scaled. */
+export const multiplierSourceSchema = z.enum(['token-2022 scaledUiAmountConfig', 'none'])
+export type MultiplierSource = z.infer<typeof multiplierSourceSchema>
+
 export const tokenizedStockSchema = z.object({
   mint: solanaAddressSchema,
   symbol: z.string(),
@@ -18,7 +22,13 @@ export const tokenizedStockSchema = z.object({
   /** The Coingecko issuer category the token came from, e.g. xstocks-ecosystem. */
   issuer: z.string(),
   logoUrl: z.url().nullable(),
+  /** The price of one UI token (one share-equivalent): the onchain price per raw unit divided by `multiplier`. */
   priceUsd: z.number().positive().nullable(),
+  /** The onchain pool price per raw unit, before the division by `multiplier`. */
+  rawPriceUsd: z.number().positive().nullable(),
+  /** The UI amount multiplier in force now (Token-2022 scaled UI amount: splits, dividends); 1 when there is none. */
+  multiplier: z.number().positive(),
+  multiplierSource: multiplierSourceSchema,
   /** Reserve of the token's top pool on Solana. */
   liquidityUsd: z.number().nonnegative().nullable(),
 })
