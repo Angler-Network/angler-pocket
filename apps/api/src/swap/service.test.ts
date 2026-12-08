@@ -43,6 +43,7 @@ function serviceWith(jupiter: Partial<JupiterClient>) {
     },
     readMint: (mint) => Promise.resolve(mints[mint] ?? { decimals: 0, multiplier: '1' }),
     settings: testConfig.swap,
+    stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
   })
 }
 
@@ -88,10 +89,20 @@ describe('swap service', () => {
       jupiter: { getQuote, buildSwap: () => Promise.resolve('AQID') },
       readMint: (mint) => Promise.resolve(mint === STOCK ? scaled : (mints[mint] ?? scaled)),
       settings: testConfig.swap,
+      stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
     })
     const response = await swap({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1' })
     expect(getQuote).toHaveBeenCalledWith(expect.objectContaining({ amount: 99_718_783n }))
     expect(response.quote.spendAmount).toBeCloseTo(1, 6)
+  })
+
+  it('refuses a token that is not a listed tokenized stock, before it reads or quotes anything', async () => {
+    const getQuote = vi.fn(() => Promise.resolve(quoteOf()))
+    const swap = serviceWith({ getQuote })
+    await expect(swap({ taker: TAKER, mint: TAKER, side: 'buy', amount: '10' })).rejects.toMatchObject({
+      code: 'unsupported_mint',
+    })
+    expect(getQuote).not.toHaveBeenCalled()
   })
 
   it('refuses an amount that is zero, has too many decimals, or swaps the quote token for itself', async () => {

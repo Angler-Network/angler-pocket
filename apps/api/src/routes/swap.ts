@@ -5,6 +5,7 @@ import { bodyLimit } from 'hono/body-limit'
 import type { Config } from '../config'
 import { createJupiterClient } from '../swap/jupiter'
 import { createMintReader } from '../swap/mint-info'
+import { createStockMints } from '../swap/stock-mints'
 import { SwapRefused } from '../swap/refused'
 import { createSwapService, type SwapService } from '../swap/service'
 import { UpstreamError, type Fetch } from '../upstream'
@@ -36,6 +37,7 @@ export function createSwapDeps(config: Config, fetchImpl: Fetch = fetch): SwapSe
       fetchImpl,
     ),
     settings: config.swap,
+    stockMints: createStockMints(config, fetchImpl),
   })
 }
 

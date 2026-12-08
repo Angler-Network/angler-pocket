@@ -135,8 +135,9 @@ The headline feature. Issues #30 to #35.
   transfer fee, a transfer hook that has a program, or a pause is refused (`unsupported_mint`), because the quoted amount
   would not be the amount that moves. The other extensions of the xStocks (permanent delegate, confidential transfer, default
   account state) change no swap amount. The cache of mints is bounded (`SWAP_MINT_CACHE_SIZE`, the mint used longest ago
-  goes first). The route accepts any mint that passes these rules until the ticker map of #44 merges; then it accepts the
-  mints of that map and USDC only.
+  goes first). The route accepts only the mints of the ticker map of #44 (the same map as the After Hours feed; in demo mode the
+  mints of the recording), and refuses any other with `422 unsupported_mint` before it reads the chain or asks Jupiter.
+  USDC is the quote token of the backend, not a mint to ask for.
 - **Limits.** A quote with a price impact above `SWAP_MAX_PRICE_IMPACT_PCT` is refused; from `SWAP_WARN_PRICE_IMPACT_PCT` it
   is sent with `highPriceImpact`, and the app shows the row in red with a note. A 400 of Jupiter is "no route" only for the
   text it uses for that (`No routes found`); any other 400 is an outage. `/swap` has its own counter per client

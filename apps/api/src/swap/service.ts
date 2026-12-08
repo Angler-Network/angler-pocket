@@ -5,6 +5,7 @@ import { UpstreamError } from '../upstream'
 import { fromRawUnits, toRawUnits } from './amount'
 import type { JupiterClient, JupiterQuote } from './jupiter'
 import type { MintReader } from './mint-info'
+import type { StockMints } from './stock-mints'
 import { SwapRefused } from './refused'
 
 const PERCENT = 100
@@ -12,6 +13,7 @@ const PERCENT = 100
 type SwapDeps = {
   jupiter: JupiterClient
   readMint: MintReader
+  stockMints: StockMints
   settings: Config['swap']
 }
 
@@ -21,10 +23,12 @@ function routeNames(quote: JupiterQuote): string[] {
 }
 
 /** Builds the quote and the unsigned transaction of a buy (quote token for the stock) or a sell (the reverse). */
-export function createSwapService({ jupiter, readMint, settings }: SwapDeps) {
+export function createSwapService({ jupiter, readMint, settings, stockMints }: SwapDeps) {
   return async function swap(request: SwapRequest): Promise<SwapResponse> {
     const { quoteMint, maxPriceImpactPct, quoteTtlSeconds, slippageBps, warnPriceImpactPct } = settings
     if (request.mint === quoteMint) throw new SwapRefused('invalid_swap')
+    // Only the tokenized stocks the app lists: this route is not a swap of any token for anyone.
+    if (!(await stockMints.has(request.mint))) throw new SwapRefused('unsupported_mint')
     const [spendMint, receiveMint] = request.side === 'buy' ? [quoteMint, request.mint] : [request.mint, quoteMint]
     const [spend, receive] = await Promise.all([readMint(spendMint), readMint(receiveMint)])
     // The user types what the wallet shows; the raw amount is what the route and the chain use.

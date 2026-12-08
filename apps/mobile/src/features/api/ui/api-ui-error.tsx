@@ -19,7 +19,7 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
   },
   unsupported_token: {
     title: 'This token cannot be swapped here',
-    description: 'Its transfers take a fee or run extra code, so the amount of the quote would not be what arrives.',
+    description: 'It is not a tokenized stock this app lists, or its transfers take a fee or run extra code.',
   },
   busy: { title: 'Swaps are busy', description: 'Too many requests right now. Try again in a minute.' },
   price_impact_too_high: {
