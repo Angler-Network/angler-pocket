@@ -108,7 +108,17 @@ Everything else is new: the ticker map, the market state, the After Hours feed, 
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
 
-**Judge path.** Install the signed release APK from the GitHub release on a Seeker or an arm64 phone. It talks to our hosted backend. The release APK needs no key and no setup.
+Which path to take:
+
+| You have                                                                                                           | Take                                                                                                 | Data                          | Keys |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
+| A Seeker or an arm64 Android phone                                                                                 | The release APK (`angler-pocket-<tag>-arm64-v8a.apk`) from the latest GitHub release                 | Live, from our hosted backend | None |
+| An x86_64 Android emulator                                                                                         | The release APK `angler-pocket-<tag>-x86_64.apk` from the same release, plus the Fake Wallet (below) | Live, from our hosted backend | None |
+| No phone, or you want the recorded data (needs an emulator, the Android SDK and a Gradle build of several minutes) | The backend in demo mode (below), then the debug build on an emulator                                | Recorded fixtures             | None |
+
+The release APK always talks to the hosted backend; it cannot be pointed at a local one. Demo mode with the app needs the debug build.
+
+**Fake Wallet** (to connect and sign on an emulator): install `fakewallet-v1-debug.apk` from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) with `adb install fakewallet-v1-debug.apk`.
 
 **Backend in demo mode.** No key is needed: with an empty `ANGLER_API_KEY` the backend serves the recorded fixtures.
 
@@ -117,7 +127,7 @@ pnpm install
 cp apps/api/.env.example apps/api/.env
 cp apps/mobile/.env.example apps/mobile/.env
 pnpm --filter @angler-pocket/api dev        # backend on http://localhost:8787
-curl localhost:8787/health                  # {"status":"ok","demo":true}
+curl localhost:8787/health                  # {"status":"ok","demo":true,"commit":null}  (commit is set in the hosted image)
 curl localhost:8787/after-hours             # the recorded After Hours feed
 ```
 
