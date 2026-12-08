@@ -1,6 +1,7 @@
-import type { Alert, Alerts } from '@angler-pocket/shared'
+import type { AfterHoursFeed, AfterHoursItem, Alert, Alerts } from '@angler-pocket/shared'
 
 import type { ApiResult } from '@/features/api/data-access/api-client'
+import { matchAfterHoursAlerts } from '../../../lib/after-hours-alert'
 
 import type { AlertsState } from './alerts-state'
 
@@ -15,9 +16,22 @@ export type AlertsPollDeps = {
   /** One notification for the items beyond `maxPerPoll`. */
   presentSummary: (count: number) => Promise<void>
   limits: { overlapMinutes: number; rememberedIds: number; maxPerPoll: number }
+  /** News about listed stocks that came out while their exchange was closed. */
+  afterHours: {
+    fetchFeed: () => Promise<ApiResult<AfterHoursFeed>>
+    /** The followed tickers; rejects when storage cannot be read, so the poll does not move on without them. */
+    loadFollowed: () => Promise<readonly string[]>
+    /** The mints the wallet holds; rejects when they cannot be read. */
+    loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
+    present: (item: AfterHoursItem) => Promise<void>
+  }
 }
 
 export type AlertsPollOutcome = 'skipped' | 'failed' | 'done'
+
+const NO_TOKEN_ALERTS: ApiResult<Alerts> = { ok: true, data: { items: [] } }
+
+type Candidate = { id: string; publishedAt: string; show: () => Promise<void> }
 
 /** The poll asks from a little before its last check, but never from before the user turned alerts on. */
 function pollSince(state: AlertsState, overlapMinutes: number): Date {
@@ -27,31 +41,73 @@ function pollSince(state: AlertsState, overlapMinutes: number): Date {
 }
 
 /**
- * One background poll: ask the backend for news about the wallet, skip ids that already alerted, show the newest few
- * and one summary for the rest, then remember the ids and move the last check to the time the request started. A
- * failed request changes nothing, so the next poll covers the gap.
+ * The After Hours alerts, or null when the feed or the followed tickers could not be read. The held tokens only add to the
+ * followed ones, so without a wallet, or when they cannot be read, the followed stocks still alert.
+ */
+async function afterHoursAlerts(
+  deps: AlertsPollDeps,
+  wallet: string | null,
+  alerted: ReadonlySet<string>,
+  since: Date,
+): Promise<AfterHoursItem[] | null> {
+  try {
+    const [feed, followed, heldMints] = await Promise.all([
+      deps.afterHours.fetchFeed(),
+      deps.afterHours.loadFollowed(),
+      wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
+    ])
+    if (!feed.ok) return null
+    return matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * One background poll: ask the backend for news about the wallet (when there is one) and for After Hours news about the
+ * stocks the user follows or holds, skip ids that already alerted, show the newest few and one summary for the rest, then remember the
+ * ids. The last check moves to the time the requests started only when both answered; a failed request leaves it, so the
+ * next poll covers the gap, and the remembered ids keep what was shown from repeating.
  */
 export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOutcome> {
   const state = await deps.load()
-  if (!state.enabled || state.wallet === null) return 'skipped'
+  if (!state.enabled) return 'skipped'
 
   const startedAt = deps.now()
-  const result = await deps.fetchAlerts(state.wallet, pollSince(state, deps.limits.overlapMinutes))
-  if (!result.ok) return 'failed'
-
+  const since = pollSince(state, deps.limits.overlapMinutes)
   const alerted = new Set(state.alertedIds)
-  // The backend answers newest first.
-  const fresh = result.data.items.filter((alert) => !alerted.has(alert.id))
-  const shown = fresh.slice(0, deps.limits.maxPerPoll)
+  const [tokenResult, afterHours] = await Promise.all([
+    // News about held tokens needs a wallet; the After Hours alerts of followed stocks do not.
+    state.wallet === null ? Promise.resolve(NO_TOKEN_ALERTS) : deps.fetchAlerts(state.wallet, since),
+    afterHoursAlerts(deps, state.wallet, alerted, since),
+  ])
+  if (!tokenResult.ok && afterHours === null) return 'failed'
+
+  // A story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
+  const afterHoursIds = new Set((afterHours ?? []).map((item) => item.id))
+  const candidates: Candidate[] = [
+    ...(tokenResult.ok ? tokenResult.data.items : [])
+      .filter((alert) => !alerted.has(alert.id) && !afterHoursIds.has(alert.id))
+      .map((alert) => ({ id: alert.id, publishedAt: alert.publishedAt, show: () => deps.present(alert) })),
+    ...(afterHours ?? []).map((item) => ({
+      id: item.id,
+      publishedAt: item.publishedAt,
+      show: () => deps.afterHours.present(item),
+    })),
+  ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+  const shown = candidates.slice(0, deps.limits.maxPerPoll)
 
   // Oldest first, so the newest ends on top of the notification list.
-  for (const alert of [...shown].reverse()) await deps.present(alert)
-  if (fresh.length > shown.length) await deps.presentSummary(fresh.length - shown.length)
+  for (const candidate of [...shown].reverse()) await candidate.show()
+  if (candidates.length > shown.length) await deps.presentSummary(candidates.length - shown.length)
 
   await deps.save({
     ...state,
-    lastCheckedAt: startedAt.toISOString(),
-    alertedIds: [...fresh.map((alert) => alert.id), ...state.alertedIds].slice(0, deps.limits.rememberedIds),
+    lastCheckedAt: tokenResult.ok && afterHours !== null ? startedAt.toISOString() : state.lastCheckedAt,
+    alertedIds: [...candidates.map((candidate) => candidate.id), ...state.alertedIds].slice(
+      0,
+      deps.limits.rememberedIds,
+    ),
   })
-  return 'done'
+  return tokenResult.ok && afterHours !== null ? 'done' : 'failed'
 }

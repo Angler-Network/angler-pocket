@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react'
 
+import { alerts } from '@/config'
 import { apiClient } from '@/features/api/data-access/api'
 
-import { presentAlert, requestAlertPermission } from './alerts-notifications'
+import { presentAfterHoursAlert, presentAlert, requestAlertPermission } from './alerts-notifications'
 import { alertsPollingAvailable, startAlertsPolling, stopAlertsPolling } from './alerts-task'
+import { loadAlertsState } from './alerts-store'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
 export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none'
@@ -38,7 +40,7 @@ export function useAlertsSetting(wallet: string | null) {
           await patch({ enabled: false })
           return null
         }
-        if (wallet === null || !(await requestAlertPermission())) return 'blocked'
+        if (!(await requestAlertPermission())) return 'blocked'
         // Saving "on" for a task that cannot run would show a switch that does nothing.
         if (!(await alertsPollingAvailable())) return 'unavailable'
         await startAlertsPolling()
@@ -49,24 +51,43 @@ export function useAlertsSetting(wallet: string | null) {
     [patch, run, wallet],
   )
 
+  // A test alert is not news: its id is remembered like any alert, so the poll does not show the same story again.
+  const rememberAlerted = useCallback(
+    async (id: string) => {
+      const stored = await loadAlertsState()
+      await patch({ alertedIds: [id, ...stored.alertedIds].slice(0, alerts.rememberedIds) })
+    },
+    [patch],
+  )
+
   const sendTest = useCallback(
     () =>
       run(async () => {
-        if (wallet === null) return 'blocked'
+        // The test shows how an After Hours alert looks even when no stock is followed yet: the newest story of the feed
+        // that came out while its exchange was closed. Without one, it falls back to the newest news of a held token.
+        const feed = await apiClient.getAfterHours()
+        const story = feed.ok ? feed.data.items.find((item) => item.closedAtPublish) : undefined
+        if (story !== undefined) {
+          if (!(await requestAlertPermission())) return 'blocked'
+          await presentAfterHoursAlert(story, true)
+          await rememberAlerted(story.id)
+          return 'test_sent'
+        }
+        if (wallet === null) return 'test_none'
         const result = await apiClient.getAlerts(wallet, FROM_THE_START)
         if (!result.ok) return 'failed'
         const [alert] = result.data.items
         if (alert === undefined) return 'test_none'
         if (!(await requestAlertPermission())) return 'blocked'
-        await presentAlert(alert)
+        await presentAlert(alert, true)
+        await rememberAlerted(alert.id)
         return 'test_sent'
       }),
-    [run, wallet],
+    [rememberAlerted, run, wallet],
   )
 
   return {
     busy,
-    canEnable: wallet !== null,
     enabled: state?.enabled ?? false,
     loaded: state !== undefined,
     notice,

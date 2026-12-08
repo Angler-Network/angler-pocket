@@ -1,0 +1,52 @@
+import { requestWidgetUpdate } from 'react-native-android-widget'
+import { useEffect, useRef } from 'react'
+
+import { widget } from '@/config'
+import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
+import { widgetViews } from '@/features/widget/data-access/widget-task-handler'
+import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
+import { composeSnapshot } from '@/features/widget/util/widget-model'
+import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
+
+const WIDGET_NAMES = [widget.portfolioName, widget.afterHoursName] as const
+
+/**
+ * Saves what the app has loaded for the wallet, so the widgets show it, and asks the widgets on the home screen to draw
+ * it. The widgets do the same on their own interval; this makes them current whenever the app loads fresh data.
+ */
+export function useWidgetSync(): void {
+  const { address } = useActiveWallet()
+  const portfolio = usePortfolio(address).data
+  const feed = useAfterHours().data
+  const { followed, loaded } = useFollowing()
+  const demo = useApiHealth().data?.demo
+  const sawWallet = useRef(false)
+
+  useEffect(() => {
+    // The wallet kit loads the saved account after the first render, so "no wallet" is a disconnect only after one was seen;
+    // then the widgets drop its portfolio and go on with the followed stocks.
+    if (address !== null) sawWallet.current = true
+    const disconnected = address === null && sawWallet.current
+    // Without a saved list of followed stocks the After Hours rows would be empty for a moment and then jump.
+    if (!loaded || (portfolio === undefined && feed === undefined && !disconnected)) return
+    void (async () => {
+      const next = composeSnapshot(await loadWidgetSnapshot(), {
+        wallet: address,
+        now: new Date(),
+        portfolio,
+        feed,
+        followed,
+        demo,
+        afterHoursRows: widget.afterHoursRows,
+      })
+      await saveWidgetSnapshot(next)
+      for (const widgetName of WIDGET_NAMES) {
+        const view = widgetViews[widgetName]
+        if (view) await requestWidgetUpdate({ widgetName, renderWidget: () => view(next) })
+      }
+    })().catch(() => undefined)
+  }, [address, demo, feed, followed, loaded, portfolio])
+}

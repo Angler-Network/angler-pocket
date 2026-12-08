@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatAsOf, formatMarketState, formatNextOpen, formatSinceClose } from './market-label'
+import { formatAsOf, formatMarketState, formatMarketStateAt, formatNextOpen, formatSinceClose } from './market-label'
 
 const market = {
   exchange: 'XNAS',
@@ -35,5 +35,15 @@ describe('formatAsOf', () => {
 describe('formatSinceClose', () => {
   it('names the weekday of the close in the given time zone', () => {
     expect(formatSinceClose(market.lastCloseAt, 'America/New_York')).toBe('On Solana since Fri close')
+  })
+})
+
+describe('formatMarketStateAt', () => {
+  // A widget draws a state that was computed earlier; it must not say "closed, opens Monday" on Tuesday.
+  it.each([
+    ['before the next open', Date.parse('2026-12-06T10:00:00.000Z'), 'Market closed · opens Mon, 9:30 AM EST'],
+    ['after the next open', Date.parse('2026-12-08T10:00:00.000Z'), 'Market opened Mon, 9:30 AM EST'],
+  ])('a closed market %s', (_when, nowMs, expected) => {
+    expect(formatMarketStateAt(market, nowMs, 'America/New_York')).toBe(expected)
   })
 })

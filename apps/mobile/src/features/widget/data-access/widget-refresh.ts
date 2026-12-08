@@ -1,0 +1,46 @@
+import type { AfterHoursFeed, Health, Portfolio } from '@angler-pocket/shared'
+
+import type { ApiResult } from '../../api/data-access/api-client'
+import { composeSnapshot, type WidgetSnapshot } from '../util/widget-model'
+
+export type WidgetRefreshDeps = {
+  now: () => Date
+  load: () => Promise<WidgetSnapshot | null>
+  save: (snapshot: WidgetSnapshot) => Promise<void>
+  getPortfolio: (wallet: string) => Promise<ApiResult<Portfolio>>
+  getAfterHours: () => Promise<ApiResult<AfterHoursFeed>>
+  getHealth: () => Promise<ApiResult<Health>>
+  /** Rejects when storage cannot be read: the saved list stays then, and is not replaced by an empty one. */
+  loadFollowed: () => Promise<readonly string[]>
+  afterHoursRows: number
+}
+
+const dataOf = <T>(result: PromiseSettledResult<ApiResult<T>>): T | undefined =>
+  result.status === 'fulfilled' && result.value.ok ? result.value.data : undefined
+
+/**
+ * The refresh of the widgets on their own interval, with no screen open: ask the API again for the wallet the app saved
+ * (none: the followed stocks alone) and save the new snapshot. What fails to load stays as it was saved.
+ */
+export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<WidgetSnapshot> {
+  const saved = await deps.load()
+  const wallet = saved?.wallet ?? null
+
+  const [portfolio, feed, health, followed] = await Promise.allSettled([
+    wallet === null ? Promise.reject(new Error('no wallet')) : deps.getPortfolio(wallet),
+    deps.getAfterHours(),
+    deps.getHealth(),
+    deps.loadFollowed(),
+  ])
+  const next = composeSnapshot(saved, {
+    wallet,
+    now: deps.now(),
+    portfolio: dataOf(portfolio),
+    feed: dataOf(feed),
+    followed: followed.status === 'fulfilled' ? followed.value : undefined,
+    demo: dataOf(health)?.demo,
+    afterHoursRows: deps.afterHoursRows,
+  })
+  await deps.save(next)
+  return next
+}

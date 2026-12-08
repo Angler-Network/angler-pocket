@@ -17,6 +17,11 @@ export function toNotificationContent(alert: Alert): NotificationContent {
   }
 }
 
+/** A test alert says so, so that nobody takes it for news. */
+export function testTitle(title: string): string {
+  return `Test: ${title}`
+}
+
 /** One notification for the news items that came beyond the per-poll cap. */
 export function toSummaryContent(count: number): { title: string; body: string } {
   return {

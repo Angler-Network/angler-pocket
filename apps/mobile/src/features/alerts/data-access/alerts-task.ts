@@ -2,10 +2,12 @@ import * as BackgroundTask from 'expo-background-task'
 import * as TaskManager from 'expo-task-manager'
 
 import { alerts } from '@/config'
+import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
+import { loadWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
 
 import { runAlertsPoll } from './alerts-poll'
-import { presentAlert, presentSummary, showAlertsInForeground } from './alerts-notifications'
+import { presentAfterHoursAlert, presentAlert, presentSummary, showAlertsInForeground } from './alerts-notifications'
 import { loadAlertsState, saveAlertsState } from './alerts-store'
 
 // Defined at module load, and this module is imported by index.js: a poll that wakes the app without a UI needs it.
@@ -19,6 +21,16 @@ TaskManager.defineTask(alerts.taskName, async () => {
       present: presentAlert,
       presentSummary,
       limits: alerts,
+      afterHours: {
+        fetchFeed: () => apiClient.getAfterHours(),
+        loadFollowed: readFollowedTickers,
+        // The mints come from the snapshot the app and the widgets refresh: no portfolio request on every poll.
+        loadHeldMints: async (wallet) => {
+          const snapshot = await loadWidgetSnapshot()
+          return new Set(snapshot?.wallet === wallet ? snapshot.heldMints : [])
+        },
+        present: presentAfterHoursAlert,
+      },
     })
     return outcome === 'failed'
       ? BackgroundTask.BackgroundTaskResult.Failed

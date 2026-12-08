@@ -1,9 +1,10 @@
-import type { Alert } from '@angler-pocket/shared'
+import type { AfterHoursItem, Alert } from '@angler-pocket/shared'
 import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 
 import { alerts } from '@/config'
-import { toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
+import { toAfterHoursNotification } from '@/lib/after-hours-alert'
+import { testTitle, toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
 
 const SUMMARY_IDENTIFIER = 'alerts-summary'
 
@@ -25,13 +26,24 @@ export async function requestAlertPermission(): Promise<boolean> {
 }
 
 /** The one path that shows an alert: the background poll and the test button both end here. */
-export async function presentAlert(alert: Alert): Promise<void> {
+export async function presentAlert(alert: Alert, isTest = false): Promise<void> {
   await ensureChannel()
   const { body, data, title } = toNotificationContent(alert)
   await Notifications.scheduleNotificationAsync({
     // The news id as identifier: showing the same alert twice replaces it instead of stacking.
     identifier: alert.id,
-    content: { title, body, data },
+    content: { title: isTest ? testTitle(title) : title, body, data },
+    trigger: { channelId: alerts.channelId },
+  })
+}
+
+/** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
+export async function presentAfterHoursAlert(item: AfterHoursItem, isTest = false): Promise<void> {
+  await ensureChannel()
+  const { body, data, title } = toAfterHoursNotification(item)
+  await Notifications.scheduleNotificationAsync({
+    identifier: item.id,
+    content: { title: isTest ? testTitle(title) : title, body, data },
     trigger: { channelId: alerts.channelId },
   })
 }

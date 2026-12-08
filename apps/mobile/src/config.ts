@@ -46,6 +46,8 @@ export const app = {
 export const links = {
   coingecko: 'https://www.coingecko.com/en/api?utm_source=angler-pocket&utm_medium=referral',
   explorerTransaction: 'https://solscan.io/tx/',
+  // The deep link of the app (the scheme of app.json), for a widget row that opens a story.
+  appUrl: 'anglerpocket://',
 } as const
 
 export const fonts = {
@@ -92,6 +94,15 @@ export const SWAP_CLOCK_MS = 1000
 
 export const following = {
   storageKey: 'angler-pocket.following',
+} as const
+
+export const widget = {
+  storageKey: 'angler-pocket.widget-snapshot',
+  // The rows of the After Hours widget; more would not fit the size the widget is declared with.
+  afterHoursRows: 3,
+  // The two widgets of app.json, by their names.
+  portfolioName: 'Portfolio',
+  afterHoursName: 'AfterHours',
 } as const
 
 export const alerts = {

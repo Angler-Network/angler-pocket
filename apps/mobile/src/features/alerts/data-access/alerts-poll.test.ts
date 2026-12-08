@@ -1,4 +1,4 @@
-import type { Alert } from '@angler-pocket/shared'
+import type { AfterHoursItem, Alert } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type AlertsPollDeps, runAlertsPoll } from './alerts-poll'
@@ -19,7 +19,13 @@ const alert = (id: string): Alert => ({
   changePct: 1,
 })
 
-function setup(state: AlertsState, items: Alert[] | null) {
+function setup(
+  state: AlertsState,
+  items: Alert[] | null,
+  stories: AfterHoursItem[] | null = [],
+  followed: string[] = [],
+  heldMints: () => Promise<ReadonlySet<string>> = () => Promise.resolve(new Set<string>()),
+) {
   const saved: AlertsState[] = []
   const shown: string[] = []
   const summaries: number[] = []
@@ -43,6 +49,20 @@ function setup(state: AlertsState, items: Alert[] | null) {
       return Promise.resolve()
     },
     limits: LIMITS,
+    afterHours: {
+      fetchFeed: () =>
+        Promise.resolve(
+          stories === null
+            ? { ok: false as const, error: { kind: 'network' as const } }
+            : { ok: true as const, data: { items: stories, asOf: NOW.toISOString() } },
+        ),
+      loadFollowed: () => Promise.resolve(followed),
+      loadHeldMints: heldMints,
+      present: (item) => {
+        shown.push(item.id)
+        return Promise.resolve()
+      },
+    },
   }
   return { deps, fetchAlerts, saved, shown, summaries }
 }
@@ -56,13 +76,10 @@ const enabled: AlertsState = {
 }
 
 describe('runAlertsPoll', () => {
-  it('does nothing while alerts are off or no wallet is saved', async () => {
+  it('does nothing while alerts are off', async () => {
     const off = setup({ ...enabled, enabled: false }, [])
     expect(await runAlertsPoll(off.deps)).toBe('skipped')
-    const noWallet = setup({ ...enabled, wallet: null }, [])
-    expect(await runAlertsPoll(noWallet.deps)).toBe('skipped')
     expect(off.fetchAlerts).not.toHaveBeenCalled()
-    expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
   })
 
   it('asks from the overlap window before the last check, shows the oldest first and moves the last check', async () => {
@@ -106,10 +123,80 @@ describe('runAlertsPoll', () => {
     expect(run.summaries).toEqual([])
   })
 
-  it('changes nothing when the request fails, so the next poll covers the gap', async () => {
-    const run = setup(enabled, null)
+  it('changes nothing when every request fails, so the next poll covers the gap', async () => {
+    const run = setup(enabled, null, null)
     expect(await runAlertsPoll(run.deps)).toBe('failed')
     expect(run.shown).toEqual([])
     expect(run.saved).toEqual([])
+  })
+
+  describe('After Hours alerts', () => {
+    const story = (id: string, publishedAt: string, ticker = 'NVDA'): AfterHoursItem => ({
+      id,
+      title: id,
+      summary: null,
+      url: null,
+      source: null,
+      publishedAt,
+      ticker,
+      company: ticker,
+      closedAtPublish: true,
+      market: {
+        exchange: 'XNAS',
+        isOpen: false,
+        lastCloseAt: '2026-12-04T21:00:00.000Z',
+        nextOpenAt: '2026-12-07T14:30:00.000Z',
+      },
+      token: {
+        mint: MINT,
+        symbol: `${ticker}x`,
+        name: ticker,
+        issuer: 'x',
+        logoUrl: null,
+        priceUsd: null,
+        liquidityUsd: null,
+      },
+      closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+      moveSinceClosePct: 1,
+      moveSincePublishPct: null,
+    })
+    const fresh = story('s1', '2026-12-08T11:30:00.000Z')
+
+    it('alerts for a followed stock, also with no wallet, and then asks nothing about tokens', async () => {
+      const withWallet = setup(enabled, [], [fresh], ['NVDA'])
+      expect(await runAlertsPoll(withWallet.deps)).toBe('done')
+      expect(withWallet.shown).toEqual(['s1'])
+
+      const noWallet = setup({ ...enabled, wallet: null }, [], [fresh], ['NVDA'])
+      expect(await runAlertsPoll(noWallet.deps)).toBe('done')
+      expect(noWallet.shown).toEqual(['s1'])
+      expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
+    })
+
+    it('still alerts for the followed stocks when the held tokens cannot be read, and moves the last check', async () => {
+      const run = setup(enabled, [], [fresh], ['NVDA'], () => Promise.reject(new Error('no snapshot')))
+      expect(await runAlertsPoll(run.deps)).toBe('done')
+      expect(run.shown).toEqual(['s1'])
+      expect(run.saved[0]?.lastCheckedAt).toBe(NOW.toISOString())
+    })
+
+    it('shares the cap with the token alerts, and shows a story that is both only once', async () => {
+      const both = setup(enabled, [alert('s1')], [fresh], ['NVDA'])
+      await runAlertsPoll(both.deps)
+      expect(both.shown).toEqual(['s1'])
+
+      const crowded = setup(enabled, [alert('t1')], [fresh, story('s2', '2026-12-08T11:45:00.000Z')], ['NVDA'])
+      await runAlertsPoll(crowded.deps)
+      expect(crowded.shown).toEqual(['s1', 's2'])
+      expect(crowded.summaries).toEqual([1])
+    })
+
+    it('does not move the last check when only one of the two answers, and still remembers what it showed', async () => {
+      const run = setup(enabled, [alert('t1')], null)
+      expect(await runAlertsPoll(run.deps)).toBe('failed')
+      expect(run.shown).toEqual(['t1'])
+      expect(run.saved[0]?.lastCheckedAt).toBe(enabled.lastCheckedAt)
+      expect(run.saved[0]?.alertedIds).toEqual(['t1'])
+    })
   })
 })
