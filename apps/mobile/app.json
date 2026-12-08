@@ -74,6 +74,7 @@
               "minHeight": "110dp",
               "targetCellWidth": 4,
               "targetCellHeight": 2,
+              "previewImage": "./assets/widget-preview/portfolio.png",
               "resizeMode": "none",
               "updatePeriodMillis": 1800000
             },
@@ -85,6 +86,7 @@
               "minHeight": "180dp",
               "targetCellWidth": 4,
               "targetCellHeight": 3,
+              "previewImage": "./assets/widget-preview/after-hours.png",
               "resizeMode": "none",
               "updatePeriodMillis": 1800000
             }

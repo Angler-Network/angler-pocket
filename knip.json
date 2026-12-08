@@ -7,7 +7,7 @@
       "entry": ["scripts/*.ts", "src/**/*.test.ts", "scripts/**/*.test.ts", "system-test/*.system.ts"]
     },
     "apps/mobile": {
-      "entry": ["src/**/*.test.{ts,tsx}", "plugins/*.js"],
+      "entry": ["src/**/*.test.{ts,tsx}", "plugins/*.js", "scripts/*.ts"],
       "ignoreDependencies": ["expo-updates"]
     },
     "packages/shared": {
