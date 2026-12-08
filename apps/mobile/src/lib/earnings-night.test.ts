@@ -39,6 +39,13 @@ describe('toEarningsNotification', () => {
       '$182.40 on Solana · +1.33% since the release\nNvidia raises its outlook',
       'n1',
     ],
+    [
+      'a stock whose price was divided by a multiplier',
+      event({ token: { ...event().token, multiplier: 8 } }),
+      null,
+      '$182.40 (x8 adj.) on Solana · +1.33% since the release',
+      undefined,
+    ],
     ['no news yet', event(), null, '$182.40 on Solana · +1.33% since the release', undefined],
     [
       'the price history does not reach the release',

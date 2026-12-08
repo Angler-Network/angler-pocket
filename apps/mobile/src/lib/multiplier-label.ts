@@ -7,6 +7,14 @@ export function formatMultiplier(multiplier: number): string {
   return `x${multiplier.toFixed(MULTIPLIER_DIGITS)}`
 }
 
+/**
+ * The multiplier where space is small (a widget row, a notification): "x8 adj." for 8, "x1.0261 adj." for 1.0261, nothing for
+ * a stock that is not scaled. The digits are those of the long form, without the zeros at the end.
+ */
+export function formatScalingCompact(multiplier: number): string | null {
+  return multiplier === 1 ? null : `x${Number(multiplier.toFixed(MULTIPLIER_DIGITS))} adj.`
+}
+
 /** The line under the price of a scaled stock, for example "x8.0000 adjusted, Token-2022". */
 export function formatScalingNote(multiplier: number): string {
   return `${formatMultiplier(multiplier)} adjusted, Token-2022`

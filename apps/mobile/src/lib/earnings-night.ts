@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { formatChange } from './change'
 import { formatPrice } from './format'
+import { formatScalingCompact } from './multiplier-label'
 
 /** What the app remembers of a night that it has shown: enough to end it, to respect a swipe, and to keep watching it. */
 const earningsRecordSchema = z.object({
@@ -64,7 +65,8 @@ export type EarningsNotificationContent = {
 }
 
 /**
- * For example the title "NVDA reported after the close" and the body "$182.40 on Solana · +1.20% since the release",
+ * For example the title "NVDA reported after the close" and the body "$182.40 on Solana · +1.20% since the release" (with
+ * "(x8 adj.)" after the price for a stock whose price was divided by a multiplier),
  * and under it the title of the latest news. A tap opens that story, or the token when there is no news.
  */
 export function toEarningsNotification(event: EarningsEvent, news: AfterHoursItem | null): EarningsNotificationContent {
@@ -72,7 +74,11 @@ export function toEarningsNotification(event: EarningsEvent, news: AfterHoursIte
   const price = priceUsd === null ? 'No price yet' : formatPrice(priceUsd)
   const move =
     event.moveSinceReleasePct === null ? '' : ` · ${formatChange(event.moveSinceReleasePct)} since the release`
-  const lines = [`${price} on Solana${move}`, ...(news === null ? [] : [news.title])]
+  const scaling = formatScalingCompact(event.token.multiplier)
+  const lines = [
+    `${price}${scaling === null ? '' : ` (${scaling})`} on Solana${move}`,
+    ...(news === null ? [] : [news.title]),
+  ]
   return {
     title: `${event.ticker} reported after the close`,
     body: lines.join('\n'),

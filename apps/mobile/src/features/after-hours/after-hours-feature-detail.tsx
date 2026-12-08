@@ -12,7 +12,7 @@ import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-ar
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
 import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
-import { formatScalingNote, isScaled } from '@/features/after-hours/util/multiplier-label'
+import { formatScalingNote, isScaled } from '@/lib/multiplier-label'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'

@@ -4,18 +4,23 @@ import { links } from '@/config'
 import { formatAsOf, formatMarketStateAt, formatSinceClose } from '@/features/after-hours/util/market-label'
 import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { UNPRICED } from '@/lib/format'
+import { formatScalingCompact } from '@/lib/multiplier-label'
 
 import { WidgetAttribution, WidgetChange, WidgetHeader, WidgetLabel, widgetFrame } from './widget-parts'
 import { widgetTheme } from './widget-theme'
 
 function Row({ row }: { row: AfterHoursRow }) {
+  const scaling = formatScalingCompact(row.multiplier)
   return (
     <FlexWidget
       clickAction="OPEN_URI"
       clickActionData={{ uri: `${links.appUrl}after-hours/${encodeURIComponent(row.id)}` }}
       style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
     >
-      <TextWidget style={{ color: widgetTheme.ink, fontSize: 14, fontWeight: '600' }} text={row.ticker} />
+      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
+        <TextWidget style={{ color: widgetTheme.ink, fontSize: 14, fontWeight: '600' }} text={row.ticker} />
+        {scaling === null ? null : <WidgetLabel size={11} text={scaling} />}
+      </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
         <WidgetLabel size={11} text={formatSinceClose(row.closeAt).replace('On Solana ', '')} />
         {row.moveSinceClosePct === null ? (
