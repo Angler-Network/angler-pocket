@@ -2,6 +2,8 @@
 
 ## Components
 
+This is the target design. Built so far: `GET /health` and `POST /rpc`; each endpoint below lands with its issue.
+
 ```
  Android phone (Seeker or emulator)                 Our backend                       External
 ┌──────────────────────────────────┐   HTTPS    ┌──────────────────────────┐    ┌──────────────────┐
@@ -16,7 +18,9 @@
         Wallet app (Seeker Vault, Phantom, Fake Wallet)
 ```
 
-- `apps/mobile` holds no API key. It knows one URL, `EXPO_PUBLIC_API_URL`, and talks only to `apps/api`.
+- `apps/mobile` holds no API key. It knows one URL, `EXPO_PUBLIC_API_URL`, and talks only to `apps/api`. Its Solana
+  reads (balances, `.skr` domain, Seeker Genesis Token) go through `POST /rpc`, which forwards JSON-RPC to
+  `SOLANA_RPC_URL`, so the RPC provider URL and its key stay on the backend.
 - `apps/api` holds the Coingecko and Angler keys, validates every upstream response with zod, maps it to the
   contract in `packages/shared`, and caches it in memory for `CACHE_TTL_SECONDS` (minutes, not days, per the
   Coingecko terms).
@@ -38,7 +42,10 @@
    interval.
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
-`apps/api/fixtures`. Coingecko and Solana RPC stay live; the keyless Coingecko API works for a judge.
+`apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from Coingecko data at record
+time and records the Angler news, the Coingecko prices and OHLCV, and a sample wallet in the same run. The Coingecko
+onchain endpoints answer 401 without a key, so live prices need `COINGECKO_API_KEY` (a free Demo key works); without
+one, demo mode serves the recorded Coingecko data.
 
 ## Stack
 
