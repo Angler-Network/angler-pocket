@@ -1,9 +1,10 @@
-import type { AfterHoursItem, Alert } from '@angler-pocket/shared'
+import type { AfterHoursItem, Alert, EarningsEvent } from '@angler-pocket/shared'
 import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 
 import { alerts } from '@/config'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
+import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
 import { TRADE_ACTIONS } from '@/lib/notification-route'
 import { testTitle, toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
 
@@ -82,4 +83,38 @@ export function showAlertsInForeground(): void {
     handleNotification: () =>
       Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   })
+}
+
+async function ensureEarningsChannel(): Promise<void> {
+  await Notifications.setNotificationChannelAsync(alerts.earningsChannelId, {
+    name: alerts.earningsChannelName,
+    // No sound and no pop-up: the notification updates in place on every poll, and an update must not ring again.
+    importance: AndroidImportance.LOW,
+  })
+}
+
+/** The ongoing notification of an earnings night. The same identifier replaces the notification instead of adding one. */
+export async function presentEarningsNight(event: EarningsEvent, news: AfterHoursItem | null): Promise<void> {
+  await ensureEarningsChannel()
+  const { body, data, title } = toEarningsNotification(event, news)
+  await Notifications.scheduleNotificationAsync({
+    identifier: earningsNotificationId(event.ticker, alerts.earningsIdPrefix),
+    content: { title, body, data, sticky: true, autoDismiss: false },
+    trigger: { channelId: alerts.earningsChannelId },
+  })
+}
+
+export async function shownNotificationIds(): Promise<string[]> {
+  const shown = await Notifications.getPresentedNotificationsAsync()
+  return shown.map((notification) => notification.request.identifier)
+}
+
+export async function dismissNotifications(ids: readonly string[]): Promise<void> {
+  await Promise.all(ids.map((id) => Notifications.dismissNotificationAsync(id)))
+}
+
+/** Removes every earnings notification, for example when the user turns alerts off. */
+export async function dismissEarningsNights(): Promise<void> {
+  const ids = (await shownNotificationIds()).filter((id) => id.startsWith(alerts.earningsIdPrefix))
+  await dismissNotifications(ids)
 }

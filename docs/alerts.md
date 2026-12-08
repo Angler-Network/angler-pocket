@@ -82,6 +82,30 @@ card comes first. In demo mode the balance of the wallet is not known, so a Sell
 When the story of the link is not in the cached feed (the alert is newer than the cache), the screen reads the feed again once
 before it calls the link invalid.
 
+## Earnings night
+
+For the stocks the user follows or holds, a company that reports earnings while its exchange is closed gets one ongoing
+notification: "NVDA reported after the close", with the price of the tokenized stock on Solana, the move since the release,
+and under it the title of the latest news of the ticker (from the After Hours feed). The data is `GET /earnings-events` of the
+backend (SEC EDGAR 8-K item 2.02 filings, see `docs/architecture.md`); the app asks for the followed tickers and for the
+tickers of the held tokens that the feed knows, at most `alerts.earningsMaxTickers` (the backend limit,
+`EARNINGS_MAX_TICKERS`).
+
+- **Updated in place.** The notification has a fixed identifier per ticker (`earnings-<TICKER>`), so each poll replaces it
+  and no second one appears. It has its own channel, "Earnings night", with low importance: no sound and no pop-up, so an
+  update does not ring again. It is ongoing (the user cannot swipe it away) until the event ends.
+- **Cleared** when the next open of the exchange comes (the backend stops returning the event), when the user no longer
+  follows the ticker, or when alerts are turned off. A tap opens the latest story, or the token when there is none.
+- **Failures keep it.** When the request fails, the feed cannot be read, or the backend lists the ticker as `unavailable`
+  (the SEC could not be read), every notification stays as it is. An outage must not clear an earnings night that is going on.
+- **When it runs.** In the same background poll as the other alerts (every 15 minutes at most), when the user turns alerts on,
+  and after the test alert, so the notification does not wait for the next poll.
+- **Demo mode.** The backend replays the recorded release (the companies in `apps/api/fixtures/earnings.json`) at the
+  recording time, so following one of them shows the notification. The event does not end in demo mode, because the
+  backend clock stands at the recording.
+- **Limits.** The held tokens count only when the feed has news for them, because the feed is where the app learns the ticker
+  of a mint. The notification has no Buy and Sell buttons; those belong to the news alert.
+
 ## Backend matching
 
 `matchAlerts` in `apps/api/src/alerts/match.ts` is a pure function. An item becomes an alert when:
