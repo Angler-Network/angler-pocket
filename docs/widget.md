@@ -51,5 +51,5 @@ fixtures, so the widgets show recorded data too.
 
 - `composeSnapshot`, `toPortfolioView`, `toAfterHoursRows` and `refreshWidgetSnapshot` have tests (which stock rows show, which
   part is kept when a request fails, what is forgotten when the wallet changes).
-- `expo prebuild` writes the two widget providers and the two Android classes. The widgets were not drawn on a device or an
-  emulator.
+- `expo prebuild` writes the two widget providers and the two Android classes. Both widgets draw on an Android 16 emulator
+  with the release APK (acceptance passes 2 and 3, 8 December); refresh timing in the background is checked on a phone.
