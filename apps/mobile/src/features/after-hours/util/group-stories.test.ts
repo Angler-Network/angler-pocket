@@ -1,9 +1,8 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
 import { formatMoreStories, groupByTicker } from './group-stories'
 
-const story = (id: string, ticker: string) => ({ id, ticker }) as AfterHoursItem
+const story = (id: string, ticker: string) => ({ id, ticker })
 
 describe('groupByTicker', () => {
   it('leads each ticker with its first story and counts the rest, keeping the feed order', () => {
