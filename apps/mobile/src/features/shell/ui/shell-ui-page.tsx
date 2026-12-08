@@ -11,11 +11,11 @@ export function ShellUiPage({ children, contentClassName, refreshControl }: Shel
   return (
     <ScrollView
       className="flex-1 bg-app-panel"
-      contentContainerClassName="px-4 py-3"
+      contentContainerClassName="items-center px-4 py-3"
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={refreshControl}
     >
-      <View className={cn('gap-5', contentClassName)}>{children}</View>
+      <View className={cn('w-full max-w-content gap-5', contentClassName)}>{children}</View>
     </ScrollView>
   )
 }
