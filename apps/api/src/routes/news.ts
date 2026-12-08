@@ -2,19 +2,13 @@ import { solanaAddressSchema, type NewsFeed } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 import { z } from 'zod'
 
-import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
-import { createNewsDeps } from '../news/create-deps'
 import { DEFAULT_NEWS_LIMIT, MAX_NEWS_LIMIT, newsForMint, newsForMints, type NewsDeps } from '../news/service'
 import { UpstreamError } from '../upstream'
 
 const limitSchema = z.coerce.number().int().min(1).max(MAX_NEWS_LIMIT).default(DEFAULT_NEWS_LIMIT)
 
-export function newsRoutes(
-  config: Config,
-  coingecko: CoingeckoData,
-  deps: NewsDeps = createNewsDeps(config, coingecko),
-) {
+export function newsRoutes(config: Config, deps: NewsDeps) {
   // A wallet sends every mint it holds, at most as many as the portfolio prices; the feed covers `news.maxMints` of them.
   const mintsSchema = z
     .string()

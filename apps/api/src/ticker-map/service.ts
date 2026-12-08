@@ -1,5 +1,6 @@
 import type { CoingeckoClient } from '../coingecko/client'
 import type { Config } from '../config'
+import { createRefreshing } from '../refreshing'
 import { buildTickerMap, type TickerMap, type TokenizedCoin } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
 
@@ -23,43 +24,15 @@ export async function readTokenizedCoins(client: TickerMapClient): Promise<Token
  * older than that, the last good map is served while a new one is built, and it stays if the build fails.
  */
 export function createTickerMap(config: Config, client: TickerMapClient, now: () => number = Date.now) {
-  const ttlMs = config.tickerMap.ttlSeconds * MS_PER_SECOND
-  let current: TickerMap | undefined
-  let expiresAt = 0
-  let loading: Promise<TickerMap> | undefined
-
-  async function build(): Promise<TickerMap> {
-    const [coins, mints] = await Promise.all([readTokenizedCoins(client), client.solanaMints()])
-    return buildTickerMap(coins, mints, new Date(now()))
-  }
-
-  function refresh(): Promise<TickerMap> {
-    loading ??= build()
-      .then((map) => {
-        current = map
-        expiresAt = now() + ttlMs
-        return map
-      })
-      .catch((error: unknown) => {
-        if (current === undefined) throw error
-        // A failed build is tried again after the same time as a good one, so a down Coingecko is not hammered.
-        expiresAt = now() + ttlMs
-        console.warn(`ticker map rebuild failed, serving the map of ${current.builtAt.toISOString()}:`, error)
-        return current
-      })
-      .finally(() => {
-        loading = undefined
-      })
-    return loading
-  }
-
-  return {
-    get(): Promise<TickerMap> {
-      if (current === undefined) return refresh()
-      if (now() >= expiresAt) void refresh()
-      return Promise.resolve(current)
+  return createRefreshing({
+    label: 'ticker map',
+    ttlMs: config.tickerMap.ttlSeconds * MS_PER_SECOND,
+    now,
+    build: async (): Promise<TickerMap> => {
+      const [coins, mints] = await Promise.all([readTokenizedCoins(client), client.solanaMints()])
+      return buildTickerMap(coins, mints, new Date(now()))
     },
-  }
+  })
 }
 
 export type TickerMapService = ReturnType<typeof createTickerMap>

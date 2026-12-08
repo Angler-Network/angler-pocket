@@ -49,4 +49,4 @@ How the news coins are picked, in order:
 4. The first coins of that list that have news, up to the configured count. A coin without news is skipped.
 
 The stablecoins with a Solana mint are stored in the manifest with `stablecoin: true`, so the demo skips news matching
-for them too, and so does live mode.
+for them too. Live mode does not read this flag: it decides at run time from Coingecko (`STABLECOIN_CATEGORIES`).

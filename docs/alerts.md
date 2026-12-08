@@ -95,7 +95,8 @@ newest first.
 
 The news service picks the token of an item by symbol, because Angler tags news with symbols. A worthless token named
 `SOL` next to real SOL would take the real news. So of held tokens that share a symbol, only the most valuable one is
-looked at (`dropSymbolCollisions`). Stablecoins and unknown mints never get news and use no slot of the feed
+looked at (`dropSymbolCollisions`). Stablecoins (in live mode the Solana mints of the coins in the Coingecko categories of `STABLECOIN_CATEGORIES`, read
+once for all requests, kept for `STABLECOIN_TTL_SECONDS`, and served stale while it is read again or when that read fails; in demo mode the flag of the recording) and unknown mints never get news and use no slot of the feed
 (`NEWS_MAX_MINTS` counts only tokens that can have news).
 
 The route shares the news service and the portfolio service (and their caches) with `/news` and `/portfolio`.

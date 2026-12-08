@@ -12,12 +12,3 @@ export function createDemoDeps(dir = fixturesDir, now: () => Date = () => new Da
     market: createDemoMarket(data, createDemoPortfolioMarket(data, now).candles),
   }
 }
-
-/** Stablecoin mints that the recorder found in Coingecko categories; live mode skips news matching for them too. */
-export function recordedStablecoinMints(dir = fixturesDir): Set<string> {
-  return new Set(
-    loadDataset(dir)
-      .tokens.filter((token) => token.stablecoin)
-      .map((token) => token.mint),
-  )
-}

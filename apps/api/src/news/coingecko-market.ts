@@ -1,6 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { CoingeckoData } from '../coingecko'
+import type { StablecoinMints } from '../coingecko/stablecoins'
 import { priceFromCandles } from '../coingecko/price-history'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../upstream'
@@ -22,7 +23,7 @@ export function hourlySeries(candles: OhlcvCandle[] | null): PriceSeries | null 
 }
 
 /** Live tokens and prices from the Coingecko module. Prices are one hourly series per token, shared by all its items. */
-export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoinMints: ReadonlySet<string>): Market {
+export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoins: StablecoinMints): Market {
   return {
     prices: {
       async series({ mint }) {
@@ -36,7 +37,7 @@ export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoinM
         const snapshot = snapshots.get(mint)
         if (!snapshot) return null
         const symbol = NATIVE_COIN_SYMBOLS[mint] ?? snapshot.symbol?.toUpperCase() ?? null
-        return { mint, symbol, stablecoin: stablecoinMints.has(mint) }
+        return { mint, symbol, stablecoin: await stablecoins.has(mint) }
       },
     },
   }
