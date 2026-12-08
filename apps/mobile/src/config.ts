@@ -52,6 +52,8 @@ export const WALLET_QUERY_STALE_MS = 60 * 60 * 1000
 
 // Prices move constantly, but the API caches for a minute; refetching sooner only repeats the cached answer.
 export const PORTFOLIO_QUERY_STALE_MS = 30 * 1000
+// One retry rides out a passing blip; more would keep the loading state up for minutes on a dead server.
+export const PORTFOLIO_QUERY_RETRIES = 1
 
 export const signIn = {
   expirySeconds: 60,

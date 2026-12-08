@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createApiClient } from './api-client'
+import { ApiFailure, createApiClient, isRetryable, unwrap } from './api-client'
 
 const WALLET = '11111111111111111111111111111111'
 const MINT = 'So11111111111111111111111111111111111111112'
@@ -79,5 +79,24 @@ describe('api client getPortfolio', () => {
     )
     const client = createApiClient({ baseUrl: 'http://api.test', timeoutMs: 10, fetchImpl })
     expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'network' } })
+  })
+})
+
+describe('unwrap and isRetryable', () => {
+  it('returns the data of a success and throws the typed error of a failure', () => {
+    expect(unwrap({ ok: true, data: 7 })).toBe(7)
+    expect(() => unwrap({ ok: false, error: { kind: 'network' } })).toThrow(ApiFailure)
+    try {
+      unwrap({ ok: false, error: { kind: 'http', status: 500 } })
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiFailure)
+      expect((error as ApiFailure).error).toEqual({ kind: 'http', status: 500 })
+    }
+  })
+
+  it('does not retry an invalid wallet but retries an outage', () => {
+    expect(isRetryable({ kind: 'invalid_wallet' })).toBe(false)
+    expect(isRetryable({ kind: 'network' })).toBe(true)
+    expect(isRetryable({ kind: 'upstream_unavailable' })).toBe(true)
   })
 })

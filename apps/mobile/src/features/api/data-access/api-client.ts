@@ -10,6 +10,24 @@ export type ApiError =
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError }
 
+export class ApiFailure extends Error {
+  constructor(readonly error: ApiError) {
+    super(`API request failed: ${error.kind}`)
+    this.name = 'ApiFailure'
+  }
+}
+
+/** For callers that want the error thrown, as TanStack Query does: it keeps the last good data across a failed refetch. */
+export function unwrap<T>(result: ApiResult<T>): T {
+  if (!result.ok) throw new ApiFailure(result.error)
+  return result.data
+}
+
+/** A bad address stays bad; every other failure may be a passing outage. */
+export function isRetryable(error: ApiError): boolean {
+  return error.kind !== 'invalid_wallet'
+}
+
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
 type ApiClientOptions = {

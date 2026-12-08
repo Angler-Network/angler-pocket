@@ -47,7 +47,11 @@ export function PortfolioFeatureEntry() {
               title="Sample wallet, not yours"
             />
           ) : null}
-          <PortfolioUiContent onRetry={() => void portfolio.refetch()} result={portfolio.data} />
+          <PortfolioUiContent
+            error={portfolio.error?.error ?? null}
+            onRetry={() => void portfolio.refetch()}
+            portfolio={portfolio.data}
+          />
         </>
       )}
       <CoingeckoAttribution />
