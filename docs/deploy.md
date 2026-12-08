@@ -25,7 +25,7 @@ docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env ghcr.io/a
   and let it grow with the cache (`CACHE_TTL_SECONDS`) and the number of tokens per wallet (`PORTFOLIO_MAX_TOKENS`).
 - `GET /health` also reports `commit`, the commit the image was built from (build argument `GIT_COMMIT`, set by the
   publish workflow), so a deploy can be checked against `main`.
-- `HEALTHCHECK` calls `GET /health` on `PORT` every 30 seconds. `/health` answers `{"status":"ok","demo":true|false}`
+- `HEALTHCHECK` calls `GET /health` on `PORT` every 30 seconds. `/health` answers `{"status":"ok","demo":true|false,"commit":"<sha>"|null}`
   and is not rate limited.
 - The listening port is `PORT` (default 8787 in the image). Put a TLS terminating reverse proxy in front: the release
   APK refuses a backend that is not `https://`.

@@ -25,6 +25,15 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...base, ANGLER_API_KEY: 'k', DEMO_MODE: 'true' }).demo).toBe(true)
   })
 
+  // The image passes an empty GIT_COMMIT when it is built without the argument (the system test): /health says null.
+  it.each([
+    [{ GIT_COMMIT: 'abc1234' }, 'abc1234'],
+    [{ GIT_COMMIT: '' }, null],
+    [{}, null],
+  ])('reads the commit of the image from %j as %j', (env, commit) => {
+    expect(loadConfig({ ...base, ...env }).commit).toBe(commit)
+  })
+
   it('treats an empty DEMO_MODE as unset and refuses DEMO_MODE=false without a key', () => {
     expect(loadConfig({ ...base, DEMO_MODE: '' }).demo).toBe(true)
     expect(() => loadConfig({ ...base, DEMO_MODE: 'false' })).toThrow(/DEMO_MODE/)
