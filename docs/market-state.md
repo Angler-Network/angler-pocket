@@ -5,19 +5,22 @@ The After Hours feed must know if a stock exchange is open. The API answers this
 
 ## Source
 
-The Python package `exchange_calendars` holds the exchange data. It covers weekends, holidays and early closes
-(for example 24 December, which closes at 18:00 UTC). The script `apps/api/scripts/generate-market-sessions.py` reads
-the package and writes the open and close time (UTC) of each session for XNYS and XNAS. The window starts 30 days before
-the run, so news of the last days still finds its last close. It ends at the last session that the package knows.
+The Python package `exchange_calendars`, pinned to 4.13.4, holds the exchange data. It covers weekends, holidays and
+early closes (for example 24 December, which closes at 18:00 UTC). The script
+`apps/api/scripts/generate-market-sessions.py` reads the package and writes the open and close time (UTC) of each
+session of XNYS. XNAS has the same sessions, so it is not in the file until something needs it.
+
+The window is rolling and depends only on the day of the run. It starts 30 days before that day, so news of the last
+days still finds its last close, and it ends 365 days after it. Two runs on the same day write the same sessions.
 
 Regenerate the file from `apps/api`:
 
 ```sh
-uv run --with exchange_calendars python scripts/generate-market-sessions.py
+uv run --with exchange_calendars==4.13.4 python scripts/generate-market-sessions.py
 ```
 
-The backend reads only the JSON file, so it needs no Python at run time. The file is validated with a zod schema when
-it loads.
+The backend reads only the JSON file, so it needs no Python at run time. `loadMarketState()` reads the file and
+validates it with a zod schema when the server starts, so a bad file stops the start.
 
 ## Use
 
@@ -31,11 +34,11 @@ A time outside the generated sessions throws `MarketCalendarRangeError`. A wrong
 
 ## Ticker to exchange
 
-`exchangeForTicker(ticker)` in `src/market/exchange.ts` decides the exchange from the ticker form that Angler uses:
-
-- No suffix is a US listing. It maps to XNYS. XNYS and XNAS have the same sessions.
-- A suffix after a dot (`AC.TO`, `LLOY.L`) is a Yahoo exchange code. The scope is US listings only, so the result is `null` and the feed drops the item and counts it.
-- A US share class has a hyphen (`BRK-B`), so it is a US listing.
+Every tokenized stock in the Coingecko categories is a US listing. So a ticker that maps to a Solana token (#30) is on
+XNYS, and `TOKENIZED_STOCK_EXCHANGE` in `src/market/exchange.ts` names it. The form of the ticker does not decide the
+exchange: Angler writes a US share class with a dot (`BF.B`), and `.L` (London) has the same shape. A ticker with no
+token, such as `LLOY.L`, is dropped and counted, because it does not map. The map matches share classes with `.`, `-`
+or no separator (see the ticker map).
 
 ## Expiry
 

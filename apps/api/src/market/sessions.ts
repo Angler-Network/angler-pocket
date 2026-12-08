@@ -18,7 +18,7 @@ const sessionList = z
 const sessionsFileSchema = z.object({
   source: z.string(),
   generatedAt: z.iso.datetime(),
-  exchanges: z.object({ XNYS: sessionList, XNAS: sessionList }),
+  exchanges: z.object({ XNYS: sessionList }),
 })
 
 export type SessionsFile = z.infer<typeof sessionsFileSchema>

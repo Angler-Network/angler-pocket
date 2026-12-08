@@ -33,10 +33,7 @@ export function createMarketState(file: SessionsFile) {
   }
 }
 
-let defaultState: ReturnType<typeof createMarketState> | undefined
-
-/** Market state from the committed sessions file, read on first use. */
-export function marketState(exchange: Exchange, at: Date): MarketState {
-  defaultState ??= createMarketState(loadSessions())
-  return defaultState(exchange, at)
+/** Reads and validates the sessions file; call it at boot so a bad file fails the start, not a request. */
+export function loadMarketState() {
+  return createMarketState(loadSessions())
 }
