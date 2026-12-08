@@ -28,6 +28,7 @@ export function NewsFeatureEntry() {
           onRetry={news.refresh}
           onSelect={news.select}
           selectedMint={news.selectedMint}
+          symbols={news.symbols}
         />
       </WalletFeatureGate>
       <CoingeckoAttribution />

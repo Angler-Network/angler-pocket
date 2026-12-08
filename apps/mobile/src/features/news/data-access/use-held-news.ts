@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { NEWS_FILTER_CHIPS } from '@/config'
 import { useNews } from '@/features/news/data-access/use-news'
-import { chipTokens, heldMints, sortNewestFirst } from '@/features/news/util/news-shaping'
+import { chipTokens, heldMints, sortNewestFirst, symbolsByMint } from '@/features/news/util/news-shaping'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { isNotFound } from '@/features/token/data-access/token-query-retry'
 import { useTokenNews } from '@/features/token/data-access/use-token-news'
@@ -16,6 +16,7 @@ export function useHeldNews(wallet: string | null) {
   const portfolio = usePortfolio(wallet)
   const holdings = portfolio.data?.holdings
   const mints = useMemo(() => heldMints(holdings ?? []), [holdings])
+  const symbols = useMemo(() => symbolsByMint(holdings ?? []), [holdings])
   const chips = useMemo(() => chipTokens(holdings ?? [], NEWS_FILTER_CHIPS), [holdings])
 
   const [chosenMint, choose] = useState<string | null>(null)
@@ -42,6 +43,7 @@ export function useHeldNews(wallet: string | null) {
   return {
     holdings,
     chips,
+    symbols,
     selectedMint,
     select: choose,
     items,

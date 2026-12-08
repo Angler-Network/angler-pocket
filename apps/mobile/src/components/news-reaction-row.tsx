@@ -9,11 +9,13 @@ import { formatTimeAgo } from '@/lib/time-ago'
 
 type NewsReactionRowProps = {
   item: NewsItem
+  /** The token the reaction is measured for, when the caller knows it. */
+  reactionSymbol?: string
   /** Epoch ms; a prop so the row stays pure. */
   now: number
 }
 
-export function NewsReactionRow({ item, now }: NewsReactionRowProps) {
+export function NewsReactionRow({ item, now, reactionSymbol }: NewsReactionRowProps) {
   const { url } = item
   const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
 
@@ -32,7 +34,7 @@ export function NewsReactionRow({ item, now }: NewsReactionRowProps) {
         <View className="flex-row items-center gap-2">
           <ChangeBadge percent={item.reaction.changePct} />
           <Text className="flex-1 text-xs text-app-muted" numberOfLines={1}>
-            {formatReactionDetail(item.reaction)}
+            {formatReactionDetail(item.reaction, reactionSymbol)}
           </Text>
         </View>
       )}

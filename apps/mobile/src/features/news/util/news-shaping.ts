@@ -22,6 +22,11 @@ export function chipTokens(holdings: readonly Holding[], max: number): NewsToken
   return tokens
 }
 
+/** Symbols by mint, to name the token of a reaction. */
+export function symbolsByMint(holdings: readonly Pick<Holding, 'mint' | 'symbol'>[]): Map<string, string> {
+  return new Map(holdings.map((holding) => [holding.mint, holding.symbol]))
+}
+
 export function sortNewestFirst(items: readonly NewsItem[]): NewsItem[] {
   return [...items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
 }

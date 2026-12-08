@@ -1,7 +1,7 @@
 import type { Holding, NewsItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { chipTokens, heldMints, sortNewestFirst } from './news-shaping'
+import { chipTokens, heldMints, sortNewestFirst, symbolsByMint } from './news-shaping'
 
 const SOL = 'So11111111111111111111111111111111111111112'
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -44,6 +44,14 @@ describe('sortNewestFirst', () => {
     ]
     expect(sortNewestFirst(input).map((entry) => entry.id)).toEqual(['new', 'mid', 'old'])
     expect(input.map((entry) => entry.id)).toEqual(['old', 'new', 'mid'])
+  })
+})
+
+describe('symbolsByMint', () => {
+  it('resolves the token of a reaction from the holdings', () => {
+    const symbols = symbolsByMint([holding(SOL, 'SOL'), holding(USDC, 'USDC')])
+    expect(symbols.get(SOL)).toBe('SOL')
+    expect(symbols.get(CLONE)).toBeUndefined()
   })
 })
 

@@ -17,6 +17,7 @@ type NewsUiContentProps = {
   chips: readonly NewsToken[]
   /** Mint of the chosen token, or null for all. */
   selectedMint: string | null
+  symbols: ReadonlyMap<string, string>
   onSelect: (mint: string | null) => void
   /** Newest first; undefined until the chosen feed has loaded. */
   items: readonly NewsItem[] | undefined
@@ -35,6 +36,7 @@ export function NewsUiContent({
   onRetry,
   onSelect,
   selectedMint,
+  symbols,
 }: NewsUiContentProps) {
   if (holdings === undefined) {
     return error === null ? <LoadingState label="Loading news" /> : <ApiUiError error={error} onRetry={onRetry} />
@@ -64,7 +66,7 @@ export function NewsUiContent({
           <ApiUiError error={error} onRetry={onRetry} />
         )
       ) : (
-        <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} />
+        <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} symbols={symbols} />
       )}
     </View>
   )
