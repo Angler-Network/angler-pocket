@@ -8,6 +8,8 @@ import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-n
 import { TRADE_ACTIONS } from '@/lib/notification-route'
 import { testTitle, toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
 
+import { saveEarningsRecords } from './earnings-store'
+
 const SUMMARY_IDENTIFIER = 'alerts-summary'
 
 /** Android needs the channel before the permission prompt (Android 13+) and before the first notification. */
@@ -113,8 +115,9 @@ export async function dismissNotifications(ids: readonly string[]): Promise<void
   await Promise.all(ids.map((id) => Notifications.dismissNotificationAsync(id)))
 }
 
-/** Removes every earnings notification, for example when the user turns alerts off. */
+/** Removes every earnings notification and forgets the nights, for example when the user turns alerts off. */
 export async function dismissEarningsNights(): Promise<void> {
   const ids = (await shownNotificationIds()).filter((id) => id.startsWith(alerts.earningsIdPrefix))
   await dismissNotifications(ids)
+  await saveEarningsRecords({})
 }

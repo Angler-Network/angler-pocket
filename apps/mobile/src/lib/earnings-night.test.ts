@@ -1,10 +1,9 @@
 import type { AfterHoursItem, EarningsEvent } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { endedEarningsIds, toEarningsNotification, watchedTickers } from './earnings-night'
+import { toEarningsNotification, watchedTickers } from './earnings-night'
 
 const MINT = 'So11111111111111111111111111111111111111112'
-const PREFIX = 'earnings-'
 
 const event = (overrides: Partial<EarningsEvent> = {}): EarningsEvent => ({
   ticker: 'NVDA',
@@ -60,20 +59,20 @@ describe('toEarningsNotification', () => {
   })
 })
 
-describe('endedEarningsIds', () => {
-  it('removes a notification whose event is over or no longer watched, and keeps the others', () => {
-    const shown = [`${PREFIX}NVDA`, `${PREFIX}AMD`, `${PREFIX}INTC`, 'n1', 'alerts-summary']
-    expect(endedEarningsIds(shown, ['NVDA'], ['INTC'], PREFIX)).toEqual([`${PREFIX}AMD`])
-  })
-})
-
 describe('watchedTickers', () => {
-  it('adds the tickers of the held tokens that the feed knows to the followed ones, once, up to the limit', () => {
-    const items = [
-      { ticker: 'AMD', token: { mint: MINT } },
-      { ticker: 'NVDA', token: { mint: 'other' } },
-    ] as AfterHoursItem[]
-    expect(watchedTickers(['NVDA', 'AAPL'], items, new Set([MINT]), 10)).toEqual(['NVDA', 'AAPL', 'AMD'])
-    expect(watchedTickers(['NVDA', 'AAPL'], items, new Set([MINT]), 2)).toEqual(['NVDA', 'AAPL'])
+  const items = [
+    { ticker: 'AMD', token: { mint: MINT } },
+    { ticker: 'NVDA', token: { mint: 'other' } },
+  ] as AfterHoursItem[]
+  const running = { INTC: { releasedAt: '', endsAt: '', mint: 'held-no-news', dismissed: false } }
+
+  it('adds the held tokens that the feed knows and the running nights of held tokens to the followed ones, once, up to the limit', () => {
+    const held = new Set([MINT, 'held-no-news'])
+    expect(watchedTickers(['NVDA', 'AAPL'], items, held, running, 10)).toEqual(['NVDA', 'AAPL', 'AMD', 'INTC'])
+    expect(watchedTickers(['NVDA', 'AAPL'], items, held, running, 2)).toEqual(['NVDA', 'AAPL'])
+  })
+
+  it('does not keep watching a running night for a token that is no longer held', () => {
+    expect(watchedTickers([], [], new Set(), running, 10)).toEqual([])
   })
 })

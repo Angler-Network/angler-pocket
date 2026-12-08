@@ -25,6 +25,7 @@ function setup(
   stories: AfterHoursItem[] | null = [],
   followed: string[] = [],
   heldMints: () => Promise<ReadonlySet<string>> = () => Promise.resolve(new Set<string>()),
+  nights: string[] = [],
 ) {
   const saved: AlertsState[] = []
   const shown: string[] = []
@@ -59,6 +60,7 @@ function setup(
         ),
       loadFollowed: () => Promise.resolve(followed),
       loadHeldMints: heldMints,
+      loadNightTickers: () => Promise.resolve(new Set(nights)),
       present: (item, held) => {
         shown.push(item.id)
         heldFlags.push(held)
@@ -173,6 +175,13 @@ describe('runAlertsPoll', () => {
       expect(await runAlertsPoll(noWallet.deps)).toBe('done')
       expect(noWallet.shown).toEqual(['s1'])
       expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
+    })
+
+    it('leaves the story of a company with an earnings night to that notification, and remembers it', async () => {
+      const run = setup(enabled, [alert('s1')], [fresh], ['NVDA'], undefined, ['NVDA'])
+      expect(await runAlertsPoll(run.deps)).toBe('done')
+      expect(run.shown).toEqual([])
+      expect(run.saved[0]?.alertedIds).toEqual(['s1'])
     })
 
     it('offers Sell only for a stock whose token the wallet holds', async () => {

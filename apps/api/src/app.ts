@@ -1,4 +1,4 @@
-import type { Health } from '@angler-pocket/shared'
+import { EARNINGS_TICKERS_MAX, type Health } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
 import { createAfterHoursDeps } from './after-hours/create-deps'
@@ -38,12 +38,8 @@ export function createApp(config: Config) {
   const sources = config.demo ? null : createLiveSources(config)
   const afterHours = createAfterHoursService(config, createAfterHoursDeps(config, coingecko, sources), marketState)
   app.route('/', afterHoursRoutes(afterHours))
-  const earnings = createEarningsService(
-    config.earnings.maxTickers,
-    createEarningsDeps(coingecko, sources),
-    marketState,
-  )
-  app.route('/', earningsRoutes(earnings, config.earnings.maxTickers))
+  const earnings = createEarningsService(EARNINGS_TICKERS_MAX, createEarningsDeps(coingecko, sources), marketState)
+  app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, coingecko, news))

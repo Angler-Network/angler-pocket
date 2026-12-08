@@ -33,7 +33,6 @@ export const testConfig: Config = {
     requestGapMs: 0,
     maxWaitMs: 10_000,
   },
-  earnings: { maxTickers: 5 },
   afterHours: { newsLimit: 50, windowHours: 120, minImportance: 50, maxPages: 5, degradedTtlSeconds: 5 },
   tickerMap: { ttlSeconds: 600 },
   news: { maxMints: 5 },

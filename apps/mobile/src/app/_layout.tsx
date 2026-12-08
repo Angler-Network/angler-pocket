@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react'
 import type { ColorValue } from 'react-native'
 
 import { fonts } from '@/config'
+import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire-earnings-night'
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
@@ -32,6 +33,7 @@ export default function Layout() {
 
 function AppTabs() {
   useOpenOnNotification()
+  useExpireEarningsNight()
   useSyncAlertsWallet()
   useWidgetSync()
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()

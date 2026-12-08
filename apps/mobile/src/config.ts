@@ -126,8 +126,9 @@ export const alerts = {
   earningsChannelId: 'earnings-night',
   earningsChannelName: 'Earnings night',
   earningsIdPrefix: 'earnings-',
-  // GET /earnings-events takes at most EARNINGS_MAX_TICKERS tickers (50 by default); a longer list is cut here.
-  earningsMaxTickers: 50,
+  earningsStorageKey: 'angler-pocket.earnings-night',
+  // A backend clock that differs from the phone by more than this is a recording (demo mode): the night is replayed from now.
+  earningsRecordedAfterMs: 60 * 60 * 1000,
   tradeCategoryId: 'after-hours-trade',
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',

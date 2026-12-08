@@ -54,7 +54,6 @@ const envSchema = z
     SEC_SUBMISSIONS_TTL_SECONDS: z.coerce.number().int().positive().default(300),
     SEC_REQUEST_GAP_MS: z.coerce.number().int().nonnegative().default(120),
     SEC_MAX_WAIT_MS: z.coerce.number().int().positive().default(10_000),
-    EARNINGS_MAX_TICKERS: z.coerce.number().int().positive().default(50),
     AFTER_HOURS_NEWS_LIMIT: z.coerce.number().int().positive().default(500),
     AFTER_HOURS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(50),
     AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().max(MAX_WINDOW_HOURS).default(120),
@@ -123,7 +122,6 @@ export type Config = {
     requestGapMs: number
     maxWaitMs: number
   }
-  earnings: { maxTickers: number }
   afterHours: {
     newsLimit: number
     windowHours: number
@@ -189,7 +187,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       requestGapMs: e.SEC_REQUEST_GAP_MS,
       maxWaitMs: e.SEC_MAX_WAIT_MS,
     },
-    earnings: { maxTickers: e.EARNINGS_MAX_TICKERS },
     afterHours: {
       newsLimit: e.AFTER_HOURS_NEWS_LIMIT,
       windowHours: e.AFTER_HOURS_WINDOW_HOURS,

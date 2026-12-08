@@ -1,17 +1,49 @@
-import type { AfterHoursItem, EarningsEvent } from '@angler-pocket/shared'
+import { solanaAddressSchema, type AfterHoursItem, type EarningsEvent } from '@angler-pocket/shared'
+import { z } from 'zod'
 
 import { formatChange } from './change'
 import { formatPrice } from './format'
 
-/** The tickers to ask the earnings route about: the followed ones, and those of the held tokens that the feed knows. */
+/** What the app remembers of a night that it has shown: enough to end it, to respect a swipe, and to keep watching it. */
+export const earningsRecordSchema = z.object({
+  /** The release that the notification is about; a newer release of the same ticker is a new night. */
+  releasedAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
+  mint: solanaAddressSchema,
+  /** True when the user swiped the notification away: it is not shown again before `endsAt`. */
+  dismissed: z.boolean(),
+})
+export type EarningsRecord = z.infer<typeof earningsRecordSchema>
+export const earningsRecordsSchema = z.record(z.string(), earningsRecordSchema)
+/** By ticker. */
+export type EarningsRecords = z.infer<typeof earningsRecordsSchema>
+
+/** Splits the records into the nights that are over by the clock of the phone and those that go on. */
+export function splitExpired(records: EarningsRecords, now: Date): { expired: string[]; running: EarningsRecords } {
+  const entries = Object.entries(records)
+  const isOver = ([, record]: [string, EarningsRecord]) => Date.parse(record.endsAt) <= now.getTime()
+  return {
+    expired: entries.filter(isOver).map(([ticker]) => ticker),
+    running: Object.fromEntries(entries.filter((entry) => !isOver(entry))),
+  }
+}
+
+/**
+ * The tickers to ask the earnings route about: the followed ones, those of the held tokens that the feed knows, and those
+ * of the nights that are running for a token that is still held, so that a night does not end when its news leaves the feed.
+ */
 export function watchedTickers(
   followed: readonly string[],
   items: readonly Pick<AfterHoursItem, 'ticker' | 'token'>[],
   heldMints: ReadonlySet<string>,
+  running: EarningsRecords,
   max: number,
 ): string[] {
   const held = items.filter((item) => heldMints.has(item.token.mint)).map((item) => item.ticker)
-  return [...new Set([...followed, ...held])].slice(0, max)
+  const keptHeld = Object.entries(running)
+    .filter(([, record]) => heldMints.has(record.mint))
+    .map(([ticker]) => ticker)
+  return [...new Set([...followed, ...held, ...keptHeld])].slice(0, max)
 }
 
 /** The newest news of the ticker, or null when the feed has none. */
@@ -50,18 +82,4 @@ export function toEarningsNotification(event: EarningsEvent, news: AfterHoursIte
 
 export function earningsNotificationId(ticker: string, prefix: string): string {
   return `${prefix}${ticker}`
-}
-
-/**
- * The shown earnings notifications to remove: those whose event is over (the ticker has no event and its filings were
- * read) or that the user no longer watches. A ticker that the API could not read keeps its notification as it is.
- */
-export function endedEarningsIds(
-  shownIds: readonly string[],
-  activeTickers: readonly string[],
-  unavailable: readonly string[],
-  prefix: string,
-): string[] {
-  const keep = new Set([...activeTickers, ...unavailable].map((ticker) => earningsNotificationId(ticker, prefix)))
-  return shownIds.filter((id) => id.startsWith(prefix) && !keep.has(id))
 }

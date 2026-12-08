@@ -1,13 +1,15 @@
 import * as BackgroundTask from 'expo-background-task'
 import * as TaskManager from 'expo-task-manager'
 
+import { EARNINGS_TICKERS_MAX } from '@angler-pocket/shared'
+
 import { alerts } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
 import { runAlertsPoll } from './alerts-poll'
-import { runEarningsPoll } from './earnings-poll'
+import { expireEarningsNights, runEarningsPoll } from './earnings-poll'
 import {
   dismissNotifications,
   presentAfterHoursAlert,
@@ -19,10 +21,20 @@ import {
   showAlertsInForeground,
 } from './alerts-notifications'
 import { loadAlertsState, saveAlertsState } from './alerts-store'
+import { loadEarningsRecords, loadRunningNightTickers, saveEarningsRecords } from './earnings-store'
+
+const earningsClock = {
+  now: () => new Date(),
+  loadRecords: loadEarningsRecords,
+  saveRecords: saveEarningsRecords,
+  dismiss: dismissNotifications,
+  idPrefix: alerts.earningsIdPrefix,
+}
 
 /** The earnings night notifications: also run when the user turns alerts on and after the test alert. */
 export function pollEarningsNight() {
   return runEarningsPoll({
+    ...earningsClock,
     load: loadAlertsState,
     fetchFeed: () => apiClient.getAfterHours(),
     loadFollowed: readFollowedTickers,
@@ -30,38 +42,54 @@ export function pollEarningsNight() {
     fetchEvents: (tickers) => apiClient.getEarningsEvents(tickers),
     shownIds: shownNotificationIds,
     present: presentEarningsNight,
-    dismiss: dismissNotifications,
-    maxTickers: alerts.earningsMaxTickers,
-    idPrefix: alerts.earningsIdPrefix,
+    maxTickers: EARNINGS_TICKERS_MAX,
+    recordedAfterMs: alerts.earningsRecordedAfterMs,
   })
 }
 
+/** Ends the nights that are over by the clock, with no request; for the moment the app comes to the foreground. */
+export function expireEarningsNightsNow() {
+  return expireEarningsNights(earningsClock)
+}
+
+type StepOutcome = 'skipped' | 'failed' | 'done'
+
+/** Each step of a poll is settled on its own: one that throws must not take the other down with it. */
+async function settle(name: string, step: () => Promise<StepOutcome>): Promise<StepOutcome> {
+  try {
+    return await step()
+  } catch (error) {
+    console.warn(`${name} failed`, error instanceof Error ? error.message : 'unknown error')
+    return 'failed'
+  }
+}
+
+const pollAlerts = () =>
+  runAlertsPoll({
+    now: () => new Date(),
+    load: loadAlertsState,
+    save: saveAlertsState,
+    fetchAlerts: (wallet, since) => apiClient.getAlerts(wallet, since),
+    present: presentAlert,
+    presentSummary,
+    limits: alerts,
+    afterHours: {
+      fetchFeed: () => apiClient.getAfterHours(),
+      loadFollowed: readFollowedTickers,
+      loadHeldMints,
+      loadNightTickers: () => loadRunningNightTickers(new Date()),
+      present: presentAfterHoursAlert,
+    },
+  })
+
 // Defined at module load, and this module is imported by index.js: a poll that wakes the app without a UI needs it.
 TaskManager.defineTask(alerts.taskName, async () => {
-  try {
-    const outcome = await runAlertsPoll({
-      now: () => new Date(),
-      load: loadAlertsState,
-      save: saveAlertsState,
-      fetchAlerts: (wallet, since) => apiClient.getAlerts(wallet, since),
-      present: presentAlert,
-      presentSummary,
-      limits: alerts,
-      afterHours: {
-        fetchFeed: () => apiClient.getAfterHours(),
-        loadFollowed: readFollowedTickers,
-        loadHeldMints,
-        present: presentAfterHoursAlert,
-      },
-    })
-    const earnings = await pollEarningsNight()
-    return outcome === 'failed' || earnings === 'failed'
-      ? BackgroundTask.BackgroundTaskResult.Failed
-      : BackgroundTask.BackgroundTaskResult.Success
-  } catch (error) {
-    console.warn('alerts poll failed', error instanceof Error ? error.message : 'unknown error')
-    return BackgroundTask.BackgroundTaskResult.Failed
-  }
+  // The earnings night goes first: the stories of a company with a night are left to its notification.
+  const earnings = await settle('earnings night', pollEarningsNight)
+  const news = await settle('alerts poll', pollAlerts)
+  return earnings === 'failed' || news === 'failed'
+    ? BackgroundTask.BackgroundTaskResult.Failed
+    : BackgroundTask.BackgroundTaskResult.Success
 })
 
 showAlertsInForeground()

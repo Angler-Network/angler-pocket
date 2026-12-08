@@ -87,24 +87,37 @@ before it calls the link invalid.
 For the stocks the user follows or holds, a company that reports earnings while its exchange is closed gets one ongoing
 notification: "NVDA reported after the close", with the price of the tokenized stock on Solana, the move since the release,
 and under it the title of the latest news of the ticker (from the After Hours feed). The data is `GET /earnings-events` of the
-backend (SEC EDGAR 8-K item 2.02 filings, see `docs/architecture.md`); the app asks for the followed tickers and for the
-tickers of the held tokens that the feed knows, at most `alerts.earningsMaxTickers` (the backend limit,
-`EARNINGS_MAX_TICKERS`).
+backend (SEC EDGAR 8-K item 2.02 filings, see `docs/architecture.md`). The app asks for the followed tickers, the tickers of the
+held tokens that the feed knows, and the tickers of the nights that are running for a token that is still held, so that a night
+does not end when its news leaves the feed. The most tickers in one request is `EARNINGS_TICKERS_MAX` in `packages/shared`;
+the backend and the app both use it.
 
 - **Updated in place.** The notification has a fixed identifier per ticker (`earnings-<TICKER>`), so each poll replaces it
   and no second one appears. It has its own channel, "Earnings night", with low importance: no sound and no pop-up, so an
-  update does not ring again. It is ongoing (the user cannot swipe it away) until the event ends.
-- **Cleared** when the next open of the exchange comes (the backend stops returning the event), when the user no longer
-  follows the ticker, or when alerts are turned off. A tap opens the latest story, or the token when there is none.
+  update does not ring again. It is ongoing (sticky) until the event ends.
+- **A swipe is respected.** From Android 14 the user can swipe an ongoing notification away. `expo-notifications` has no
+  listener for that, so the poll reads it from the shade: a night that the app showed and that is gone from the shade was
+  swiped away, and it is not shown again before the event ends. The app remembers each night it showed (`earnings-store.ts`:
+  release, end, mint, swiped) in its own storage. A new release of the same ticker is a new night and shows again.
+- **The end comes from the clock.** Each night has an end time (`endsAt`, the next open). On every poll and whenever the app
+  comes to the foreground, the nights past that time are removed with no request, so a missing network or a late backend does
+  not keep one on the screen. The backend also stops listing the event at the open, and then the poll removes it. The end is
+  also when the user no longer follows or holds the stock, and when alerts are turned off.
 - **Failures keep it.** When the request fails, the feed cannot be read, or the backend lists the ticker as `unavailable`
-  (the SEC could not be read), every notification stays as it is. An outage must not clear an earnings night that is going on.
+  (the SEC could not be read), every notification stays as it is, until its end time. An outage must not clear an earnings
+  night that is going on. One notification that fails to show does not stop the others or the removals.
+- **One notification per story.** A company with a night under way gets no separate After Hours alert: its news is in the
+  ongoing notification, and the story is remembered as alerted. The earnings step runs first in the poll, and the two steps
+  of the poll are settled on their own: one that fails does not stop the other.
 - **When it runs.** In the same background poll as the other alerts (every 15 minutes at most), when the user turns alerts on,
   and after the test alert, so the notification does not wait for the next poll.
 - **Demo mode.** The backend replays the recorded release (the companies in `apps/api/fixtures/earnings.json`) at the
-  recording time, so following one of them shows the notification. The event does not end in demo mode, because the
-  backend clock stands at the recording.
-- **Limits.** The held tokens count only when the feed has news for them, because the feed is where the app learns the ticker
-  of a mint. The notification has no Buy and Sell buttons; those belong to the news alert.
+  recording time, so following one of them shows the notification. The recorded `endsAt` lies in the past, so the app takes
+  the time that the night had left at the recording (`asOf` against `endsAt`) and counts it from now: a backend clock that
+  differs from the phone by more than `alerts.earningsRecordedAfterMs` is a recording. The night then ends by the phone
+  clock like a live one.
+- **Limits.** A held stock whose news has never been in the feed gets no notification, because the feed is where the app
+  learns the ticker of a mint. The notification has no Buy and Sell buttons; those belong to the news alert.
 
 ## Backend matching
 
