@@ -33,8 +33,13 @@ export function unwrap<T>(result: ApiResult<T>): T {
 }
 
 /** A bad address stays bad; every other failure may be a passing outage. */
-export function isRetryable(error: ApiError): boolean {
+function isRetryable(error: ApiError): boolean {
   return error.kind !== 'invalid_wallet'
+}
+
+/** Only a typed API failure can pass; any other error (a missing queryFn, a bug) is final, so it is not retried. */
+export function isRetryableFailure(failure: unknown): boolean {
+  return failure instanceof ApiFailure && isRetryable(failure.error)
 }
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ApiFailure, createApiClient, isRetryable, unwrap } from './api-client'
+import { ApiFailure, createApiClient, isRetryableFailure, unwrap } from './api-client'
 
 const WALLET = '11111111111111111111111111111111'
 const MINT = 'So11111111111111111111111111111111111111112'
@@ -141,9 +141,14 @@ describe('unwrap and isRetryable', () => {
   })
 
   it('does not retry an invalid wallet but retries an outage', () => {
-    expect(isRetryable({ kind: 'invalid_wallet' })).toBe(false)
-    expect(isRetryable({ kind: 'network' })).toBe(true)
-    expect(isRetryable({ kind: 'upstream_unavailable' })).toBe(true)
+    expect(isRetryableFailure(new ApiFailure({ kind: 'invalid_wallet' }))).toBe(false)
+    expect(isRetryableFailure(new ApiFailure({ kind: 'network' }))).toBe(true)
+    expect(isRetryableFailure(new ApiFailure({ kind: 'upstream_unavailable' }))).toBe(true)
+  })
+
+  it('does not retry an error that is not a typed API failure', () => {
+    expect(isRetryableFailure(new Error('Missing queryFn'))).toBe(false)
+    expect(isRetryableFailure(undefined)).toBe(false)
   })
 })
 

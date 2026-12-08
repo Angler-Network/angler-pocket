@@ -16,7 +16,7 @@ export function NewsFeatureEntry() {
 
   function refresh() {
     void portfolio.refetch()
-    void news.refetch()
+    if (mints.length > 0) void news.refetch()
   }
 
   return (
