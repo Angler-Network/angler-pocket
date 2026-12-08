@@ -30,7 +30,10 @@ export type ApiError =
   | { kind: 'invalid_swap' }
   | { kind: 'no_route' }
   | { kind: 'unsupported_token' }
+  /** The swap route's own cap on calls to the router. */
   | { kind: 'busy' }
+  /** The rate limit of the backend, on any route. */
+  | { kind: 'rate_limited' }
   | { kind: 'price_impact_too_high' }
   /** The quote of the router comes with it when the backend sent one, so the app can show what the swap would cost. */
   | { kind: 'insufficient_funds'; quote?: SwapQuote }
@@ -90,7 +93,7 @@ const ERROR_KINDS: Record<string, Exclude<ApiError['kind'], 'http'>> = {
   no_route: 'no_route',
   unsupported_mint: 'unsupported_token',
   busy: 'busy',
-  rate_limited: 'busy',
+  rate_limited: 'rate_limited',
   price_impact_too_high: 'price_impact_too_high',
   insufficient_funds: 'insufficient_funds',
   insufficient_sol: 'insufficient_sol',
