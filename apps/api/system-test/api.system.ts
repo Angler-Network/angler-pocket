@@ -1,0 +1,142 @@
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import {
+  afterHoursFeedSchema,
+  alertsSchema,
+  earningsEventsSchema,
+  healthSchema,
+  newsFeedSchema,
+  ohlcvCandleSchema,
+  portfolioSchema,
+} from '@angler-pocket/shared'
+import { describe, expect, it } from 'vitest'
+
+import { createApp } from '../src/app'
+import { testConfig } from '../src/testing'
+
+/**
+ * The API as a judge runs it: started with no keys (demo mode) and asked over HTTP. `API_URL` is the running server;
+ * CI starts the image of apps/api/Dockerfile. The answers are what is checked; the code of the API is read only for its
+ * list of routes, so that a route cannot ship without a probe here.
+ */
+const API_URL = process.env.API_URL ?? 'http://127.0.0.1:8787'
+const API_IMAGE = process.env.API_IMAGE ?? 'angler-pocket-api'
+const ENV_EXAMPLE = resolve(import.meta.dirname, '..', '.env.example')
+// The tickers of the recorded earnings events: the demo answers for these, so a new recording needs no change here.
+const EARNINGS_TICKERS = (
+  JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'fixtures', 'earnings.json'), 'utf8')) as {
+    companies: { ticker: string }[]
+  }
+).companies.map((company) => company.ticker)
+const WALLET = '11111111111111111111111111111111'
+const WSOL_MINT = 'So11111111111111111111111111111111111111112'
+const LONG_AGO = '2020-01-01T00:00:00.000Z'
+
+async function get(path: string): Promise<unknown> {
+  const response = await fetch(`${API_URL}${path}`)
+  expect(response.status, path).toBe(200)
+  return response.json()
+}
+
+async function post(path: string, body: unknown): Promise<Response> {
+  return fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+// Every route of the app and the test below that asks it. A route that is not here fails `every route has a probe`.
+const PROBED_ROUTES = new Set([
+  'GET /health',
+  'GET /after-hours',
+  'GET /alerts',
+  'GET /earnings-events',
+  'GET /news',
+  'GET /tokens/:mint/news',
+  'GET /tokens/:mint/ohlcv',
+  'GET /portfolio/:wallet',
+  'POST /rpc',
+  'POST /swap',
+])
+
+describe('the API in demo mode, with no keys', () => {
+  it('every route has a probe', () => {
+    const routes = createApp(testConfig)
+      .routes.filter((route) => route.method !== 'ALL')
+      .map((route) => `${route.method} ${route.path}`)
+    expect(new Set(routes)).toEqual(PROBED_ROUTES)
+  })
+
+  it('says that it is the demo', async () => {
+    expect(healthSchema.parse(await get('/health'))).toEqual({ status: 'ok', demo: true })
+  })
+
+  it('serves a portfolio, the chart of a holding, news and alerts, each as the app reads them', async () => {
+    const portfolio = portfolioSchema.parse(await get(`/portfolio/${WALLET}`))
+    expect(portfolio.totalValueUsd).toBeGreaterThan(0)
+    const held = portfolio.holdings.find((holding) => holding.priceUsd !== null)
+    expect(held, 'a priced holding').toBeDefined()
+
+    const candles = ohlcvCandleSchema.array().parse(await get(`/tokens/${held?.mint}/ohlcv?timeframe=24h`))
+    expect(candles.length).toBeGreaterThan(1)
+    expect(newsFeedSchema.parse(await get(`/news?mints=${WSOL_MINT}&limit=5`)).items.length).toBeGreaterThan(0)
+    expect(newsFeedSchema.parse(await get(`/tokens/${WSOL_MINT}/news?limit=5`)).items.length).toBeGreaterThan(0)
+    expect(alertsSchema.parse(await get(`/alerts?wallet=${WALLET}&since=${LONG_AGO}`)).items.length).toBeGreaterThan(0)
+  })
+
+  it('serves the earnings events under way at the recording, each ending after it', async () => {
+    const result = earningsEventsSchema.parse(await get(`/earnings-events?tickers=${EARNINGS_TICKERS.join(',')}`))
+    expect(result.events.length).toBeGreaterThan(0)
+    for (const event of result.events) {
+      expect(Date.parse(event.endsAt)).toBeGreaterThan(Date.parse(result.asOf))
+    }
+  })
+
+  it('serves the After Hours feed with news from closed hours and a move on Solana', async () => {
+    const feed = afterHoursFeedSchema.parse(await get('/after-hours'))
+    expect(feed.items.some((item) => item.closedAtPublish)).toBe(true)
+    expect(feed.items.some((item) => item.moveSinceClosePct !== null && item.token.liquidityUsd !== null)).toBe(true)
+  })
+
+  it('refuses an RPC method outside the allowlist, without calling a Solana node', async () => {
+    const response = await post('/rpc', { jsonrpc: '2.0', id: 1, method: 'sendTransaction', params: ['tx'] })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ error: { message: 'method not allowed' } })
+  })
+
+  it('has the swap route mounted: a request with no valid body is refused before any network call', async () => {
+    const response = await post('/swap', {})
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_swap' })
+  })
+
+  // Last: it uses up the allowance of this client.
+  it('answers 429 with Retry-After when a client asks too often', async () => {
+    const answers = await Promise.all(
+      Array.from({ length: 200 }, () => fetch(`${API_URL}/news?mints=${WSOL_MINT}&limit=1`)),
+    )
+    const refused = answers.find((answer) => answer.status === 429)
+    expect(refused, 'a 429 within 200 requests').toBeDefined()
+    expect(Number(refused?.headers.get('retry-after'))).toBeGreaterThan(0)
+  })
+})
+
+describe('the image started in live mode without a key', () => {
+  it('stops at once and names the field, not a value', () => {
+    // The keys are unset by name, so the result does not depend on what the example file holds.
+    const result = spawnSync(
+      'docker',
+      [
+        ...['run', '--rm', '--env-file', ENV_EXAMPLE],
+        ...['-e', 'DEMO_MODE=false', '-e', 'ANGLER_API_KEY=', '-e', 'COINGECKO_API_KEY='],
+        API_IMAGE,
+      ],
+      { encoding: 'utf8', timeout: 60_000 },
+    )
+    expect(result.status).toBe(1)
+    expect(result.stderr.split('\n')).toContain('Error: invalid environment: DEMO_MODE, COINGECKO_API_KEY')
+  })
+})

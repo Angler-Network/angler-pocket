@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --coverage --coverage.include=\"src/**\" --coverage.reporter=text-summary --coverage.reporter=lcov",
     "live-smoke": "tsx scripts/live-smoke.ts",
+    "test:system": "vitest run --config vitest.system.config.ts",
     "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
     "record-earnings": "tsx --env-file-if-exists=.env scripts/record-earnings.ts",
     "record-after-hours": "tsx --env-file-if-exists=.env scripts/record-after-hours.ts",
