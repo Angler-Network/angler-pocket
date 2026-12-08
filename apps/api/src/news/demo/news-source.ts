@@ -1,5 +1,5 @@
 import type { NewsSource } from '../source'
-import type { DemoDataset } from './load'
+import type { DemoDataset } from '../../demo/load'
 
 /** Replays the recording as if it was made just now, so the demo always looks fresh. */
 export function createDemoNewsSource(data: DemoDataset, now: () => Date): NewsSource {

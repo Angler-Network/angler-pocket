@@ -19,7 +19,12 @@ function selectHeld(balances: readonly RawBalance[], maxTokens: number): RawBala
 
 type Result = { portfolio: Portfolio; complete: boolean }
 
-export function createPortfolioService(config: Config, balances: BalanceReader, market: Market, now = Date.now) {
+export function createPortfolioService(
+  config: Config,
+  balances: BalanceReader,
+  market: Pick<Market, 'snapshots'>,
+  now = Date.now,
+) {
   const cache = new TtlCache<Result>(config.cacheTtlSeconds * MS_PER_SECOND, now)
   const pricingExpected = config.coingecko.apiKey !== undefined
 

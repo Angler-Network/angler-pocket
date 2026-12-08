@@ -1,12 +1,13 @@
+import { NEWS_PRICE_DAYS } from '../../demo/ohlc-sources'
 import type { Market } from '../market'
-import type { DemoDataset } from './load'
+import type { DemoDataset } from '../../demo/load'
 
 /** Prices and tokens from the recording. A publication time is shifted back to recording time before the lookup. */
 export function createDemoMarket(data: DemoDataset, now: () => Date): Market {
   return {
     prices: {
-      series({ symbol }) {
-        const candles = data.candles.get(symbol ?? '')
+      series({ mint }) {
+        const candles = data.candles.get(mint)?.get(NEWS_PRICE_DAYS)
         const priceNow = candles?.at(-1)?.[4] ?? null
         if (!candles) return Promise.resolve(null)
         return Promise.resolve({

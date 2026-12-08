@@ -38,6 +38,6 @@ export function requestUrl(input: Parameters<Fetch>[0]): URL {
     : new URL(typeof input === 'string' ? input : input instanceof Request ? input.url : '')
 }
 
-export function routesWith(fetchImpl: Fetch, config: Config = testConfig) {
+export function routesWith(fetchImpl: Fetch, config: Config = { ...testConfig, demo: false }) {
   return portfolioRoutes({ config, coingecko: createCoingeckoData(config, fetchImpl), fetchImpl })
 }

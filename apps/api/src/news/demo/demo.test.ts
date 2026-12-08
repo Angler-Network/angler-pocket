@@ -11,7 +11,7 @@ const HOUR = 3_600_000
 function writeFixtures(): string {
   const dir = mkdtempSync(join(tmpdir(), 'demo-'))
   mkdirSync(join(dir, 'angler'))
-  mkdirSync(join(dir, 'coingecko'))
+  mkdirSync(join(dir, 'ohlcv'))
   const tokens = [
     { symbol: 'SOL', name: 'Solana', mint: 'solMint', stablecoin: false },
     { symbol: 'USDC', name: 'USDC', mint: 'usdcMint', stablecoin: true },
@@ -24,7 +24,7 @@ function writeFixtures(): string {
   ]
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ recordedAt: '2026-01-01T10:00:00Z', tokens }))
   writeFileSync(join(dir, 'angler', 'SOL.json'), JSON.stringify({ items: [item] }))
-  writeFileSync(join(dir, 'coingecko', 'SOL.json'), JSON.stringify({ candles }))
+  writeFileSync(join(dir, 'ohlcv', 'solMint.json'), JSON.stringify({ '30': candles }))
   return dir
 }
 

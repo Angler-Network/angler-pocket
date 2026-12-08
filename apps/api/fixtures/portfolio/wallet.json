@@ -1,0 +1,17 @@
+{
+  "wallet": "B56RWQGf9RFw7t8gxPzrRvk5VRmB5DoF94aLoJ25YtvG",
+  "balances": [
+    {
+      "mint": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+      "amount": 189716232.89287606
+    },
+    {
+      "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+      "amount": 29.832233349
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "amount": 0.200051075
+    }
+  ]
+}

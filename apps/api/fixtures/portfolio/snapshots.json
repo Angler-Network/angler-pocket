@@ -1,0 +1,108 @@
+{
+  "snapshots": [
+    {
+      "mint": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+      "symbol": "MNDE",
+      "name": "Marinade",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/18867/large/c1.png?1750668234",
+      "priceUsd": 0.01685953,
+      "change24hPct": -2.50771
+    },
+    {
+      "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+      "symbol": "MSOL",
+      "name": "Marinade Staked SOL",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/17752/large/mSOL.png?1696517278",
+      "priceUsd": 85.21,
+      "change24hPct": -4.21776
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "name": "Solana",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
+      "priceUsd": 60.04,
+      "change24hPct": -4.24023
+    },
+    {
+      "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "symbol": "PUMP",
+      "name": "Pump.fun",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376",
+      "priceUsd": 0.00238598,
+      "change24hPct": -0.0392
+    },
+    {
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "symbol": "JUP",
+      "name": "Jupiter",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+      "priceUsd": 0.201323,
+      "change24hPct": -5.45034
+    },
+    {
+      "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "symbol": "TRUMP",
+      "name": "Official Trump",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+      "priceUsd": 0.757172,
+      "change24hPct": 0.91876
+    },
+    {
+      "mint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+      "symbol": "KMNO",
+      "name": "Kamino",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/35801/large/Kamino_200x200.png?1767944671",
+      "priceUsd": 0.01911674,
+      "change24hPct": 0.88491
+    },
+    {
+      "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+      "symbol": "JTO",
+      "name": "Jito",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/33228/large/jto.png?1701137022",
+      "priceUsd": 0.160205,
+      "change24hPct": -1.05515
+    },
+    {
+      "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
+      "symbol": "SKR",
+      "name": "Seeker",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/70974/large/seeker-logo.jpg?1764922774",
+      "priceUsd": 0.00860271,
+      "change24hPct": 4.08338
+    },
+    {
+      "mint": "8f62NyJGo7He5uWeveTA2JJQf4xzf8aqxkmzxRQ3mxfU",
+      "symbol": "FIGHT",
+      "name": "FIGHT",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/70650/large/FIGHT_Token_Icon_200x200.png?1762972217",
+      "priceUsd": 0.02321357,
+      "change24hPct": 18.01376
+    },
+    {
+      "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
+      "symbol": "META",
+      "name": "MetaDAO",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/68320/large/META.png?1755335883",
+      "priceUsd": 1.94,
+      "change24hPct": 3.87181
+    },
+    {
+      "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
+      "symbol": "BLESS",
+      "name": "Bless",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/69339/large/Layer_1_%284%29.png?1758523043",
+      "priceUsd": 0.01711952,
+      "change24hPct": 11.23757
+    },
+    {
+      "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
+      "symbol": "ARC",
+      "name": "AI Rig Complex",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/52701/large/u312bPNA_400x400.jpg?1734044765",
+      "priceUsd": 0.03114192,
+      "change24hPct": 6.52233
+    }
+  ]
+}

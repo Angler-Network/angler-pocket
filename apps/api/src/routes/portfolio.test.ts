@@ -1,6 +1,10 @@
+import { ohlcvCandleSchema, portfolioSchema } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import { address, jsonResponse, requestUrl, routesWith } from '../testing'
+import { createApp } from '../app'
+import { loadDataset } from '../demo/load'
+import { fixturesDir } from '../demo/schema'
+import { address, jsonResponse, requestUrl, routesWith, testConfig } from '../testing'
 
 const unreachable = () => Promise.reject(new Error('no upstream call expected'))
 
@@ -24,5 +28,32 @@ describe('portfolio routes', () => {
       Promise.resolve(jsonResponse(requestUrl(input).pathname.includes('token_price') ? empty : { data: [] })),
     )
     expect((await routes.request(`/tokens/${address(1)}/ohlcv`)).status).toBe(404)
+  })
+})
+
+describe('portfolio routes in demo mode, without a Coingecko key', () => {
+  const app = createApp({ ...testConfig, coingecko: { ...testConfig.coingecko, apiKey: undefined } })
+  const { wallet } = loadDataset(fixturesDir)
+
+  it('prices the recorded sample wallet', async () => {
+    expect(wallet).not.toBeNull()
+    const response = await app.request(`/portfolio/${wallet?.wallet}`)
+    expect(response.status).toBe(200)
+    const portfolio = portfolioSchema.parse(await response.json())
+    expect(portfolio.totalValueUsd).toBeGreaterThan(0)
+    expect(portfolio.holdings.every((holding) => holding.priceUsd !== null)).toBe(true)
+  })
+
+  it('serves 24h candles for a token of the sample wallet', async () => {
+    const mint = wallet?.balances[0]?.mint
+    const response = await app.request(`/tokens/${mint}/ohlcv?timeframe=24h`)
+    expect(response.status).toBe(200)
+    const candles = ohlcvCandleSchema.array().parse(await response.json())
+    expect(candles.length).toBeGreaterThan(10)
+    expect(candles.at(-1)?.time).toBeGreaterThan(Date.now() / 1000 - 3600)
+  })
+
+  it('answers 404 for a mint without a recording', async () => {
+    expect((await app.request('/tokens/11111111111111111111111111111111/ohlcv')).status).toBe(404)
   })
 })

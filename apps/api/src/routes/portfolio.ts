@@ -3,8 +3,8 @@ import { Hono } from 'hono'
 
 import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
+import { createPortfolioDeps } from '../portfolio/create-deps'
 import { createPortfolioService } from '../portfolio/service'
-import { createBalanceReader } from '../solana/balances'
 import { UpstreamError, type Fetch } from '../upstream'
 
 type PortfolioRoutesDeps = { config: Config; coingecko: CoingeckoData; fetchImpl?: Fetch }
@@ -12,8 +12,7 @@ type PortfolioRoutesDeps = { config: Config; coingecko: CoingeckoData; fetchImpl
 const DEFAULT_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 
 export function portfolioRoutes({ config, coingecko, fetchImpl = fetch }: PortfolioRoutesDeps) {
-  const { market } = coingecko
-  const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
+  const { balances, market } = createPortfolioDeps(config, coingecko, fetchImpl)
   const portfolios = createPortfolioService(config, balances, market)
 
   const routes = new Hono()

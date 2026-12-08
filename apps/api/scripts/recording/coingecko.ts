@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { createCoingeckoGet } from '../../src/coingecko/client'
 import type { Config } from '../../src/config'
-import { ohlcFileSchema, type Candle } from '../../src/news/demo/schema'
+import { ohlcRowsSchema, type Candle } from '../../src/demo/schema'
 import { UpstreamError } from '../../src/upstream'
 import { RECORDER } from './config'
 
@@ -17,6 +17,16 @@ export const marketCoinSchema = z.object({
 export type MarketCoin = z.infer<typeof marketCoinSchema>
 
 export type Platforms = Readonly<Record<string, string>>
+
+export const priceRowSchema = z.object({
+  id: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  image: z.string().nullable(),
+  current_price: z.number().nullable(),
+  price_change_percentage_24h: z.number().nullable(),
+})
+export type PriceRow = z.infer<typeof priceRowSchema>
 
 const coinListSchema = z.array(z.object({ id: z.string(), platforms: z.record(z.string(), z.string().nullable()) }))
 
@@ -70,7 +80,23 @@ export function createCoingeckoRecorder(config: Config) {
       )
     },
 
-    ohlc: (id: string): Promise<Candle[]> =>
-      paced(`/coins/${id}/ohlc`, ohlcFileSchema.shape.candles, { vs_currency: 'usd', days: RECORDER.ohlcDays }),
+    /** Current price and 24 hour change of coins by id, as the keyless markets endpoint gives them. */
+    async prices(ids: readonly string[]): Promise<PriceRow[]> {
+      const rows: PriceRow[] = []
+      for (let start = 0; start < ids.length; start += RECORDER.marketsPageSize) {
+        rows.push(
+          ...(await paced('/coins/markets', z.array(priceRowSchema), {
+            vs_currency: 'usd',
+            ids: ids.slice(start, start + RECORDER.marketsPageSize).join(','),
+            per_page: RECORDER.marketsPageSize,
+          })),
+        )
+      }
+      return rows
+    },
+
+    /** Coin OHLC: the candle size follows `days`. */
+    ohlc: (id: string, days: number): Promise<Candle[]> =>
+      paced(`/coins/${id}/ohlc`, ohlcRowsSchema, { vs_currency: 'usd', days }),
   }
 }

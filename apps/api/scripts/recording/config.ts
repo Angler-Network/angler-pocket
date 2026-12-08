@@ -24,7 +24,8 @@ export const RECORDER = {
   candidateCoins: 60,
   /** Coins that are kept: the top candidates with at least one news item. */
   topCoins: 12,
-  ohlcDays: 30,
+  /** Wallet tokens that are recorded, the most valuable first. */
+  walletMaxTokens: 15,
   anglerFetchLimit: 200,
   minImportance: 30,
   newsPerCoin: 8,
