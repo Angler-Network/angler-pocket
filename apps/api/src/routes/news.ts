@@ -15,10 +15,11 @@ const limitSchema = z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAUL
 
 export function newsRoutes(config: Config, coingecko: CoingeckoData) {
   const deps = createNewsDeps(config, coingecko)
+  // A wallet sends every mint it holds, at most as many as the portfolio prices; the feed covers `news.maxMints` of them.
   const mintsSchema = z
     .string()
     .transform((value) => [...new Set(value.split(',').map((mint) => mint.trim()))])
-    .pipe(z.array(solanaAddressSchema).min(1).max(config.news.maxMints))
+    .pipe(z.array(solanaAddressSchema).min(1).max(config.portfolio.maxTokens))
   const routes = new Hono()
 
   routes.onError((error, c) => {
@@ -32,7 +33,7 @@ export function newsRoutes(config: Config, coingecko: CoingeckoData) {
   routes.get('/news', async (c) => {
     const query = z.object({ mints: mintsSchema, limit: limitSchema }).safeParse(c.req.query())
     if (!query.success) return c.json({ error: 'invalid_query' }, 400)
-    return c.json<NewsFeed>(await newsForMints(deps, query.data.mints, query.data.limit))
+    return c.json<NewsFeed>(await newsForMints(deps, query.data.mints, query.data.limit, config.news.maxMints))
   })
 
   routes.get('/tokens/:mint/news', async (c) => {

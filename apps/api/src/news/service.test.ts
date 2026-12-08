@@ -80,7 +80,7 @@ describe('newsForMints', () => {
   const deps = { source: source(items), market: marketOf([SOL, JUP, USDC, NO_SYMBOL]) }
 
   it('merges tokens newest first and names the token of each reaction, by query order', async () => {
-    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 10)
+    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 10, 20)
     expect(feed.items.map((i) => i.id)).toEqual(['3', '2', '1'])
     expect(feed.items[2]?.reaction).toEqual({
       mint: 'solMint',
@@ -93,19 +93,25 @@ describe('newsForMints', () => {
   })
 
   it('skips unknown mints, stablecoins and tokens without a symbol', async () => {
-    const feed = await newsForMints(deps, ['usdcMint', 'other', 'noSymbolMint'], 10)
+    const feed = await newsForMints(deps, ['usdcMint', 'other', 'noSymbolMint'], 10, 20)
     expect(feed.items).toEqual([])
   })
 
   it('asks the price series only for tokens that have an item, and once per token', async () => {
     const asked: string[] = []
     const priced = { source: source(items), market: marketOf([SOL, JUP], (token) => asked.push(token.mint)) }
-    await newsForMints(priced, ['solMint', 'jupMint'], 10)
+    await newsForMints(priced, ['solMint', 'jupMint'], 10, 20)
     expect(asked.sort()).toEqual(['jupMint', 'solMint'])
   })
 
+  it('lets stablecoins and unknown mints use no slot when it cuts the list to the cap', async () => {
+    const mints = ['usdcMint', 'other', 'solMint', 'jupMint']
+    expect((await newsForMints(deps, mints, 10, 1)).items.map((i) => i.id)).toEqual(['2', '1'])
+    expect((await newsForMints(deps, mints, 10, 2)).items.map((i) => i.id)).toEqual(['3', '2', '1'])
+  })
+
   it('applies the limit after the merge', async () => {
-    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 2)
+    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 2, 20)
     expect(feed.items.map((i) => i.id)).toEqual(['3', '2'])
   })
 
@@ -115,9 +121,9 @@ describe('newsForMints', () => {
       latest: (symbol, limit) =>
         symbol === 'JUP' ? Promise.reject(new Error('down')) : source(items).latest(symbol, limit),
     }
-    const partial = await newsForMints({ source: flaky, market: deps.market }, ['solMint', 'jupMint'], 10)
+    const partial = await newsForMints({ source: flaky, market: deps.market }, ['solMint', 'jupMint'], 10, 20)
     expect(partial.items.map((i) => i.id)).toEqual(['2', '1'])
-    await expect(newsForMints({ source: flaky, market: deps.market }, ['jupMint'], 10)).rejects.toThrow('down')
+    await expect(newsForMints({ source: flaky, market: deps.market }, ['jupMint'], 10, 20)).rejects.toThrow('down')
   })
 
   it('serves the news without a reaction when the price series fails', async () => {
@@ -126,7 +132,7 @@ describe('newsForMints', () => {
       ...deps.market,
       prices: { series: () => Promise.reject(new Error('rate limited')) },
     }
-    const feed = await newsForMints({ source: deps.source, market }, ['solMint'], 10)
+    const feed = await newsForMints({ source: deps.source, market }, ['solMint'], 10, 20)
     expect(feed.items).toHaveLength(2)
     expect(feed.items.every((i) => i.reaction === null)).toBe(true)
   })
