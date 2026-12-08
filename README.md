@@ -108,13 +108,13 @@ Everything else is new: the ticker map, the market state, the After Hours feed, 
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
 
-Which path to take:
+Which path to take (the README matches release v0.1.0-rc6 or later):
 
-| You have                                                                                                           | Take                                                                                                 | Data                          | Keys |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
-| A Seeker or an arm64 Android phone                                                                                 | The release APK (`angler-pocket-<tag>-arm64-v8a.apk`) from the latest GitHub release                 | Live, from our hosted backend | None |
-| An x86_64 Android emulator                                                                                         | The release APK `angler-pocket-<tag>-x86_64.apk` from the same release, plus the Fake Wallet (below) | Live, from our hosted backend | None |
-| No phone, or you want the recorded data (needs an emulator, the Android SDK and a Gradle build of several minutes) | The backend in demo mode (below), then the debug build on an emulator                                | Recorded fixtures             | None |
+| You have                                                                                                           | Take                                                                                                                                                    | Data                          | Keys |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
+| A Seeker or an arm64 Android phone                                                                                 | The release APK (`angler-pocket-<tag>-arm64-v8a.apk`) from the [latest GitHub release](https://github.com/Angler-Network/angler-pocket/releases/latest) | Live, from our hosted backend | None |
+| An x86_64 Android emulator                                                                                         | The release APK `angler-pocket-<tag>-x86_64.apk` from the same release, plus the Fake Wallet (below)                                                    | Live, from our hosted backend | None |
+| No phone, or you want the recorded data (needs an emulator, the Android SDK and a Gradle build of several minutes) | The backend in demo mode (below), then the debug build on an emulator                                                                                   | Recorded fixtures             | None |
 
 The release APK always talks to the hosted backend; it cannot be pointed at a local one. Demo mode with the app needs the debug build.
 
