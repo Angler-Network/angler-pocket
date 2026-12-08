@@ -110,15 +110,15 @@ Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://gith
 
 Which path to take:
 
-| You have                                 | Take                                                                                                 | Data                          | Keys |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
-| A Seeker or an arm64 Android phone       | The release APK (`angler-pocket-<tag>-arm64-v8a.apk`) from the latest GitHub release                 | Live, from our hosted backend | None |
-| An x86_64 Android emulator               | The release APK `angler-pocket-<tag>-x86_64.apk` from the same release, plus the Fake Wallet (below) | Live, from our hosted backend | None |
-| No device, or you want the recorded data | The backend in demo mode (below), then the debug build on an emulator                                | Recorded fixtures             | None |
+| You have                                                                                                           | Take                                                                                                 | Data                          | Keys |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
+| A Seeker or an arm64 Android phone                                                                                 | The release APK (`angler-pocket-<tag>-arm64-v8a.apk`) from the latest GitHub release                 | Live, from our hosted backend | None |
+| An x86_64 Android emulator                                                                                         | The release APK `angler-pocket-<tag>-x86_64.apk` from the same release, plus the Fake Wallet (below) | Live, from our hosted backend | None |
+| No phone, or you want the recorded data (needs an emulator, the Android SDK and a Gradle build of several minutes) | The backend in demo mode (below), then the debug build on an emulator                                | Recorded fixtures             | None |
 
 The release APK always talks to the hosted backend; it cannot be pointed at a local one. Demo mode with the app needs the debug build.
 
-**Fake Wallet** (to connect and sign on an emulator): install the `fakewallet` APK from the [Mobile Wallet Adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases) with `adb install <file>.apk`.
+**Fake Wallet** (to connect and sign on an emulator): install `fakewallet-v1-debug.apk` from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) with `adb install fakewallet-v1-debug.apk`.
 
 **Backend in demo mode.** No key is needed: with an empty `ANGLER_API_KEY` the backend serves the recorded fixtures.
 
