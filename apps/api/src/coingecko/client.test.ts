@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { address, jsonResponse, requestUrl, testConfig } from '../testing'
+import { UpstreamError } from '../upstream'
+import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from './client'
+import { createMarket } from './market'
+
+const mints = Array.from({ length: MAX_ADDRESSES_PER_REQUEST * 2 + 5 }, (_, i) => address(i + 1))
+
+function pricesBody(requested: string[]) {
+  const byAddress = (value: string) => Object.fromEntries(requested.map((mint) => [mint, value]))
+  return {
+    data: {
+      attributes: {
+        token_prices: byAddress('2.5'),
+        h24_price_change_percentage: byAddress('-4.2'),
+        total_reserve_in_usd: byAddress('90000.5'),
+      },
+    },
+  }
+}
+
+function infosBody(requested: string[]) {
+  return {
+    data: requested.map((mint) => ({
+      id: `solana_${mint}`,
+      attributes: {
+        address: mint,
+        name: `Name ${mint.slice(0, 3)}`,
+        symbol: 'SYM',
+        image_url: 'https://img.test/x.png',
+      },
+      relationships: { top_pools: { data: [{ id: `solana_pool${mint.slice(0, 5)}` }] } },
+    })),
+  }
+}
+
+function fakeCoingecko() {
+  return vi.fn((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    if (new Headers(init?.headers).get('x-cg-demo-api-key') !== 'test-key')
+      return Promise.resolve(jsonResponse({}, 401))
+    const url = requestUrl(input)
+    const requested = (url.pathname.split('/').at(-1) ?? '').split(',')
+    return Promise.resolve(
+      jsonResponse(url.pathname.includes('token_price') ? pricesBody(requested) : infosBody(requested)),
+    )
+  })
+}
+
+describe('market snapshots', () => {
+  it('batches addresses, sends the key (the fake rejects requests without it), parses decimal strings, and serves repeats from the cache', async () => {
+    const fetchImpl = fakeCoingecko()
+    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl))
+
+    const snapshots = await market.snapshots(mints)
+    expect(fetchImpl).toHaveBeenCalledTimes(6)
+    expect(snapshots.get(mints[0] ?? '')).toMatchObject({
+      priceUsd: 2.5,
+      change24hPct: -4.2,
+      reserveUsd: 90000.5,
+      topPoolAddress: `pool${(mints[0] ?? '').slice(0, 5)}`,
+    })
+
+    await market.snapshots(mints)
+    expect(fetchImpl).toHaveBeenCalledTimes(6)
+  })
+
+  it('marks unknown mints as null and leaves mints of a failed batch absent', async () => {
+    const [known, unknown, failing] = [address(1), address(2), address(3)] as [string, string, string]
+    const fetchImpl = vi.fn((input: Parameters<typeof fetch>[0]) => {
+      const path = requestUrl(input).pathname
+      if (path.includes(failing)) return Promise.resolve(jsonResponse({}, 429))
+      const body = path.includes('token_price') ? pricesBody([known]) : infosBody([known])
+      return Promise.resolve(jsonResponse(body))
+    })
+    const market = createMarket(testConfig, createCoingeckoClient(testConfig, fetchImpl))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const first = await market.snapshots([known, unknown])
+    expect(first.get(unknown)).toBeNull()
+    expect(first.get(known)?.priceUsd).toBe(2.5)
+
+    const second = await market.snapshots([failing])
+    expect(second.has(failing)).toBe(false)
+    warn.mockRestore()
+  })
+})
+
+describe('coingecko client', () => {
+  it('rejects a response that breaks the schema and reports the status of an error', async () => {
+    const bad = createCoingeckoClient(testConfig, () =>
+      Promise.resolve(jsonResponse({ data: { attributes: { token_prices: { a: 'abc' } } } })),
+    )
+    await expect(bad.tokenPrices(['a'])).rejects.toThrow(/failed validation/)
+
+    const denied = createCoingeckoClient(testConfig, () => Promise.resolve(jsonResponse({}, 401)))
+    await expect(denied.tokenInfos(['a'])).rejects.toMatchObject({ status: 401 })
+    await expect(denied.tokenInfos(['a'])).rejects.toBeInstanceOf(UpstreamError)
+  })
+
+  it('returns candles oldest first with the token and currency in the query', async () => {
+    let requested = new URL('https://unset.test')
+    const fetchImpl = (input: Parameters<typeof fetch>[0]) => {
+      requested = requestUrl(input)
+      return Promise.resolve(
+        jsonResponse({
+          data: {
+            attributes: {
+              ohlcv_list: [
+                [200, 2, 3, 1, 2.5, 10],
+                [100, 1, 2, 0.5, 1.5, 5],
+              ],
+            },
+          },
+        }),
+      )
+    }
+    const client = createCoingeckoClient(testConfig, fetchImpl)
+    const candles = await client.poolOhlcv({ pool: 'p', mint: address(1), unit: 'hour', aggregate: 1, limit: 2 })
+    expect(candles.map((c) => c.time)).toEqual([100, 200])
+    expect(requested.searchParams.get('token')).toBe(address(1))
+    expect(requested.searchParams.get('currency')).toBe('usd')
+  })
+})

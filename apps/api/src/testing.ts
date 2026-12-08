@@ -1,0 +1,35 @@
+import type { Config } from './config'
+import type { Fetch } from './upstream'
+
+const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+const ADDRESS_LENGTH = 44
+
+/** Deterministic valid-looking Solana address for index `n`. */
+export function address(n: number): string {
+  let state = n + 1
+  return Array.from({ length: ADDRESS_LENGTH }, () => {
+    state = (state * 1_103_515_245 + 12_345) % 2 ** 31
+    return BASE58[Math.floor(state / 2 ** 8) % BASE58.length]
+  }).join('')
+}
+
+export const testConfig: Config = {
+  port: 0,
+  coingecko: { baseUrl: 'https://coingecko.test/api/v3', apiKey: 'test-key', keyHeader: 'x-cg-demo-api-key' },
+  angler: { baseUrl: 'https://angler.test', apiKey: undefined },
+  solanaRpcUrl: 'https://rpc.test',
+  cacheTtlSeconds: 60,
+  upstreamTimeoutMs: 1000,
+  portfolio: { minValueUsd: 1, minLiquidityUsd: 1000 },
+  demo: true,
+}
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+}
+
+export function requestUrl(input: Parameters<Fetch>[0]): URL {
+  return input instanceof URL
+    ? input
+    : new URL(typeof input === 'string' ? input : input instanceof Request ? input.url : '')
+}

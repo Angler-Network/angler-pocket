@@ -28,6 +28,9 @@ const envSchema = z
     SOLANA_RPC_URL: z.httpUrl(),
     RPC_TIMEOUT_MS: z.coerce.number().int().positive(),
     CACHE_TTL_SECONDS: z.coerce.number().int().positive(),
+    UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+    PORTFOLIO_MIN_VALUE_USD: z.coerce.number().nonnegative().default(1),
+    PORTFOLIO_MIN_LIQUIDITY_USD: z.coerce.number().nonnegative().default(1000),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
@@ -58,6 +61,8 @@ export type Config = {
   solanaRpcUrl: string
   rpcTimeoutMs: number
   cacheTtlSeconds: number
+  upstreamTimeoutMs: number
+  portfolio: { minValueUsd: number; minLiquidityUsd: number }
   demo: boolean
 }
 
@@ -79,6 +84,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     solanaRpcUrl: e.SOLANA_RPC_URL,
     rpcTimeoutMs: e.RPC_TIMEOUT_MS,
     cacheTtlSeconds: e.CACHE_TTL_SECONDS,
+    upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
+    portfolio: { minValueUsd: e.PORTFOLIO_MIN_VALUE_USD, minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD },
     demo: isDemo(e),
   }
 }

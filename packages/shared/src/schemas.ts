@@ -24,7 +24,11 @@ export const portfolioSchema = z.object({
 })
 export type Portfolio = z.infer<typeof portfolioSchema>
 
+export const ohlcvTimeframeSchema = z.enum(['1h', '24h', '7d', '30d', '90d'])
+export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>
+
 export const ohlcvCandleSchema = z.object({
+  // Unix seconds, start of the candle.
   time: z.number().int(),
   open: z.number(),
   high: z.number(),
