@@ -29,6 +29,14 @@ The ticker map is built from these categories at run time and kept in memory for
 US tickers. Prices are cached for one minute. The recorded fixtures of demo mode come from one committed script
 (`pnpm --filter @angler-pocket/api record-fixtures`) that picks every token from Coingecko data.
 
+The tokenized stocks are Token-2022 mints with a scaled UI amount, so the onchain pool price is per raw unit. The
+backend reads the multiplier of each mint from the chain and shows the price of one UI token (the onchain price divided
+by the multiplier at the instant of that price, candle by candle), so a split is not a move. The app shows the
+multiplier and the onchain price next to it when the multiplier is not 1; see
+[docs/scaled-ui-amount.md](docs/scaled-ui-amount.md). The "since the close" move starts from the price of the token on
+Solana at the close. The app shows no exchange close price: no source with terms that allow showing it was found,
+and our own Angler API has none.
+
 ## How Solana Mobile is used
 
 The app was scaffolded with `npx solana-mobile@latest create` from the official `expo-kit-wallet` template.

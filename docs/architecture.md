@@ -146,7 +146,8 @@ The headline feature. Issues #30 to #35.
   the monotonic clock of the phone, and checks it again when the user taps sign.
 - **Mint rules.** The backend reads each mint account from the chain (`getAccountInfo`, `jsonParsed`), so no decimals list is
   in code. An address that is not a mint is refused (`unknown_mint`). The xStocks are Token-2022 mints with a **scaled UI
-  amount** (a multiplier of about 1.003, which moves with corporate actions): a wallet shows `raw x multiplier / 10^decimals`.
+  amount** (a multiplier of about 1.003, which moves with corporate actions): a wallet shows `raw x multiplier / 10^decimals`
+  (the prices of this amount are in `docs/scaled-ui-amount.md`).
   The backend converts the typed amount to the raw amount with that multiplier, rounding down, so the whole balance that a
   wallet shows can be sold. The multiplier of a scaled mint is read again when the saved one is a minute old. A mint with a
   transfer fee, a transfer hook that has a program, or a pause is refused (`unsupported_mint`), because the quoted amount

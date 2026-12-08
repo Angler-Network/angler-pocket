@@ -26,7 +26,9 @@ directory and moves the result in at the end, so a failed run keeps the old reco
 - `portfolio/wallet.json`: the sample wallet and the holdings that the live portfolio service keeps for it (priced,
   above the dust and liquidity rules) and that have a chart.
 - `portfolio/snapshots.json`: the Coingecko onchain snapshots (price, 24 hour change, reserve, top pool) of those tokens
-  and of the news tokens.
+  and of the news tokens. The prices and the candles of every file are per UI token (the onchain price divided by the
+  multiplier at its own time); a snapshot also holds `rawPriceUsd`, `multiplier` and `multiplierSource` as recorded,
+  see `docs/scaled-ui-amount.md`.
 
 The demo has the shapes of live mode. What differs: the data is as of the recording, so prices do not move; only the
 time axis is shifted, per series by the time since it was fetched, and a candle that would start after now is dropped.
