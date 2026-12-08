@@ -32,6 +32,7 @@ const envSchema = z
     PORTFOLIO_MIN_VALUE_USD: z.coerce.number().nonnegative().default(1),
     PORTFOLIO_MIN_LIQUIDITY_USD: z.coerce.number().nonnegative().default(1000),
     PORTFOLIO_MAX_TOKENS: z.coerce.number().int().positive().default(150),
+    NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
@@ -64,6 +65,7 @@ export type Config = {
   cacheTtlSeconds: number
   upstreamTimeoutMs: number
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
+  news: { maxMints: number }
   demo: boolean
 }
 
@@ -91,6 +93,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minLiquidityUsd: e.PORTFOLIO_MIN_LIQUIDITY_USD,
       maxTokens: e.PORTFOLIO_MAX_TOKENS,
     },
+    news: { maxMints: e.NEWS_MAX_MINTS },
     demo: isDemo(e),
   }
 }

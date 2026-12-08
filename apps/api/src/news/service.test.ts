@@ -1,0 +1,147 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { AnglerNewsItem } from './angler-schema'
+import { mapNewsItem } from './map'
+import type { Market, PriceSeries, TokenInfo } from './market'
+import { newsForMint, newsForMints } from './service'
+import type { NewsSource } from './source'
+
+const item = (id: number, coins: string[], publishedAt: string): AnglerNewsItem => ({
+  id,
+  title: `item ${id}`,
+  importance_score: 50,
+  coins,
+  published_at: publishedAt,
+})
+
+const source = (items: AnglerNewsItem[]): NewsSource => ({
+  latest: (symbol, limit) => Promise.resolve(items.filter((i) => i.coins?.includes(symbol)).slice(0, limit)),
+})
+
+const SOL: TokenInfo = { mint: 'solMint', symbol: 'SOL', stablecoin: false }
+const JUP: TokenInfo = { mint: 'jupMint', symbol: 'JUP', stablecoin: false }
+const USDC: TokenInfo = { mint: 'usdcMint', symbol: 'USDC', stablecoin: true }
+const NO_SYMBOL: TokenInfo = { mint: 'noSymbolMint', symbol: null, stablecoin: false }
+
+function marketOf(tokens: TokenInfo[], onSeries?: (token: TokenInfo) => void): Market {
+  return {
+    prices: {
+      series(token): Promise<PriceSeries | null> {
+        onSeries?.(token)
+        return Promise.resolve(
+          token.symbol === 'SOL' ? { priceAt: (at) => 100 + at.getUTCHours(), priceNow: 120 } : null,
+        )
+      },
+    },
+    tokens: { byMint: (mint) => Promise.resolve(tokens.find((token) => token.mint === mint) ?? null) },
+  }
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('mapNewsItem', () => {
+  const base = { ...item(7, ['SOL'], '2026-12-08T09:00:00+02:00'), title: '原文', summary_short: '要約。' }
+
+  it('maps the Angler fields to the app contract and normalises the timestamp', () => {
+    const mapped = mapNewsItem({ ...base, url: 'https://example.com/a', lang: 'en' }, null)
+    expect(mapped).toEqual({
+      id: '7',
+      title: '原文',
+      summary: '要約。',
+      url: 'https://example.com/a',
+      source: null,
+      coins: ['SOL'],
+      importance: 50,
+      publishedAt: '2026-12-08T07:00:00.000Z',
+      reaction: null,
+    })
+  })
+
+  it('takes the English title and then leaves out the summary, which is in the original language', () => {
+    const mapped = mapNewsItem({ ...base, translations: { en: { title: ' English title ' } } }, null)
+    expect(mapped).toMatchObject({ title: 'English title', summary: null })
+  })
+
+  it('keeps the original title and summary when the English title is empty or null', () => {
+    expect(mapNewsItem({ ...base, translations: { en: { title: '  ' } } }, null)).toMatchObject({ title: '原文' })
+    expect(mapNewsItem({ ...base, translations: { en: { title: null } } }, null)).toMatchObject({ summary: '要約。' })
+  })
+})
+
+describe('newsForMints', () => {
+  const items = [
+    item(1, ['SOL'], '2026-12-08T10:00:00Z'),
+    item(2, ['SOL', 'JUP'], '2026-12-08T11:00:00Z'),
+    item(3, ['JUP'], '2026-12-08T12:00:00Z'),
+    item(4, ['USDC'], '2026-12-08T13:00:00Z'),
+  ]
+  const deps = { source: source(items), market: marketOf([SOL, JUP, USDC, NO_SYMBOL]) }
+
+  it('merges tokens newest first and names the token of each reaction, by query order', async () => {
+    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 10)
+    expect(feed.items.map((i) => i.id)).toEqual(['3', '2', '1'])
+    expect(feed.items[2]?.reaction).toEqual({
+      mint: 'solMint',
+      priceAtPublishUsd: 110,
+      priceNowUsd: 120,
+      changePct: (10 / 110) * 100,
+    })
+    expect(feed.items[1]?.reaction?.mint).toBe('solMint')
+    expect(feed.items[0]?.reaction).toBeNull()
+  })
+
+  it('skips unknown mints, stablecoins and tokens without a symbol', async () => {
+    const feed = await newsForMints(deps, ['usdcMint', 'other', 'noSymbolMint'], 10)
+    expect(feed.items).toEqual([])
+  })
+
+  it('asks the price series only for tokens that have an item, and once per token', async () => {
+    const asked: string[] = []
+    const priced = { source: source(items), market: marketOf([SOL, JUP], (token) => asked.push(token.mint)) }
+    await newsForMints(priced, ['solMint', 'jupMint'], 10)
+    expect(asked.sort()).toEqual(['jupMint', 'solMint'])
+  })
+
+  it('applies the limit after the merge', async () => {
+    const feed = await newsForMints(deps, ['solMint', 'jupMint'], 2)
+    expect(feed.items.map((i) => i.id)).toEqual(['3', '2'])
+  })
+
+  it('drops the items of a token whose fetch fails, and fails when every fetch fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const flaky: NewsSource = {
+      latest: (symbol, limit) =>
+        symbol === 'JUP' ? Promise.reject(new Error('down')) : source(items).latest(symbol, limit),
+    }
+    const partial = await newsForMints({ source: flaky, market: deps.market }, ['solMint', 'jupMint'], 10)
+    expect(partial.items.map((i) => i.id)).toEqual(['2', '1'])
+    await expect(newsForMints({ source: flaky, market: deps.market }, ['jupMint'], 10)).rejects.toThrow('down')
+  })
+
+  it('serves the news without a reaction when the price series fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const market: Market = {
+      ...deps.market,
+      prices: { series: () => Promise.reject(new Error('rate limited')) },
+    }
+    const feed = await newsForMints({ source: deps.source, market }, ['solMint'], 10)
+    expect(feed.items).toHaveLength(2)
+    expect(feed.items.every((i) => i.reaction === null)).toBe(true)
+  })
+})
+
+describe('newsForMint', () => {
+  const deps = { source: source([item(1, ['SOL'], '2026-12-08T10:00:00Z')]), market: marketOf([SOL, USDC, NO_SYMBOL]) }
+
+  it('serves the feed of a known mint', async () => {
+    expect((await newsForMint(deps, 'solMint', 10))?.items).toHaveLength(1)
+  })
+
+  it('returns null for an unknown mint and an empty feed for a stablecoin or a token without a symbol', async () => {
+    expect(await newsForMint(deps, 'other', 10)).toBeNull()
+    expect((await newsForMint(deps, 'usdcMint', 10))?.items).toEqual([])
+    expect((await newsForMint(deps, 'noSymbolMint', 10))?.items).toEqual([])
+  })
+})
