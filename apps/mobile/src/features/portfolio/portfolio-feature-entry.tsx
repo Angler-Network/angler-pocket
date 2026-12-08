@@ -15,6 +15,9 @@ export function PortfolioFeatureEntry() {
   const { account, connect } = useMobileWallet()
   const [sampleActive, setSampleActive] = useState(false)
 
+  // A real wallet replaces the sample for good: disconnecting must not bring the sample back.
+  if (account && sampleActive) setSampleActive(false)
+
   const isSample = !account && sampleActive
   const wallet = account?.address ?? (isSample ? (config.sampleWallet ?? null) : null)
   const portfolio = usePortfolio(wallet)
