@@ -49,6 +49,7 @@ The app was scaffolded with `npx solana-mobile@latest create` from the official 
 - **Android native**: two home-screen widgets (Portfolio, and After Hours: "market closed: what the chain says"), and
   notifications with Buy and Sell actions that open the prepared swap.
 - **Solana**: wallet balances (SPL and Token-2022) through our backend's RPC proxy, so no RPC key is in the app.
+- **On a real device**: what an emulator cannot show (the Seeker wallet, `.skr` and the badge, notifications in the background, the widgets, the backend of the APK) is in [docs/device-checklist.md](docs/device-checklist.md).
 
 ## What is new in this repository
 
