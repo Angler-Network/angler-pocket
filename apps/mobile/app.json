@@ -93,7 +93,13 @@
           ]
         }
       ],
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#6EA8FF"
+        }
+      ]
     ],
     "scheme": "anglerpocket",
     "slug": "angler-pocket",
