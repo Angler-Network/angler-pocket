@@ -49,6 +49,16 @@ describe('pickEarningsMoment', () => {
     expect(pick.asOf.getTime()).toBe(lastWeek + HOUR)
   })
 
+  // Each read is a call to Coingecko: a candidate is asked about once for a time, however often the pick looks at it.
+  it('reads the move of a candidate once for a time', async () => {
+    const asked: string[] = []
+    await pickEarningsMoment([alsoTonight, tonight], night, HOUR, (c, at) => {
+      asked.push(`${c.ticker}@${at.getTime()}`)
+      return Promise.resolve(1)
+    })
+    expect(asked.sort()).toEqual([`CRDO@${night}`, `MRVL@${night}`])
+  })
+
   it('fails and names the releases when no token moved', async () => {
     await expect(pickEarningsMoment([tonight, old], night, HOUR, moves({}))).rejects.toThrow(/MRVL.*NNE/)
   })

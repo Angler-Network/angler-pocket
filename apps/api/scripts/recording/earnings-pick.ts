@@ -31,8 +31,13 @@ export async function pickEarningsMoment<C extends EarningsCandidate>(
   const newestFirst = [...candidates].sort((a, b) => b.acceptedAt - a.acceptedAt)
   const underWayAt = (at: Date) =>
     newestFirst.filter((candidate) => candidate.acceptedAt <= at.getTime() && at.getTime() < candidate.nextOpen)
+  // One read per candidate and time: each is a live call, and the same pairs come up again when the others are collected.
+  const reads = new Map<string, Promise<number | null>>()
   const moved = async (candidate: C, at: Date) => {
-    const move = await moveAt(candidate, at)
+    const key = `${candidate.ticker}@${at.getTime()}`
+    const read = reads.get(key) ?? moveAt(candidate, at)
+    reads.set(key, read)
+    const move = await read
     return move !== null && move !== 0
   }
   const tried: string[] = []
