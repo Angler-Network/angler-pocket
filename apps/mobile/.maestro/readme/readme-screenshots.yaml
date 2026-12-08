@@ -4,6 +4,9 @@
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
+# The development build shows the floating tools button of the Expo dev menu on every screen. This link, with the project
+# open, hides it for this run (the dev launcher applies `__expo_disable_fab` and keeps the project running).
+- openLink: exp+angler-pocket://?__expo_disable_fab=1
 
 # After Hours: recorded while the market is closed, so the rows show what the chain says, with the moves. The script warns
 # when the recording says "Market open"; such images are not for the README.
