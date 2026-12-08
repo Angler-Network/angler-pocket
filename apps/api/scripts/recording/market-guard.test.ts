@@ -38,6 +38,16 @@ describe('assertMarketClosed', () => {
     }).not.toThrow()
   })
 
+  it.each([
+    ['before the first session', '2026-12-08T10:00:00Z'],
+    ['at the last close, where the calendar ends', '2026-12-09T21:00:00Z'],
+    ['after the calendar', '2027-03-01T03:00:00Z'],
+  ])('refuses %s, where the state would be a guess', (_name, now) => {
+    expect(() => {
+      assertMarketClosed(at(now), false, sessions)
+    }).toThrow(/no sessions for/)
+  })
+
   it('records an open market only when forced', () => {
     expect(() => {
       assertMarketClosed(at('2026-12-08T16:17:52Z'), true, sessions)

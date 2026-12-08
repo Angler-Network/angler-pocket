@@ -18,6 +18,14 @@ export function assertMarketClosed(
 ): void {
   if (force) return
   const time = at.getTime()
+  const first = sessions.at(0)
+  const last = sessions.at(-1)
+  // Outside the calendar the state would be a guess, and a guess here records an open market: refuse, whatever it says.
+  if (first === undefined || last === undefined || time < first.open || time >= last.close) {
+    throw new Error(
+      `${TOKENIZED_STOCK_EXCHANGE} has no sessions for ${at.toISOString()}: regenerate data/market-sessions.json, or pass --force`,
+    )
+  }
   const current = sessions.find((session) => session.open <= time && time < session.close)
   const next = sessions.find((session) => session.open > time)
   const exchange = TOKENIZED_STOCK_EXCHANGE
