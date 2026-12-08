@@ -2,23 +2,22 @@
 
 ## Components
 
-This is the target design. Built so far: `GET /health` and `POST /rpc`; each endpoint below lands with its issue.
-
 ```
  Android phone (Seeker or emulator)                 Our backend                       External
 ┌──────────────────────────────────┐   HTTPS    ┌──────────────────────────┐    ┌──────────────────┐
 │ apps/mobile (Expo, React Native) │ ─────────▶ │ apps/api (Node, Hono)    │ ─▶ │ Coingecko API    │
 │  - After Hours tab, buy / sell   │            │  - /after-hours          │    │ (onchain, OHLCV, │
-│  - wallet connect / sign (MWA)   │            │  - /portfolio/:wallet    │    │  categories)     │
-│  - portfolio, token, news        │            │  - /tokens/:mint/...     │    ├──────────────────┤
-│  - background task + local push  │            │  - /news, /alerts, swap  │ ─▶ │ Angler API       │
-│  - home-screen widget            │            │  - TTL cache, demo mode  │    │ (or fixtures)    │
-└──────────────┬───────────────────┘            │  - exchange sessions JSON│    ├──────────────────┤
-               │                                └────────────┬─────────────┘ ─▶ │ Swap aggregator  │
-               │ Mobile Wallet Adapter                       │                  ├──────────────────┤
-               │                                             └────────────────▶ │ Solana RPC       │
-               ▼                                                                └──────────────────┘
-        Wallet app (Seeker Vault, Phantom, Fake Wallet)
+│  - wallet connect / sign (MWA)   │            │  - /earnings-events      │    │  categories)     │
+│  - portfolio, token, news        │            │  - /portfolio/:wallet    │    ├──────────────────┤
+│  - background task + local push  │            │  - /tokens/:mint/...     │ ─▶ │ Angler API       │
+│  - two home-screen widgets       │            │  - /news, /alerts, /swap │    │ (or fixtures)    │
+└──────────────┬───────────────────┘            │  - /rpc, /health         │    ├──────────────────┤
+               │                                │  - TTL cache, demo mode  │ ─▶ │ SEC EDGAR        │
+               │ Mobile Wallet Adapter          │  - exchange sessions JSON│    ├──────────────────┤
+               │                                └────────────┬─────────────┘ ─▶ │ Jupiter (swap)   │
+               ▼                                             │                  ├──────────────────┤
+        Wallet app (the wallet of the Seeker,                └────────────────▶ │ Solana RPC       │
+        Phantom, the Fake Wallet)                                               └──────────────────┘
 ```
 
 - `apps/mobile` holds no API key. It knows one URL, `EXPO_PUBLIC_API_URL`, and talks only to `apps/api`. Its Solana
@@ -34,21 +33,23 @@ This is the target design. Built so far: `GET /health` and `POST /rpc`; each end
 1. The user connects a wallet through Mobile Wallet Adapter. The app gets the public key only.
 2. The app calls `GET /portfolio/:wallet`. The backend reads SPL and Token-2022 balances from Solana RPC, prices
    each mint with the Coingecko onchain token endpoints (network `solana`), and returns holdings, total value and
-   24 h change.
+   24 h change. The price of a tokenized stock is per UI token (the onchain price divided by the Token-2022 multiplier
+   that the backend reads from the chain); see [scaled-ui-amount.md](scaled-ui-amount.md).
 3. The token screen calls `GET /tokens/:mint/ohlcv` (Coingecko onchain OHLCV of the top pool) and
    `GET /tokens/:mint/news`. Each news item carries a price reaction: the price at publication (from OHLCV) and the
    price now.
 4. A background task on the phone polls `GET /alerts?wallet=...&since=...`. The backend matches new Angler news to
-   the coins the wallet holds and returns the matches with the price move since publication. The phone shows a
-   local notification. This needs no Firebase project, so a judge's APK works as is. See [alerts](alerts.md).
-5. The widget reads the last portfolio snapshot that the app stored and refreshes it on the widget update
-   interval.
+   the coins the wallet holds and returns the matches with the price move since publication. The same task reads
+   `GET /after-hours` and `GET /earnings-events` for the stocks the user follows or holds. The phone shows local
+   notifications. This needs no Firebase project, so a judge's APK works as is. See [alerts](alerts.md).
+5. The two widgets (Portfolio and After Hours) read the last snapshot that the app stored and refresh it on the widget
+   update interval. See [widget.md](widget.md).
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
 `apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from Coingecko data at record
 time and records in the same run the Angler news (coin and equity), the ticker map rows, the Coingecko prices and OHLCV, and a sample wallet. The fixtures carry the recording time. In demo mode the backend computes market state and moves at that time, not at the clock time, so the recorded news and prices stay consistent. The Coingecko
-onchain endpoints answer 401 without a key, so live prices need `COINGECKO_API_KEY` (a free Demo key works); without
-one, demo mode serves the recorded Coingecko data.
+onchain endpoints answer 401 without a key, so live mode needs `COINGECKO_API_KEY` (a free Demo key works), next to
+`ANGLER_API_KEY` and `SEC_USER_AGENT`; without a key, demo mode serves the recorded Coingecko data.
 
 ## After Hours
 
@@ -96,7 +97,7 @@ The headline feature. Issues #30 to #35.
    market state at publication and now, `closedAtPublish`, and the last close before publication
    (`closeBeforePublishAt`), which is the reference of `moveSinceClosePct`. The moves come from the hourly Coingecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
-   liquidity in USD and the mint. Open-hours news stays in the feed, so the app can show both. The contract is
+   liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). Open-hours news stays in the feed, so the app can show both. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose
    publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
@@ -107,7 +108,7 @@ The headline feature. Issues #30 to #35.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.
-6. Earnings events (#37, the API part; the app part is #61). No free forward earnings calendar allows showing its data to
+6. Earnings events (#37; the app shows them as the earnings night notification, see [alerts.md](alerts.md)). No free forward earnings calendar allows showing its data to
    other users, so the API reads what the SEC publishes after the fact. `GET /earnings-events?tickers=NVDA,CRM` takes
    the followed or held tickers. A ticker that has no Solana token in the ticker map costs nothing; for the others the
    API reads the recent filings of the company (`company_tickers.json` gives the CIK, `data.sec.gov/submissions` the
@@ -126,13 +127,13 @@ The headline feature. Issues #30 to #35.
 
 ### App screens (#33)
 
-- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The route lands with #32. The detail screen is `after-hours/[id]`: it finds the story in the cached
+- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The detail screen is `after-hours/[id]`: it finds the story in the cached
   feed by id, so nothing but the id travels through the route. It reuses the token chart and the OHLCV route of
-  `/tokens/:mint/ohlcv`. Portfolio moved to its own tab route `portfolio`.
+  `/tokens/:mint/ohlcv`. Portfolio has its own tab route `portfolio`.
 - The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries an "After hours" tag, and the first move names the close it starts from.
-- Follow is a list of tickers in local storage (`angler-pocket.following`). Alerts for followed stocks come with #35.
+- Follow is a list of tickers in local storage (`angler-pocket.following`). The alerts and the widget read it.
 - Buy and Sell open the swap screen (`swap/[id]`, #34); see Buy and sell below.
-- Alerts and widgets for followed or held stocks come with #35: see `docs/alerts.md` and `docs/widget.md`.
+- Alerts and widgets for followed or held stocks: see `docs/alerts.md` and `docs/widget.md`.
 - The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.
 
 ### Buy and sell (#34)
@@ -200,9 +201,8 @@ is web only). `victory-native` 44 is the latest, but 43 and later need the renam
 which Expo SDK 58 does not bundle. 42.x is the newest line that works with the Expo pin. The token screen draws a line
 on the close price, not candles, because a line reads better at phone width.
 
-To be decided by the issue that needs them, with the version checked then: the widget library
-(`react-native-android-widget`), the swap aggregator for buy and sell (#34), and the background task module (`expo-background-task`, `expo-notifications` for
-local notifications).
+Widgets: `react-native-android-widget` 0.26.1. Background work and local notifications: `expo-background-task` and
+`expo-notifications` (Expo SDK 58). The swap aggregator is Jupiter; see Buy and sell.
 
 ## Design
 

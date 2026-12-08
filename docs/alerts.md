@@ -18,12 +18,10 @@ publication, and the news title: `SOL +3.20%`, then `since: <title>`. A tap open
 4. A tap carries the mint in the notification data. The app validates it and opens `/token/<mint>`, also after a cold
    start (it waits until the navigator is ready).
 
-The wallet follows the active wallet from any screen. When the user disconnects the wallet, or leaves the sample wallet,
-alerts turn off and the task is unregistered. The wallet kit loads the saved account asynchronously, so a missing wallet
-at app start does not turn alerts off; only a wallet that goes away while the app runs does.
-
-The "Send test alert" button in Settings reads the newest alert from the same endpoint (with `since` at the start of
-time) and shows it through the same function as the background task.
+The wallet follows the active wallet from any screen. When the user disconnects the wallet, the alerts stay on and the
+poll goes on for the followed stocks; it drops the wallet and stops asking about its tokens. The wallet kit loads the saved
+account asynchronously, so a missing wallet at app start drops nothing; only a wallet that goes away while the app runs is
+dropped.
 
 ## After Hours alerts
 
@@ -49,7 +47,9 @@ skips the news about tokens. When the user disconnects the wallet, the alerts st
 `matchAfterHoursAlerts` in `apps/mobile/src/lib/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
 button shows the newest story of the feed that came out while its exchange was closed, whether or not it is followed, so it
 works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself). Its
-title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again.
+title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again. When the
+feed has no such story, the button shows the newest alert of `GET /alerts` for the wallet (with `since` at the start of time),
+or says that there is no news yet.
 
 ## Buy and Sell on the alert
 
@@ -146,7 +146,7 @@ for every wallet (`apps/api/fixtures/portfolio`), so the alerts work offline, fr
 
 - Android decides when the task runs. The interval is a minimum, not a promise, and some phone makers delay it more.
 - News older than the overlap window that the backend did not yet have at the last check is missed.
-- Alerts need a notification permission and an active wallet. With no wallet the switch stays off.
+- Alerts need a notification permission. Without a wallet only the followed stocks alert.
 
 ## What remote push would need
 
