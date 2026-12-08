@@ -1,6 +1,7 @@
 import type { OhlcvCandle, OhlcvTimeframe } from '@angler-pocket/shared'
 
 import { TtlCache } from '../cache'
+import { UpstreamError } from '../upstream'
 import type { Config } from '../config'
 import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
@@ -93,6 +94,7 @@ export function createMarket(
 
   async function topPool(mint: string): Promise<string | null> {
     const found = (await snapshots([mint])).get(mint)
+    if (found === undefined) throw new UpstreamError('coingecko', 'pool lookup failed')
     return found?.topPoolAddress ?? null
   }
 
