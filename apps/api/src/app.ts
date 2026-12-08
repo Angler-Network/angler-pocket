@@ -9,7 +9,7 @@ export function createApp(config: Config) {
 
   app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo }))
 
-  app.route('/', rpcRoutes(config.solanaRpcUrl))
+  app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
 
   return app
 }
