@@ -16,7 +16,7 @@ export function PortfolioUiHoldingRow({ holding }: { holding: Holding }) {
       onPress={() =>
         router.push({
           pathname: '/token/[mint]',
-          params: { mint: holding.mint, name: holding.name, symbol: holding.symbol },
+          params: { mint: holding.mint },
         })
       }
       leading={<TokenLogo logoUrl={holding.logoUrl} symbol={holding.symbol} />}
