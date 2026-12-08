@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import type { ReactNode } from 'react'
 
 import { app } from '@/config'
+import { ActiveWalletProvider } from '@/features/wallet/data-access/active-wallet'
 import { appCluster } from '@/features/wallet/data-access/app-cluster'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
@@ -20,10 +21,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
         <QueryClientProvider client={queryClient}>
           <MobileWalletProvider cluster={appCluster} identity={identity}>
-            <View className="flex-1 bg-app-panel">
-              {children}
-              <ShellUiThemeStatusBar />
-            </View>
+            <ActiveWalletProvider>
+              <View className="flex-1 bg-app-panel">
+                {children}
+                <ShellUiThemeStatusBar />
+              </View>
+            </ActiveWalletProvider>
           </MobileWalletProvider>
         </QueryClientProvider>
       </HeroUINativeProvider>
