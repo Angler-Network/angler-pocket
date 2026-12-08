@@ -1,13 +1,14 @@
 import { getPrimarySkrDomain } from '@solana-mobile/skr-domain'
 import type { Address } from '@solana/kit'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 
 import { WALLET_QUERY_STALE_MS } from '@/config'
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
 
-export function useGetPrimarySkrDomain(address: Address) {
+/** Disabled while `address` is null. */
+export function useGetPrimarySkrDomain(address: Address | null) {
   return useQuery({
-    queryFn: () => getPrimarySkrDomain(mainnetRpc, address),
+    queryFn: address === null ? skipToken : () => getPrimarySkrDomain(mainnetRpc, address),
     queryKey: ['get-primary-skr-domain', address],
     staleTime: WALLET_QUERY_STALE_MS,
   })

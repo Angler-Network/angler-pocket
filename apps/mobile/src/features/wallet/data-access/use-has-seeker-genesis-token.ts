@@ -1,13 +1,14 @@
 import { hasSeekerGenesisToken } from '@solana-mobile/skr-genesis-token'
 import type { Address } from '@solana/kit'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 
 import { WALLET_QUERY_STALE_MS } from '@/config'
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
 
-export function useHasSeekerGenesisToken(address: Address) {
+/** Disabled while `address` is null. */
+export function useHasSeekerGenesisToken(address: Address | null) {
   return useQuery({
-    queryFn: () => hasSeekerGenesisToken(mainnetRpc, address),
+    queryFn: address === null ? skipToken : () => hasSeekerGenesisToken(mainnetRpc, address),
     queryKey: ['has-seeker-genesis-token', address],
     staleTime: WALLET_QUERY_STALE_MS,
   })

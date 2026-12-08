@@ -1,3 +1,4 @@
+import { address as toAddress, type Address } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { createContext, type PropsWithChildren, useContext, useMemo, useState } from 'react'
 
@@ -5,7 +6,7 @@ import { config } from '@/config'
 
 type ActiveWallet = {
   /** The connected account, else the sample wallet when chosen, else null. */
-  address: string | null
+  address: Address | null
   isSample: boolean
   canTrySample: boolean
   trySample: () => void
@@ -23,7 +24,7 @@ export function ActiveWalletProvider({ children }: PropsWithChildren) {
   if (account && sampleActive) setSampleActive(false)
 
   const isSample = !account && sampleActive && config.sampleWallet !== undefined
-  const address = account?.address ?? (isSample ? (config.sampleWallet ?? null) : null)
+  const address = account?.address ?? (isSample && config.sampleWallet ? toAddress(config.sampleWallet) : null)
 
   const value = useMemo<ActiveWallet>(
     () => ({
