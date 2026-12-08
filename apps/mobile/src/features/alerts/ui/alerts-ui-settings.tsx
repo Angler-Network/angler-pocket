@@ -8,6 +8,7 @@ import type { AlertsNotice } from '@/features/alerts/data-access/use-alerts-sett
 
 const noticeText: Record<AlertsNotice, string> = {
   blocked: 'Allow notifications for Angler Pocket in the system settings, and connect a wallet first.',
+  unavailable: 'This phone does not run background checks for the app right now. Check the battery settings.',
   failed: 'That did not work. Check your connection and try again.',
   test_sent: 'Test alert sent. Look at your notifications.',
   test_none: 'No news about your tokens yet, so there is nothing to alert on.',

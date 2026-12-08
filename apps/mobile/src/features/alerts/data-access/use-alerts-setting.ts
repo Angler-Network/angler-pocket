@@ -3,10 +3,10 @@ import { useCallback, useState } from 'react'
 import { apiClient } from '@/features/api/data-access/api'
 
 import { presentAlert, requestAlertPermission } from './alerts-notifications'
-import { startAlertsPolling, stopAlertsPolling } from './alerts-task'
+import { alertsPollingAvailable, startAlertsPolling, stopAlertsPolling } from './alerts-task'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 
-export type AlertsNotice = 'blocked' | 'failed' | 'test_sent' | 'test_none'
+export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none'
 
 // Every news item counts for the test, however old: it shows the notification, it does not watch for news.
 const FROM_THE_START = new Date(0)
@@ -39,6 +39,8 @@ export function useAlertsSetting(wallet: string | null) {
           return null
         }
         if (wallet === null || !(await requestAlertPermission())) return 'blocked'
+        // Saving "on" for a task that cannot run would show a switch that does nothing.
+        if (!(await alertsPollingAvailable())) return 'unavailable'
         await startAlertsPolling()
         const enabledAt = new Date().toISOString()
         await patch({ enabled: true, wallet, enabledAt, lastCheckedAt: enabledAt, alertedIds: [] })
