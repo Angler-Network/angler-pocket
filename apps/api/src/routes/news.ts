@@ -4,7 +4,7 @@ import { z } from 'zod'
 
 import type { Config } from '../config'
 import { DEFAULT_NEWS_LIMIT, MAX_NEWS_LIMIT, newsForMint, newsForMints, type NewsDeps } from '../news/service'
-import { UpstreamError } from '../upstream'
+import { upstreamErrors } from './errors'
 
 const limitSchema = z.coerce.number().int().min(1).max(MAX_NEWS_LIMIT).default(DEFAULT_NEWS_LIMIT)
 
@@ -16,13 +16,7 @@ export function newsRoutes(config: Config, deps: NewsDeps) {
     .pipe(z.array(solanaAddressSchema).min(1).max(config.portfolio.maxTokens))
   const routes = new Hono()
 
-  routes.onError((error, c) => {
-    if (error instanceof UpstreamError) {
-      console.warn(error.message, error.cause instanceof Error ? `(${error.cause.name}: ${error.cause.message})` : '')
-      return c.json({ error: 'upstream_unavailable' }, 502)
-    }
-    throw error
-  })
+  routes.onError(upstreamErrors)
 
   routes.get('/news', async (c) => {
     const query = z.object({ mints: mintsSchema, limit: limitSchema }).safeParse(c.req.query())
