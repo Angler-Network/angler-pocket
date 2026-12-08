@@ -48,6 +48,10 @@ jobs:
       - name: Check the public API
         id: smoke
         if: ${{ env.LIVE_API_URL != '' }}
+        env:
+          # Optional. With a Coingecko key the stock price check reads its tokens in batches; without one it reads one
+          # token per request (the keyless plan), at most LIVE_SMOKE_MAX_STOCKS of them.
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
         # `shell: bash` has pipefail, so a failed check fails the step although `tee` succeeds.
         shell: bash
         run: pnpm --filter @angler-pocket/api live-smoke | tee smoke.txt
