@@ -18,7 +18,17 @@ import {
 } from '@solana/kit'
 
 import type { Chain, Simulation } from './chain'
-import { isComputeBudget, setComputeUnitLimit, unitLimitOf } from './limits'
+import {
+  COMPUTE_BUDGET_PROGRAM,
+  isComputeBudget,
+  isSizedByUs,
+  setComputeUnitLimit,
+  setComputeUnitPrice,
+  setLoadedAccountsDataSizeLimit,
+  unitLimitOf,
+} from './limits'
+
+export { setComputeUnitLimit, setComputeUnitPrice, setLoadedAccountsDataSizeLimit }
 
 export const TAKER = address('Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr')
 const OTHER_SIGNER = address('4vscYwjrwhRTJnFqJgqZRQguz6wA4mhBcc4DeoLamA4n')
@@ -26,6 +36,12 @@ const PROGRAM = address('JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4')
 const POOL = address('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')
 const VAULT = address('So11111111111111111111111111111111111111112')
 const BLOCKHASH = '4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi5'
+
+/** ComputeBudget RequestHeapFrame: the route's own request, which the backend leaves as it is. */
+export const requestHeapFrame: Instruction = {
+  programAddress: COMPUTE_BUDGET_PROGRAM,
+  data: new Uint8Array([1, 0, 0, 1, 0]),
+}
 
 /** An instruction of a route: the wallet signs, the pool is written, the vault is read. */
 const swapInstructionOf = (taker: Address): Instruction => ({
@@ -42,8 +58,10 @@ export const swapInstruction = swapInstructionOf(TAKER)
 type OrderTransactionOptions = {
   /** The wallet that pays and signs; the wallet of the tests by default. */
   taker?: Address
-  /** The compute unit limit that the route sets itself. */
-  routeLimit?: number
+  /** The compute budget instructions that the route sets itself, before its own instruction. */
+  budget?: Instruction[]
+  /** Bytes of padding in the instruction of the route, to make the transaction large. */
+  padding?: number
   /** A second account that must sign. */
   secondSigner?: boolean
   /** Addresses of a lookup table that the route uses, as a table of this address. */
@@ -53,8 +71,11 @@ type OrderTransactionOptions = {
 /** The base64 of an unsigned v0 transaction as Jupiter's order returns it: the wallet pays, the route has its own limit. */
 export function orderTransaction(options: OrderTransactionOptions = {}): string {
   const taker = options.taker ?? TAKER
-  const instructions: Instruction[] = [swapInstructionOf(taker)]
-  if (options.routeLimit !== undefined) instructions.unshift(setComputeUnitLimit(options.routeLimit))
+  const route = swapInstructionOf(taker)
+  const instructions: Instruction[] = [
+    ...(options.budget ?? []),
+    options.padding === undefined ? route : { ...route, data: new Uint8Array(options.padding) },
+  ]
   if (options.secondSigner === true) {
     instructions.push({
       programAddress: PROGRAM,
@@ -77,7 +98,8 @@ export function orderTransaction(options: OrderTransactionOptions = {}): string 
 }
 
 type FakeChainOptions = {
-  simulation?: Partial<Simulation>
+  /** What a simulation answers; a function gets the number of the call (0 for the first). */
+  simulation?: Partial<Simulation> | ((call: number) => Partial<Simulation>)
   fees?: number[]
   lookupTables?: Chain['lookupTables']
 }
@@ -94,7 +116,7 @@ export function fakeChain({ fees, lookupTables, simulation }: FakeChainOptions =
         unitsConsumed: 400_000,
         loadedAccountsDataSize: 300_000,
         slot: 99,
-        ...simulation,
+        ...(typeof simulation === 'function' ? simulation(asked.length - 1) : simulation),
       })
     },
     recentPriorityFees: () => Promise.resolve(fees ?? [0, 30_000, 50_000, 90_000]),
@@ -119,7 +141,7 @@ export function readTransaction(base64: string, tables: Record<Address, Address[
     loadedBytes: budget.find((instruction) => instruction.data?.[0] === 4)?.data,
     // Accounts from a lookup table carry where they were found; here only who they are and how they are used.
     route: message.instructions
-      .filter((instruction) => !isComputeBudget(instruction))
+      .filter((instruction) => !isSizedByUs(instruction))
       .map(({ accounts, data, programAddress }) => ({
         programAddress,
         accounts: accounts?.map(({ address: key, role }) => ({ address: key, role })),

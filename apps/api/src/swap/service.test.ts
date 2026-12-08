@@ -76,7 +76,7 @@ describe('swap service', () => {
       minContextSlot: 99,
     })
     // What the wallet is given has explicit limits and a priority fee (the figures are tested with the transaction).
-    expect(readTransaction(response.transaction).budgetKinds).toEqual([3, 4, 2])
+    expect(readTransaction(response.transaction ?? '').budgetKinds).toEqual([3, 4, 2])
   })
 
   it('turns the amount of a scaled stock token into raw units and back, so a shown balance can be sold whole', async () => {

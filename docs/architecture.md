@@ -145,6 +145,9 @@ The headline feature. Issues #30 to #35.
   not serve v2. When the wallet cannot pay, the order has no transaction and says why (`errorCode` 1 and 2); the route
   answers `422 insufficient_funds` or `422 insufficient_sol`. `/order` charges Jupiter's own fee (10 bps in the order of
   8 December 2026), which is in the quoted amounts.
+- **Demo mode hands out no transaction.** Without live sources `POST /swap` answers a quote at the recorded price of the stock
+  (`swap/demo-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null`. The swap screen shows that quote, a note
+  "Demo mode: no swap is sent" and a Confirm button that is off, so a judge cannot spend real money from a demo.
 - **The transaction for the wallet.** Phantom refuses to sign what it cannot simulate, what another account pays for or signs,
   and what has no explicit limits ("This dApp could be malicious"). Our Angler Terminal found this recipe, and the backend
   applies it to the transaction of every swap (`swap/wallet-transaction.ts`): (1) it **simulates** the transaction on our RPC
@@ -155,7 +158,12 @@ The headline feature. Issues #30 to #35.
   so the default would not do either way). (3) It sets **`SetComputeUnitPrice`** to the 75th percentile of
   `getRecentPrioritizationFees` on the writable accounts of the swap, at least `SWAP_MIN_PRIORITY_MICROLAMPORTS` and so that the
   limit times the price stays under `SWAP_MAX_PRIORITY_LAMPORTS`. A transaction that pays only the base fee was dropped on busy
-  slots. The transaction is rebuilt from the decompiled message with the address lookup tables of the route, with the same
+  slots. Only the three instructions that the backend sizes are replaced; any other compute budget instruction of the route (the
+  heap frame) stays. The transaction with its limits and fee is **simulated once more** before it is offered: a wallet that has the
+  SOL for the route but not for the fee on top is answered `422 insufficient_sol`, and a transaction over 1,232 bytes with its
+  limits is refused. A transaction of Jupiter that cannot be read is an outage of Jupiter (`502`), not a crash. The cap on the
+  priority fee wins over the floor, and the config refuses a cap that the floor would break at 1.4M units. The transaction is
+  rebuilt from the decompiled message with the address lookup tables of the route, with the same
   blockhash. The wallet then signs and sends it. `minContextSlot` is the slot of our simulation.
 - **Route.** `POST /swap` takes `{ taker, mint, side, amount }` (`swapRequestSchema` in `packages/shared`). The amount is in
   the units a wallet shows, for the token that is spent (USDC on a buy, the stock on a sell). It answers with the quote

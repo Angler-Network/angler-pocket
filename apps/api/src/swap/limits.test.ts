@@ -30,11 +30,17 @@ describe('loadedDataLimit', () => {
 describe('priorityPrice', () => {
   it.each([
     ['the 75th percentile of the fees that were paid', [0, 10_000, 30_000, 50_000], 480_000, 50_000],
+    // Six distinct fees: the 75th percentile is neither the largest nor the smallest.
+    ['the 75th percentile, not the largest', [5_000, 10_000, 25_000, 40_000, 60_000, 200_000], 480_000, 60_000],
     ['no less than the floor', [0, 1_000, 2_000], 480_000, 20_000],
     ['the floor when no fee is known', [], 480_000, 20_000],
     // 500,000 lamports over 1.4M units is 357,142 micro-lamports a unit.
     ['no more than the budget of one swap', [900_000, 900_000, 900_000], 1_400_000, 357_142],
   ])('%s', (_name, fees, units, expected) => {
     expect(priorityPrice(fees, units, BOUNDS)).toBe(expected)
+  })
+
+  it('lets the cap win over the floor', () => {
+    expect(priorityPrice([], 1_400_000, { minMicroLamports: 20_000, maxLamports: 1_000 })).toBe(714)
   })
 })

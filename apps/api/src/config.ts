@@ -2,6 +2,7 @@ import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { SEC_HOSTS } from './sec/hosts'
+import { MAX_COMPUTE_UNITS } from './swap/limits'
 
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
@@ -9,6 +10,7 @@ const MAX_IMPORTANCE = 100
 const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
 const MAX_BPS = 10_000
+const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
 const DEFAULT_QUOTE_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
@@ -96,6 +98,16 @@ const envSchema = z
     path: ['DEMO_MODE'],
     error: 'DEMO_MODE=false needs ANGLER_API_KEY',
   })
+  // The cap on the priority fee must leave room for the floor at the biggest compute limit, or the cap and the floor disagree.
+  .refine(
+    (env) =>
+      (env.SWAP_MIN_PRIORITY_MICROLAMPORTS * MAX_COMPUTE_UNITS) / MICRO_LAMPORTS_PER_LAMPORT <=
+      env.SWAP_MAX_PRIORITY_LAMPORTS,
+    {
+      path: ['SWAP_MAX_PRIORITY_LAMPORTS'],
+      error: 'SWAP_MAX_PRIORITY_LAMPORTS must cover SWAP_MIN_PRIORITY_MICROLAMPORTS at the compute unit ceiling',
+    },
+  )
   // The User-Agent of the SEC client carries a contact of ours: no host but the SEC gets it.
   .refine((env) => SEC_HOSTS.includes(new URL(env.SEC_BASE_URL).hostname), {
     path: ['SEC_BASE_URL'],

@@ -55,6 +55,12 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, SEC_BASE_URL: 'https://evil.example' })).toThrow(/SEC_BASE_URL/)
   })
 
+  it('refuses a priority fee cap that the floor would break at the compute unit ceiling', () => {
+    // 20,000 micro-lamports a unit over 1.4M units is 28,000 lamports.
+    expect(loadConfig({ ...base, SWAP_MAX_PRIORITY_LAMPORTS: '28000' }).swap.maxPriorityLamports).toBe(28_000)
+    expect(() => loadConfig({ ...base, SWAP_MAX_PRIORITY_LAMPORTS: '27999' })).toThrow(/SWAP_MAX_PRIORITY_LAMPORTS/)
+  })
+
   it('names the bad fields without echoing their values', () => {
     expect(() => loadConfig({ ...base, PORT: 'secret-value' })).toThrow(/^invalid environment: PORT$/)
   })

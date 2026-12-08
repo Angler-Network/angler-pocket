@@ -32,27 +32,12 @@ describe('chain', () => {
     await expect(missing.lookupTables([KEY])).rejects.toMatchObject({ name: 'UpstreamError' })
   })
 
-  it('reads a simulation, with the figures the limits are sized from', async () => {
+  // The limits are sized from the figures of the simulation: without them there is nothing to size from, so it is an outage.
+  it('refuses a simulation that landed but has no figures, and does not size the limits from zero', async () => {
     const chain = chainAnswering(() =>
-      jsonResponse({
-        result: {
-          context: { slot: 7 },
-          value: {
-            err: { InstructionError: [0, 'Custom'] },
-            logs: ['Program log: x'],
-            unitsConsumed: 55,
-            loadedAccountsDataSize: 66,
-          },
-        },
-      }),
+      jsonResponse({ result: { context: { slot: 7 }, value: { err: null, logs: [] } } }),
     )
-    expect(await chain.simulate('AQID')).toEqual({
-      error: '{"InstructionError":[0,"Custom"]}',
-      logs: ['Program log: x'],
-      unitsConsumed: 55,
-      loadedAccountsDataSize: 66,
-      slot: 7,
-    })
+    await expect(chain.simulate('AQID')).rejects.toMatchObject({ name: 'UpstreamError' })
   })
 
   it('goes on without priority fees when the node cannot give them', async () => {

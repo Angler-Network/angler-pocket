@@ -114,7 +114,7 @@ async function simulate(
       console.log(`  skipped    ${taker} (insufficient funds in its associated token account)`)
     }
   }
-  if (response === null) throw new Error('no top holder could be swapped for')
+  if (response?.transaction == null) throw new Error('no top holder could be swapped for')
   const simulation = await rpc(
     'simulateTransaction',
     [

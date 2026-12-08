@@ -12,13 +12,15 @@ import {
   isWritableRole,
 } from '@solana/kit'
 
-import type { Chain } from './chain'
+import { UpstreamError } from '../upstream'
+import type { Chain, Simulation } from './chain'
 import {
   MAX_COMPUTE_UNITS,
   MAX_FEE_ACCOUNTS,
   type PriorityBounds,
   computeUnitLimit,
   isComputeBudget,
+  isSizedByUs,
   loadedDataLimit,
   priorityPrice,
   setComputeUnitLimit,
@@ -86,6 +88,25 @@ export function simulationReason(simulation: { error: string | null; logs: reado
   return said ?? simulation.error ?? 'the transaction would fail'
 }
 
+function readCompiledMessage(base64: string) {
+  try {
+    const { messageBytes } = getTransactionDecoder().decode(getBase64Encoder().encode(base64))
+    return getCompiledTransactionMessageDecoder().decode(messageBytes)
+  } catch (cause) {
+    throw new UpstreamError('jupiter', 'jupiter returned a transaction that cannot be read', null, { cause })
+  }
+}
+
+// What a simulation says when the wallet cannot pay the fee or the rent: the runtime's error, or the system program's log.
+const SHORT_OF_SOL = /InsufficientFundsForFee|InsufficientFundsForRent|insufficient lamports/i
+
+/** A failed simulation as a refusal: a wallet short of SOL is told so; anything else is a route that would fail. */
+function refusalOf(simulation: Simulation): SwapRefused {
+  const reason = `${simulationReason(simulation)} | ${simulation.logs.slice(-LOG_TAIL).join(' | ')}`
+  const short = SHORT_OF_SOL.test(`${simulation.error ?? ''} ${simulation.logs.join(' ')}`)
+  return new SwapRefused(short ? 'insufficient_sol' : 'route_refused', undefined, reason)
+}
+
 /**
  * Makes the transaction of the route one that Phantom and Seeker sign and send: the wallet is the only fee payer and
  * signer, the transaction is simulated on our RPC first (a route that would fail is refused here, never offered), and it
@@ -98,8 +119,7 @@ export async function prepareWalletTransaction(
   chain: Chain,
   bounds: PriorityBounds,
 ): Promise<WalletTransaction> {
-  const { messageBytes } = getTransactionDecoder().decode(getBase64Encoder().encode(base64))
-  const compiled = getCompiledTransactionMessageDecoder().decode(messageBytes)
+  const compiled = readCompiledMessage(base64)
   // Only a version 0 message: it is what the routes build, and what the lookup tables below are made for.
   if (compiled.version !== 0)
     throw new SwapRefused('route_refused', undefined, `the route is a ${String(compiled.version)} transaction`)
@@ -111,7 +131,7 @@ export async function prepareWalletTransaction(
     (compiled.addressTableLookups ?? []).map((lookup) => lookup.lookupTableAddress),
   )
   const message = decompileTransactionMessage(compiled, { addressesByLookupTableAddress: tables })
-  const route = message.instructions.filter((instruction) => !isComputeBudget(instruction))
+  const route = message.instructions.filter((instruction) => !isSizedByUs(instruction))
   const routeLimit = message.instructions.map(unitLimitOf).find((limit) => limit !== null) ?? null
 
   const build = (budget: readonly Instruction[]) =>
@@ -123,13 +143,7 @@ export async function prepareWalletTransaction(
 
   // At the ceiling, so that the figures are what the route needs and no limit of its own cuts the simulation short.
   const simulation = await chain.simulate(build([setComputeUnitLimit(MAX_COMPUTE_UNITS)]))
-  if (simulation.error !== null) {
-    throw new SwapRefused(
-      'route_refused',
-      undefined,
-      `${simulationReason(simulation)} | ${simulation.logs.slice(-LOG_TAIL).join(' | ')}`,
-    )
-  }
+  if (simulation.error !== null) throw refusalOf(simulation)
 
   const units = computeUnitLimit(routeLimit, simulation.unitsConsumed)
   const loadedBytesLimit = loadedDataLimit(simulation.loadedAccountsDataSize)
@@ -148,9 +162,13 @@ export async function prepareWalletTransaction(
   if (getBase64Encoder().encode(transaction).length > MAX_TRANSACTION_BYTES) {
     throw new SwapRefused('route_refused', undefined, 'the transaction with its limits is too large')
   }
+  // Once more as the wallet gets it: with the priority fee the wallet pays more, and a wallet with just enough SOL for the
+  // first simulation fails at the send.
+  const final = await chain.simulate(transaction)
+  if (final.error !== null) throw refusalOf(final)
   return {
     transaction,
-    slot: simulation.slot,
+    slot: final.slot,
     figures: {
       unitsConsumed: simulation.unitsConsumed,
       computeUnitLimit: units,

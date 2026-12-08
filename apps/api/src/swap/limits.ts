@@ -1,6 +1,6 @@
-import { address, type Address, type Instruction } from '@solana/kit'
+import { address, type Instruction } from '@solana/kit'
 
-const COMPUTE_BUDGET_PROGRAM = address('ComputeBudget111111111111111111111111111111')
+export const COMPUTE_BUDGET_PROGRAM = address('ComputeBudget111111111111111111111111111111')
 
 const SET_COMPUTE_UNIT_LIMIT = 2
 const SET_COMPUTE_UNIT_PRICE = 3
@@ -46,6 +46,18 @@ export function isComputeBudget(instruction: Instruction): boolean {
   return instruction.programAddress === COMPUTE_BUDGET_PROGRAM
 }
 
+/**
+ * The instructions that the backend sets itself: the unit limit, the unit price and the loaded-accounts limit of the route are
+ * replaced. Any other compute budget instruction of the route (the heap frame) is the route's own and stays.
+ */
+export function isSizedByUs(instruction: Instruction): boolean {
+  const kind = instruction.data?.[0]
+  return (
+    isComputeBudget(instruction) &&
+    (kind === SET_COMPUTE_UNIT_LIMIT || kind === SET_COMPUTE_UNIT_PRICE || kind === SET_LOADED_ACCOUNTS_DATA_SIZE_LIMIT)
+  )
+}
+
 /** The unit limit that an instruction sets, or null when it is another instruction. */
 export function unitLimitOf(instruction: Instruction): number | null {
   const { data } = instruction
@@ -77,14 +89,12 @@ export type PriorityBounds = {
 
 /**
  * The compute unit price: the 75th percentile of the recent non-zero priority fees on the accounts of the swap, at least the
- * floor, and never so high that the limit times the price costs more than `maxLamports`. Pure.
+ * floor, and never so high that the limit times the price costs more than `maxLamports`: the cap wins over the floor. Pure.
  */
 export function priorityPrice(recentFees: readonly number[], units: number, bounds: PriorityBounds): number {
   const paid = recentFees.filter((fee) => fee > 0).sort((a, b) => a - b)
   const percentile =
     paid.length === 0 ? 0 : (paid[Math.min(paid.length - 1, Math.floor(paid.length * PRIORITY_PERCENTILE))] ?? 0)
   const cap = Math.floor((bounds.maxLamports * MICRO_LAMPORTS_PER_LAMPORT) / units)
-  return Math.max(bounds.minMicroLamports, Math.min(percentile, cap))
+  return Math.min(cap, Math.max(bounds.minMicroLamports, percentile))
 }
-
-export type { Address }

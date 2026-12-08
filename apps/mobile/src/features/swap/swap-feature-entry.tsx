@@ -105,7 +105,7 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
       </Text>
       {health?.demo === true ? (
         <Text className="px-1 text-xs text-app-faint">
-          The news and prices of this app are recorded data. The quote here is live, from the Metis Swap API.
+          The news, the prices and the quote of this app are recorded data. No swap is sent in demo mode.
         </Text>
       ) : null}
       {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
@@ -126,6 +126,7 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
       {flow.quote.data === undefined ? null : (
         <SwapUiQuoteSummary
           insufficient={flow.insufficient}
+          isDemo={flow.quote.data.transaction === null}
           isSigning={flow.send.isPending}
           onRefresh={flow.requestQuote}
           onSign={flow.sign}

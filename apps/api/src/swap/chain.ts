@@ -78,8 +78,13 @@ export function createChain(url: string, timeoutMs: number, fetchImpl: Fetch): C
       })
       if (result === undefined) throw failed('simulate the swap', error?.message)
       const { err, logs, loadedAccountsDataSize, unitsConsumed } = result.value
+      const hasError = err !== null && err !== undefined
+      // The limits are sized from these figures: a node that leaves them out must not get limits sized from zero.
+      if (!hasError && (unitsConsumed === undefined || loadedAccountsDataSize === undefined)) {
+        throw failed('simulate the swap', 'the answer has no figures of units or loaded data')
+      }
       return {
-        error: err === null || err === undefined ? null : JSON.stringify(err),
+        error: hasError ? JSON.stringify(err) : null,
         logs: logs ?? [],
         unitsConsumed: unitsConsumed ?? 0,
         loadedAccountsDataSize: loadedAccountsDataSize ?? 0,
