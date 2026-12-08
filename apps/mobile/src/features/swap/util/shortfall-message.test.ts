@@ -14,4 +14,10 @@ describe('shortfallMessage', () => {
       'Your wallet does not hold the 2.5 NVDAx this sell needs. Signing needs a funded wallet.',
     )
   })
+
+  it.each([10, 12])('does not state a balance of %i that covers the swap the backend refused', (held) => {
+    expect(shortfallMessage({ held, needed: 10, side: 'buy', symbol: 'USDC' })).toBe(
+      'Your wallet does not hold the 10 USDC this buy needs. Signing needs a funded wallet.',
+    )
+  })
 })
