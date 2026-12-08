@@ -7,6 +7,7 @@ import { View } from 'react-native'
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
 import { app } from '@/config'
+import { classifyWalletError } from '@/features/swap/util/wallet-error'
 import { appCluster } from '@/features/wallet/data-access/app-cluster'
 import { useWalletSignIn } from '@/features/wallet/data-access/use-wallet-sign-in'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
@@ -37,6 +38,7 @@ export function WalletFeatureSignIn({
         title: 'Signed in',
       })
     } catch (error) {
+      if (classifyWalletError(error) === 'cancelled') return
       setStatus({ description: formatError(error), status: 'danger', title: 'Sign-in failed' })
     }
   }
