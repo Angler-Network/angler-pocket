@@ -2,4 +2,138 @@
 @import 'uniwind';
 
 @import 'heroui-native/styles';
-@source '../node_modules/heroui-native/lib';
+@source '../../../node_modules/heroui-native/lib';
+
+/*
+  Angler design tokens, ported from Angler News (app/globals.css) and Angler Terminal. Light is the News default
+  theme, dark is the "midnight" theme. Only the tokens a phone UI needs came along; the web shell and frame tokens did not.
+  Green and red (--color-app-up, --color-app-down) are for price direction and PnL only. The brand blue is for the
+  interaction state: the primary button and focus.
+*/
+
+@theme {
+  --font-sora: 'Sora_400Regular';
+  --font-sora-medium: 'Sora_500Medium';
+  --font-sora-semibold: 'Sora_600SemiBold';
+  --font-sora-bold: 'Sora_700Bold';
+
+  --radius-card: 1rem;
+  --radius-inset: 0.75rem;
+  --radius-control: 0.5rem;
+
+  --text-metric-lg: 1.75rem;
+  --text-metric-lg--line-height: 2.125rem;
+  --text-metric-lg--letter-spacing: -0.025em;
+  --text-metric: 1.125rem;
+  --text-metric--line-height: 1.5rem;
+  --text-metric--letter-spacing: -0.015em;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-app-panel: rgb(233 238 247);
+      --color-app-card: rgb(255 255 255);
+      --color-app-chip: rgb(238 242 248);
+      --color-app-hairline: rgb(226 232 241);
+      --color-app-hairline-strong: rgb(210 218 231);
+      --color-app-ink: rgb(19 35 58);
+      --color-app-muted: rgb(77 92 113);
+      --color-app-faint: rgb(103 118 139);
+      --color-app-dialog: rgb(221 232 247);
+      --color-app-selected: rgb(198 218 243);
+      --color-app-field: rgb(189 211 240);
+      --color-app-field-border: rgb(163 190 227);
+      --color-app-danger: rgb(180 55 47);
+      --color-app-up: rgb(38 166 154);
+      --color-app-down: rgb(239 83 80);
+      --color-app-brand: rgb(110 168 255);
+      --color-app-on-brand: rgb(11 19 32);
+    }
+
+    @variant dark {
+      --color-app-panel: rgb(7 11 17);
+      --color-app-card: rgb(14 20 28);
+      --color-app-chip: rgb(21 29 40);
+      --color-app-hairline: rgb(28 38 51);
+      --color-app-hairline-strong: rgb(42 54 70);
+      --color-app-ink: rgb(238 242 248);
+      --color-app-muted: rgb(154 166 182);
+      --color-app-faint: rgb(118 128 142);
+      --color-app-dialog: rgb(14 20 28);
+      --color-app-selected: rgb(28 38 51);
+      --color-app-field: rgb(21 29 40);
+      --color-app-field-border: rgb(42 54 70);
+      --color-app-danger: rgb(240 129 120);
+      --color-app-up: rgb(38 166 154);
+      --color-app-down: rgb(239 83 80);
+      --color-app-brand: rgb(110 168 255);
+      --color-app-on-brand: rgb(11 19 32);
+    }
+  }
+}
+
+/* HeroUI Native reads its own variable names; point them at the Angler tokens so its components match. */
+@layer theme {
+  :root {
+    @variant light {
+      --background: var(--color-app-panel);
+      --foreground: var(--color-app-ink);
+      --surface: var(--color-app-card);
+      --surface-foreground: var(--color-app-ink);
+      --surface-secondary: var(--color-app-chip);
+      --surface-secondary-foreground: var(--color-app-ink);
+      --surface-tertiary: var(--color-app-hairline);
+      --surface-tertiary-foreground: var(--color-app-ink);
+      --overlay: var(--color-app-dialog);
+      --overlay-foreground: var(--color-app-ink);
+      --muted: var(--color-app-muted);
+      --default: var(--color-app-chip);
+      --default-foreground: var(--color-app-ink);
+      --accent: var(--color-app-brand);
+      --accent-foreground: var(--color-app-on-brand);
+      --field-background: var(--color-app-field);
+      --field-foreground: var(--color-app-ink);
+      --field-placeholder: var(--color-app-muted);
+      --field-border: var(--color-app-field-border);
+      --success: var(--color-app-up);
+      --danger: var(--color-app-danger);
+      --border: var(--color-app-hairline);
+      --separator: var(--color-app-hairline-strong);
+      --focus: var(--color-app-brand);
+      --link: var(--color-app-ink);
+      --segment: var(--color-app-card);
+      --segment-foreground: var(--color-app-ink);
+    }
+
+    @variant dark {
+      --background: var(--color-app-panel);
+      --foreground: var(--color-app-ink);
+      --surface: var(--color-app-card);
+      --surface-foreground: var(--color-app-ink);
+      --surface-secondary: var(--color-app-chip);
+      --surface-secondary-foreground: var(--color-app-ink);
+      --surface-tertiary: var(--color-app-hairline);
+      --surface-tertiary-foreground: var(--color-app-ink);
+      --overlay: var(--color-app-dialog);
+      --overlay-foreground: var(--color-app-ink);
+      --muted: var(--color-app-muted);
+      --default: var(--color-app-chip);
+      --default-foreground: var(--color-app-ink);
+      --accent: var(--color-app-brand);
+      --accent-foreground: var(--color-app-on-brand);
+      --field-background: var(--color-app-field);
+      --field-foreground: var(--color-app-ink);
+      --field-placeholder: var(--color-app-muted);
+      --field-border: var(--color-app-field-border);
+      --success: var(--color-app-up);
+      --danger: var(--color-app-danger);
+      --border: var(--color-app-hairline);
+      --separator: var(--color-app-hairline-strong);
+      --focus: var(--color-app-brand);
+      --link: var(--color-app-ink);
+      --segment: var(--color-app-card);
+      --segment-foreground: var(--color-app-ink);
+    }
+  }
+}
