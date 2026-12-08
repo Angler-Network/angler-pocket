@@ -1,0 +1,119 @@
+{
+  "items": [
+    {
+      "id": 1234191,
+      "title": "Why is ZetaChain price up today? ZETA surges 139% ahead of Solana migration",
+      "url": "https://crypto.news/why-is-zetachain-price-up-today-solana-migration/",
+      "lang": "en",
+      "importance_score": 35,
+      "coins": [
+        "ZETA",
+        "SOL",
+        "BTC",
+        "ETH"
+      ],
+      "summary_short": "ZETA price rose more than 139% over 24 hours, traded at $0.089075, with a market cap of $156.15 million and daily volume of $158.59 million. ZetaChain stops producing blocks after block 20,755,000, expected between 9 p.m. and 10 p.m. PST on December 9, as it migrates to Solana. ZETA futures open interest rose 392.77% to $72.72 million; daily liquidations were $7.24 million, 67% of them shorts.",
+      "published_at": "2026-12-08T09:30:00Z"
+    },
+    {
+      "id": 1227749,
+      "title": "Is Forward Industries, the largest Solana treasury company with 8.73M $SOL ($524M), about to sell?",
+      "url": "https://x.com/lookonchain/status/2130130627689349165",
+      "lang": "en",
+      "importance_score": 38,
+      "coins": [
+        "SOL"
+      ],
+      "summary_short": "Forward Industries, a Solana treasury company, deposited 636,000 SOL to a FalconX address, worth $38.65 million, per reports on December 8. Forward holds 8.73 million SOL, worth $524 million. Forward says it is not selling the deposited SOL, per The Defiant.",
+      "published_at": "2026-12-08T02:41:32.211Z"
+    },
+    {
+      "id": 1203347,
+      "title": "Why is Bitcoin price up today as BTC eyes $50K after a crash?",
+      "url": "https://crypto.news/why-is-bitcoin-price-up-today-derivatives-unwind/",
+      "lang": "en",
+      "importance_score": 45,
+      "coins": [
+        "BTC",
+        "XRP",
+        "ETH",
+        "BNB",
+        "SOL"
+      ],
+      "summary_short": "Bitcoin rose 8.58% to $47,759 over 24 hours on crypto.news data, recovering above $47,000 after a market-wide rebound, despite a 21.34% weekly loss. Open interest in Bitcoin derivatives across Binance, Bybit, OKX and Gate fell by $3.65 billion between December 4 and December 5, the largest 24-hour contraction since October. US spot Bitcoin ETFs recorded net outflows of $1.799 billion between November 30 and December 4, their second-largest weekly outflow on record.",
+      "published_at": "2026-12-07T05:54:59Z"
+    },
+    {
+      "id": 1187051,
+      "title": "Solana DeFi sees $33M liquidations amid market selloff",
+      "url": "https://cryptobriefing.com/solana-defi-sees-33m-liquidations-amid-market-selloff/",
+      "lang": "en",
+      "importance_score": 30,
+      "coins": [
+        "SOL",
+        "JUP"
+      ],
+      "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
+      "published_at": "2026-12-05T19:46:44Z"
+    },
+    {
+      "id": 1185732,
+      "title": "JUST IN: Crypto continues to dump following NSA warning on quantum computing risks to cryptography.",
+      "url": "https://t.me/watcherguru/16590",
+      "lang": "en",
+      "importance_score": 45,
+      "coins": [
+        "ETH",
+        "XRP",
+        "BNB",
+        "SOL"
+      ],
+      "summary_short": "ETH fell under $1,285, XRP under $0.72, BNB under $415 and SOL under $55. About $3.65 billion in leveraged crypto positions were liquidated in the prior 24 hours, the fifth-largest single-day liquidation event on record. Total crypto market cap fell below $1.7 trillion.",
+      "published_at": "2026-12-05T16:53:46Z"
+    },
+    {
+      "id": 1179410,
+      "title": "Crypto Markets Live: Bitcoin Price Crashes to $42K; ETH, SOL, XRP Drops Over 10%",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOSVRpU25zUTNIenByN2NURUhGLTFCbU1QLUJVbnlKazlycVhmV0tWM1BpN0kwQXgtRTJScEJsNEJOTG1oUkhwWVFkcFRuZTZjVTJwVFR4NC0zN1VYM1hXa2pBN2lSU0NmMWJBdTlOckpkOGRDckNtcUdUT01jbUxvX1N4SmlkQnhQTnNodzJNclJEMzNHWTlR?oc=5",
+      "lang": "en",
+      "importance_score": 38,
+      "coins": [
+        "ETH",
+        "BTC",
+        "SOL",
+        "XRP"
+      ],
+      "summary_short": "Bitcoin price crashed to $42,000 in a live market update. ETH, SOL and XRP each dropped over 10%.",
+      "published_at": "2026-12-05T05:29:43Z"
+    },
+    {
+      "id": 1179906,
+      "title": "Bitcoin Crashes Below $41,000, Fear Index Hits Record Low of 2",
+      "url": "https://fxdailyreport.com/bitcoin-crashes-below-41000-fear-index-hits-record-low-of-2/",
+      "lang": "en",
+      "importance_score": 48,
+      "coins": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "ZEC"
+      ],
+      "summary_short": "Bitcoin fell from about $52,200 to a low of $41,980 within 10 hours, breaking several support levels. About $3.91 billion in crypto liquidations over 24 hours, $2.26 billion of it in BTC (83.2% longs) and $619.32 million in ETH (87.2% longs). CoinMarketCap Fear and Greed Index fell to 2, its lowest reading since its 17-year history began. Fear followed an NSA warning to top organizations to prepare for quantum threats.",
+      "published_at": "2026-12-05T05:02:41Z"
+    },
+    {
+      "id": 1178712,
+      "title": "Bitcoin’s price at $44K — Is there a bottom in sight for BTC right now?",
+      "url": "https://ambcrypto.com/bitcoins-price-at-44k-is-there-a-bottom-in-sight-for-btc-right-now/",
+      "lang": "en",
+      "importance_score": 35,
+      "coins": [
+        "BTC",
+        "SOL",
+        "ETH"
+      ],
+      "summary_short": "Bitcoin fell about 18% over 24 hours to roughly $44,186, below a $55K level many in the industry had projected as the cycle bottom. Over $3.87 billion in crypto positions were liquidated in 24 hours, about $7 billion over 48 hours per Alphractal's Joao Wedson, with Bitcoin the majority. Quantum-computing fears followed a US NSA warning on quantum-resistant security and an Anthropic claim that its AI model found weaknesses in advanced cryptographic methods, which Anthropic said have no practical consequences today. Bitcoin Core developer Matt Corallo said post-quantum signatures are the top priority and proposals will be drafted by end of January 2027. Glassnode said Bitcoin is on track for a weekly fall deeper than the FTX collapse, with nearly a quarter of its price gone since Sunday; Bitcoin exchange inflows hit their highest since November 2022.",
+      "published_at": "2026-12-05T04:10:56Z"
+    }
+  ]
+}

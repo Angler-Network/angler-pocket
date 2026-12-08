@@ -8,7 +8,8 @@
     "start": "tsx --env-file-if-exists=.env src/main.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts"
   },
   "dependencies": {
     "@angler-pocket/shared": "workspace:*",

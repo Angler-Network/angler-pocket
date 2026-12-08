@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": 1200769,
+      "title": "Bitcoin Drops 22% in a Week to $46,063 on AI-Fueled Decryption Fears",
+      "url": "https://en.bloomingbit.io/feed/news/126053",
+      "lang": "en",
+      "importance_score": 30,
+      "coins": [
+        "BTC",
+        "ETH",
+        "ALGO",
+        "ZEC",
+        "STRK"
+      ],
+      "summary_short": "Bitcoin fell more than 22% in a week to $46,063 on AI-driven decryption fears; Ether and XRP fell 12.5% and 17.1% to $1,908 and $0.77. Martin Shkreli claimed OpenAI had proved \"P=BQP\"; OpenAI denied it within hours, and Bitcoin briefly slid to the $41,000 range. Realized losses for Bitcoin investors reached about $9 billion over two days; CoinMarketCap's Fear and Greed Index fell to a record low of 2. Metaplanet withdrew its target of accumulating 100,000 Bitcoin by year-end and signaled it may sell about 15% of its holdings.",
+      "published_at": "2026-12-07T02:12:48Z"
+    },
+    {
+      "id": 1187869,
+      "title": "Starknet’s STRK Jumps 67% as Bitcoin and Ether Slide",
+      "url": "https://thedefiant.io/news/markets/starknet-s-strk-jumps-67-as-bitcoin-and-ether-slide",
+      "lang": "en",
+      "importance_score": 35,
+      "coins": [
+        "BTC",
+        "ETH",
+        "STRK"
+      ],
+      "summary_short": "STRK jumped 67% while Bitcoin and Ether slid. STRK traded 19% above its Dec. 3 high on Binance. The move came before Anthropic shared a joint cryptography statement with OpenAI on X.",
+      "published_at": "2026-12-05T22:03:52Z"
+    },
+    {
+      "id": 1133661,
+      "title": "🔥 UPDATE: Starknet's $STRK token jumps 50% in the last 24 hours.",
+      "url": "https://x.com/Cointelegraph/status/2128477811333640701",
+      "lang": "en",
+      "importance_score": 45,
+      "coins": [
+        "STRK"
+      ],
+      "summary_short": "Starknet's STRK token rose 50% over the last 24 hours.",
+      "published_at": "2026-12-03T13:13:50.084Z"
+    },
+    {
+      "id": 594458,
+      "title": "Block-sized proofs are now live on Starknet Mainnet.\n\nApplications can now prove up to 1.1B L2 gas of computation in a single transaction.\n\nThe unlock: developers can run logic that exceeds regular transaction limits offchain, then verify it on Starknet, paying for the proof…",
+      "url": "https://x.com/StarkWareLtd/status/2120222418442518985",
+      "lang": "en",
+      "importance_score": 32,
+      "coins": [
+        "STRK"
+      ],
+      "summary_short": "StarkWare deployed Starknet v0.14.4 to mainnet, introducing infrastructure for block-sized proofs. The upgrade allows single transactions to prove up to 1.1 billion L2 gas of computation offchain.",
+      "published_at": "2026-11-10T18:29:51.041Z"
+    }
+  ]
+}

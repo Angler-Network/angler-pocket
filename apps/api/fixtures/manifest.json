@@ -1,0 +1,467 @@
+{
+  "recordedAt": "2026-12-08T09:43:32.974Z",
+  "tokens": [
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "mint": null,
+      "stablecoin": false
+    },
+    {
+      "symbol": "AAVE",
+      "name": "Aave",
+      "mint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+      "stablecoin": false
+    },
+    {
+      "symbol": "ENA",
+      "name": "Ethena",
+      "mint": "72QvBVwpxqmheEPfaCwWSWqEFsUy3rhWt6JhQBMNTwD1",
+      "stablecoin": false
+    },
+    {
+      "symbol": "PUMP",
+      "name": "Pump.fun",
+      "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "stablecoin": false
+    },
+    {
+      "symbol": "JUP",
+      "name": "Jupiter",
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "stablecoin": false
+    },
+    {
+      "symbol": "RENDER",
+      "name": "Render",
+      "mint": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof",
+      "stablecoin": false
+    },
+    {
+      "symbol": "JLP",
+      "name": "Jupiter Perpetuals Liquidity Provider Token",
+      "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+      "stablecoin": false
+    },
+    {
+      "symbol": "STRK",
+      "name": "Starknet",
+      "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+      "stablecoin": false
+    },
+    {
+      "symbol": "CAKE",
+      "name": "PancakeSwap",
+      "mint": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
+      "stablecoin": false
+    },
+    {
+      "symbol": "PSTUSDC",
+      "name": "PayFi Strategy Token USDC",
+      "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
+      "stablecoin": false
+    },
+    {
+      "symbol": "FBTC",
+      "name": "Function FBTC",
+      "mint": "3orqhCKM5admbcHkHQhRAEKbXhUT5VPgsQqz7fBa6QdF",
+      "stablecoin": false
+    },
+    {
+      "symbol": "PYTH",
+      "name": "Pyth Network",
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "stablecoin": false
+    },
+    {
+      "symbol": "USDT",
+      "name": "Tether",
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDC",
+      "name": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDS",
+      "name": "USDS",
+      "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDE",
+      "name": "Ethena USDe",
+      "mint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDG",
+      "name": "Global Dollar",
+      "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "stablecoin": true
+    },
+    {
+      "symbol": "PYUSD",
+      "name": "PayPal USD",
+      "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD1",
+      "name": "USD1",
+      "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "stablecoin": true
+    },
+    {
+      "symbol": "OUSD",
+      "name": "Open USD",
+      "mint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDGO",
+      "name": "USDGO",
+      "mint": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+      "stablecoin": true
+    },
+    {
+      "symbol": "SOFID",
+      "name": "SoFiUSD",
+      "mint": "APhcqtzE73es3KAGiVksZFMLGwJDiAey5qZKUrQHEHfS",
+      "stablecoin": true
+    },
+    {
+      "symbol": "EURC",
+      "name": "EURC",
+      "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDTB",
+      "name": "USDtb",
+      "mint": "8yXrtJ54jZtE84xEBzTESKuegjcAkAuDrdAhRd8i8n3T",
+      "stablecoin": true
+    },
+    {
+      "symbol": "REUSD",
+      "name": "Re Protocol reUSD",
+      "mint": "2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT",
+      "stablecoin": true
+    },
+    {
+      "symbol": "FDUSD",
+      "name": "First Digital USD",
+      "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
+      "stablecoin": true
+    },
+    {
+      "symbol": "APXUSD",
+      "name": "apxUSD",
+      "mint": "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USX",
+      "name": "USX",
+      "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
+      "stablecoin": true
+    },
+    {
+      "symbol": "EURCV",
+      "name": "EUR CoinVertible",
+      "mint": "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUSD",
+      "name": "AUSD",
+      "mint": "AUSD1jCcCyPLybk1YnvPWsHQSrZ46dxwoMniN4N2UEB9",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CASH",
+      "name": "CASH",
+      "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CHFAU",
+      "name": "AllUnity CHF",
+      "mint": "3GJfXJvPcjuAu6VQZmcs9pAXQau8nz3z88CCpBztgQSv",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD.INFRA",
+      "name": "USD.infra",
+      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+      "stablecoin": true
+    },
+    {
+      "symbol": "FRXUSD",
+      "name": "Frax USD",
+      "mint": "GzX1ireZDU865FiMaKrdVB1H6AE8LAqWYCg6chrMrfBw",
+      "stablecoin": true
+    },
+    {
+      "symbol": "BRZ",
+      "name": "Brazilian Digital",
+      "mint": "BRZbFNQDcWLfcdHmAkqEVnLHCAWKTRf6eHyEaWdZp3JN",
+      "stablecoin": true
+    },
+    {
+      "symbol": "JUPUSD",
+      "name": "JupUSD",
+      "mint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+      "stablecoin": true
+    },
+    {
+      "symbol": "XUSD",
+      "name": "StraitsX XUSD",
+      "mint": "4UbvZiomFvXDnZSz6vdHiDNiHozH2ykTEqjhhbVHiv9z",
+      "stablecoin": true
+    },
+    {
+      "symbol": "TGBP",
+      "name": "Tokenised GBP",
+      "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDP",
+      "name": "Pax Dollar",
+      "mint": "HVbpJAQGNpkgBaYBZQBR1t7yFdvaYVp2vCQQfKKEN4tM",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDPT",
+      "name": "USDPT | Western Union",
+      "mint": "HVWf8JmLoHs99Lw8Psf3fyqAtA4crWxCPkrmSdNjhNH3",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CADD",
+      "name": "CAD Digital",
+      "mint": "Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm",
+      "stablecoin": true
+    },
+    {
+      "symbol": "HYUSD",
+      "name": "Hylo USD",
+      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+      "stablecoin": true
+    },
+    {
+      "symbol": "EUROP",
+      "name": "EURØP",
+      "mint": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
+      "stablecoin": true
+    },
+    {
+      "symbol": "XSGD",
+      "name": "XSGD",
+      "mint": "71S9cppWipeUEQDFngYwxjoxB6Sz1MUqX72byLsVYJqy",
+      "stablecoin": true
+    },
+    {
+      "symbol": "SBC",
+      "name": "Stable Coin",
+      "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDO",
+      "name": "OpenEden OpenDollar",
+      "mint": "BnANu5CtUogLqcvBNByJuwaRvRxNtVuDcAytwjsUUtqs",
+      "stablecoin": true
+    },
+    {
+      "symbol": "EUSD",
+      "name": "eUSD",
+      "mint": "HQMYCZTDq9g3oZejDRUeQsFtLKgyfvBpD3yHaTnain3L",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDV",
+      "name": "Solomon USDv",
+      "mint": "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk",
+      "stablecoin": true
+    },
+    {
+      "symbol": "YU",
+      "name": "Yala Stablecoin",
+      "mint": "YUYAiJo8KVbnc6Fb6h3MnH2VGND4uGWDH4iLnw7DLEu",
+      "stablecoin": true
+    },
+    {
+      "symbol": "VCHF",
+      "name": "VNX Swiss Franc",
+      "mint": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+      "stablecoin": true
+    },
+    {
+      "symbol": "ZARP",
+      "name": "ZARP Stablecoin",
+      "mint": "dngKhBQM3BGvsDHKhrLnjvRKfY5Q7gEnYGToj9Lk8rk",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUDD",
+      "name": "Australian Digital Dollar",
+      "mint": "AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw",
+      "stablecoin": true
+    },
+    {
+      "symbol": "DUSD",
+      "name": "StandX DUSD",
+      "mint": "DUSDt4AeLZHWYmcXnVGYdgAzjtzU5mXUVnTMdnSzAttM",
+      "stablecoin": true
+    },
+    {
+      "symbol": "ZARU",
+      "name": "ZAR Universal",
+      "mint": "2WvREMqcoxtGuKTyyuzVMH7xDkeH8mY6phduvUofPRXN",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CNGN",
+      "name": "Compliant Naira",
+      "mint": "3jiqwBQVRC5zRwHyqvnkQurebJ5RNxg3F5fXMwaxgkv8",
+      "stablecoin": true
+    },
+    {
+      "symbol": "TRYB",
+      "name": "BiLira",
+      "mint": "A94X2fRy3wydNShU4dRaDyap2UuoeWJGWyATtyp61WZf",
+      "stablecoin": true
+    },
+    {
+      "symbol": "GBPA",
+      "name": "Agant GBP",
+      "mint": "DYoCmA91VE8REbWNw3kM736PN7vv97qc2jr5wmUbuNtZ",
+      "stablecoin": true
+    },
+    {
+      "symbol": "GYEN",
+      "name": "GYEN",
+      "mint": "Crn4x1Y2HUKko7ox2EZMT6N2t2ZyH7eKtwkBGVnhEq1g",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUDM",
+      "name": "Macropod",
+      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD+",
+      "name": "USD+",
+      "mint": "usdsfJbX78ktZUnoRC7dwvvQz7xH3WdkpGne76gdUia",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUDX",
+      "name": "Aussie Dollar Token",
+      "mint": "AUDXrwm6dhhAw4aaXPemvS5ZJR7am2KUZ2axLL9TVff4",
+      "stablecoin": true
+    },
+    {
+      "symbol": "MYRC",
+      "name": "Blox MYRC",
+      "mint": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDM1",
+      "name": "USDM1",
+      "mint": "BNgsQdjfWmjoy3cw8T3VXWswHfgCzEMyQzUno8gmzmRC",
+      "stablecoin": true
+    },
+    {
+      "symbol": "IDRX",
+      "name": "IDRX",
+      "mint": "idrxZcP8xiKkYk6XGD4uz1dxEYCWSgKDHqgjsBbwDur",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CADC",
+      "name": "CAD Coin",
+      "mint": "52spLAAFjKMwhNJ3TL2PUAUGYGgXsbvipP4whRtBp82S",
+      "stablecoin": true
+    },
+    {
+      "symbol": "ZARSC",
+      "name": "ZAR Supercoin",
+      "mint": "5ekaHEqpRUXH4RoZVRMErdJE74bibWAzihMtPcjKyceQ",
+      "stablecoin": true
+    },
+    {
+      "symbol": "GGUSD",
+      "name": "Good Game US Dollar",
+      "mint": "GGUSDyBUPFg5RrgWwqEqhXoha85iYGs6cL57SyK4G2Y7",
+      "stablecoin": true
+    },
+    {
+      "symbol": "EURAU",
+      "name": "AllUnity EUR",
+      "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+      "stablecoin": true
+    },
+    {
+      "symbol": "UXD",
+      "name": "UXD Stablecoin",
+      "mint": "7kbnvuGBxxj8AG9qp8Scn56muWGaRaFqxg1FsRp3PaFT",
+      "stablecoin": true
+    },
+    {
+      "symbol": "BRS",
+      "name": "Nora Brazilian Real Stablecoin",
+      "mint": "BRSxQRUaGswjLs7ewcH7uXj3r7SgmfKSSLLXyCKHZtUo",
+      "stablecoin": true
+    },
+    {
+      "symbol": "RUSD",
+      "name": "Reservoir rUSD",
+      "mint": "Ejqkht2dyN1BaaEtK92zBKY6S8HbVH8APB5sDK9Rmokt",
+      "stablecoin": true
+    },
+    {
+      "symbol": "VGBP",
+      "name": "VNX British Pound",
+      "mint": "5H4voZhzySsVvwVYDAKku8MZGuYBC7cXaBKDPW4YHWW1",
+      "stablecoin": true
+    },
+    {
+      "symbol": "MXNE",
+      "name": "Real MXN",
+      "mint": "6zYgzrT7X2wi9a9NeMtUvUWLLmf2a8vBsbYkocYdB9wa",
+      "stablecoin": true
+    },
+    {
+      "symbol": "GILTS",
+      "name": "Etherfuse GILTS",
+      "mint": "GiLTSeSFnNse7xQVYeKdMyckGw66AoRmyggGg1NNd4yr",
+      "stablecoin": true
+    },
+    {
+      "symbol": "FRNT",
+      "name": "Frontier Stable Token",
+      "mint": "FRNTPi9V3Sw9b9U8d5Q3WY7tNANT6Q394d7dYtv7Jdog",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USAD",
+      "name": "Lydia USAD",
+      "mint": "DHsUQZYRqZ5WNEHZxL5evnAt7A7W19BJ5GxUdJz3NcPh",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDB",
+      "name": "Blockchain USD",
+      "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+      "stablecoin": true
+    }
+  ]
+}
