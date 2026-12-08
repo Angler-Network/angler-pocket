@@ -22,7 +22,10 @@ directory and moves the result in at the end, so a failed run keeps the old reco
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
 - `ohlcv/<mint>.json`: the pool OHLCV that `/tokens/:mint/ohlcv` serves, for each timeframe (`1h` to `90d`), as
   `[time in s, open, high, low, close, volume]`, with the time at which the series was fetched. The news reaction reads
-  the hourly `7d` series, as live mode does.
+  the hourly `7d` series, as live mode does. There is one for every token of the wallet, of the news coins, of the After
+  Hours feed and of the earnings events, so the chart of every story opens in demo mode; the recorders
+  (`record-fixtures`, `record-after-hours`, `record-earnings`) fetch them through the live market, so each candle is per UI
+  token like the price. A token whose pool has no price has no file and answers `404 no_market`, as it does live.
 - `portfolio/wallet.json`: the sample wallet and the holdings that the live portfolio service keeps for it (priced,
   above the dust and liquidity rules) and that have a chart.
 - `portfolio/snapshots.json`: the Coingecko onchain snapshots (price, 24 hour change, reserve, top pool) of those tokens

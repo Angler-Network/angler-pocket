@@ -1,11 +1,10 @@
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { ohlcvTimeframeSchema, solanaAddressSchema, type OhlcvTimeframe } from '@angler-pocket/shared'
+import { solanaAddressSchema } from '@angler-pocket/shared'
 
 import { createCoingeckoData } from '../src/coingecko'
 import { loadConfig } from '../src/config'
-import type { OhlcvRow } from '../src/coingecko/schemas'
 import { fixturesDir, type DemoToken } from '../src/demo/schema'
 import { createAnglerClient } from '../src/news/angler-client'
 import type { AnglerNewsItem } from '../src/news/angler-schema'
@@ -14,6 +13,7 @@ import type { TokenSnapshot } from '../src/portfolio/types'
 import type { Fetch } from '../src/upstream'
 import { createCoingeckoRecorder, type MarketCoin } from './recording/coingecko'
 import { fixtureJson, recordAfterHours } from './recording/after-hours'
+import { chartJson, recordCharts } from './recording/charts'
 import { recordEarnings } from './recording/earnings'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
@@ -107,21 +107,10 @@ const mints = [
   ...new Set([...holdings.map((holding) => holding.mint), ...[...newsTokens.values()].map((n) => n.token.mint)]),
 ]
 const snapshots = await market.snapshots(mints)
-type RecordedSeries = { fetchedAt: string; candles: OhlcvRow[] }
-const ohlcv = new Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>()
-for (const mint of mints) {
-  const byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>> = {}
-  for (const timeframe of ohlcvTimeframeSchema.options) {
-    const candles = await market.candles(mint, timeframe)
-    if (!candles?.length) continue
-    byTimeframe[timeframe] = {
-      fetchedAt: new Date().toISOString(),
-      candles: candles.map((c) => [c.time, c.open, c.high, c.low, c.close, c.volume]),
-    }
-  }
-  if (Object.keys(byTimeframe).length > 0) ohlcv.set(mint, byTimeframe)
-  else console.log(`${mint}: no pool OHLCV, no chart`)
-}
+// The feed and the events are recorded first: the tokens of their stories get a chart in the same run.
+const afterHours = await recordAfterHours(config, coingeckoData, retrying)
+const earnings = await recordEarnings(config, coingeckoData, retrying)
+const ohlcv = await recordCharts(market, [...mints, ...afterHours.mints, ...earnings.mints])
 
 // The recorded wallet is served for every wallet, so each of its tokens needs a price and a chart.
 const servable = holdings.filter((holding) => ohlcv.has(holding.mint) && snapshots.get(holding.mint))
@@ -145,22 +134,11 @@ const write = (path: string, json: string) => {
   writeFileSync(join(staging, path), `${json}\n`)
 }
 const pretty = (data: unknown) => JSON.stringify(data, null, 2)
-const rows = (candles: OhlcvRow[]) => `[\n${candles.map((row) => `      ${JSON.stringify(row)}`).join(',\n')}\n    ]`
-const ohlcvJson = (byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>>) =>
-  `{\n${Object.entries(byTimeframe)
-    .map(
-      ([timeframe, series]) =>
-        `  "${timeframe}": {\n    "fetchedAt": "${series.fetchedAt}",\n    "candles": ${rows(series.candles)}\n  }`,
-    )
-    .join(',\n')}\n}`
-
-const afterHours = await recordAfterHours(config, coingeckoData, retrying)
 write('after-hours.json', fixtureJson(afterHours.fixture))
-const earnings = await recordEarnings(config, coingeckoData, retrying)
 write('earnings.json', fixtureJson(earnings.fixture))
 write('manifest.json', pretty({ recordedAt: new Date(recordStart).toISOString(), tokens }))
 for (const [symbol, { news }] of newsTokens) write(`angler/${symbol}.json`, pretty({ items: news }))
-for (const [mint, byTimeframe] of ohlcv) write(`ohlcv/${mint}.json`, ohlcvJson(byTimeframe))
+for (const [mint, byTimeframe] of ohlcv) write(`ohlcv/${mint}.json`, chartJson(byTimeframe))
 write('portfolio/wallet.json', pretty({ wallet, balances: servable.map(({ mint, amount }) => ({ mint, amount })) }))
 write('portfolio/snapshots.json', pretty({ snapshots: recordedSnapshots }))
 
