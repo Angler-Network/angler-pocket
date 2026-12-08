@@ -2,36 +2,16 @@ import { Button, type ButtonRootProps } from 'heroui-native/button'
 import { useToast } from 'heroui-native/toast'
 import type { PropsWithChildren } from 'react'
 
+import { classifyWalletError } from '@/features/swap/util/wallet-error'
 import { formatError } from '@/features/wallet/util/format-error'
 
 const WALLET_CONNECT_TOAST_ID = 'wallet-connect-error'
 
-function getErrorCode(error: unknown) {
-  if (error !== null && typeof error === 'object' && 'code' in error) {
-    return String(error.code)
-  }
-
-  return ''
-}
-
-function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  if (error !== null && typeof error === 'object' && 'message' in error) {
-    return String(error.message)
-  }
-
-  return typeof error === 'string' ? error : ''
-}
-
-function isWalletConnectionCanceled(error: unknown) {
-  const code = getErrorCode(error)
-  const message = getErrorMessage(error)
+function isWalletSessionDismissed(error: unknown) {
+  const code = error !== null && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+  const message = formatError(error)
 
   return (
-    code === 'ERROR_ASSOCIATION_CANCELLED' ||
     code === 'Session not established: Local association cancelled by user' ||
     message.includes('CancellationException') ||
     message.includes('Local association cancelled by user')
@@ -50,22 +30,20 @@ export function WalletUiConnectButton({
       toast.hide(WALLET_CONNECT_TOAST_ID)
       await connect()
     } catch (error) {
-      const isCanceled = isWalletConnectionCanceled(error)
+      if (classifyWalletError(error, 'connect') === 'cancelled' || isWalletSessionDismissed(error)) return
 
       toast.show({
         actionLabel: 'Try again',
-        description: isCanceled
-          ? 'The wallet connection request was dismissed before authorization completed.'
-          : formatError(error),
+        description: formatError(error),
         duration: 'persistent',
         id: WALLET_CONNECT_TOAST_ID,
-        label: isCanceled ? 'Wallet connection canceled' : 'Could not connect wallet',
+        label: 'Could not connect wallet',
         onActionPress: ({ hide }) => {
           hide(WALLET_CONNECT_TOAST_ID)
           void handleConnect()
         },
         placement: 'bottom',
-        variant: isCanceled ? 'warning' : 'danger',
+        variant: 'danger',
       })
     }
   }
