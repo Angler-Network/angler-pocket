@@ -37,7 +37,7 @@ This is the target design. Built so far: `GET /health` and `POST /rpc`; each end
    price now.
 4. A background task on the phone polls `GET /alerts?wallet=...&since=...`. The backend matches new Angler news to
    the coins the wallet holds and returns the matches with the price move since publication. The phone shows a
-   local notification. This needs no Firebase project, so a judge's APK works as is.
+   local notification. This needs no Firebase project, so a judge's APK works as is. See [alerts](alerts.md).
 5. The widget reads the last portfolio snapshot that the app stored and refreshes it on the widget update
    interval.
 

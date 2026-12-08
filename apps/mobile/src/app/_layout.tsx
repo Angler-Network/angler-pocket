@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react'
 import type { ColorValue } from 'react-native'
 
 import { fonts } from '@/config'
+import { useOpenTokenOnNotificationTap } from '@/features/alerts/data-access/use-open-token-on-tap'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -28,6 +29,7 @@ export default function Layout() {
 }
 
 function AppTabs() {
+  useOpenTokenOnNotificationTap()
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()
 
   return (

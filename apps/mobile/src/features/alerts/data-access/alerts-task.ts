@@ -1,0 +1,38 @@
+import * as BackgroundTask from 'expo-background-task'
+import * as TaskManager from 'expo-task-manager'
+
+import { alerts } from '@/config'
+import { apiClient } from '@/features/api/data-access/api'
+
+import { runAlertsPoll } from './alerts-poll'
+import { presentAlert, showAlertsInForeground } from './alerts-notifications'
+import { loadAlertsState, saveAlertsState } from './alerts-store'
+
+// Defined at module load, and this module is imported by index.js: a poll that wakes the app without a UI needs it.
+TaskManager.defineTask(alerts.taskName, async () => {
+  try {
+    const outcome = await runAlertsPoll({
+      now: () => new Date(),
+      load: loadAlertsState,
+      save: saveAlertsState,
+      fetchAlerts: (wallet, since) => apiClient.getAlerts(wallet, since),
+      present: presentAlert,
+    })
+    return outcome === 'failed'
+      ? BackgroundTask.BackgroundTaskResult.Failed
+      : BackgroundTask.BackgroundTaskResult.Success
+  } catch (error) {
+    console.warn('alerts poll failed', error instanceof Error ? error.message : 'unknown error')
+    return BackgroundTask.BackgroundTaskResult.Failed
+  }
+})
+
+showAlertsInForeground()
+
+export function startAlertsPolling(): Promise<void> {
+  return BackgroundTask.registerTaskAsync(alerts.taskName, { minimumInterval: alerts.pollMinutes })
+}
+
+export function stopAlertsPolling(): Promise<void> {
+  return BackgroundTask.unregisterTaskAsync(alerts.taskName)
+}

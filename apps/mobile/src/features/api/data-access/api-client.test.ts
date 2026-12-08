@@ -204,3 +204,30 @@ describe('api client getTokenNews', () => {
     expect(await client.getTokenNews(MINT)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
+
+describe('api client getAlerts', () => {
+  const alert = {
+    id: 'n1',
+    mint: MINT,
+    symbol: 'SOL',
+    title: 'Listing announced',
+    url: null,
+    publishedAt: '2026-12-08T10:00:00.000Z',
+    changePct: 3.2,
+  }
+
+  it('sends the wallet and the since time and parses the alerts', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json({ items: [alert] }))
+    const since = new Date('2026-12-08T09:00:00.000Z')
+    expect(await client.getAlerts(WALLET, since)).toEqual({ ok: true, data: { items: [alert] } })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+      `http://api.test/alerts?wallet=${WALLET}&since=2026-12-08T09%3A00%3A00.000Z`,
+    )
+  })
+
+  it('rejects an alert without a price move', async () => {
+    const { changePct: _omitted, ...broken } = alert
+    const { client } = clientReplying(() => Response.json({ items: [broken] }))
+    expect(await client.getAlerts(WALLET, new Date(0))).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})

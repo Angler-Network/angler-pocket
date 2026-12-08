@@ -5,7 +5,9 @@ import { View } from 'react-native'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
-import { app } from '@/config'
+import { app, config } from '@/config'
+import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setting'
+import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
@@ -14,6 +16,7 @@ import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
 
 export function SettingsFeatureEntry() {
   const { account, connect, signIn } = useMobileWallet()
+  const alerts = useAlertsSetting(account?.address ?? config.sampleWallet ?? null)
 
   return (
     <ShellUiPage>
@@ -26,6 +29,15 @@ export function SettingsFeatureEntry() {
       ) : (
         <WalletFeatureConnectCard connect={connect} />
       )}
+      <SectionHeader title="Alerts" />
+      <AlertsUiSettings
+        busy={alerts.busy || !alerts.loaded}
+        canEnable={alerts.canEnable}
+        enabled={alerts.enabled}
+        notice={alerts.notice}
+        onSendTest={() => void alerts.sendTest()}
+        onToggle={(enabled) => void alerts.setEnabled(enabled)}
+      />
       <SectionHeader title="Appearance" />
       <ShellUiThemeSwitcher />
       <View className="items-center gap-1 pt-2">
