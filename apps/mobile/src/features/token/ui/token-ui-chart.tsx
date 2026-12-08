@@ -8,7 +8,7 @@ import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { Text } from '@/components/text'
 import { TimeframeChips } from '@/components/timeframe-chips'
 import { type ChartPoint, priceRange } from '@/lib/chart-points'
-import { formatUsd } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 
 type TokenUiChartProps = {
   onActiveTimeChange: (time: number | null) => void
@@ -49,8 +49,8 @@ export function TokenUiChart({
         )}
         {range === null ? null : (
           <View className="flex-row justify-between px-4 pt-2">
-            <Text className="text-xs text-app-faint">Low {formatUsd(range.low)}</Text>
-            <Text className="text-xs text-app-faint">High {formatUsd(range.high)}</Text>
+            <Text className="text-xs text-app-faint">Low {formatPrice(range.low)}</Text>
+            <Text className="text-xs text-app-faint">High {formatPrice(range.high)}</Text>
           </View>
         )}
       </Card>

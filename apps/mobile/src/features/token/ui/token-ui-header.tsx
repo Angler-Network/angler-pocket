@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { ChangeBadge } from '@/components/change-badge'
 import { Text } from '@/components/text'
-import { formatUsd } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 
 type TokenUiHeaderProps = {
   /** 24 h move in percent, or null while it is unknown. */
@@ -21,7 +21,7 @@ export function TokenUiHeader({ change24hPct, name, priceUsd, symbol }: TokenUiH
         {name} · {symbol}
       </Text>
       <Text className="text-metric-lg" weight="semibold">
-        {priceUsd === null ? UNPRICED : formatUsd(priceUsd)}
+        {priceUsd === null ? UNPRICED : formatPrice(priceUsd)}
       </Text>
       {change24hPct === null ? null : (
         <View className="flex-row items-center gap-2">

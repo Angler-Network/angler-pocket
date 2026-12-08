@@ -13,7 +13,7 @@ describe('formatReactionDetail', () => {
 
   it('keeps a sub-cent price readable', () => {
     expect(formatReactionDetail({ mint: MINT, priceAtPublishUsd: 0.000_004, priceNowUsd: 1, changePct: 0 })).toBe(
-      '<$0.01 at publication, $1.00 now',
+      '$0.000004 at publication, $1.00 now',
     )
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatAmount, formatUsd, formatUsdChange } from './format'
+import { formatAmount, formatPrice, formatUsd, formatUsdChange } from './format'
 
 describe('format', () => {
   it('formats dollars and never shows a positive amount as $0.00', () => {
@@ -26,5 +26,16 @@ describe('format', () => {
   it('never shows a nonzero dust balance as 0', () => {
     expect(formatAmount(0.000000004)).toBe('<0.00000001')
     expect(formatAmount(0)).toBe('0')
+  })
+
+  it('keeps significant digits for a token price under one dollar', () => {
+    expect(formatPrice(0.000004123)).toBe('$0.000004123')
+    expect(formatPrice(0.5)).toBe('$0.50')
+    expect(formatPrice(0.82341)).toBe('$0.8234')
+  })
+
+  it('shows cents from one dollar and handles zero', () => {
+    expect(formatPrice(142.3)).toBe('$142.30')
+    expect(formatPrice(0)).toBe('$0.00')
   })
 })
