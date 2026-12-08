@@ -14,6 +14,7 @@ COPY packages/shared packages/shared
 COPY apps/api/package.json apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 COPY apps/api/fixtures apps/api/fixtures
+COPY apps/api/data apps/api/data
 
 FROM node:24.23.0-slim
 ENV NODE_ENV=production \

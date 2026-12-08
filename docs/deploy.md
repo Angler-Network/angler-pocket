@@ -5,15 +5,19 @@ it needs no database and no volume. Run one instance: two instances would each k
 
 ## Image
 
-Build from the repository root:
+GitHub Actions builds the image on a GitHub-hosted runner on every push to `main`
+(`.github/workflows/publish-api-image.yml`) and pushes it to GHCR. Do not build it on the host.
+
+- `ghcr.io/angler-network/angler-pocket-api:main`: the latest `main`.
+- `ghcr.io/angler-network/angler-pocket-api:sha-<short commit>`: a fixed build, to pin or roll back.
 
 ```bash
-docker build -f apps/api/Dockerfile -t angler-pocket-api .
-docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env angler-pocket-api
+docker pull ghcr.io/angler-network/angler-pocket-api:main
+docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env ghcr.io/angler-network/angler-pocket-api:main
 ```
 
 - Node 24.23.0 slim (an exact version, so a rebuild gives the same base; raise it on purpose), runs as the unprivileged `node` user, no build step (`tsx` runs the TypeScript sources).
-- The recorded fixtures (`apps/api/fixtures`) are in the image, so demo mode works without any other file.
+- The recorded fixtures (`apps/api/fixtures`) and the market sessions (`apps/api/data`) are in the image, so demo mode works without any other file.
 - The image is about 130 MB. The process used about 100 MB of memory when idle in demo mode; give the container 256 MB
   and let it grow with the cache (`CACHE_TTL_SECONDS`) and the number of tokens per wallet (`PORTFOLIO_MAX_TOKENS`).
 - `HEALTHCHECK` calls `GET /health` on `PORT` every 30 seconds. `/health` answers `{"status":"ok","demo":true|false}`
