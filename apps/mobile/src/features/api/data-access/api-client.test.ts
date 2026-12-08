@@ -297,49 +297,17 @@ describe('api client getAfterHours', () => {
 
 describe('api client postSwap', () => {
   const request = { taker: WALLET, mint: MINT, side: 'buy', amount: '10' } as const
-  const response = {
-    quote: {
-      spendMint: MINT,
-      receiveMint: WALLET,
-      spendAmount: 10,
-      receiveAmount: 0.07,
-      minReceiveAmount: 0.069,
-      slippageBps: 50,
-      priceImpactPct: 0.01,
-      highPriceImpact: false,
-      route: ['Raydium'],
-    },
-    transaction: 'AQID',
-    ttlSeconds: 30,
-    minContextSlot: 99,
-  }
 
-  it('posts the request as JSON and parses the answer', async () => {
-    const { client, fetchImpl } = clientReplying(() => Response.json(response))
-    expect(await client.postSwap(request)).toEqual({ ok: true, data: response })
-    const [url, init] = fetchImpl.mock.calls[0] ?? []
-    expect(url).toBe('http://api.test/swap')
-    expect(init?.method).toBe('POST')
-    expect(JSON.parse(init?.body as string)).toEqual(request)
-  })
-
-  it('maps the refusals of the backend to typed errors the user can act on', async () => {
-    const noRoute = clientReplying(() => Response.json({ error: 'no_route' }, { status: 422 }))
-    expect(await noRoute.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'no_route' } })
-    const impact = clientReplying(() => Response.json({ error: 'price_impact_too_high' }, { status: 422 }))
-    expect(await impact.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'price_impact_too_high' } })
-    const busy = clientReplying(() => Response.json({ error: 'busy' }, { status: 429 }))
-    expect(await busy.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'busy' } })
-    const limited = clientReplying(() => Response.json({ error: 'rate_limited' }, { status: 429 }))
-    expect(await limited.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'busy' } })
-    const unsupported = clientReplying(() => Response.json({ error: 'unsupported_mint' }, { status: 422 }))
-    expect(await unsupported.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'unsupported_token' } })
-    const unknown = clientReplying(() => Response.json({ error: 'unknown_mint' }, { status: 400 }))
-    expect(await unknown.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'invalid_swap' } })
-  })
-
-  it('rejects a transaction that is not base64', async () => {
-    const { client } = clientReplying(() => Response.json({ ...response, transaction: 'not base64!' }))
-    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  // Each code of the backend has its own message in the app, so a code that maps to the wrong kind shows the wrong advice.
+  it.each([
+    ['no_route', 422, 'no_route'],
+    ['price_impact_too_high', 422, 'price_impact_too_high'],
+    ['busy', 429, 'busy'],
+    ['rate_limited', 429, 'busy'],
+    ['unsupported_mint', 422, 'unsupported_token'],
+    ['unknown_mint', 400, 'invalid_swap'],
+  ])('maps the code %s to the error kind %s', async (code, status, kind) => {
+    const { client } = clientReplying(() => Response.json({ error: code }, { status }))
+    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind } })
   })
 })

@@ -3,22 +3,25 @@ import { describe, expect, it } from 'vitest'
 import { exceedsBalance, maxAmountText } from './sell-limit'
 
 describe('exceedsBalance', () => {
-  it('blocks an amount above the balance and lets one at or below it through', () => {
-    expect(exceedsBalance('9.7', 9.664944)).toBe(true)
-    expect(exceedsBalance('9.664944', 9.664944)).toBe(false)
-    expect(exceedsBalance('1', 0)).toBe(true)
-  })
-
-  it('never blocks when the balance is not known', () => {
-    expect(exceedsBalance('1000000', null)).toBe(false)
+  // Selling more than the wallet holds fails at the wallet; an unknown balance must never block a sale.
+  it.each([
+    ['9.7', 9.664944, true],
+    ['9.664944', 9.664944, false],
+    ['1', 0, true],
+    ['1000000', null, false],
+  ])('%s against a balance of %s: over is %s', (amount, balance, over) => {
+    expect(exceedsBalance(amount, balance)).toBe(over)
   })
 })
 
 describe('maxAmountText', () => {
-  it('writes the balance as plain digits, rounded down, without trailing zeros', () => {
-    expect(maxAmountText(9.664944)).toBe('9.664944')
-    expect(maxAmountText(3)).toBe('3')
-    expect(maxAmountText(0.123456789)).toBe('0.12345678')
-    expect(maxAmountText(0.00000001)).toBe('0.00000001')
+  // Max must never ask for more than the wallet shows, and must be plain digits the backend accepts.
+  it.each([
+    [9.664944, '9.664944'],
+    [3, '3'],
+    [0.123456789, '0.12345678'],
+    [0.00000001, '0.00000001'],
+  ])('%s becomes %s', (balance, text) => {
+    expect(maxAmountText(balance)).toBe(text)
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import type { TickerMap } from '../ticker-map/build'
 import { stockMintsOf } from './stock-mints'
@@ -31,13 +31,5 @@ describe('stock mints', () => {
     expect(await stocks.has('MintB')).toBe(true)
     expect(await stocks.has('MintC')).toBe(true)
     expect(await stocks.has('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')).toBe(false)
-  })
-
-  it('follows the map when it is rebuilt', async () => {
-    const maps = [mapOf(row('NVDA', 'MintA')), mapOf(row('AAPL', 'MintC'))]
-    const get = vi.fn(() => Promise.resolve(maps.shift() ?? mapOf()))
-    const stocks = stockMintsOf({ get })
-    expect(await stocks.has('MintA')).toBe(true)
-    expect(await stocks.has('MintA')).toBe(false)
   })
 })

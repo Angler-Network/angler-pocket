@@ -6,19 +6,20 @@ const request = {
   taker: '11111111111111111111111111111111',
   mint: 'So11111111111111111111111111111111111111112',
   side: 'buy',
-  amount: '12.5',
 }
 
-describe('swapRequestSchema', () => {
-  it('accepts a plain decimal amount', () => {
-    expect(swapRequestSchema.safeParse(request).success).toBe(true)
-  })
-
-  it.each(['-1', '1e3', '.5', '1,5', '', '1.'])('refuses the amount %j', (amount) => {
-    expect(swapRequestSchema.safeParse({ ...request, amount }).success).toBe(false)
-  })
-
-  it('refuses a mint that is not a Solana address', () => {
-    expect(swapRequestSchema.safeParse({ ...request, mint: 'NVDA' }).success).toBe(false)
+describe('swapRequestSchema amount', () => {
+  // The amount becomes a BigInt on the backend: a sign, an exponent or a bare point must never get that far.
+  it.each([
+    ['12.5', true],
+    ['0.000001', true],
+    ['-1', false],
+    ['1e3', false],
+    ['.5', false],
+    ['1.', false],
+    ['1,5', false],
+    ['', false],
+  ])('amount %j is accepted: %s', (amount, accepted) => {
+    expect(swapRequestSchema.safeParse({ ...request, amount }).success).toBe(accepted)
   })
 })

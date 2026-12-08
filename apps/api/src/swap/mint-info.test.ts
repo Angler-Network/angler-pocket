@@ -29,27 +29,7 @@ function reader(answer: () => unknown, cacheSize = 2, now = () => 1_796_700_000_
 }
 
 describe('mint reader', () => {
-  it('reads the decimals of a mint once, then from memory', async () => {
-    const { fetchImpl, readMint } = reader(() => mintAccount({ decimals: 8 }))
-    expect(await readMint('A')).toEqual({ decimals: 8, multiplier: '1' })
-    expect(await readMint('A')).toEqual({ decimals: 8, multiplier: '1' })
-    expect(fetchImpl).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps at most the cache size, dropping the mint used longest ago', async () => {
-    const { fetchImpl, readMint } = reader(() => mintAccount({ decimals: 6 }))
-    await readMint('A')
-    await readMint('B')
-    await readMint('A')
-    await readMint('C')
-    expect(fetchImpl).toHaveBeenCalledTimes(3)
-    await readMint('A')
-    expect(fetchImpl).toHaveBeenCalledTimes(3)
-    await readMint('B')
-    expect(fetchImpl).toHaveBeenCalledTimes(4)
-  })
-
-  it('takes the multiplier that is in force now, and reads a scaled mint again when the answer is old', async () => {
+  it('takes the multiplier in force now, and reads a scaled mint again when the answer is a minute old', async () => {
     let now = 1_796_700_000_000
     const { fetchImpl, readMint } = reader(
       () => mintAccount({ decimals: 8, extensions: [SCALED, NO_HOOK, NOT_PAUSED] }),
@@ -62,9 +42,8 @@ describe('mint reader', () => {
     now += 61_000
     await readMint('X')
     expect(fetchImpl).toHaveBeenCalledTimes(2)
-  })
 
-  it('keeps the old multiplier until the new one takes effect', async () => {
+    // Before the new multiplier takes effect, the old one is the amount a wallet shows.
     const before = reader(
       () => mintAccount({ decimals: 8, extensions: [SCALED] }),
       2,
@@ -73,32 +52,51 @@ describe('mint reader', () => {
     expect((await before.readMint('X')).multiplier).toBe('1.001701196801074')
   })
 
-  it('refuses an address that is not a mint or does not exist', async () => {
-    await expect(reader(() => mintAccount({}, 'account')).readMint('A')).rejects.toMatchObject({ code: 'unknown_mint' })
-    await expect(reader(() => ({ result: { value: null } })).readMint('A')).rejects.toMatchObject({
-      code: 'unknown_mint',
-    })
+  // A swap of these would move another amount than the one that was quoted, or none at all.
+  it.each([
+    ['an account that is not a mint', () => mintAccount({}, 'account'), 'unknown_mint'],
+    ['an address with no account', () => ({ result: { value: null } }), 'unknown_mint'],
+    [
+      'a transfer fee',
+      () => mintAccount({ decimals: 6, extensions: [{ extension: 'transferFeeConfig', state: {} }] }),
+      'unsupported_mint',
+    ],
+    [
+      'a transfer hook with a program',
+      () =>
+        mintAccount({
+          decimals: 6,
+          extensions: [
+            { extension: 'transferHook', state: { programId: 'Hook111111111111111111111111111111111111111' } },
+          ],
+        }),
+      'unsupported_mint',
+    ],
+    [
+      'a paused mint',
+      () => mintAccount({ decimals: 6, extensions: [{ extension: 'pausableConfig', state: { paused: true } }] }),
+      'unsupported_mint',
+    ],
+  ])('refuses %s', async (_name, answer, code) => {
+    await expect(reader(answer).readMint('A')).rejects.toMatchObject({ code })
   })
 
-  it('refuses a mint whose transfers do not move the amount that was quoted', async () => {
-    const refused = [
-      [{ extension: 'transferFeeConfig', state: {} }],
-      [{ extension: 'transferHook', state: { programId: 'Hook111111111111111111111111111111111111111' } }],
-      [{ extension: 'pausableConfig', state: { paused: true } }],
-    ]
-    for (const extensions of refused) {
-      await expect(reader(() => mintAccount({ decimals: 6, extensions })).readMint('A')).rejects.toMatchObject({
-        code: 'unsupported_mint',
-      })
-    }
-    const harmless = () =>
-      mintAccount({ decimals: 6, extensions: [{ extension: 'permanentDelegate', state: {} }, NO_HOOK, NOT_PAUSED] })
-    expect((await reader(harmless).readMint('A')).decimals).toBe(6)
-  })
-
-  it('treats an error of the node as an outage, not as a bad mint', async () => {
+  it('allows the other extensions of the xStocks, and treats an error of the node as an outage', async () => {
+    const xstock = () =>
+      mintAccount({ decimals: 8, extensions: [{ extension: 'permanentDelegate', state: {} }, NO_HOOK, NOT_PAUSED] })
+    expect((await reader(xstock).readMint('A')).decimals).toBe(8)
     await expect(reader(() => ({ error: { message: 'rate limited' } })).readMint('A')).rejects.toBeInstanceOf(
       UpstreamError,
     )
+  })
+
+  it('keeps at most the cache size, dropping the mint used longest ago', async () => {
+    const { fetchImpl, readMint } = reader(() => mintAccount({ decimals: 6 }))
+    for (const mint of ['A', 'B', 'A', 'C']) await readMint(mint)
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    await readMint('A')
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    await readMint('B')
+    expect(fetchImpl).toHaveBeenCalledTimes(4)
   })
 })

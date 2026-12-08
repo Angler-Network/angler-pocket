@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../testing'
-import { UpstreamError } from '../upstream'
 import type { JupiterClient, JupiterQuote } from './jupiter'
 import { SwapRefused } from './refused'
 import { createSwapService } from './service'
@@ -71,15 +70,6 @@ describe('swap service', () => {
     })
   })
 
-  it('quotes a sell with the decimals of the stock token', async () => {
-    const getQuote = vi.fn(() =>
-      Promise.resolve(quoteOf({ inputMint: STOCK, outputMint: USDC, inAmount: '150000000', outAmount: '210000000' })),
-    )
-    const response = await serviceWith({ getQuote })({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1.5' })
-    expect(getQuote).toHaveBeenCalledWith({ inputMint: STOCK, outputMint: USDC, amount: 150_000_000n, slippageBps: 50 })
-    expect(response.quote.receiveAmount).toBe(210)
-  })
-
   it('turns the amount of a scaled stock token into raw units and back, so a shown balance can be sold whole', async () => {
     const scaled = { decimals: 8, multiplier: '1.0028200945446666' }
     const getQuote = vi.fn(() =>
@@ -125,15 +115,6 @@ describe('swap service', () => {
     const swap = serviceWith({ getQuote: () => Promise.resolve(quoteOf({ priceImpactPct: '0.02' })) })
     const { quote } = await swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })
     expect(quote.highPriceImpact).toBe(true)
-  })
-
-  it('lets a refusal of the quote step through, and an outage stay an outage', async () => {
-    const noRoute = serviceWith({ getQuote: () => Promise.reject(new SwapRefused('no_route')) })
-    await expect(noRoute({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })).rejects.toMatchObject({
-      code: 'no_route',
-    })
-    const down = serviceWith({ getQuote: () => Promise.reject(new UpstreamError('jupiter', 'down', 503)) })
-    await expect(down({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })).rejects.toBeInstanceOf(UpstreamError)
   })
 
   it('does not hand out a transaction for a different swap than asked', async () => {

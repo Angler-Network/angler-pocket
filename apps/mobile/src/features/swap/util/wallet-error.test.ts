@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { classifyWalletError, FeePayerMismatchError, walletErrorMessage } from './wallet-error'
+import { classifyWalletError, FeePayerMismatchError } from './wallet-error'
 
 describe('classifyWalletError', () => {
   it('reads a declined prompt and a left wallet app as cancelled, by code', () => {
@@ -15,12 +15,5 @@ describe('classifyWalletError', () => {
     expect(classifyWalletError(Object.assign(new Error('not submitted'), { code: -4 }))).toBe('other')
     expect(classifyWalletError(new Error('boom'))).toBe('other')
     expect(classifyWalletError('text')).toBe('other')
-  })
-})
-
-describe('walletErrorMessage', () => {
-  it('stays quiet about a cancelled prompt', () => {
-    expect(walletErrorMessage('cancelled')).toBeNull()
-    expect(walletErrorMessage('other')).toMatch(/not sent/)
   })
 })

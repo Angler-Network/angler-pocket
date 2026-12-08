@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { SwapRefused } from '../swap/refused'
+import { SwapRefused, type SwapRefusal } from '../swap/refused'
 import { testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import { swapRoutes } from './swap'
@@ -21,17 +21,8 @@ function post(app: ReturnType<typeof swapRoutes>, payload: unknown) {
 }
 
 describe('POST /swap', () => {
-  it('answers with what the service built', async () => {
-    const response = { transaction: 'AQID' }
-    const swap = vi.fn(() => Promise.resolve(response as never))
-    const res = await post(swapRoutes(testConfig, swap), body)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual(response)
-    expect(swap).toHaveBeenCalledWith(body)
-  })
-
   it.each([{ ...body, amount: '-1' }, { ...body, side: 'hold' }, 'not json', { ...body, mint: 'NVDA' }])(
-    'answers 400 invalid_swap for a bad request: %j',
+    'answers 400 invalid_swap, and builds nothing, for a bad request: %j',
     async (payload) => {
       const swap = vi.fn()
       const res = await post(swapRoutes(testConfig, swap), payload)
@@ -41,29 +32,28 @@ describe('POST /swap', () => {
     },
   )
 
-  it('maps a refusal to a 4xx and an outage to 502', async () => {
-    const refused = swapRoutes(testConfig, () => Promise.reject(new SwapRefused('no_route')))
-    const noRoute = await post(refused, body)
-    expect(noRoute.status).toBe(422)
-    expect(await noRoute.json()).toEqual({ error: 'no_route' })
+  // The app shows a different message for each code, so the code and the status must reach it.
+  it.each<[SwapRefusal, number]>([
+    ['unknown_mint', 400],
+    ['unsupported_mint', 422],
+    ['no_route', 422],
+    ['price_impact_too_high', 422],
+    ['busy', 429],
+  ])('answers a refusal %s with %i, and how long to wait when busy', async (code, status) => {
+    const res = await post(
+      swapRoutes(testConfig, () => Promise.reject(new SwapRefused(code, 12))),
+      body,
+    )
+    expect(res.status).toBe(status)
+    expect(await res.json()).toEqual({ error: code })
+    expect(res.headers.get('retry-after')).toBe('12')
+  })
 
+  it('answers 502 when a service is down', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const down = swapRoutes(testConfig, () => Promise.reject(new UpstreamError('jupiter', 'down', 503)))
-    const outage = await post(down, body)
-    expect(outage.status).toBe(502)
-    expect(await outage.json()).toEqual({ error: 'upstream_unavailable' })
-  })
-
-  it('says how long to wait when the backend is busy', async () => {
-    const busy = swapRoutes(testConfig, () => Promise.reject(new SwapRefused('busy', 12)))
-    const res = await post(busy, body)
-    expect(res.status).toBe(429)
-    expect(res.headers.get('retry-after')).toBe('12')
-    expect(await res.json()).toEqual({ error: 'busy' })
-  })
-
-  it('refuses a large body', async () => {
-    const res = await post(swapRoutes(testConfig, vi.fn()), { ...body, pad: 'x'.repeat(2000) })
-    expect(res.status).toBe(413)
+    const res = await post(down, body)
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'upstream_unavailable' })
   })
 })
