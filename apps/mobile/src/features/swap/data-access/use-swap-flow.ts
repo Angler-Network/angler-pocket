@@ -1,23 +1,32 @@
 import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
 import { useState } from 'react'
 
-import { SWAP_CLOCK_MS } from '@/config'
+import { SWAP_CLOCK_MS, swap } from '@/config'
 import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
 import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
 import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
 import { useSwapQuote } from '@/features/swap/data-access/use-swap-quote'
 import { cleanAmountInput, isSwapAmount } from '@/features/swap/util/amount-input'
 import { quoteSecondsLeft } from '@/features/swap/util/quote-clock'
+import { presetAmountText } from '@/features/swap/util/preset-amount'
 import { exceedsBalance, maxAmountText } from '@/features/swap/util/sell-limit'
 
 /**
  * The steps of one swap: type an amount, get a quote, sign it in the wallet. `wallet` is the address that signs; the
- * screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it.
+ * screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it. `prepared` is a swap that
+ * comes from a notification button: its amount is set until the user types another.
  */
-export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string) {
+export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string, prepared = false) {
   // A sell cannot be more than the wallet holds, and the Max button needs the balance before there is a quote.
   const sellLimit = useHoldingBalance(wallet, side === 'sell' ? item.token.mint : null)
-  const [amountText, setAmountText] = useState('')
+  const [typed, setTyped] = useState<string | null>(null)
+  // The preset is taken once, when the balance is known: a later refresh of the balance must not change the amount of a
+  // quote that is already on screen.
+  const [preset, setPreset] = useState<string | null>(null)
+  if (prepared && preset === null && !sellLimit.loading) {
+    setPreset(presetAmountText(side, sellLimit.balance, swap.quickBuyAmount))
+  }
+  const amountText = typed ?? preset ?? ''
   const [, recheck] = useState(0)
   const quote = useSwapQuote()
   const send = useSendSwap()
@@ -46,13 +55,13 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
     // A new amount makes the old quote and its transaction wrong, so they go.
     changeAmount: (text: string) => {
       clear()
-      setAmountText(cleanAmountInput(text))
+      setTyped(cleanAmountInput(text))
     },
     // The whole balance, for a sell that closes the position.
     fillMax: () => {
       if (sellLimit.balance === null) return
       clear()
-      setAmountText(maxAmountText(sellLimit.balance))
+      setTyped(maxAmountText(sellLimit.balance))
     },
     canQuote: isSwapAmount(amountText) && !overBalance && !sellLimit.loading && !quote.isPending,
     insufficient,

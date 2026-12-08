@@ -105,6 +105,11 @@ export const widget = {
   afterHoursName: 'AfterHours',
 } as const
 
+export const swap = {
+  // What the Buy button of a notification spends, in USDC: the swap is prepared with it, and the wallet shows it before it signs.
+  quickBuyAmount: '10',
+} as const
+
 export const alerts = {
   // Android WorkManager runs periodic work at most every 15 minutes.
   pollMinutes: 15,
@@ -115,6 +120,9 @@ export const alerts = {
   maxPerPoll: 3,
   channelId: 'news-alerts',
   channelName: 'News alerts',
+  // The categories that give an After Hours alert its buttons: Buy only, or Buy and Sell for a stock the wallet holds.
+  buyCategoryId: 'after-hours-buy',
+  tradeCategoryId: 'after-hours-trade',
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',
 } as const

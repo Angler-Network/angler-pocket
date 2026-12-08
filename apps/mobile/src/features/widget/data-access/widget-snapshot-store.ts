@@ -18,3 +18,9 @@ export async function loadWidgetSnapshot(): Promise<WidgetSnapshot | null> {
 export async function saveWidgetSnapshot(snapshot: WidgetSnapshot): Promise<void> {
   await AsyncStorage.setItem(widget.storageKey, JSON.stringify(snapshot))
 }
+
+/** The mints that the saved snapshot says the wallet holds: no portfolio request. Empty for another wallet or no snapshot. */
+export async function loadHeldMints(wallet: string): Promise<ReadonlySet<string>> {
+  const snapshot = await loadWidgetSnapshot()
+  return new Set(snapshot?.wallet === wallet ? snapshot.heldMints : [])
+}

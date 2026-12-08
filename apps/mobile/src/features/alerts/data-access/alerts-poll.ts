@@ -23,7 +23,8 @@ export type AlertsPollDeps = {
     loadFollowed: () => Promise<readonly string[]>
     /** The mints the wallet holds; rejects when they cannot be read. */
     loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
-    present: (item: AfterHoursItem) => Promise<void>
+    /** `held` is true when the wallet holds the token of the story, so the alert can offer Sell. */
+    present: (item: AfterHoursItem, held: boolean) => Promise<void>
   }
 }
 
@@ -49,7 +50,7 @@ async function afterHoursAlerts(
   wallet: string | null,
   alerted: ReadonlySet<string>,
   since: Date,
-): Promise<AfterHoursItem[] | null> {
+): Promise<{ items: AfterHoursItem[]; heldMints: ReadonlySet<string> } | null> {
   try {
     const [feed, followed, heldMints] = await Promise.all([
       deps.afterHours.fetchFeed(),
@@ -57,7 +58,10 @@ async function afterHoursAlerts(
       wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
     ])
     if (!feed.ok) return null
-    return matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since)
+    return {
+      items: matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since),
+      heldMints,
+    }
   } catch {
     return null
   }
@@ -84,15 +88,16 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
   if (!tokenResult.ok && afterHours === null) return 'failed'
 
   // A story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
-  const afterHoursIds = new Set((afterHours ?? []).map((item) => item.id))
+  const afterHoursItems = afterHours?.items ?? []
+  const afterHoursIds = new Set(afterHoursItems.map((item) => item.id))
   const candidates: Candidate[] = [
     ...(tokenResult.ok ? tokenResult.data.items : [])
       .filter((alert) => !alerted.has(alert.id) && !afterHoursIds.has(alert.id))
       .map((alert) => ({ id: alert.id, publishedAt: alert.publishedAt, show: () => deps.present(alert) })),
-    ...(afterHours ?? []).map((item) => ({
+    ...afterHoursItems.map((item) => ({
       id: item.id,
       publishedAt: item.publishedAt,
-      show: () => deps.afterHours.present(item),
+      show: () => deps.afterHours.present(item, afterHours?.heldMints.has(item.token.mint) ?? false),
     })),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const shown = candidates.slice(0, deps.limits.maxPerPoll)

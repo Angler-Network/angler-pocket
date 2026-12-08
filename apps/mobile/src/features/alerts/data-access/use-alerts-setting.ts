@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 
 import { alerts } from '@/config'
 import { apiClient } from '@/features/api/data-access/api'
+import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
 import { presentAfterHoursAlert, presentAlert, requestAlertPermission } from './alerts-notifications'
 import { alertsPollingAvailable, startAlertsPolling, stopAlertsPolling } from './alerts-task'
@@ -69,7 +70,8 @@ export function useAlertsSetting(wallet: string | null) {
         const story = feed.ok ? feed.data.items.find((item) => item.closedAtPublish) : undefined
         if (story !== undefined) {
           if (!(await requestAlertPermission())) return 'blocked'
-          await presentAfterHoursAlert(story, true)
+          const held = wallet !== null && (await loadHeldMints(wallet)).has(story.token.mint)
+          await presentAfterHoursAlert(story, held, true)
           await rememberAlerted(story.id)
           return 'test_sent'
         }

@@ -51,6 +51,37 @@ button shows the newest story of the feed that came out while its exchange was c
 works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself). Its
 title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again.
 
+## Buy and Sell on the alert
+
+An After Hours alert has a **Buy** button, and a **Sell** button too when the wallet holds the token (an `expo-notifications`
+category each: `after-hours-buy`, and `after-hours-trade` for Buy and Sell; both are registered once, when the task module
+loads). A followed stock that the wallet does not hold has Buy only. The test alert follows the same rule. The alerts about the
+news of a held token have no buttons: the swap route trades tokenized stocks only.
+
+Mobile Wallet Adapter needs an activity in the foreground to show the signature, so a button opens the app
+(`opensAppToForeground`); a swap cannot be signed from the background. The wallet never opens by itself: the button brings the
+user **one tap from the signature**, with the amount, the quote and the price impact on screen. The response of the tap carries
+the button and the story id, and `routeForNotification` (`apps/mobile/src/lib/notification-route.ts`) turns it into a screen,
+also after a cold start (the same wait for the navigator as for a plain tap):
+
+| Tap                         | Screen                            |
+| --------------------------- | --------------------------------- |
+| The alert                   | The story, `/after-hours/<id>`    |
+| Buy                         | `/swap/<id>?side=buy&prepared=1`  |
+| Sell                        | `/swap/<id>?side=sell&prepared=1` |
+| An alert about a held token | The token, `/token/<mint>`        |
+
+`prepared=1` makes the swap screen set the amount and ask the backend for the quote once (`usePreparedQuote`). A Buy spends
+`swap.quickBuyAmount` USDC (10, in `apps/mobile/src/config.ts`); a Sell sells the whole position (the balance of the wallet,
+rounded down). The amount is taken once, when the balance is known, so a later refresh of the balance does not change the amount
+of a quote that is on screen. The user reads the quote and the price-impact warning, and signs with **Confirm in wallet**;
+the wallet then shows the swap and the user approves or cancels there. The app signs nothing itself. If the quote fails, or there
+is nothing to sell, the screen stays as the normal swap screen, with the amount filled in. With no wallet connected the connect
+card comes first. In demo mode the balance of the wallet is not known, so a Sell opens with no amount.
+
+When the story of the link is not in the cached feed (the alert is newer than the cache), the screen reads the feed again once
+before it calls the link invalid.
+
 ## Backend matching
 
 `matchAlerts` in `apps/api/src/alerts/match.ts` is a pure function. An item becomes an alert when:
