@@ -1,0 +1,65 @@
+name: release-apk
+
+# Builds the signed release APK on a GitHub-hosted runner and attaches it to a draft GitHub release.
+# The keystore lives in repository secrets; the backend URL is the repository variable LIVE_API_URL.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # The debug build was proven with JDK 25 (docs/android-dev.md).
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write the keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANGLER_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build the signed APK
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.LIVE_API_URL }}
+          ANGLER_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          ANGLER_KEYSTORE_PASSWORD: ${{ secrets.ANGLER_KEYSTORE_PASSWORD }}
+          ANGLER_KEY_ALIAS: ${{ secrets.ANGLER_KEY_ALIAS }}
+          ANGLER_KEY_PASSWORD: ${{ secrets.ANGLER_KEY_PASSWORD }}
+        run: pnpm --filter @angler-pocket/mobile android:release
+
+      - name: Attach the APK to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          apk="angler-pocket-$TAG.apk"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Angler Pocket $TAG" --notes "Signed release APK built by the release-apk workflow."
+          gh release upload "$TAG" "$apk" --clobber
