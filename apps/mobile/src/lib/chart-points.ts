@@ -23,6 +23,14 @@ export function periodChangePct(points: readonly ChartPoint[]): number | null {
   return ((last.close - first.close) / first.close) * 100
 }
 
+/**
+ * The 24 h change a screen shows for a token: Coingecko's, as the portfolio shows it, when the screen has it; else the
+ * move across the 24 h candles. Two sources would show two numbers for one token on two screens.
+ */
+export function change24hOf(fromPortfolio: number | null, dayPoints: readonly ChartPoint[]): number | null {
+  return fromPortfolio ?? periodChangePct(dayPoints)
+}
+
 export function priceRange(points: readonly ChartPoint[]): { low: number; high: number } | null {
   if (points.length === 0) return null
   const closes = points.map((point) => point.close)

@@ -1,7 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { periodChangePct, priceRange, toChartPoints } from './chart-points'
+import { change24hOf, periodChangePct, priceRange, toChartPoints } from './chart-points'
 
 const candle = (time: number, close: number): OhlcvCandle => ({
   time,
@@ -62,5 +62,25 @@ describe('priceRange', () => {
 
   it('is null without points', () => {
     expect(priceRange([])).toBeNull()
+  })
+})
+
+// KMNO showed +4.42% in the Portfolio and +3.62% on its token screen: the screen measured its candles, the row Coingecko's change.
+describe('change24hOf', () => {
+  const day = [
+    { time: 1, close: 100 },
+    { time: 2, close: 103.62 },
+  ]
+
+  it.each([
+    ['the holding it was opened from has one: that is the number of the Portfolio row', 4.42, 4.42],
+    ['a change of 0 is a value, not a missing one', 0, 0],
+    ['the screen has no holding: the move across the 24 h candles', null, 3.62],
+  ])('when %s', (_name, fromPortfolio, expected) => {
+    expect(change24hOf(fromPortfolio, day)).toBeCloseTo(expected, 6)
+  })
+
+  it('is unknown when there is neither', () => {
+    expect(change24hOf(null, [])).toBeNull()
   })
 })
