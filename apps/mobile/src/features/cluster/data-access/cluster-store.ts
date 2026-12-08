@@ -7,6 +7,7 @@ import {
 } from '@wallet-ui/react-native-kit'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 
+import { config } from '@/config'
 import type { SyncCache } from '@/features/cluster/data-access/sync-cache'
 
 export interface AppCluster {
@@ -35,28 +36,14 @@ interface StoredClusterState {
   clusters?: StoredCluster[]
 }
 
-const DEFAULT_CLUSTER_ID = 'solana:devnet' as SolanaClusterId
+const DEFAULT_CLUSTER_ID = 'solana:mainnet' as SolanaClusterId
 
+// The app reaches Solana only through apps/api, which holds the RPC provider URL.
 export const DEFAULT_CLUSTERS = [
   {
-    id: 'solana:devnet' as SolanaClusterId,
-    label: 'Devnet',
-    url: 'https://api.devnet.solana.com',
-  },
-  {
-    id: 'solana:testnet' as SolanaClusterId,
-    label: 'Testnet',
-    url: 'https://api.testnet.solana.com',
-  },
-  {
-    id: 'solana:localnet' as SolanaClusterId,
-    label: 'Localhost',
-    url: '',
-  },
-  {
-    id: 'solana:mainnet' as SolanaClusterId,
+    id: DEFAULT_CLUSTER_ID,
     label: 'Mainnet',
-    url: '',
+    url: config.rpcUrl,
   },
 ] as const satisfies readonly Omit<AppCluster, 'isEnabled'>[]
 
@@ -133,13 +120,8 @@ function getStoredClusterState(value: unknown): StoredClusterState {
 
 function normalizeState(value: unknown) {
   const stored = getStoredClusterState(value)
-  const clusters = DEFAULT_CLUSTERS.map((cluster) => {
-    const storedCluster = stored.clusters?.find((item) => item.id === cluster.id)
-    return createAppCluster({
-      ...cluster,
-      url: storedCluster?.url ?? cluster.url,
-    })
-  })
+  // The URL always comes from config, so a rebuilt app never keeps an old API host from storage.
+  const clusters = DEFAULT_CLUSTERS.map((cluster) => createAppCluster(cluster))
   const fallbackCluster = findFallbackCluster(clusters, stored.clusterId)
 
   return fallbackCluster ? { clusterId: fallbackCluster.id, clusters } : createDefaultState()

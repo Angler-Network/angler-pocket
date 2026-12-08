@@ -30,11 +30,13 @@ Reused from our existing Angler apps:
 
 ## Setup
 
-Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), and for the app the Android SDK with an emulator or a device.
+Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
+
+Keys: live prices need a Coingecko API key in `apps/api/.env` (a free [Demo key](https://www.coingecko.com/en/api) works). Without an Angler key the backend serves news from the recorded fixtures (demo mode).
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env      # empty keys run the backend in demo mode
+cp apps/api/.env.example apps/api/.env      # add COINGECKO_API_KEY; an empty ANGLER_API_KEY means demo mode
 cp apps/mobile/.env.example apps/mobile/.env
 pnpm --filter @angler-pocket/api dev        # backend on http://localhost:8787
 pnpm --filter @angler-pocket/mobile android # build and start the app on the emulator
