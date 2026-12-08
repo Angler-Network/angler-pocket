@@ -4,10 +4,12 @@ import { afterHoursFeedSchema, healthSchema, portfolioSchema } from '@angler-poc
 import type { z } from 'zod'
 
 import { fixturesDir } from '../src/demo/schema'
+import { checkStockPrices } from './smoke/stock-prices'
 
 /**
  * Asks the public API (LIVE_API_URL) what a user needs: it is live and not the demo, the After Hours feed has news, and a
- * public wallet from the recorded fixtures is valued. Prints one line for each check that failed and exits 1.
+ * public wallet from the recorded fixtures is valued, and the price of each tokenized stock with a multiplier is near its
+ * Coingecko coin price (the guard of the multiplier division). Prints one line for each check that failed and exits 1.
  */
 const REQUEST_TIMEOUT_MS = 30_000
 
@@ -36,6 +38,12 @@ const checks: [name: string, run: () => Promise<void>][] = [
     '/after-hours has news',
     async () => {
       if ((await get('/after-hours', afterHoursFeedSchema)).items.length === 0) throw new Error('the feed is empty')
+    },
+  ],
+  [
+    'the price of a stock with a multiplier is near its Coingecko coin price',
+    async () => {
+      console.log(`     ${await checkStockPrices(await get('/after-hours', afterHoursFeedSchema))}`)
     },
   ],
   [
