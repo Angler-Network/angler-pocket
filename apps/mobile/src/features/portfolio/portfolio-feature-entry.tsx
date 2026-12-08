@@ -1,26 +1,51 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { Button } from 'heroui-native/button'
+import { useState } from 'react'
+import { RefreshControl } from 'react-native'
 
-import { Card } from '@/components/card'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { EmptyState } from '@/components/empty-state'
+import { SectionHeader } from '@/components/section-header'
+import { config } from '@/config'
+import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
+import { PortfolioUiContent } from '@/features/portfolio/ui/portfolio-ui-content'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 
 export function PortfolioFeatureEntry() {
   const { account, connect } = useMobileWallet()
+  const [sampleActive, setSampleActive] = useState(false)
+
+  const isSample = !account && sampleActive
+  const wallet = account?.address ?? (isSample ? (config.sampleWallet ?? null) : null)
+  const portfolio = usePortfolio(wallet)
+
+  const sampleButton = config.sampleWallet ? (
+    <Button onPress={() => setSampleActive(true)} size="lg" variant="outline">
+      Try a sample wallet
+    </Button>
+  ) : null
 
   return (
-    <ShellUiPage>
-      {account ? (
-        <Card>
-          <EmptyState
-            description="Your token holdings and what they are worth will show here."
-            icon="pie-chart-outline"
-            title="Portfolio is coming"
-          />
-        </Card>
+    <ShellUiPage
+      refreshControl={
+        wallet ? (
+          <RefreshControl onRefresh={() => void portfolio.refetch()} refreshing={portfolio.isRefetching} />
+        ) : undefined
+      }
+    >
+      {wallet === null ? (
+        <WalletFeatureConnectCard connect={connect} secondaryAction={sampleButton} />
       ) : (
-        <WalletFeatureConnectCard connect={connect} />
+        <>
+          {isSample ? (
+            <SectionHeader
+              actionLabel="Exit"
+              onActionPress={() => setSampleActive(false)}
+              title="Sample wallet, not yours"
+            />
+          ) : null}
+          <PortfolioUiContent onRetry={() => void portfolio.refetch()} result={portfolio.data} />
+        </>
       )}
       <CoingeckoAttribution />
     </ShellUiPage>

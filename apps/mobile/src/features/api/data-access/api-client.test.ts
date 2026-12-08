@@ -1,0 +1,83 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { createApiClient } from './api-client'
+
+const WALLET = '11111111111111111111111111111111'
+const MINT = 'So11111111111111111111111111111111111111112'
+
+const portfolio = {
+  wallet: WALLET,
+  totalValueUsd: 120.5,
+  change24hUsd: -2.5,
+  change24hPct: -2.03,
+  holdings: [
+    {
+      mint: MINT,
+      symbol: 'SOL',
+      name: 'Solana',
+      logoUrl: null,
+      amount: 1.5,
+      priceUsd: null,
+      valueUsd: null,
+      change24hPct: null,
+    },
+  ],
+  updatedAt: '2026-12-08T10:00:00.000Z',
+}
+
+function clientReplying(respond: () => Response | Promise<Response>) {
+  const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() => Promise.resolve(respond()))
+  return { client: createApiClient({ baseUrl: 'http://api.test', timeoutMs: 1000, fetchImpl }), fetchImpl }
+}
+
+describe('api client getPortfolio', () => {
+  it('parses a good response, keeping unpriced holdings as null', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(portfolio))
+    const result = await client.getPortfolio(WALLET)
+    expect(result).toEqual({ ok: true, data: portfolio })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/portfolio/${WALLET}`)
+  })
+
+  it('rejects a body that breaks the contract', async () => {
+    const broken = { ...portfolio, holdings: [{ ...portfolio.holdings[0], amount: 'lots' }] }
+    const { client } = clientReplying(() => Response.json(broken))
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+
+  it('rejects a 200 that is not JSON', async () => {
+    const { client } = clientReplying(() => new Response('<html>', { status: 200 }))
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+
+  it('maps the API error codes to typed errors', async () => {
+    const invalid = clientReplying(() => Response.json({ error: 'invalid_wallet' }, { status: 400 }))
+    expect(await invalid.client.getPortfolio('nope')).toEqual({ ok: false, error: { kind: 'invalid_wallet' } })
+
+    const upstream = clientReplying(() => Response.json({ error: 'upstream_unavailable' }, { status: 502 }))
+    expect(await upstream.client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'upstream_unavailable' } })
+  })
+
+  it('keeps the status of an error it does not know', async () => {
+    const { client } = clientReplying(() => new Response('boom', { status: 500 }))
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'http', status: 500 } })
+  })
+
+  it('turns a network failure into a typed error instead of throwing', async () => {
+    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
+      Promise.reject(new TypeError('Network request failed')),
+    )
+    const client = createApiClient({ baseUrl: 'http://api.test', timeoutMs: 1000, fetchImpl })
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'network' } })
+  })
+
+  it('aborts a request that outlives the timeout', async () => {
+    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+        }),
+    )
+    const client = createApiClient({ baseUrl: 'http://api.test', timeoutMs: 10, fetchImpl })
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'network' } })
+  })
+})
