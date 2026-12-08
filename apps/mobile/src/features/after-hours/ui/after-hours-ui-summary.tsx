@@ -6,6 +6,7 @@ import { AfterHoursUiLiquidity } from '@/features/after-hours/ui/after-hours-ui-
 import { AfterHoursUiMarketStatus } from '@/features/after-hours/ui/after-hours-ui-market-status'
 import { formatSinceClose } from '@/features/after-hours/util/market-label'
 import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-moves'
+import { AfterHoursUiScaling } from '@/features/after-hours/ui/after-hours-ui-scaling'
 
 type AfterHoursUiSummaryProps = {
   asOfLabel: string | null
@@ -21,7 +22,8 @@ export function AfterHoursUiSummary({ asOfLabel, item }: AfterHoursUiSummaryProp
         sinceClosePct={item.moveSinceClosePct}
         sincePublishPct={item.moveSincePublishPct}
       />
-      <View className="border-t border-app-hairline pt-3">
+      <View className="gap-1 border-t border-app-hairline pt-3">
+        <AfterHoursUiScaling token={item.token} />
         <AfterHoursUiLiquidity liquidityUsd={item.token.liquidityUsd} />
       </View>
     </Card>
