@@ -23,6 +23,9 @@ The widget picker shows a preview image of each widget (`apps/mobile/assets/widg
    refresh cannot replace the snapshot with live data.
 4. Add both widgets from the launcher, take a screenshot of each, and crop the widget with its rounded corners.
 
+Make the images again after every re-recording of the demo fixtures. The market line of the After Hours preview must read
+"Market closed", as the product does; the recordings are made while the exchange is closed (`record-after-hours`).
+
 Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked "Demo data", and the After Hours widget
 says "Recorded, as of ..." because the market state of a recording is the state of the recording.
 
