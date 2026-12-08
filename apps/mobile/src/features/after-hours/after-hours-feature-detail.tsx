@@ -3,7 +3,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
-import { LoadingState } from '@/components/loading-state'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
@@ -12,7 +11,7 @@ import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-ac
 import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
 import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
-import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
@@ -43,11 +42,7 @@ export function AfterHoursFeatureDetail() {
   }
   return (
     <ShellUiPage>
-      {feed.error === null ? (
-        <LoadingState label="Loading news" />
-      ) : (
-        <ApiUiError error={feed.error.error} onRetry={() => void feed.refetch()} />
-      )}
+      <ApiUiPending error={feed.error?.error ?? null} label="Loading news" onRetry={() => void feed.refetch()} />
     </ShellUiPage>
   )
 }

@@ -3,9 +3,8 @@ import { View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { EmptyState } from '@/components/empty-state'
-import { LoadingState } from '@/components/loading-state'
 import type { ApiError } from '@/features/api/data-access/api-client'
-import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
 import { NewsUiFilterChips } from '@/features/news/ui/news-ui-filter-chips'
 import { NewsUiList } from '@/features/news/ui/news-ui-list'
@@ -39,7 +38,7 @@ export function NewsUiContent({
   symbols,
 }: NewsUiContentProps) {
   if (holdings === undefined) {
-    return error === null ? <LoadingState label="Loading news" /> : <ApiUiError error={error} onRetry={onRetry} />
+    return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
   }
   if (holdings.length === 0) {
     return (
@@ -60,11 +59,7 @@ export function NewsUiContent({
       {error !== null && items !== undefined ? <ApiUiStaleNote /> : null}
       <NewsUiFilterChips onSelect={onSelect} selected={selectedMint} tokens={chips} />
       {items === undefined ? (
-        error === null ? (
-          <LoadingState label="Loading news" />
-        ) : (
-          <ApiUiError error={error} onRetry={onRetry} />
-        )
+        <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
       ) : (
         <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} symbols={symbols} />
       )}
