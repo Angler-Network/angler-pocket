@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { SEC_HOSTS } from './sec/hosts'
+
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
 // The moves of the After Hours feed come from 7 days of hourly candles.
@@ -57,6 +59,11 @@ const envSchema = z
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
     path: ['DEMO_MODE'],
     error: 'DEMO_MODE=false needs ANGLER_API_KEY',
+  })
+  // The User-Agent of the SEC client carries a contact of ours: no host but the SEC gets it.
+  .refine((env) => SEC_HOSTS.includes(new URL(env.SEC_BASE_URL).hostname), {
+    path: ['SEC_BASE_URL'],
+    error: 'SEC_BASE_URL must be a SEC host',
   })
   .refine((env) => isDemo(env) || env.SEC_USER_AGENT !== undefined, {
     path: ['SEC_USER_AGENT'],

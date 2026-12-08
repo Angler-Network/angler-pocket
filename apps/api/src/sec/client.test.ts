@@ -25,7 +25,7 @@ describe('SEC client', () => {
     expect(await sec.isUsListed('LLOY.L')).toBe(false)
 
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [URL, RequestInit]
-    expect(url.href).toBe('https://sec.test/files/company_tickers.json')
+    expect(url.href).toBe('https://www.sec.gov/files/company_tickers.json')
     expect(new Headers(init.headers).get('user-agent')).toBe(testConfig.sec.userAgent)
   })
 
@@ -50,5 +50,14 @@ describe('SEC client', () => {
   it('needs a declared User-Agent', () => {
     const config = { ...testConfig, sec: { ...testConfig.sec, userAgent: undefined } }
     expect(() => createSecClient(config)).toThrow('SEC_USER_AGENT')
+  })
+
+  it('sends its User-Agent only to SEC hosts', () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse(companyTickers)))
+    for (const baseUrl of ['https://sec.test', 'https://www.sec.gov.evil.test', 'http://www.sec.gov']) {
+      const config = { ...testConfig, sec: { ...testConfig.sec, baseUrl } }
+      expect(() => createSecClient(config, fetchImpl)).toThrow('does not talk to')
+    }
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 })

@@ -56,6 +56,11 @@ describe('loadConfig', () => {
     expect(loadConfig(base).sec.userAgent).toBeUndefined()
   })
 
+  it('accepts only a SEC host as the SEC base URL, because that host gets our contact', () => {
+    expect(loadConfig({ ...base, SEC_BASE_URL: 'https://www.sec.gov' }).sec.baseUrl).toBe('https://www.sec.gov')
+    expect(() => loadConfig({ ...base, SEC_BASE_URL: 'https://evil.example' })).toThrow(/SEC_BASE_URL/)
+  })
+
   it('keeps the After Hours window inside the 7 days of hourly prices', () => {
     expect(loadConfig(base).afterHours.windowHours).toBe(120)
     expect(loadConfig({ ...base, AFTER_HOURS_WINDOW_HOURS: '168' }).afterHours.windowHours).toBe(168)
