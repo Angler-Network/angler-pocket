@@ -1,21 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../testing'
-import type { JupiterClient, JupiterQuote } from './jupiter'
+import type { JupiterClient, JupiterOrder } from './jupiter'
 import { SwapRefused } from './refused'
 import { createSwapService } from './service'
+import { fakeChain, orderTransaction, readTransaction, TAKER } from './testing'
 
 const USDC = testConfig.swap.quoteMint
 const STOCK = 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp'
-const TAKER = '11111111111111111111111111111111'
 
 const mints: Record<string, { decimals: number; multiplier: string }> = {
   [USDC]: { decimals: 6, multiplier: '1' },
   [STOCK]: { decimals: 8, multiplier: '1' },
 }
 
-function quoteOf(overrides: Partial<JupiterQuote> = {}): JupiterQuote {
+function orderOf(overrides: Partial<JupiterOrder> = {}): JupiterOrder {
   return {
+    router: 'metis',
     inputMint: USDC,
     outputMint: STOCK,
     inAmount: '10000000',
@@ -23,36 +24,41 @@ function quoteOf(overrides: Partial<JupiterQuote> = {}): JupiterQuote {
     otherAmountThreshold: '6965000',
     slippageBps: 50,
     priceImpactPct: '0.0035',
-    contextSlot: 99,
     routePlan: [
       { swapInfo: { label: 'Raydium' } },
       { swapInfo: { label: 'Meteora' } },
       { swapInfo: { label: 'Raydium' } },
     ],
+    transaction: orderTransaction(),
     ...overrides,
   }
 }
 
-function serviceWith(jupiter: Partial<JupiterClient>) {
+function serviceWith(jupiter: Partial<JupiterClient>, chain = fakeChain().chain) {
   return createSwapService({
-    jupiter: {
-      getQuote: vi.fn(() => Promise.resolve(quoteOf())),
-      buildSwap: vi.fn(() => Promise.resolve('AQID')),
-      ...jupiter,
-    },
+    chain,
+    jupiter: { getOrder: vi.fn(() => Promise.resolve(orderOf())), ...jupiter },
     readMint: (mint) => Promise.resolve(mints[mint] ?? { decimals: 0, multiplier: '1' }),
     settings: testConfig.swap,
     stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
   })
 }
 
+const buy = { taker: TAKER, mint: STOCK, side: 'buy', amount: '10' } as const
+
 describe('swap service', () => {
-  it('quotes a buy: the amount in USDC, the stock out, the numbers in whole units', async () => {
-    const getQuote = vi.fn(() => Promise.resolve(quoteOf()))
-    const response = await serviceWith({ getQuote })({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })
-    expect(getQuote).toHaveBeenCalledWith({ inputMint: USDC, outputMint: STOCK, amount: 10_000_000n, slippageBps: 50 })
+  it('quotes a buy: the amount in USDC, the stock out, the numbers in whole units, the transaction fit for the wallet', async () => {
+    const getOrder = vi.fn(() => Promise.resolve(orderOf()))
+    const response = await serviceWith({ getOrder })(buy)
+    expect(getOrder).toHaveBeenCalledWith({
+      inputMint: USDC,
+      outputMint: STOCK,
+      amount: 10_000_000n,
+      slippageBps: 50,
+      taker: TAKER,
+    })
     expect(response.quote.priceImpactPct).toBeCloseTo(0.35)
-    expect({ ...response, quote: { ...response.quote, priceImpactPct: 0 } }).toEqual({
+    expect({ ...response, quote: { ...response.quote, priceImpactPct: 0 }, transaction: '' }).toEqual({
       quote: {
         spendMint: USDC,
         receiveMint: STOCK,
@@ -64,61 +70,69 @@ describe('swap service', () => {
         highPriceImpact: false,
         route: ['Raydium', 'Meteora'],
       },
-      transaction: 'AQID',
+      transaction: '',
       ttlSeconds: 30,
+      // The slot of the simulation: the wallet sends from a node at least this far.
       minContextSlot: 99,
     })
+    // What the wallet is given has explicit limits and a priority fee (the figures are tested with the transaction).
+    expect(readTransaction(response.transaction ?? '').budgetKinds).toEqual([3, 4, 2])
   })
 
   it('turns the amount of a scaled stock token into raw units and back, so a shown balance can be sold whole', async () => {
     const scaled = { decimals: 8, multiplier: '1.0028200945446666' }
-    const getQuote = vi.fn(() =>
-      Promise.resolve(quoteOf({ inputMint: STOCK, outputMint: USDC, inAmount: '99718783', outAmount: '1000000' })),
+    const getOrder = vi.fn(() =>
+      Promise.resolve(orderOf({ inputMint: STOCK, outputMint: USDC, inAmount: '99718783', outAmount: '1000000' })),
     )
     const swap = createSwapService({
-      jupiter: { getQuote, buildSwap: () => Promise.resolve('AQID') },
+      chain: fakeChain().chain,
+      jupiter: { getOrder },
       readMint: (mint) => Promise.resolve(mint === STOCK ? scaled : (mints[mint] ?? scaled)),
       settings: testConfig.swap,
       stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
     })
     const response = await swap({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1' })
-    expect(getQuote).toHaveBeenCalledWith(expect.objectContaining({ amount: 99_718_783n }))
+    expect(getOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 99_718_783n }))
     expect(response.quote.spendAmount).toBeCloseTo(1, 6)
   })
 
   it('refuses a token that is not a listed tokenized stock, before it reads or quotes anything', async () => {
-    const getQuote = vi.fn(() => Promise.resolve(quoteOf()))
-    const swap = serviceWith({ getQuote })
-    await expect(swap({ taker: TAKER, mint: TAKER, side: 'buy', amount: '10' })).rejects.toMatchObject({
-      code: 'unsupported_mint',
-    })
-    expect(getQuote).not.toHaveBeenCalled()
+    const getOrder = vi.fn(() => Promise.resolve(orderOf()))
+    await expect(serviceWith({ getOrder })({ ...buy, mint: TAKER })).rejects.toMatchObject({ code: 'unsupported_mint' })
+    expect(getOrder).not.toHaveBeenCalled()
   })
 
   it('refuses an amount that is zero, has too many decimals, or swaps the quote token for itself', async () => {
     const swap = serviceWith({})
-    await expect(swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '0' })).rejects.toThrow(SwapRefused)
-    await expect(swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '0.0000001' })).rejects.toThrow(SwapRefused)
-    await expect(swap({ taker: TAKER, mint: USDC, side: 'buy', amount: '1' })).rejects.toThrow(SwapRefused)
+    await expect(swap({ ...buy, amount: '0' })).rejects.toThrow(SwapRefused)
+    await expect(swap({ ...buy, amount: '0.0000001' })).rejects.toThrow(SwapRefused)
+    await expect(swap({ ...buy, mint: USDC, amount: '1' })).rejects.toThrow(SwapRefused)
   })
 
-  it('refuses a price impact above the limit, and builds nothing', async () => {
-    const buildSwap = vi.fn(() => Promise.resolve('AQID'))
-    const swap = serviceWith({ getQuote: () => Promise.resolve(quoteOf({ priceImpactPct: '0.051' })), buildSwap })
-    await expect(swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })).rejects.toMatchObject({
-      code: 'price_impact_too_high',
-    })
-    expect(buildSwap).not.toHaveBeenCalled()
+  it('refuses a price impact above the limit, and prepares no transaction', async () => {
+    const { chain, asked } = fakeChain()
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ priceImpactPct: '0.051' })) }, chain)
+    await expect(swap(buy)).rejects.toMatchObject({ code: 'price_impact_too_high' })
+    expect(asked).toHaveLength(0)
   })
 
   it('warns of a high price impact that is still allowed', async () => {
-    const swap = serviceWith({ getQuote: () => Promise.resolve(quoteOf({ priceImpactPct: '0.02' })) })
-    const { quote } = await swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })
-    expect(quote.highPriceImpact).toBe(true)
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ priceImpactPct: '0.02' })) })
+    expect((await swap(buy)).quote.highPriceImpact).toBe(true)
   })
 
   it('does not hand out a transaction for a different swap than asked', async () => {
-    const swap = serviceWith({ getQuote: () => Promise.resolve(quoteOf({ inAmount: '99' })) })
-    await expect(swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })).rejects.toThrow(/different swap/)
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ inAmount: '99' })) })
+    await expect(swap(buy)).rejects.toThrow(/different swap/)
+  })
+
+  // Jupiter quotes a price for a wallet that cannot pay, and says why instead of building the transaction.
+  it.each([
+    ['the wallet lacks the token', { errorCode: 1, errorMessage: 'Insufficient funds' }, 'insufficient_funds'],
+    ['the wallet lacks SOL for the fee', { errorCode: 2, errorMessage: 'Top up 0.01 SOL for gas' }, 'insufficient_sol'],
+    ['the router built nothing for another reason', { errorCode: 3, errorMessage: 'Nope' }, 'route_refused'],
+  ])('answers %s with %s', async (_name, error, code) => {
+    const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ transaction: '', ...error })) })
+    await expect(swap(buy)).rejects.toMatchObject({ code })
   })
 })

@@ -16,6 +16,8 @@ export function useSendSwap() {
   return useMutation<string, Error, SwapResponse>({
     mutationFn: async ({ minContextSlot, transaction }) => {
       if (account === undefined) throw new FeePayerMismatchError()
+      // A demo quote has none: the screen keeps Confirm disabled, and nothing is ever sent from here.
+      if (transaction === null) throw new Error('this quote has no transaction to sign')
       const decoded = decodeTransaction(transaction)
       assertFeePayer(decoded, account.address)
       return String(await signAndSendTransaction(decoded, BigInt(minContextSlot)))

@@ -39,8 +39,8 @@ export type SwapQuote = z.infer<typeof swapQuoteSchema>
 
 export const swapResponseSchema = z.object({
   quote: swapQuoteSchema,
-  /** Base64 of the unsigned transaction. The wallet signs and sends it. */
-  transaction: z.base64(),
+  /** Base64 of the unsigned transaction. The wallet signs and sends it. Null in demo mode: a demo never hands a wallet a transaction. */
+  transaction: z.base64().nullable(),
   /** How long the quote and the transaction stay good, counted from the moment this answer arrives. */
   ttlSeconds: z.number().int().positive(),
   /** The slot the quote was routed at; the wallet sends from a node at least this far. */

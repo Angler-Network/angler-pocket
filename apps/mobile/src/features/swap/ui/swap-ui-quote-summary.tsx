@@ -14,6 +14,8 @@ type SwapUiQuoteSummaryProps = {
   secondsLeft: number
   /** The wallet does not hold what the quote spends. */
   insufficient: boolean
+  /** A recorded quote of the demo: it has no transaction, and nothing is sent. */
+  isDemo: boolean
   isSigning: boolean
   onSign: () => void
   /** Asks for a fresh quote with the same amount. */
@@ -36,6 +38,7 @@ function Row({ danger = false, label, value }: { danger?: boolean; label: string
 
 export function SwapUiQuoteSummary({
   insufficient,
+  isDemo,
   isSigning,
   onRefresh,
   onSign,
@@ -70,11 +73,11 @@ export function SwapUiQuoteSummary({
         </Button>
       ) : (
         <>
-          <Button isDisabled={isSigning || insufficient} onPress={onSign} size="lg">
+          <Button isDisabled={isDemo || isSigning || insufficient} onPress={onSign} size="lg">
             {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
           </Button>
           <Text className="text-center text-xs text-app-faint">
-            Valid for {secondsLeft}s. Your wallet shows it again.
+            {isDemo ? 'Demo mode: no swap is sent.' : `Valid for ${secondsLeft}s. Your wallet shows it again.`}
           </Text>
         </>
       )}

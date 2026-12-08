@@ -72,7 +72,7 @@ export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string
     send,
     // The clock is read again here, not only at the last render: a quote that ran out a moment ago is not signed.
     sign: () => {
-      if (quote.data === undefined || insufficient || spend.loading) return
+      if (quote.data === undefined || quote.data.transaction === null || insufficient || spend.loading) return
       if (quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, performance.now()) === 0) {
         recheck((count) => count + 1)
         return

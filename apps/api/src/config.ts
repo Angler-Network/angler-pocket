@@ -2,6 +2,7 @@ import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { SEC_HOSTS } from './sec/hosts'
+import { MAX_COMPUTE_UNITS } from './swap/limits'
 
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
@@ -9,6 +10,7 @@ const MAX_IMPORTANCE = 100
 const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
 const MAX_BPS = 10_000
+const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
 const DEFAULT_QUOTE_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
@@ -88,12 +90,24 @@ const envSchema = z
     JUPITER_MAX_CALLS_PER_MINUTE: z.coerce.number().int().positive().default(30),
     RATE_LIMIT_SWAP_MAX_REQUESTS: z.coerce.number().int().positive().default(6),
     SWAP_QUOTE_TTL_SECONDS: z.coerce.number().int().positive().default(30),
+    SWAP_MIN_PRIORITY_MICROLAMPORTS: z.coerce.number().int().positive().default(20_000),
+    SWAP_MAX_PRIORITY_LAMPORTS: z.coerce.number().int().positive().default(500_000),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
   })
   .refine((env) => env.DEMO_MODE !== false || env.ANGLER_API_KEY !== undefined, {
     path: ['DEMO_MODE'],
     error: 'DEMO_MODE=false needs ANGLER_API_KEY',
   })
+  // The cap on the priority fee must leave room for the floor at the biggest compute limit, or the cap and the floor disagree.
+  .refine(
+    (env) =>
+      (env.SWAP_MIN_PRIORITY_MICROLAMPORTS * MAX_COMPUTE_UNITS) / MICRO_LAMPORTS_PER_LAMPORT <=
+      env.SWAP_MAX_PRIORITY_LAMPORTS,
+    {
+      path: ['SWAP_MAX_PRIORITY_LAMPORTS'],
+      error: 'SWAP_MAX_PRIORITY_LAMPORTS must cover SWAP_MIN_PRIORITY_MICROLAMPORTS at the compute unit ceiling',
+    },
+  )
   // The User-Agent of the SEC client carries a contact of ours: no host but the SEC gets it.
   .refine((env) => SEC_HOSTS.includes(new URL(env.SEC_BASE_URL).hostname), {
     path: ['SEC_BASE_URL'],
@@ -174,6 +188,10 @@ export type Config = {
     mintCacheSize: number
     jupiterMaxCallsPerMinute: number
     quoteTtlSeconds: number
+    /** Micro-lamports per compute unit: the least priority fee of a swap. */
+    minPriorityMicroLamports: number
+    /** The most priority fee that one swap may cost, in lamports. */
+    maxPriorityLamports: number
   }
   demo: boolean
 }
@@ -245,6 +263,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       mintCacheSize: e.SWAP_MINT_CACHE_SIZE,
       jupiterMaxCallsPerMinute: e.JUPITER_MAX_CALLS_PER_MINUTE,
       quoteTtlSeconds: e.SWAP_QUOTE_TTL_SECONDS,
+      minPriorityMicroLamports: e.SWAP_MIN_PRIORITY_MICROLAMPORTS,
+      maxPriorityLamports: e.SWAP_MAX_PRIORITY_LAMPORTS,
     },
     demo: isDemo(e),
   }

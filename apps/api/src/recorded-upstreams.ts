@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs'
 
+import { address } from '@solana/kit'
+
 import { afterHoursFixtureSchema } from './after-hours/demo'
 import { loadDataset } from './demo/load'
 import { fixturesDir } from './demo/schema'
 import { OHLCV_QUERIES } from './coingecko/timeframes'
 import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './solana/constants'
 import { secSpelling } from './sec/client'
+import { orderTransaction } from './swap/testing'
 import { jsonResponse, requestUrl, testConfig } from './testing'
 import type { Fetch } from './upstream'
 import type { TokenSnapshot } from './portfolio/types'
@@ -113,23 +116,21 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
   const decimalsOf = (mint: string) => (mint === testConfig.swap.quoteMint ? 6 : 8)
   const OUT_PER_IN = 3n
 
-  function jupiter(url: URL, body: { taker?: string }): Response {
-    if (url.pathname.endsWith('/quote')) {
-      const amount = BigInt(url.searchParams.get('amount') ?? '0')
-      const out = (amount * OUT_PER_IN).toString()
-      return jsonResponse({
-        inputMint: url.searchParams.get('inputMint'),
-        outputMint: url.searchParams.get('outputMint'),
-        inAmount: amount.toString(),
-        outAmount: out,
-        otherAmountThreshold: out,
-        slippageBps: Number(url.searchParams.get('slippageBps')),
-        priceImpactPct: '0.001',
-        contextSlot: 1,
-        routePlan: [{ swapInfo: { label: 'Recorded route' } }],
-      })
-    }
-    return jsonResponse({ swapTransaction: Buffer.from(`swap for ${body.taker}`).toString('base64') })
+  function jupiter(url: URL): Response {
+    const amount = BigInt(url.searchParams.get('amount') ?? '0')
+    const out = (amount * OUT_PER_IN).toString()
+    return jsonResponse({
+      router: 'metis',
+      inputMint: url.searchParams.get('inputMint'),
+      outputMint: url.searchParams.get('outputMint'),
+      inAmount: amount.toString(),
+      outAmount: out,
+      otherAmountThreshold: out,
+      slippageBps: Number(url.searchParams.get('slippageBps')),
+      priceImpactPct: '0.001',
+      routePlan: [{ swapInfo: { label: 'Recorded route' } }],
+      transaction: orderTransaction({ taker: address(url.searchParams.get('taker') ?? '') }),
+    })
   }
 
   function rpc(body: { method: string; params?: unknown[] }): Response {
@@ -139,6 +140,18 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
       return jsonResponse({
         result: { value: mints.map(() => ({ data: { parsed: { type: 'mint', info: { extensions: [] } } } })) },
       })
+    }
+    // What the swap asks of the chain before it hands a transaction to the wallet.
+    if (body.method === 'simulateTransaction') {
+      return jsonResponse({
+        result: {
+          context: { slot: 1 },
+          value: { err: null, logs: [], unitsConsumed: 120_000, loadedAccountsDataSize: 200_000 },
+        },
+      })
+    }
+    if (body.method === 'getRecentPrioritizationFees') {
+      return jsonResponse({ result: [{ slot: 1, prioritizationFee: 40_000 }] })
     }
     if (body.method === 'getAccountInfo') {
       const mint = String(body.params?.[0])
@@ -165,7 +178,7 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
     if (url.hostname === 'coingecko.test') return coingecko(url)
     if (url.hostname === 'angler.test') return angler(url)
     if (url.hostname === 'jupiter.test') {
-      return jupiter(url, JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { taker?: string })
+      return jupiter(url)
     }
     if (url.hostname === 'www.sec.gov') {
       const tickers = afterHours.usListed.map((ticker, i) => [

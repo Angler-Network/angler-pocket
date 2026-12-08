@@ -15,8 +15,12 @@ const NO_ROUTE_ERRORS: ReadonlySet<string> = new Set(['No routes found'])
 
 const errorBodySchema = z.object({ error: z.string() })
 
-// The quote goes back to Jupiter as it came, with the fields this code does not read, so the schema keeps them.
-const quoteSchema = z.looseObject({
+// The routers that the order may use. JupiterZ is excluded: its market maker pays the fee and signs after the wallet, and
+// the wallets refuse a transaction with another fee payer or signer.
+const EXCLUDED_ROUTERS = 'jupiterz'
+
+const orderSchema = z.looseObject({
+  router: z.string(),
   inputMint: z.string(),
   outputMint: z.string(),
   inAmount: z.string().regex(/^\d+$/),
@@ -24,12 +28,13 @@ const quoteSchema = z.looseObject({
   otherAmountThreshold: z.string().regex(/^\d+$/),
   slippageBps: z.number().int(),
   priceImpactPct: z.string().refine((value) => Number.isFinite(Number(value))),
-  contextSlot: z.number().int(),
   routePlan: z.array(z.looseObject({ swapInfo: z.looseObject({ label: z.string().optional() }) })),
+  // The unsigned transaction; empty when the router quoted a price but could not build it (then `errorCode` says why).
+  transaction: z.string().nullish(),
+  errorCode: z.number().int().optional(),
+  errorMessage: z.string().optional(),
 })
-export type JupiterQuote = z.infer<typeof quoteSchema>
-
-const swapSchema = z.object({ swapTransaction: z.base64() })
+export type JupiterOrder = z.infer<typeof orderSchema>
 
 export type JupiterConfig = {
   baseUrl: string
@@ -39,9 +44,9 @@ export type JupiterConfig = {
   maxCallsPerMinute: number
 }
 
-export type QuoteParams = { inputMint: string; outputMint: string; amount: bigint; slippageBps: number }
+export type OrderParams = { inputMint: string; outputMint: string; amount: bigint; slippageBps: number; taker: string }
 
-/** The quote and swap endpoints of the Jupiter Swap API v2. It works without a key at a low rate; a key raises it. */
+/** The order endpoint of the Jupiter Swap API v2. It works without a key at a low rate; a key raises it. */
 export function createJupiterClient(
   { apiKey, baseUrl, maxCallsPerMinute, timeoutMs }: JupiterConfig,
   fetchImpl: Fetch,
@@ -82,29 +87,18 @@ export function createJupiterClient(
   }
 
   return {
-    getQuote({ amount, inputMint, outputMint, slippageBps }: QuoteParams): Promise<JupiterQuote> {
-      const url = endpoint('/quote')
+    /** The quote and the unsigned transaction of a swap for the wallet `taker`, from the routers that leave the wallet as the only signer. */
+    getOrder({ amount, inputMint, outputMint, slippageBps, taker }: OrderParams): Promise<JupiterOrder> {
+      const url = endpoint('/order')
       url.search = new URLSearchParams({
         inputMint,
         outputMint,
         amount: amount.toString(),
         slippageBps: String(slippageBps),
+        taker,
+        excludeRouters: EXCLUDED_ROUTERS,
       }).toString()
-      return request(url, { headers }, quoteSchema)
-    },
-
-    /** The base64 of the unsigned transaction that swaps as the quote says, for the wallet `taker`. */
-    async buildSwap(quoteResponse: JupiterQuote, taker: string): Promise<string> {
-      const { swapTransaction } = await request(
-        endpoint('/swap'),
-        {
-          method: 'POST',
-          headers: { ...headers, 'content-type': 'application/json' },
-          body: JSON.stringify({ quoteResponse, taker }),
-        },
-        swapSchema,
-      )
-      return swapTransaction
+      return request(url, { headers }, orderSchema)
     },
   }
 }

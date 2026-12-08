@@ -26,6 +26,19 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     title: 'Price impact is too high',
     description: 'This amount would move the price too much. Try a smaller amount.',
   },
+  insufficient_funds: {
+    title: 'Not enough in your wallet',
+    description: 'Your wallet does not hold enough of the token for this amount. Try a smaller amount.',
+  },
+  insufficient_sol: {
+    title: 'Not enough SOL for the fee',
+    description: 'Your wallet needs a little SOL for the network fee of this swap. Add some and try again.',
+  },
+  route_refused: {
+    title: 'This swap would fail right now',
+    description:
+      'The route for this amount cannot be sent at the moment. Try again in a moment, or try a smaller amount.',
+  },
   http: { title: 'Something went wrong', description: 'The server could not load this data.' },
 }
 

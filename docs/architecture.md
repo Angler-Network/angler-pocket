@@ -138,11 +138,34 @@ The headline feature. Issues #30 to #35.
 
 ### Buy and sell (#34)
 
-- **Aggregator.** The backend calls the Jupiter Swap API v2 (`api.jup.ag/swap/v2`): `GET /quote`, then `POST /swap` with the
-  quote unchanged. It was checked on 8 December 2026 against the Jupiter docs. `/quote` and `/swap` work without a key at
-  30 requests a minute; `JUPITER_API_KEY` (free) raises that. The `lite-api.jup.ag` host does not serve v2. The newer
-  `/order` and `/execute` path was not used: a quote can come from a market maker that adds its own signature at
-  `/execute`, so the wallet could not send it itself. The `/swap` path is Metis routing only, and a wallet can send it.
+- **Aggregator.** The backend calls the Jupiter Swap API v2 (`api.jup.ag/swap/v2`): one `GET /order` with the wallet as
+  `taker`, which returns the quote and the unsigned transaction together. `excludeRouters=jupiterz` leaves out the JupiterZ
+  market makers (a gasless order has a maker as fee payer and signer, which Phantom and Seeker refuse); Metis, Dflow and OKX
+  stay. The backend checks the transaction too: a version 0 message, the wallet as the first account and the only signer.
+  `/order` works without a key at 30 requests a minute; `JUPITER_API_KEY` (free) raises that. The `lite-api.jup.ag` host does
+  not serve v2. When the wallet cannot pay, the order has no transaction and says why (`errorCode` 1 and 2); the route
+  answers `422 insufficient_funds` or `422 insufficient_sol`. `/order` charges Jupiter's own fee (10 bps in the order of
+  8 December 2026), which is in the quoted amounts.
+- **Demo mode hands out no transaction.** Without live sources `POST /swap` answers a quote at the recorded price of the stock
+  (`swap/demo-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null`. The swap screen shows that quote, a note
+  "Demo mode: no swap is sent" and a Confirm button that is off, so a judge cannot spend real money from a demo.
+- **The transaction for the wallet.** Phantom refuses to sign what it cannot simulate, what another account pays for or signs,
+  and what has no explicit limits ("This dApp could be malicious"). Our Angler Terminal found this recipe, and the backend
+  applies it to the transaction of every swap (`swap/wallet-transaction.ts`): (1) it **simulates** the transaction on our RPC
+  at the 1.4M unit ceiling (`sigVerify` off, blockhash replaced); a route that would fail answers `422 route_refused`, and the
+  program's own reason goes to the log, not to the app. (2) It sets **`SetComputeUnitLimit`** to the units used plus 15% and
+  20,000, never under the limit of the route, at least 200,000 (the wallet adds guard instructions), at most 1.4M; and
+  **`SetLoadedAccountsDataSizeLimit`** to the loaded size plus 25% and 16 KiB, at least 1 MiB (an xStock swap loads 7 to 15 MB,
+  so the default would not do either way). (3) It sets **`SetComputeUnitPrice`** to the 75th percentile of
+  `getRecentPrioritizationFees` on the writable accounts of the swap, at least `SWAP_MIN_PRIORITY_MICROLAMPORTS` and so that the
+  limit times the price stays under `SWAP_MAX_PRIORITY_LAMPORTS`. A transaction that pays only the base fee was dropped on busy
+  slots. Only the three instructions that the backend sizes are replaced; any other compute budget instruction of the route (the
+  heap frame) stays. The transaction with its limits and fee is **simulated once more** before it is offered: a wallet that has the
+  SOL for the route but not for the fee on top is answered `422 insufficient_sol`, and a transaction over 1,232 bytes with its
+  limits is refused. A transaction of Jupiter that cannot be read is an outage of Jupiter (`502`), not a crash. The cap on the
+  priority fee wins over the floor, and the config refuses a cap that the floor would break at 1.4M units. The transaction is
+  rebuilt from the decompiled message with the address lookup tables of the route, with the same
+  blockhash. The wallet then signs and sends it. `minContextSlot` is the slot of our simulation.
 - **Route.** `POST /swap` takes `{ taker, mint, side, amount }` (`swapRequestSchema` in `packages/shared`). The amount is in
   the units a wallet shows, for the token that is spent (USDC on a buy, the stock on a sell). It answers with the quote
   (amounts in the same units, price impact in percent, a `highPriceImpact` flag, the venues of the route), the unsigned

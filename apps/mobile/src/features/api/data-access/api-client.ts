@@ -30,6 +30,9 @@ export type ApiError =
   | { kind: 'unsupported_token' }
   | { kind: 'busy' }
   | { kind: 'price_impact_too_high' }
+  | { kind: 'insufficient_funds' }
+  | { kind: 'insufficient_sol' }
+  | { kind: 'route_refused' }
   | { kind: 'invalid_response' }
   | { kind: 'http'; status: number }
 
@@ -76,19 +79,27 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+// The code of the backend and the kind that the app shows for it. A mint that the backend cannot read is the same to the user
+// as a bad amount: both are a request that they can change.
+const ERROR_KINDS: Record<string, Exclude<ApiError['kind'], 'http'>> = {
+  invalid_wallet: 'invalid_wallet',
+  upstream_unavailable: 'upstream_unavailable',
+  no_route: 'no_route',
+  unsupported_mint: 'unsupported_token',
+  busy: 'busy',
+  rate_limited: 'busy',
+  price_impact_too_high: 'price_impact_too_high',
+  insufficient_funds: 'insufficient_funds',
+  insufficient_sol: 'insufficient_sol',
+  route_refused: 'route_refused',
+  invalid_swap: 'invalid_swap',
+  unknown_mint: 'invalid_swap',
+}
+
 function toApiError(status: number, body: unknown): ApiError {
   const code = apiErrorSchema.safeParse(body)
-  if (code.success && code.data.error === 'invalid_wallet') return { kind: 'invalid_wallet' }
-  if (code.success && code.data.error === 'upstream_unavailable') return { kind: 'upstream_unavailable' }
-  if (code.success && code.data.error === 'no_route') return { kind: 'no_route' }
-  if (code.success && code.data.error === 'unsupported_mint') return { kind: 'unsupported_token' }
-  if (code.success && (code.data.error === 'busy' || code.data.error === 'rate_limited')) return { kind: 'busy' }
-  if (code.success && code.data.error === 'price_impact_too_high') return { kind: 'price_impact_too_high' }
-  // The backend names a mint it cannot read the same as a bad amount: both are a request the user can change.
-  if (code.success && (code.data.error === 'invalid_swap' || code.data.error === 'unknown_mint')) {
-    return { kind: 'invalid_swap' }
-  }
-  return { kind: 'http', status }
+  const kind = code.success ? ERROR_KINDS[code.data.error] : undefined
+  return kind === undefined ? { kind: 'http', status } : { kind }
 }
 
 export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiClientOptions) {
