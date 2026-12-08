@@ -1,9 +1,8 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { LoadingState } from '@/components/loading-state'
 import type { ApiError } from '@/features/api/data-access/api-client'
-import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
 import { AfterHoursUiList } from '@/features/after-hours/ui/after-hours-ui-list'
 
@@ -29,7 +28,7 @@ export function AfterHoursUiContent({
   onSelect,
 }: AfterHoursUiContentProps) {
   if (items === undefined) {
-    return error === null ? <LoadingState label="Loading news" /> : <ApiUiError error={error} onRetry={onRetry} />
+    return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
   }
 
   return (

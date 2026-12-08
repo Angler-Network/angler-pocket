@@ -2,9 +2,8 @@ import type { Portfolio } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
 import type { ApiError } from '@/features/api/data-access/api-client'
-import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
-import { LoadingState } from '@/components/loading-state'
 import { PortfolioUiHoldingsList } from '@/features/portfolio/ui/portfolio-ui-holdings-list'
 import { PortfolioUiSummary } from '@/features/portfolio/ui/portfolio-ui-summary'
 
@@ -18,7 +17,7 @@ type PortfolioUiContentProps = {
 
 export function PortfolioUiContent({ error, onRetry, portfolio }: PortfolioUiContentProps) {
   if (portfolio === undefined) {
-    return error === null ? <LoadingState label="Loading portfolio" /> : <ApiUiError error={error} onRetry={onRetry} />
+    return <ApiUiPending error={error} label="Loading portfolio" onRetry={onRetry} />
   }
 
   return (
