@@ -5,11 +5,11 @@ import { loadConfig, type Config } from '../../src/config'
 import { fixturesDir } from '../../src/demo/schema'
 import type { Fetch } from '../../src/upstream'
 import { fixtureJson } from './after-hours'
-import { recordCharts, writeCharts } from './charts'
+import { type KnownSeries, recordCharts, writeCharts } from './charts'
 import { assertMarketClosed, forced } from './market-guard'
 import { retryingFetch } from './retry'
 
-type Recording = { fixture: object; mints: readonly string[] }
+type Recording = { fixture: object; mints: readonly string[]; known?: KnownSeries }
 
 /**
  * Records one fixture and the charts of its tokens, as the standalone scripts do. record-fixtures records every fixture in
@@ -26,7 +26,7 @@ export async function recordSingleFixture<R extends Recording>(
   const fetchImpl = retryingFetch(config.upstreamTimeoutMs)
   const coingecko = createCoingeckoData(config, fetchImpl)
   const recording = await record(config, coingecko, fetchImpl)
-  const charts = await recordCharts(coingecko.market, recording.mints)
+  const charts = await recordCharts(coingecko.market, recording.mints, recording.known ?? null)
 
   const target = `${fixturesDir}${file}`
   writeFileSync(`${target}.tmp`, `${fixtureJson(recording.fixture)}\n`)

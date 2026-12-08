@@ -112,7 +112,7 @@ const snapshots = await market.snapshots(mints)
 // The feed and the events are recorded first: the tokens of their stories get a chart in the same run.
 const afterHours = await recordAfterHours(config, coingeckoData, retrying)
 const earnings = await recordEarnings(config, coingeckoData, retrying)
-const ohlcv = await recordCharts(market, [...mints, ...afterHours.mints, ...earnings.mints])
+const ohlcv = await recordCharts(market, [...mints, ...afterHours.mints, ...earnings.mints], afterHours.known)
 
 // The recorded wallet is served for every wallet, so each of its tokens needs a price and a chart.
 const servable = holdings.filter((holding) => ohlcv.has(holding.mint) && snapshots.get(holding.mint))

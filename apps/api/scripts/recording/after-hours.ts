@@ -8,6 +8,7 @@ import type { Config } from '../../src/config'
 import { loadMarketState } from '../../src/market/state'
 import { createLiveSources } from '../../src/sources'
 import type { Fetch } from '../../src/upstream'
+import type { KnownSeries } from './charts'
 import { recordMarketReads } from './market-reads'
 
 /** Passes every call to the live dependencies and keeps what they answered, as the fixture that the demo replays. */
@@ -55,6 +56,8 @@ export type AfterHoursRecording = {
   closedAtPublish: number
   /** The tokens that the stories of the feed show: each needs a chart. */
   mints: string[]
+  /** The hourly candles the feed read, for the 7 d chart of the same tokens. */
+  known: KnownSeries
 }
 
 /** Runs the live feed once, through the recorder, and returns what it read. The feed must have a closed-hours item. */
@@ -75,11 +78,13 @@ export async function recordAfterHours(
   if (feed.items.length === 0) throw new Error('the live After Hours feed is empty, so there is nothing to record')
   if (closedAtPublish === 0)
     throw new Error('no item of the live After Hours feed was published while the market was closed')
+  const fixture = recording.fixture()
   return {
-    fixture: recording.fixture(),
+    fixture,
     items: feed.items.length,
     closedAtPublish,
     mints: [...new Set(feed.items.map((item) => item.token.mint))],
+    known: { fetchedAt: fixture.recordedAt, candles: fixture.candles },
   }
 }
 
