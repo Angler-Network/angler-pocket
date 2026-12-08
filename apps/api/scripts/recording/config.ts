@@ -24,12 +24,23 @@ export const RECORDER = {
   candidateCoins: 60,
   /** Coins that are kept: the top candidates with at least one news item. */
   topCoins: 12,
-  ohlcDays: 30,
+  /** Wallet tokens that are recorded, the most valuable first. */
+  walletMaxTokens: 15,
   anglerFetchLimit: 200,
   minImportance: 30,
   newsPerCoin: 8,
   newsLanguage: 'en',
-  requestGapMs: 4_000,
-  retryWaitMs: 30_000,
-  maxAttempts: 6,
+  /** Pause between two Coingecko calls; the Analyst plan allows far more, this only avoids a burst. */
+  requestGapMs: 250,
+  /** A request that fails with a rate limit, a 5xx, a timeout or a network error is tried again, with backoff. */
+  retry: { maxAttempts: 6, baseWaitMs: 5_000, maxWaitMs: 120_000 },
+  /** How the sample wallet is picked from the owners of the news tokens. */
+  sampleWallet: {
+    /** A wallet with more token accounts than this is a vault, an exchange or a bot, not a person. */
+    maxTokenAccounts: 60,
+    holdersPerToken: 20,
+    maxCandidateOwners: 40,
+    minNewsTokens: 2,
+    rpcBatchSize: 100,
+  },
 } as const

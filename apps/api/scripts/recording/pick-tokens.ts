@@ -1,4 +1,4 @@
-import type { DemoToken } from '../../src/news/demo/schema'
+import type { DemoToken } from '../../src/demo/schema'
 import type { MarketCoin, Platforms } from './coingecko'
 import { RECORDER } from './config'
 

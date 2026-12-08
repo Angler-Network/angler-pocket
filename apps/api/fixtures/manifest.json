@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-08T10:04:42.958Z",
+  "recordedAt": "2026-12-08T11:02:25.577Z",
   "tokens": [
     {
       "symbol": "SOL",
@@ -56,15 +56,15 @@
       "stablecoin": false
     },
     {
-      "symbol": "ARC",
-      "name": "AI Rig Complex",
-      "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
-      "stablecoin": false
-    },
-    {
       "symbol": "BLESS",
       "name": "Bless",
       "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
+      "stablecoin": false
+    },
+    {
+      "symbol": "ARC",
+      "name": "AI Rig Complex",
+      "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
       "stablecoin": false
     },
     {

@@ -2,17 +2,33 @@
 
 Recorded data that the backend serves in demo mode (no `ANGLER_API_KEY`, or `DEMO_MODE=true`). Do not edit by hand.
 
-Regenerate with `pnpm --filter @angler-pocket/api record-fixtures`. Set `DEMO_MODE=true` and `ANGLER_API_KEY` in
-`apps/api/.env`: the script needs the Angler key, and `DEMO_MODE=true` lets it run without a Coingecko key. It picks the
-coins from Coingecko data, then records everything the demo needs in one run. All numbers and category names of the
-recording are in `scripts/recording/config.ts`.
+Regenerate with `pnpm --filter @angler-pocket/api record-fixtures [wallet]`. Set `DEMO_MODE=true`, `ANGLER_API_KEY` and
+`COINGECKO_API_KEY` (an Analyst plan, because of the top holders endpoint) in `apps/api/.env`. The script records
+everything the demo needs in one run, through the same Coingecko module as live mode, and prints the number of Coingecko
+calls. All numbers and category names of the recording are in `scripts/recording/config.ts`. A run writes to a staging
+directory and moves the result in at the end, so a failed run keeps the old recording.
 
-- `manifest.json`: the recording time and the token directory (symbol, Solana mint, stablecoin flag).
+- `manifest.json`: the recording time and the token directory of the news tokens (symbol, Solana mint, stablecoin flag).
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
-- `coingecko/<SYMBOL>.json`: Coingecko coin OHLC candles (`[time ms, open, high, low, close]`, 4 hour candles over 30
-  days) for the price reaction. The demo uses coin OHLC because the pool OHLCV that live mode uses needs a Coingecko key.
+- `ohlcv/<mint>.json`: the pool OHLCV that `/tokens/:mint/ohlcv` serves, for each timeframe (`1h` to `90d`), as
+  `[time in s, open, high, low, close, volume]`, with the time at which the series was fetched. The news reaction reads
+  the hourly `7d` series, as live mode does.
+- `portfolio/wallet.json`: the sample wallet and the holdings that the live portfolio service keeps for it (priced,
+  above the dust and liquidity rules) and that have a chart.
+- `portfolio/snapshots.json`: the Coingecko onchain snapshots (price, 24 hour change, reserve, top pool) of those tokens
+  and of the news tokens.
 
-How the coins are picked, in order:
+The demo has the shapes of live mode. What differs: the data is as of the recording, so prices do not move; only the
+time axis is shifted, per series by the time since it was fetched, and a candle that would start after now is dropped.
+The recorded wallet is served for every wallet address, and demo mode makes no RPC call.
+
+How the sample wallet is picked, when no address is given: the largest holders of the news tokens (Coingecko top
+holders), kept when they are plain wallets (owned by the system program, on the curve) with fewer token accounts than a
+cap, which drops vaults, exchanges and bots. The wallet that holds the most news tokens above the dust value wins; a tie
+goes to the smaller total. The run fails if no wallet holds at least two of them. An address given as the argument or
+as `SAMPLE_WALLET` overrides this. Put the address in `EXPO_PUBLIC_SAMPLE_WALLET` of `apps/mobile/.env.example`.
+
+How the news coins are picked, in order:
 
 1. The top coins by market cap of the Coingecko `solana-ecosystem` category.
 2. Minus every coin in the Coingecko categories for stablecoins, wrapped, bridged, tokenized and liquid-staking coins
@@ -24,6 +40,3 @@ How the coins are picked, in order:
 
 The stablecoins with a Solana mint are stored in the manifest with `stablecoin: true`, so the demo skips news matching
 for them too, and so does live mode.
-
-When the API serves the fixtures, it shifts every publication time by the age of the recording, and it looks prices up
-at the unshifted time. The demo therefore always looks fresh and keeps a consistent price reaction.
