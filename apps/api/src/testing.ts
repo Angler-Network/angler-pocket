@@ -1,4 +1,6 @@
+import { createCoingeckoData } from './coingecko'
 import type { Config } from './config'
+import { portfolioRoutes } from './routes/portfolio'
 import type { Fetch } from './upstream'
 
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
@@ -32,4 +34,8 @@ export function requestUrl(input: Parameters<Fetch>[0]): URL {
   return input instanceof URL
     ? input
     : new URL(typeof input === 'string' ? input : input instanceof Request ? input.url : '')
+}
+
+export function routesWith(fetchImpl: Fetch, config: Config = testConfig) {
+  return portfolioRoutes({ config, coingecko: createCoingeckoData(config, fetchImpl), fetchImpl })
 }

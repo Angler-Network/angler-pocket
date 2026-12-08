@@ -1,16 +1,18 @@
 import { ohlcvTimeframeSchema, solanaAddressSchema, type OhlcvCandle, type Portfolio } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
-import { createCoingeckoData } from '../coingecko'
+import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import { createPortfolioService } from '../portfolio/service'
 import { createBalanceReader } from '../solana/balances'
 import { UpstreamError, type Fetch } from '../upstream'
 
+type PortfolioRoutesDeps = { config: Config; coingecko: CoingeckoData; fetchImpl?: Fetch }
+
 const DEFAULT_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 
-export function portfolioRoutes(config: Config, fetchImpl: Fetch = fetch) {
-  const { market } = createCoingeckoData(config, fetchImpl)
+export function portfolioRoutes({ config, coingecko, fetchImpl = fetch }: PortfolioRoutesDeps) {
+  const { market } = coingecko
   const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.upstreamTimeoutMs }, fetchImpl)
   const portfolios = createPortfolioService(config, balances, market)
 
