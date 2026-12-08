@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import { Card } from '@/components/card'
 import { EmptyState } from '@/components/empty-state'
 import { AfterHoursUiItem } from '@/features/after-hours/ui/after-hours-ui-item'
+import { groupByTicker } from '@/features/after-hours/util/group-stories'
 
 type AfterHoursUiListProps = {
   asOfLabel: string | null
@@ -29,12 +30,13 @@ export function AfterHoursUiList({ asOfLabel, followed, items, now, onSelect }: 
 
   return (
     <View className="gap-3">
-      {items.map((item) => (
+      {groupByTicker(items).map(({ lead, more }) => (
         <AfterHoursUiItem
           asOfLabel={asOfLabel}
-          isFollowed={followed.includes(item.ticker)}
-          item={item}
-          key={item.id}
+          isFollowed={followed.includes(lead.ticker)}
+          item={lead}
+          key={lead.id}
+          moreStories={more}
           now={now}
           onPress={onSelect}
         />

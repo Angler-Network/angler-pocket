@@ -9,6 +9,7 @@ import { AfterHoursUiLiquidity } from '@/features/after-hours/ui/after-hours-ui-
 import { AfterHoursUiMarketStatus } from '@/features/after-hours/ui/after-hours-ui-market-status'
 import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-moves'
 import { AfterHoursUiThinChip } from '@/features/after-hours/ui/after-hours-ui-thin-chip'
+import { formatMoreStories } from '@/features/after-hours/util/group-stories'
 import { formatCameOutAfterClose, formatSinceClose } from '@/features/after-hours/util/market-label'
 import { formatTimeAgo } from '@/lib/time-ago'
 
@@ -16,12 +17,14 @@ type AfterHoursUiItemProps = {
   asOfLabel: string | null
   item: AfterHoursItem
   isFollowed: boolean
+  /** How many other stories about the same stock the feed holds. */
+  moreStories: number
   /** Epoch ms; a prop so the item stays pure. */
   now: number
   onPress: (id: string) => void
 }
 
-export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: AfterHoursUiItemProps) {
+export function AfterHoursUiItem({ asOfLabel, isFollowed, item, moreStories, now, onPress }: AfterHoursUiItemProps) {
   const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
 
   return (
@@ -68,6 +71,11 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: 
           sincePublishPct={item.moveSincePublishPct}
         />
         <AfterHoursUiLiquidity liquidityUsd={item.token.liquidityUsd} />
+        {moreStories > 0 ? (
+          <Text className="text-xs text-app-muted" weight="medium">
+            {formatMoreStories(moreStories, item.ticker)}
+          </Text>
+        ) : null}
       </Pressable>
     </Card>
   )
