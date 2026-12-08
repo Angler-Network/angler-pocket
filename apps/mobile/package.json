@@ -9,7 +9,7 @@
     "lint": "expo lint",
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --coverage --coverage.include=\"src/**\" --coverage.reporter=text-summary --coverage.reporter=lcov"
   },
   "main": "./index.js",
   "version": "0.0.0",
@@ -60,6 +60,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint-config-expo": "~58.0.4"
   },
   "private": true

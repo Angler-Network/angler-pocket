@@ -1,0 +1,166 @@
+import { readFileSync } from 'node:fs'
+
+import { afterHoursFixtureSchema } from './after-hours/demo'
+import { loadDataset } from './demo/load'
+import { fixturesDir } from './demo/schema'
+import { OHLCV_QUERIES } from './coingecko/timeframes'
+import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './solana/constants'
+import { secSpelling } from './sec/client'
+import { jsonResponse, requestUrl, testConfig } from './testing'
+import type { Fetch } from './upstream'
+import type { TokenSnapshot } from './portfolio/types'
+
+const MAX_AFTER_HOURS_PAGE = 200
+
+/**
+ * The upstreams of live mode (Coingecko, Angler, the Solana RPC and the SEC), answered from the recorded fixtures: a
+ * `fetch` for the boundary of the API, so a route runs its live code against the same data as the demo.
+ */
+export function recordedUpstreams(dir: string = fixturesDir): Fetch {
+  const data = loadDataset(dir)
+  const afterHours = afterHoursFixtureSchema.parse(JSON.parse(readFileSync(`${dir}after-hours.json`, 'utf8')))
+
+  const snapshots = new Map<string, TokenSnapshot>([
+    ...data.snapshots,
+    ...afterHours.snapshots.map((snapshot) => [snapshot.mint, snapshot] as const),
+  ])
+  const hourlyCandles = new Map(Object.entries(afterHours.candles))
+  const mintOfPool = new Map([...snapshots.values()].map((s) => [s.topPoolAddress, s.mint]))
+
+  const known = (mints: string[]) => mints.filter((mint) => snapshots.has(mint))
+  // Coingecko sends numbers as strings, and an unknown value as null (a price) or as an empty string (the others).
+  const fromSnapshots = (mints: string[], field: (s: TokenSnapshot) => number | null, unknown: null | '') =>
+    Object.fromEntries(
+      known(mints).map((mint) => {
+        const value = field(snapshots.get(mint) as TokenSnapshot)
+        return [mint, value === null ? unknown : String(value)]
+      }),
+    )
+
+  function coingecko(url: URL): Response {
+    const path = url.pathname.replace('/api/v3', '')
+    const last = decodeURIComponent(path.split('/').at(-1) ?? '')
+    const mints = last.split(',')
+    if (path.includes('/token_price/')) {
+      return jsonResponse({
+        data: {
+          attributes: {
+            token_prices: fromSnapshots(mints, (s) => s.priceUsd, null),
+            h24_price_change_percentage: fromSnapshots(mints, (s) => s.change24hPct, ''),
+            total_reserve_in_usd: fromSnapshots(mints, (s) => s.reserveUsd, ''),
+          },
+        },
+      })
+    }
+    if (path.includes('/tokens/multi/')) {
+      return jsonResponse({
+        data: known(mints).map((mint) => {
+          const s = snapshots.get(mint) as TokenSnapshot
+          return {
+            attributes: { address: mint, name: s.name, symbol: s.symbol, image_url: s.logoUrl },
+            relationships: { top_pools: { data: s.topPoolAddress ? [{ id: `solana_${s.topPoolAddress}` }] : [] } },
+          }
+        }),
+      })
+    }
+    if (path.includes('/ohlcv/')) {
+      const [, pool = ''] = /\/pools\/([^/]+)\/ohlcv\//.exec(path) ?? []
+      const mint = mintOfPool.get(pool) ?? ''
+      const unit = path.split('/').at(-1)
+      const aggregate = Number(url.searchParams.get('aggregate'))
+      const timeframe = Object.entries(OHLCV_QUERIES).find(([, q]) => q.unit === unit && q.aggregate === aggregate)?.[0]
+      const recorded = data.candles.get(mint)?.get(timeframe as '24h')?.candles
+      const rows = recorded ?? (timeframe === '7d' ? hourlyCandles.get(mint) : undefined)
+      return rows ? jsonResponse({ data: { attributes: { ohlcv_list: rows } } }) : jsonResponse({}, 404)
+    }
+    if (path === '/coins/markets') {
+      const rows = url.searchParams.get('category') === 'tokenized-stock' ? afterHours.tokens : []
+      return jsonResponse(rows.map((row) => ({ id: row.mint, symbol: row.symbol, name: row.name, image: row.logoUrl })))
+    }
+    if (path === '/coins/list') {
+      return jsonResponse(afterHours.tokens.map((row) => ({ id: row.mint, platforms: { solana: row.mint } })))
+    }
+    return jsonResponse({}, 404)
+  }
+
+  function angler(url: URL): Response {
+    const coin = url.searchParams.get('coin')
+    if (coin === null) {
+      return jsonResponse({ items: afterHours.news.slice(0, MAX_AFTER_HOURS_PAGE), next_cursor: null })
+    }
+    const items = data.news
+      .filter((item) => item.coins?.includes(coin))
+      .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
+      .slice(0, Number(url.searchParams.get('limit')))
+    return jsonResponse({ items, next_cursor: null })
+  }
+
+  // The quote token of the swap has 6 decimals and every stock token 8, as USDC and the xStocks do.
+  const decimalsOf = (mint: string) => (mint === testConfig.swap.quoteMint ? 6 : 8)
+  const OUT_PER_IN = 3n
+
+  function jupiter(url: URL, body: { taker?: string }): Response {
+    if (url.pathname.endsWith('/quote')) {
+      const amount = BigInt(url.searchParams.get('amount') ?? '0')
+      const out = (amount * OUT_PER_IN).toString()
+      return jsonResponse({
+        inputMint: url.searchParams.get('inputMint'),
+        outputMint: url.searchParams.get('outputMint'),
+        inAmount: amount.toString(),
+        outAmount: out,
+        otherAmountThreshold: out,
+        slippageBps: Number(url.searchParams.get('slippageBps')),
+        priceImpactPct: '0.001',
+        contextSlot: 1,
+        routePlan: [{ swapInfo: { label: 'Recorded route' } }],
+      })
+    }
+    return jsonResponse({ swapTransaction: Buffer.from(`swap for ${body.taker}`).toString('base64') })
+  }
+
+  function rpc(body: { method: string; params?: unknown[] }): Response {
+    if (body.method === 'getAccountInfo') {
+      const mint = String(body.params?.[0])
+      return jsonResponse({
+        result: { value: { data: { parsed: { type: 'mint', info: { decimals: decimalsOf(mint), extensions: [] } } } } },
+      })
+    }
+    const balances = data.wallet?.balances ?? []
+    if (body.method === 'getBalance') {
+      const sol = balances.find((balance) => balance.mint === WSOL_MINT)?.amount ?? 0
+      return jsonResponse({ result: { value: Math.round(sol * LAMPORTS_PER_SOL) } })
+    }
+    const value = balances
+      .filter((balance) => balance.mint !== WSOL_MINT)
+      .map(({ mint, amount }) => ({
+        account: { data: { parsed: { info: { mint, tokenAmount: { uiAmountString: String(amount) } } } } },
+      }))
+    // The tokens are all in the first token program; the second one holds none.
+    return jsonResponse({ result: { value } })
+  }
+
+  return async (input, init) => {
+    const url = requestUrl(input)
+    if (url.hostname === 'coingecko.test') return coingecko(url)
+    if (url.hostname === 'angler.test') return angler(url)
+    if (url.hostname === 'jupiter.test') {
+      return jupiter(url, JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { taker?: string })
+    }
+    if (url.hostname === 'www.sec.gov') {
+      const tickers = afterHours.usListed.map((ticker, i) => [
+        String(i),
+        { cik_str: i + 1, ticker: secSpelling(ticker), title: ticker },
+      ])
+      return jsonResponse(Object.fromEntries(tickers))
+    }
+    if (url.hostname === 'rpc.test') {
+      const body = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as {
+        method: string
+        params: unknown[]
+      }
+      const program = (body.params[1] as { programId?: string } | undefined)?.programId
+      return program === TOKEN_PROGRAM_IDS[1] ? jsonResponse({ result: { value: [] } }) : rpc(body)
+    }
+    return Promise.resolve(jsonResponse({}, 404))
+  }
+}

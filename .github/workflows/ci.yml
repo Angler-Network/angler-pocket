@@ -38,3 +38,13 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+      # The coverage report is for reading; no threshold fails the build.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage
+          path: |
+            apps/api/coverage
+            apps/mobile/coverage
+          if-no-files-found: warn

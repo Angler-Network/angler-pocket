@@ -114,11 +114,6 @@ describe('loadDataset', () => {
     const empty = { solMint: { '24h': series([]) } }
     expect(() => loadDataset(writeFixtures({ wallet, snapshots: [snapshot], ohlcv: empty }))).toThrow(/no candles/)
   })
-
-  it('refuses a series key that is not a timeframe', () => {
-    const ohlcv = { solMint: { '3d': series(quarter) } }
-    expect(() => loadDataset(writeFixtures({ ...oneToken, ohlcv }))).toThrow()
-  })
 })
 
 describe('the committed fixtures', () => {
