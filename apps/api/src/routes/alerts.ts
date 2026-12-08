@@ -16,7 +16,7 @@ type AlertsRoutesDeps = { config: Config; news: NewsDeps; portfolios: PortfolioS
 export function alertsRoutes({ config, news, portfolios }: AlertsRoutesDeps) {
   const alerts = createAlertsService({
     news,
-    heldTokens: createHeldTokens(config, portfolios),
+    heldTokens: createHeldTokens(portfolios),
     maxTokens: config.portfolio.maxTokens,
     maxMints: config.news.maxMints,
     minImportance: config.alerts.minImportance,

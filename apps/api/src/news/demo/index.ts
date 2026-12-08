@@ -21,8 +21,3 @@ export function recordedStablecoinMints(dir = fixturesDir): Set<string> {
       .map((token) => token.mint),
   )
 }
-
-/** The tokens of the recording. Until demo portfolios exist, a demo wallet holds all of them. */
-export function recordedTokens(dir = fixturesDir): { mint: string; symbol: string }[] {
-  return loadDataset(dir).tokens.map(({ mint, symbol }) => ({ mint, symbol }))
-}

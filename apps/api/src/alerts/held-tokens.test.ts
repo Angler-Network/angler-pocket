@@ -1,8 +1,7 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { WSOL_MINT } from '../solana/constants'
-import { address, testConfig } from '../testing'
+import { address } from '../testing'
 import { createHeldTokens } from './held-tokens'
 
 const holding = (mint: string, symbol: string): Holding => ({
@@ -26,16 +25,14 @@ const portfolio = (holdings: Holding[]): Portfolio => ({
 })
 
 describe('createHeldTokens', () => {
-  it('reads the holdings of the wallet in live mode and skips a holding without a symbol', async () => {
-    const held = createHeldTokens(
-      { ...testConfig, demo: false },
-      { get: () => Promise.resolve(portfolio([holding(address(2), 'JUP'), holding(address(3), '')])) },
-    )
-    expect(await held(address(1))).toEqual([{ mint: address(2), symbol: 'JUP' }])
-  })
-
-  it('gives a demo wallet the recorded tokens without touching the portfolio', async () => {
-    const held = createHeldTokens(testConfig, { get: () => Promise.reject(new Error('no portfolio in demo')) })
-    expect(await held(address(1))).toContainEqual({ mint: WSOL_MINT, symbol: 'SOL' })
+  it('reads the holdings of the wallet in order and skips a holding without a symbol', async () => {
+    const held = createHeldTokens({
+      get: () =>
+        Promise.resolve(portfolio([holding(address(2), 'JUP'), holding(address(3), ''), holding(address(4), 'SOL')])),
+    })
+    expect(await held(address(1))).toEqual([
+      { mint: address(2), symbol: 'JUP' },
+      { mint: address(4), symbol: 'SOL' },
+    ])
   })
 })

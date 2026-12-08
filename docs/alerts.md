@@ -43,8 +43,8 @@ looked at (`dropSymbolCollisions`). Stablecoins and unknown mints never get news
 
 The route shares the news service and the portfolio service (and their caches) with `/news` and `/portfolio`.
 
-The held tokens come from the portfolio service. Demo mode has no demo portfolio yet, so a demo wallet holds all tokens
-of the recording (`apps/api/fixtures/manifest.json`). The alerts then work offline, from the fixtures.
+The held tokens come from the portfolio service, most valuable first. Demo mode serves the recorded sample portfolio
+for every wallet (`apps/api/fixtures/portfolio`), so the alerts work offline, from the fixtures.
 
 ## Limits
 
