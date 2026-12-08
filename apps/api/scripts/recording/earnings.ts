@@ -12,6 +12,7 @@ import type { EarningsFiling, SecCompany } from '../../src/sec/client'
 import { createLiveSources } from '../../src/sources'
 import type { Fetch } from '../../src/upstream'
 import { RECORDER } from './config'
+import { pickEarningsMoment } from './earnings-pick'
 import { recordMarketReads } from './market-reads'
 
 const MS_PER_DAY = 86_400_000
@@ -27,8 +28,10 @@ type Found = { ticker: string; filing: EarningsFiling; period: MarketState }
 
 /**
  * Looks at every ticker of the ticker map for earnings releases of the last days that the SEC accepted while the market
- * was closed, takes the newest whose token moved in the hour after it, and records the events under way then: what the
- * earnings events read, as the fixture that the demo replays. The prices of the snapshots are the prices at that time.
+ * was closed. It records the events that are under way at the time of the recording (released since the last close, with
+ * a price and a move), and only when no company reported since the close the newest release of the last days, replayed an
+ * hour after it (`pickEarningsMoment`): what the earnings events read, as the fixture that the demo replays. The prices of
+ * the snapshots are the prices at that time.
  */
 export async function recordEarnings(
   config: Config,
@@ -54,36 +57,30 @@ export async function recordEarnings(
   }
   found.sort((a, b) => b.filing.acceptedAt.localeCompare(a.filing.acceptedAt))
 
-  const asOfOf = ({ filing }: Found) =>
-    new Date(Math.min(Date.parse(filing.acceptedAt) + RECORDER.earningsDemoOffsetMs, now))
-  const moveOf = async (candidate: Found): Promise<number | null> => {
-    const asOf = asOfOf(candidate)
-    const result = await createEarningsService(1, { ...live, now: () => asOf }, marketState).events([candidate.ticker])
+  const moveAt = async ({ ticker }: Found, asOf: Date): Promise<number | null> => {
+    const result = await createEarningsService(1, { ...live, now: () => asOf }, marketState).events([ticker])
     return result.events[0]?.moveSinceReleasePct ?? null
   }
-  let chosen: Found | undefined
-  const tried: string[] = []
-  for (const candidate of found) {
-    const move = await moveOf(candidate)
-    if (move !== null && move !== 0) {
-      chosen = candidate
-      break
-    }
-    tried.push(`${candidate.ticker} ${candidate.filing.acceptedAt} (${move === null ? 'no price' : 'flat'})`)
+  const {
+    asOf,
+    events: picked,
+    underWay,
+  } = await pickEarningsMoment(
+    found.map((candidate) => ({
+      ...candidate,
+      acceptedAt: Date.parse(candidate.filing.acceptedAt),
+      nextOpen: candidate.period.nextOpen.getTime(),
+    })),
+    now,
+    RECORDER.earningsDemoOffsetMs,
+    moveAt,
+  )
+  if (!underWay) {
+    console.warn(
+      `no earnings release is under way now: the demo replays the release of ${picked[0]?.ticker ?? '?'} at ${asOf.toISOString()}`,
+    )
   }
-  if (chosen === undefined)
-    throw new Error(`no recent earnings release has a token whose price moved after it: ${tried.join(', ')}`)
-
-  const asOf = asOfOf(chosen)
-  const tickers = [
-    chosen,
-    ...found.filter(
-      (other) =>
-        other !== chosen && Date.parse(other.filing.acceptedAt) <= asOf.getTime() && asOf < other.period.nextOpen,
-    ),
-  ]
-    .slice(0, RECORDER.earningsMaxEvents)
-    .map(({ ticker }) => ticker)
+  const tickers = picked.slice(0, RECORDER.earningsMaxEvents).map(({ ticker }) => ticker)
 
   const companies = new Map<string, SecCompany & { ticker: string }>()
   const filings: Record<string, EarningsFiling[]> = {}

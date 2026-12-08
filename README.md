@@ -129,6 +129,7 @@ cp apps/mobile/.env.example apps/mobile/.env
 pnpm --filter @angler-pocket/api dev        # backend on http://localhost:8787
 curl localhost:8787/health                  # {"status":"ok","demo":true,"commit":null}  (commit is set in the hosted image)
 curl localhost:8787/after-hours             # the recorded After Hours feed
+curl "localhost:8787/alerts?wallet=$(jq -r .wallet apps/api/fixtures/portfolio/wallet.json)&since=2026-12-01T00:00:00Z"  # alerts: `wallet` and `since` (an ISO time) are both required, else 400 invalid_query
 ```
 
 **Backend in live mode.** Set these in `apps/api/.env`: `ANGLER_API_KEY` (live mode starts when it is set; `DEMO_MODE=true` forces demo mode), `COINGECKO_API_KEY` (a free [Demo key](https://www.coingecko.com/en/api) works), and `SEC_USER_AGENT` (the SEC asks for a contact in the User-Agent). The keys stay on the backend; the app holds none. `SOLANA_RPC_URL` is the public endpoint by default and is rate limited, so use your own RPC URL for more than a try.

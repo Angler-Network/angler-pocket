@@ -17,9 +17,10 @@ directory and moves the result in at the end, so a failed run keeps the old reco
   record-after-hours` records only this file.
 - `earnings.json`: what the earnings events read in the same run: the companies and their 8-K item 2.02 filings, the map
   rows of their tokens, the snapshots (with the price of the candles at `asOf`) and the candles. The recorder looks at
-  every ticker of the ticker map, takes the newest release of the last 6.9 days that came while the market was closed
-  and whose token moved in the hour after it, and records the events under way then; that time is `asOf`, so the demo
-  shows an event even when nobody reports on the night of the recording. `pnpm --filter @angler-pocket/api
+  every ticker of the ticker map for releases of the last 6.9 days that came while the market was closed, and records the
+  events that are under way at the time of the recording (released since the last close, with a price and a move for their
+  token); that time is `asOf`, as for the rest of the demo. Only when nobody reported since the close does it take the newest
+  release of the last days and replay it an hour after it (it says so in the log), so the demo still has an event. `pnpm --filter @angler-pocket/api
   record-earnings` records only this file.
 - `manifest.json`: the recording time and the token directory of the news tokens (symbol, Solana mint, stablecoin flag).
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
