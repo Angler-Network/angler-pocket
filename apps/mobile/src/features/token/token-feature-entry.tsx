@@ -3,8 +3,10 @@ import { useLocalSearchParams } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
+import { NEWS_CLOCK_MS } from '@/config'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
+import { useNow } from '@/features/token/data-access/use-now'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
 import { useTokenNews } from '@/features/token/data-access/use-token-news'
 import { TokenUiNews } from '@/features/token/ui/token-ui-news'
@@ -43,6 +45,7 @@ type TokenScreenProps = { mint: string; name: string; symbol: string }
 function TokenScreen({ mint, name, symbol }: TokenScreenProps) {
   const chart = useTokenChart(mint)
   const news = useTokenNews(mint)
+  const now = useNow(NEWS_CLOCK_MS)
 
   const change = periodChangePct(chart.points)
   const theme = useChartTheme(change !== null && change < 0 ? 'down' : 'up')
@@ -75,7 +78,7 @@ function TokenScreen({ mint, name, symbol }: TokenScreenProps) {
         theme={theme}
         timeframe={chart.timeframe}
       />
-      <TokenUiNews items={newsItems} now={news.dataUpdatedAt} status={newsStatus} />
+      <TokenUiNews items={newsItems} now={now} status={newsStatus} />
     </ShellUiPage>
   )
 }
