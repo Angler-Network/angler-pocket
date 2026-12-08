@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
+const MS_PER_SECOND = 1000
 
 const COINGECKO_KEY_HEADERS = {
   demo: 'x-cg-demo-api-key',
@@ -33,6 +34,10 @@ const envSchema = z
     PORTFOLIO_MIN_VALUE_USD: z.coerce.number().nonnegative().default(1),
     PORTFOLIO_MIN_LIQUIDITY_USD: z.coerce.number().nonnegative().default(1000),
     PORTFOLIO_MAX_TOKENS: z.coerce.number().int().positive().default(150),
+    RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
+    RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(120),
+    RATE_LIMIT_RPC_MAX_REQUESTS: z.coerce.number().int().positive().default(30),
+    RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     DEMO_MODE: z.preprocess(blankToUndefined, z.stringbool().optional()),
@@ -69,6 +74,7 @@ export type Config = {
   portfolio: { minValueUsd: number; minLiquidityUsd: number; maxTokens: number }
   news: { maxMints: number }
   alerts: { minImportance: number }
+  rateLimit: { windowMs: number; maxRequests: number; rpcMaxRequests: number; proxyHops: number }
   demo: boolean
 }
 
@@ -98,6 +104,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     },
     news: { maxMints: e.NEWS_MAX_MINTS },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
+    rateLimit: {
+      windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,
+      maxRequests: e.RATE_LIMIT_MAX_REQUESTS,
+      rpcMaxRequests: e.RATE_LIMIT_RPC_MAX_REQUESTS,
+      proxyHops: e.RATE_LIMIT_PROXY_HOPS,
+    },
     demo: isDemo(e),
   }
 }

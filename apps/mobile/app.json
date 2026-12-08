@@ -9,6 +9,7 @@
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "network.angler.pocket",
+      "versionCode": 1,
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -27,6 +28,7 @@
           "org.gradle.workers.max": "2"
         }
       ],
+      "./plugins/with-release-signing.js",
       [
         "expo-dev-client",
         {

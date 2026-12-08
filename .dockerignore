@@ -1,0 +1,11 @@
+**/node_modules
+**/.env
+**/.env.*
+.git
+.expo
+**/dist
+**/coverage
+docs
+apps/mobile/*
+!apps/mobile/package.json
+apps/api/scripts

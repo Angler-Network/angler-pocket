@@ -1,0 +1,85 @@
+# Deploying the API
+
+The backend (`apps/api`) is one Node process. It keeps its data in memory (a short cache and the rate limit counters), so
+it needs no database and no volume. Run one instance: two instances would each keep their own cache and counters.
+
+## Image
+
+Build from the repository root:
+
+```bash
+docker build -f apps/api/Dockerfile -t angler-pocket-api .
+docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env angler-pocket-api
+```
+
+- Node 24 slim, runs as the unprivileged `node` user, no build step (`tsx` runs the TypeScript sources).
+- The recorded fixtures (`apps/api/fixtures`) are in the image, so demo mode works without any other file.
+- The image is about 130 MB. The process used about 100 MB of memory when idle in demo mode; give the container 256 MB
+  and let it grow with the cache (`CACHE_TTL_SECONDS`) and the number of tokens per wallet (`PORTFOLIO_MAX_TOKENS`).
+- `HEALTHCHECK` calls `GET /health` on `PORT` every 30 seconds. `/health` answers `{"status":"ok","demo":true|false}`
+  and is not rate limited.
+- The listening port is `PORT` (default 8787 in the image). Put a TLS terminating reverse proxy in front: the release
+  APK refuses a backend that is not `https://`.
+
+## Environment
+
+Set these in the host's secret store, not in the image. Values are in `apps/api/.env.example`; a name marked with `*`
+is required.
+
+| Name                                                                                                                        | Meaning                                                                |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `PORT` \*                                                                                                                   | Listening port                                                         |
+| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                           | Coingecko host, plan (`demo` or `pro`, it must match the host) and key |
+| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                      | Angler news API                                                        |
+| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                    | Solana RPC that `/rpc` and the balance reads use                       |
+| `CACHE_TTL_SECONDS` \*, `UPSTREAM_TIMEOUT_MS`                                                                               | Cache time and timeout for Coingecko and Angler calls                  |
+| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE` | Dust rules, caps and the news alert threshold                          |
+| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_PROXY_HOPS`              | Per client rate limit, see below                                       |
+| `DEMO_MODE`                                                                                                                 | `true` serves the recorded fixtures, `false` forces live mode          |
+
+The API refuses to start with a missing or malformed value and names the fields, not their values.
+
+### Demo and live mode
+
+- **Demo** (`DEMO_MODE=true`, or no `ANGLER_API_KEY`): news, portfolio, prices and charts come from the recorded
+  fixtures, for every wallet address. No Coingecko key is needed, and `/rpc` is still proxied to `SOLANA_RPC_URL`.
+  The log says `demo mode`, and `/health` says `"demo":true`.
+- **Live** (`DEMO_MODE=false`, or an `ANGLER_API_KEY` is set): needs `ANGLER_API_KEY` and `COINGECKO_API_KEY`. The
+  demo mode is on whenever `DEMO_MODE` is unset and the Angler key is empty, so set `DEMO_MODE=false` on a live host to
+  make a missing key a start error instead of a quiet demo.
+
+### Rate limit
+
+Each client gets `RATE_LIMIT_MAX_REQUESTS` requests per `RATE_LIMIT_WINDOW_SECONDS` on `/portfolio`, `/tokens`, `/news`
+and `/alerts`, and `RATE_LIMIT_RPC_MAX_REQUESTS` on `/rpc` (a separate, stricter counter). The answer to a client over the
+limit is `429` with `Retry-After`. The counters are in memory and reset on restart.
+
+The client is the socket address. Behind a reverse proxy every request has the proxy's address, so set
+`RATE_LIMIT_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For` (1 for one proxy): the client is then
+the address that the nearest proxy saw, and what the client wrote before it is ignored. Do not set it when the API can be
+reached without the proxy, because then a client could choose its own address.
+
+## Release APK
+
+`apps/mobile/scripts/build-release-apk.sh` (also `pnpm --filter @angler-pocket/mobile android:release`) builds a signed
+release APK. It needs Node, a JDK and the Android SDK (see `docs/android-dev.md`). Set these in the shell, not in a file
+of the repository:
+
+| Name                                                                                          | Meaning                                  |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `EXPO_PUBLIC_API_URL`                                                                         | `https://` URL of the deployed API       |
+| `ANGLER_KEYSTORE_FILE`, `ANGLER_KEYSTORE_PASSWORD`, `ANGLER_KEY_ALIAS`, `ANGLER_KEY_PASSWORD` | Your keystore, its key alias and secrets |
+
+The script stops before it builds if a name is missing or the URL is not `https://`. The app also refuses to start
+from a release bundle with an `http://` backend, because Android blocks cleartext traffic outside debug builds.
+Gradle reads the keystore settings from the environment (`plugins/with-release-signing.js`), so no key is written to the
+generated `android/` folder. The APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`.
+
+Create a keystore once and keep it safe: an update can only be installed over an APK signed with the same key.
+
+```bash
+keytool -genkeypair -v -keystore angler-pocket.jks -alias angler -keyalg RSA -keysize 2048 -validity 10000
+```
+
+A Gradle `assembleRelease` run outside the script, without `ANGLER_KEYSTORE_FILE`, signs with the debug key. Do not
+publish that APK.
