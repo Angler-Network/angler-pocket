@@ -33,6 +33,7 @@ const envSchema = z
     COINGECKO_BASE_URL: z.httpUrl(),
     COINGECKO_PLAN: z.enum(['demo', 'pro']),
     COINGECKO_API_KEY: optionalSecret,
+    COINGECKO_USAGE_LOG_SECONDS: z.coerce.number().int().nonnegative().default(60),
     ANGLER_BASE_URL: z.httpUrl(),
     ANGLER_API_KEY: optionalSecret,
     SOLANA_RPC_URL: z.httpUrl(),
@@ -59,7 +60,8 @@ const envSchema = z
     AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().max(MAX_WINDOW_HOURS).default(120),
     AFTER_HOURS_MAX_PAGES: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
-    TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    AFTER_HOURS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+    TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
       .default('stablecoins')
@@ -70,7 +72,7 @@ const envSchema = z
           .filter((category) => category !== ''),
       )
       .pipe(z.array(z.string()).min(1)),
-    STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
@@ -117,7 +119,7 @@ function isDemo(env: { DEMO_MODE?: boolean | undefined; ANGLER_API_KEY?: string 
 
 export type Config = {
   port: number
-  coingecko: { baseUrl: string; apiKey: string | undefined; keyHeader: string }
+  coingecko: { baseUrl: string; apiKey: string | undefined; keyHeader: string; usageLogSeconds: number }
   angler: { baseUrl: string; apiKey: string | undefined }
   solanaRpcUrl: string
   rpcTimeoutMs: number
@@ -139,6 +141,7 @@ export type Config = {
     minImportance: number
     maxPages: number
     degradedTtlSeconds: number
+    cacheTtlSeconds: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -179,6 +182,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       baseUrl: e.COINGECKO_BASE_URL,
       apiKey: e.COINGECKO_API_KEY,
       keyHeader: COINGECKO_KEY_HEADERS[e.COINGECKO_PLAN],
+      usageLogSeconds: e.COINGECKO_USAGE_LOG_SECONDS,
     },
     angler: { baseUrl: e.ANGLER_BASE_URL, apiKey: e.ANGLER_API_KEY },
     solanaRpcUrl: e.SOLANA_RPC_URL,
@@ -205,6 +209,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minImportance: e.AFTER_HOURS_MIN_IMPORTANCE,
       maxPages: e.AFTER_HOURS_MAX_PAGES,
       degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
+      cacheTtlSeconds: e.AFTER_HOURS_CACHE_TTL_SECONDS,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

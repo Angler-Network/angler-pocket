@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
+import { createLiveSources } from '../sources'
+import { jsonResponse, testConfig } from '../testing'
 import type { TickerMap } from '../ticker-map/build'
-import { stockMintsOf } from './stock-mints'
+import { TOKENIZED_STOCK_CATEGORIES } from '../ticker-map/rules'
+import type { Fetch } from '../upstream'
+import { createStockMints, stockMintsOf } from './stock-mints'
 
 const row = (ticker: string, mint: string) => ({
   ticker,
@@ -31,5 +35,20 @@ describe('stock mints', () => {
     expect(await stocks.has('MintB')).toBe(true)
     expect(await stocks.has('MintC')).toBe(true)
     expect(await stocks.has('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')).toBe(false)
+  })
+})
+
+describe('stock mints in live mode', () => {
+  it('use the ticker map of the other features, so a swap costs no read of the categories of its own', async () => {
+    let categoryReads = 0
+    const fetchImpl: Fetch = (input) => {
+      const url = new URL(input instanceof Request ? input.url : input)
+      if (url.pathname.endsWith('/coins/markets')) categoryReads += 1
+      return Promise.resolve(jsonResponse([]))
+    }
+    const sources = createLiveSources(testConfig, fetchImpl)
+    await sources.tickerMap.get()
+    await createStockMints(sources).has('MintA')
+    expect(categoryReads).toBe(TOKENIZED_STOCK_CATEGORIES.length)
   })
 })

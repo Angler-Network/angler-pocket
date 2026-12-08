@@ -75,6 +75,47 @@ describe('createCoingeckoNewsMarket tokens', () => {
   })
 })
 
+describe('createCoingeckoNewsMarket token lookups in one turn', () => {
+  const lookups = (fetchImpl: Fetch, mints: string[]) => {
+    const market = marketFor(fetchImpl)
+    return Promise.allSettled(mints.map((mint) => market.tokens.byMint(mint)))
+  }
+
+  it('read all the tokens of a wallet in one request for the prices and one for the infos', async () => {
+    const paths: string[] = []
+    const stub = coingeckoStub([
+      { mint: JUP_MINT, symbol: 'JUP' },
+      { mint: USDC_MINT, symbol: 'USDC' },
+      { mint: WSOL_MINT, symbol: 'SOL' },
+    ])
+    const counting: Fetch = (input, init) => {
+      paths.push(requestUrl(input).pathname)
+      return stub(input, init)
+    }
+    const results = await lookups(counting, [JUP_MINT, USDC_MINT, WSOL_MINT])
+    expect(results.map((result) => (result.status === 'fulfilled' ? result.value?.symbol : result.status))).toEqual([
+      'JUP',
+      'USDC',
+      'SOL',
+    ])
+    expect(paths.filter((path) => path.includes('token_price'))).toHaveLength(1)
+    expect(paths.filter((path) => path.includes('tokens/multi'))).toHaveLength(1)
+  })
+
+  it('answer each mint by itself: a known one is a token, an unknown one is null, a failed read fails them all', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const mixed = await lookups(coingeckoStub([{ mint: JUP_MINT, symbol: 'JUP' }]), [JUP_MINT, address(9)])
+    expect(mixed.map((result) => (result.status === 'fulfilled' ? (result.value?.symbol ?? null) : 'failed'))).toEqual([
+      'JUP',
+      null,
+    ])
+
+    const failed = await lookups(() => Promise.resolve(jsonResponse({}, 503)), [JUP_MINT, USDC_MINT])
+    expect(failed.map((result) => result.status)).toEqual(['rejected', 'rejected'])
+    vi.restoreAllMocks()
+  })
+})
+
 describe('createCoingeckoNewsMarket prices', () => {
   it('reads every price of a token from one hourly series', async () => {
     let calls = 0

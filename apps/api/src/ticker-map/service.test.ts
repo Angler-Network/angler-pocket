@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { coingeckoCalls, withOrigin } from '../coingecko/usage'
 import { testConfig } from '../testing'
 import { findTokens } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
@@ -79,5 +80,24 @@ describe('ticker map service', () => {
     await expect(service.get()).rejects.toThrow('down')
     await Promise.all([service.get(), service.get()])
     expect(client.solanaMints).toHaveBeenCalledTimes(2)
+  })
+
+  it('counts the calls of a refresh that a request started for the map, not for that request', async () => {
+    const client = fakeClient()
+    client.solanaMints.mockImplementation(() => {
+      coingeckoCalls.record('/coins/list')
+      return Promise.resolve(new Map<string, string>())
+    })
+    let now = Date.parse('2026-12-08T12:00:00Z')
+    const service = createTickerMap(testConfig, client, () => now)
+    coingeckoCalls.take()
+
+    await withOrigin('GET /after-hours', () => service.get())
+    now += TTL_MS + MINUTE_MS
+    await withOrigin('GET /earnings-events', () => service.get())
+    await vi.waitFor(() => {
+      expect(client.solanaMints).toHaveBeenCalledTimes(2)
+    })
+    expect(Object.fromEntries(coingeckoCalls.take().byOrigin)).toEqual({ 'ticker-map': 2 })
   })
 })

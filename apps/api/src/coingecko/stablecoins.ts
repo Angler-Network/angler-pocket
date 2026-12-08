@@ -2,6 +2,7 @@ import type { Config } from '../config'
 import { createRefreshing } from '../refreshing'
 import { UpstreamError } from '../upstream'
 import type { CoingeckoClient } from './client'
+import { withOrigin } from './usage'
 
 const MS_PER_SECOND = 1000
 
@@ -23,10 +24,12 @@ export function createStablecoinMints(
     ttlMs: stablecoins.ttlSeconds * MS_PER_SECOND,
     now,
     build: async (): Promise<ReadonlySet<string>> => {
-      const [lists, solanaMints] = await Promise.all([
-        Promise.all(stablecoins.categories.map((category) => client.categoryCoins(category))),
-        client.solanaMints(),
-      ])
+      const [lists, solanaMints] = await withOrigin('stablecoins', () =>
+        Promise.all([
+          Promise.all(stablecoins.categories.map((category) => client.categoryCoins(category))),
+          client.solanaMints(),
+        ]),
+      )
       lists.forEach((coins, i) => {
         if (coins.length === 0)
           console.warn(`stablecoin category ${stablecoins.categories[i]} has no coin on Coingecko`)

@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 import type { Config } from '../config'
+import type { LiveSources } from '../sources'
 import { createJupiterClient } from '../swap/jupiter'
 import { createMintReader } from '../swap/mint-info'
 import { createStockMints } from '../swap/stock-mints'
@@ -20,7 +21,7 @@ const REFUSAL_STATUS = {
   busy: 429,
 } as const
 
-export function createSwapDeps(config: Config, fetchImpl: Fetch = fetch): SwapService {
+export function createSwapDeps(config: Config, sources: LiveSources | null, fetchImpl: Fetch = fetch): SwapService {
   const { jupiterBaseUrl, jupiterApiKey, jupiterMaxCallsPerMinute, mintCacheSize } = config.swap
   return createSwapService({
     jupiter: createJupiterClient(
@@ -37,12 +38,12 @@ export function createSwapDeps(config: Config, fetchImpl: Fetch = fetch): SwapSe
       fetchImpl,
     ),
     settings: config.swap,
-    stockMints: createStockMints(config, fetchImpl),
+    stockMints: createStockMints(sources),
   })
 }
 
 /** POST /swap: the quote and the unsigned transaction. The app signs and sends it through the wallet. */
-export function swapRoutes(config: Config, swap: SwapService = createSwapDeps(config)) {
+export function swapRoutes(config: Config, swap: SwapService) {
   const routes = new Hono()
 
   routes.onError((error, c) => {

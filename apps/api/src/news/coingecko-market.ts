@@ -3,6 +3,7 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 import type { CoingeckoData } from '../coingecko'
 import type { StablecoinMints } from '../coingecko/stablecoins'
 import { priceFromCandles } from '../coingecko/price-history'
+import type { SnapshotMap } from '../portfolio/types'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../upstream'
 import type { Market, PriceSeries } from './market'
@@ -22,8 +23,28 @@ export function hourlySeries(candles: OhlcvCandle[] | null): PriceSeries | null 
   }
 }
 
+/**
+ * Reads of the mints that are asked for in the same turn become one read. The news of a wallet asks about each of its
+ * tokens at once, and a read for each would cost two Coingecko requests per token instead of two for all of them.
+ */
+function inOneRead(read: (mints: string[]) => Promise<SnapshotMap>): (mint: string) => Promise<SnapshotMap> {
+  let queued = new Set<string>()
+  let batch: Promise<SnapshotMap> | undefined
+  return (mint) => {
+    queued.add(mint)
+    batch ??= Promise.resolve().then(() => {
+      const mints = [...queued]
+      queued = new Set()
+      batch = undefined
+      return read(mints)
+    })
+    return batch
+  }
+}
+
 /** Live tokens and prices from the Coingecko module. Prices are one hourly series per token, shared by all its items. */
 export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoins: StablecoinMints): Market {
+  const snapshotOf = inOneRead((mints) => market.snapshots(mints))
   return {
     prices: {
       async series({ mint }) {
@@ -32,7 +53,7 @@ export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoins
     },
     tokens: {
       async byMint(mint) {
-        const snapshots = await market.snapshots([mint])
+        const snapshots = await snapshotOf(mint)
         if (!snapshots.has(mint)) throw new UpstreamError('coingecko', 'token lookup failed')
         const snapshot = snapshots.get(mint)
         if (!snapshot) return null

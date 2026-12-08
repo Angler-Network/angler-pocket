@@ -1,6 +1,7 @@
 // Proves the swap route against mainnet without money: a real quote and a real unsigned transaction for a public
 // wallet picked from Coingecko data, run through simulateTransaction (no signature check, fresh blockhash). Nothing is
 // signed and nothing is sent. Run: pnpm --filter @angler-pocket/api simulate-swap
+import { createLiveSources } from '../src/sources'
 import { solanaAddressSchema, type SwapSide } from '@angler-pocket/shared'
 import { z } from 'zod'
 
@@ -18,7 +19,7 @@ const LOG_TAIL = 3
 
 const config = loadConfig(process.env)
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required')
-const swap = createSwapDeps(config)
+const swap = createSwapDeps(config, createLiveSources(config))
 
 async function coingecko<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   return fetchJson({

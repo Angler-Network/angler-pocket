@@ -1,5 +1,6 @@
 import { createCoingeckoClient } from './coingecko/client'
 import { createStablecoinMints } from './coingecko/stablecoins'
+import { withOrigin } from './coingecko/usage'
 import type { Config } from './config'
 import { createRefreshing } from './refreshing'
 import { createSecClient } from './sec/client'
@@ -19,7 +20,7 @@ export function createLiveSources(config: Config, fetchImpl: Fetch = fetch) {
   const mints = createRefreshing({
     label: 'Solana mints',
     ttlMs: config.tickerMap.ttlSeconds * MS_PER_SECOND,
-    build: () => client.solanaMints(),
+    build: () => withOrigin('solana-mints', () => client.solanaMints()),
   })
   const shared = { ...client, solanaMints: () => mints.get() }
   return {
