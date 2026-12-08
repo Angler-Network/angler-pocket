@@ -33,18 +33,18 @@ docker run -d --name angler-pocket-api -p 8787:8787 --env-file api.env ghcr.io/a
 Set these in the host's secret store, not in the image. Values are in `apps/api/.env.example`; a name marked with `*`
 is required.
 
-| Name                                                                                                                                        | Meaning                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `PORT` \*                                                                                                                                   | Listening port                                                             |
-| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                                           | Coingecko host, plan (`demo` or `pro`, it must match the host) and key     |
-| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                                      | Angler news API                                                            |
-| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                                    | Solana RPC that `/rpc` and the balance reads use                           |
-| `CACHE_TTL_SECONDS` \*, `MINT_MULTIPLIER_TTL_SECONDS`, `MINT_MULTIPLIER_STALE_SECONDS`, `UPSTREAM_TIMEOUT_MS`                               | Cache time, multiplier cache time and timeout for upstream calls           |
-| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`                 | Dust rules, caps and the news alert threshold                              |
-| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS`    | Per client rate limit, see below                                           |
-| `JUPITER_BASE_URL`, `JUPITER_API_KEY`, `SWAP_QUOTE_MINT`, `SWAP_SLIPPAGE_BPS`, `SWAP_MAX_PRICE_IMPACT_PCT`, `SWAP_QUOTE_TTL_SECONDS`        | Buy and sell of a stock token, see below                                   |
-| `AFTER_HOURS_CACHE_TTL_SECONDS`, `TICKER_MAP_TTL_SECONDS`, `STABLECOIN_CATEGORIES`, `STABLECOIN_TTL_SECONDS`, `COINGECKO_USAGE_LOG_SECONDS` | How long the shared Coingecko reads are kept, and the usage log, see below |
-| `DEMO_MODE`                                                                                                                                 | `true` serves the recorded fixtures, `false` forces live mode              |
+| Name                                                                                                                                                                           | Meaning                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `PORT` \*                                                                                                                                                                      | Listening port                                                             |
+| `COINGECKO_BASE_URL` \*, `COINGECKO_PLAN` \*, `COINGECKO_API_KEY`                                                                                                              | Coingecko host, plan (`demo` or `pro`, it must match the host) and key     |
+| `ANGLER_BASE_URL` \*, `ANGLER_API_KEY`                                                                                                                                         | Angler news API                                                            |
+| `SOLANA_RPC_URL` \*, `RPC_TIMEOUT_MS` \*                                                                                                                                       | Solana RPC that `/rpc` and the balance reads use                           |
+| `CACHE_TTL_SECONDS` \*, `MINT_MULTIPLIER_TTL_SECONDS`, `MINT_MULTIPLIER_STALE_SECONDS`, `UPSTREAM_TIMEOUT_MS`                                                                  | Cache time, multiplier cache time and timeout for upstream calls           |
+| `PORTFOLIO_MIN_VALUE_USD`, `PORTFOLIO_MIN_LIQUIDITY_USD`, `PORTFOLIO_MAX_TOKENS`, `NEWS_MAX_MINTS`, `ALERTS_MIN_IMPORTANCE`                                                    | Dust rules, caps and the news alert threshold                              |
+| `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_RPC_MAX_REQUESTS`, `RATE_LIMIT_MAX_CLIENTS`, `RATE_LIMIT_PROXY_HOPS`                                       | Per client rate limit, see below                                           |
+| `JUPITER_BASE_URL`, `JUPITER_API_KEY`, `SWAP_QUOTE_MINT`, `SWAP_SLIPPAGE_BPS`, `SWAP_MAX_PRICE_IMPACT_PCT`, `SWAP_QUOTE_TTL_SECONDS`                                           | Buy and sell of a stock token, see below                                   |
+| `AFTER_HOURS_CACHE_TTL_SECONDS`, `AFTER_HOURS_LIQUIDITY_FLOOR_USD`, `TICKER_MAP_TTL_SECONDS`, `STABLECOIN_CATEGORIES`, `STABLECOIN_TTL_SECONDS`, `COINGECKO_USAGE_LOG_SECONDS` | How long the shared Coingecko reads are kept, and the usage log, see below |
+| `DEMO_MODE`                                                                                                                                                                    | `true` serves the recorded fixtures, `false` forces live mode              |
 
 The API refuses to start with a missing or malformed value and names the fields, not their values.
 

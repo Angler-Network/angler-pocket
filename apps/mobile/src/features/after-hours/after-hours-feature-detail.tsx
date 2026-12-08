@@ -93,6 +93,7 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
         onBuy={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'buy' } })}
         onSell={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'sell' } })}
         onToggleFollow={() => void toggle(item.ticker)}
+        thinLiquidity={item.thinLiquidity}
         ticker={item.ticker}
       />
     </ShellUiPage>

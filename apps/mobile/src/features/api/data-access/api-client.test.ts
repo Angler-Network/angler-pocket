@@ -231,6 +231,7 @@ describe('api client getAfterHours', () => {
         closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
         moveSinceClosePct: 1.2,
         moveSincePublishPct: null,
+        thinLiquidity: false,
       },
     ],
     asOf: '2026-12-06T10:00:00.000Z',

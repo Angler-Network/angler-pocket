@@ -30,12 +30,13 @@ describe('GET /after-hours in demo mode', () => {
     expect(feed.items.some((item) => item.moveSinceClosePct !== null && item.moveSincePublishPct !== null)).toBe(true)
   })
 
-  it('has each news item once, newest first', async () => {
+  it('has each news item once, and the thin pools after the others', async () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
     const ids = feed.items.map((item) => item.id)
     expect(new Set(ids).size).toBe(ids.length)
-    const times = feed.items.map((item) => Date.parse(item.publishedAt))
-    expect(times).toEqual([...times].sort((a, b) => b - a))
+    const firstThin = feed.items.findIndex((item) => item.thinLiquidity)
+    expect(firstThin).toBeGreaterThan(0)
+    expect(feed.items.slice(firstThin).every((item) => item.thinLiquidity)).toBe(true)
   })
 
   it('stays at the recording whatever the clock says', async () => {

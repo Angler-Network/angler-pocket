@@ -71,6 +71,7 @@ const story = (id: string, ticker: string, mint: string, publishedAt: string): A
   closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
   moveSinceClosePct: 1.5,
   moveSincePublishPct: null,
+  thinLiquidity: false,
 })
 
 describe('toAfterHoursRows', () => {

@@ -63,6 +63,7 @@ const envSchema = z
     AFTER_HOURS_MAX_PAGES: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+    AFTER_HOURS_LIQUIDITY_FLOOR_USD: z.coerce.number().nonnegative().default(10_000),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -148,6 +149,8 @@ export type Config = {
     maxPages: number
     degradedTtlSeconds: number
     cacheTtlSeconds: number
+    /** A token whose top pool holds less than this is marked thin and listed after the others. */
+    liquidityFloorUsd: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -218,6 +221,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxPages: e.AFTER_HOURS_MAX_PAGES,
       degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
       cacheTtlSeconds: e.AFTER_HOURS_CACHE_TTL_SECONDS,
+      liquidityFloorUsd: e.AFTER_HOURS_LIQUIDITY_FLOOR_USD,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

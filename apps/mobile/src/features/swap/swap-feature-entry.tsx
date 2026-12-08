@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/empty-state'
 import { LoadingState } from '@/components/loading-state'
 import { Text } from '@/components/text'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -111,6 +112,7 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
           The news and prices of this app are recorded data. The quote here is live, from the Metis Swap API.
         </Text>
       ) : null}
+      {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <SwapUiAmountForm
         amountText={flow.amountText}
         balance={side === 'sell' ? flow.balance : null}
