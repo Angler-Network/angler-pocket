@@ -1,10 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { cn } from 'heroui-native/utils'
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
-import { useTheme } from '@/features/shell/data-access/use-theme'
 
 type ListRowProps = {
   /** Leading visual, for example a token icon. */
@@ -17,8 +16,6 @@ type ListRowProps = {
 }
 
 export function ListRow({ leading, onPress, subtitle, title, trailing }: ListRowProps) {
-  const { mutedColor } = useTheme()
-
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -38,7 +35,7 @@ export function ListRow({ leading, onPress, subtitle, title, trailing }: ListRow
         ) : null}
       </View>
       {trailing}
-      {onPress && !trailing ? <Ionicons color={mutedColor} name="chevron-forward" size={18} /> : null}
+      {onPress && !trailing ? <Icon colorClassName="accent-app-muted" name="chevron-forward" size={18} /> : null}
     </Pressable>
   )
 }

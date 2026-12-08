@@ -1,24 +1,21 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
+import { Icon, type IconName } from '@/components/icon'
 import { Text } from '@/components/text'
-import { useTheme } from '@/features/shell/data-access/use-theme'
 
 type EmptyStateProps = {
   action?: ReactNode
   description: string
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: IconName
   title: string
 }
 
 export function EmptyState({ action, description, icon, title }: EmptyStateProps) {
-  const { mutedColor } = useTheme()
-
   return (
     <View className="items-center gap-3 px-6 py-10">
       <View className="size-14 items-center justify-center rounded-full bg-app-chip">
-        <Ionicons color={mutedColor} name={icon} size={26} />
+        <Icon colorClassName="accent-app-muted" name={icon} size={26} />
       </View>
       <Text className="text-center text-lg" weight="semibold">
         {title}
