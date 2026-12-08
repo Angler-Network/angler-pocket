@@ -102,7 +102,9 @@ of the repository:
 The script stops before it builds if a name is missing or the URL is not `https://`. The app also refuses to start
 from a release bundle with an `http://` backend, because Android blocks cleartext traffic outside debug builds.
 Gradle reads the keystore settings from the environment (`plugins/with-release-signing.js`), so no key is written to the
-generated `android/` folder. The APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`.
+generated `android/` folder. The APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`. It holds the arm64-v8a build only
+(`reactNativeArchitectures` in `app.json`; v0.1.0-rc1 held every ABI and was 197 MB). It does not run on an x86_64 emulator: use
+the debug build there (`docs/android-dev.md`). The size of each `release-apk` run is the check; read it from the uploaded APK.
 
 Create a keystore once and keep it safe: an update can only be installed over an APK signed with the same key.
 

@@ -89,8 +89,11 @@ Notes:
   prebuild that was killed while it wrote (a crash, a reset of the machine) leaves empty PNG files in
   `apps/mobile/.expo/web/cache`, and Expo trusts them. Delete that folder and run the prebuild again. A fresh clone and
   CI never have this cache.
-- To build one ABI only (faster, less memory), pass `-PreactNativeArchitectures=x86_64` to Gradle:
-  `cd android && ./gradlew --no-daemon app:assembleDebug -PreactNativeArchitectures=x86_64`.
+- The generated `gradle.properties` builds **arm64-v8a only** (`reactNativeArchitectures` in `app.json`, written by
+  `with-gradle-properties.js`): the release APK is 197 MB with every ABI and holds only what a Seeker or a current phone
+  runs. `pnpm android` (`expo run:android`) passes the ABI of the device or emulator it installs on, so it works on an
+  x86_64 emulator. A direct Gradle build for an x86_64 emulator must say so, which is also faster and uses less memory:
+  `cd android && ./gradlew --no-daemon app:assembleDebug -PreactNativeArchitectures=x86_64`. A `-P` value wins over the file.
 - Use `--no-daemon`, or run `./gradlew --stop` after the build. A daemon keeps about 1.5 GB of RAM.
 - The debug build is a development build. It loads JavaScript from Metro. Start Metro with `pnpm dev` and run
   `adb reverse tcp:8081 tcp:8081` so the emulator reaches it.
