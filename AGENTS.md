@@ -35,12 +35,12 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), Seeker Mobile App
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `apps/mobile` | The Android app (Expo, React Native) |
-| `apps/api` | The backend: Coingecko and Angler proxy, push notifications |
-| `packages/shared` | Types and schemas used by both apps |
-| `docs/` | Architecture and decisions; one topic per file |
+| Path              | What                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| `apps/mobile`     | The Android app (Expo, React Native)                        |
+| `apps/api`        | The backend: Coingecko and Angler proxy, push notifications |
+| `packages/shared` | Types and schemas used by both apps                         |
+| `docs/`           | Architecture and decisions; one topic per file              |
 
 ## Git and pull requests
 
