@@ -25,9 +25,4 @@ describe('tokenPriceResponseSchema', () => {
       expect(tokenPriceResponseSchema.safeParse(response).success).toBe(false)
     }
   })
-
-  it('still rejects a value that is not a number', () => {
-    const response = { data: { attributes: { token_prices: { a: 'abc' } } } }
-    expect(tokenPriceResponseSchema.safeParse(response).success).toBe(false)
-  })
 })

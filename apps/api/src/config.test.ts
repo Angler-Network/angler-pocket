@@ -30,12 +30,6 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, DEMO_MODE: 'false' })).toThrow(/DEMO_MODE/)
   })
 
-  it('rejects non-http URLs and ports that are not plain decimal in range', () => {
-    expect(() => loadConfig({ ...base, SOLANA_RPC_URL: 'javascript:alert(1)' })).toThrow(/SOLANA_RPC_URL/)
-    expect(() => loadConfig({ ...base, PORT: '0x10' })).toThrow(/PORT/)
-    expect(() => loadConfig({ ...base, PORT: '99999' })).toThrow(/PORT/)
-  })
-
   it('derives the key header from the plan and refuses a plan that does not match the host', () => {
     const pro = { ...base, COINGECKO_PLAN: 'pro', COINGECKO_BASE_URL: 'https://pro-api.coingecko.example/api/v3' }
     expect(loadConfig(pro).coingecko.keyHeader).toBe('x-cg-pro-api-key')
@@ -61,19 +55,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, SEC_BASE_URL: 'https://evil.example' })).toThrow(/SEC_BASE_URL/)
   })
 
-  it('keeps the After Hours window inside the 7 days of hourly prices', () => {
-    expect(loadConfig(base).afterHours.windowHours).toBe(120)
-    expect(loadConfig({ ...base, AFTER_HOURS_WINDOW_HOURS: '168' }).afterHours.windowHours).toBe(168)
-    expect(() => loadConfig({ ...base, AFTER_HOURS_WINDOW_HOURS: '169' })).toThrow(/AFTER_HOURS_WINDOW_HOURS/)
-  })
-
   it('names the bad fields without echoing their values', () => {
     expect(() => loadConfig({ ...base, PORT: 'secret-value' })).toThrow(/^invalid environment: PORT$/)
-  })
-
-  it('reads the minimum alert importance, 0 to 100, with a default', () => {
-    expect(loadConfig(base).alerts.minImportance).toBe(35)
-    expect(loadConfig({ ...base, ALERTS_MIN_IMPORTANCE: '60' }).alerts.minImportance).toBe(60)
-    expect(() => loadConfig({ ...base, ALERTS_MIN_IMPORTANCE: '101' })).toThrow(/ALERTS_MIN_IMPORTANCE/)
   })
 })

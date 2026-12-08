@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
+import { MarketCalendarRangeError } from '../market/state'
+import { UpstreamError } from '../upstream'
+import { afterHoursRoutes } from './after-hours'
 import { fixturesDir } from '../demo/schema'
 import { testConfig } from '../testing'
 
@@ -45,5 +48,24 @@ describe('GET /after-hours in demo mode', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('GET /after-hours when the feed cannot be built', () => {
+  it.each<[string, Error, number, string]>([
+    ['a source is down', new UpstreamError('angler', 'angler responded 503', 503), 502, 'upstream_unavailable'],
+    [
+      'the calendar ends before today',
+      new MarketCalendarRangeError('XNYS', new Date('2031-01-01T00:00:00Z'), 'after'),
+      503,
+      'market_calendar_expired',
+    ],
+  ])('answers the code that the app knows when %s', async (_name, failure, status, code) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const response = await afterHoursRoutes({ feed: () => Promise.reject(failure) }).request('/after-hours')
+    expect(response.status).toBe(status)
+    expect(await response.json()).toEqual({ error: code })
+    vi.restoreAllMocks()
   })
 })

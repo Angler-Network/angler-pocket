@@ -8,7 +8,7 @@
     "start": "tsx --env-file-if-exists=.env src/main.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --coverage --coverage.include=\"src/**\" --coverage.reporter=text-summary --coverage.reporter=lcov",
     "live-smoke": "tsx scripts/live-smoke.ts",
     "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
     "record-earnings": "tsx --env-file-if-exists=.env scripts/record-earnings.ts",
@@ -27,6 +27,7 @@
   "devDependencies": {
     "@solana-mobile/skr-domain": "^1.1.1",
     "@solana-mobile/skr-genesis-token": "^1.0.1",
-    "@solana/kit": "^8.6.0"
+    "@solana/kit": "^8.6.0",
+    "@vitest/coverage-v8": "5.1.2"
   }
 }

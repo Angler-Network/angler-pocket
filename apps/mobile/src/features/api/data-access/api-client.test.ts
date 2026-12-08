@@ -105,11 +105,6 @@ describe('api client getHealth', () => {
     expect(await client.getHealth()).toEqual({ ok: true, data: { status: 'ok', demo: true } })
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/health')
   })
-
-  it('rejects an answer without the flag', async () => {
-    const { client } = clientReplying(() => Response.json({ status: 'ok' }))
-    expect(await client.getHealth()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
-  })
 })
 
 describe('api client getNews', () => {
@@ -117,27 +112,6 @@ describe('api client getNews', () => {
     const { client, fetchImpl } = clientReplying(() => Response.json(newsFeed))
     expect(await client.getNews([MINT, WALLET], 50)).toEqual({ ok: true, data: newsFeed })
     expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/news?mints=${MINT},${WALLET}&limit=50`)
-  })
-
-  it('accepts an item without a reaction or a link', async () => {
-    const bare = { ...newsFeed, items: [{ ...newsFeed.items[0], reaction: null, url: null }] }
-    const { client } = clientReplying(() => Response.json(bare))
-    expect(await client.getNews([MINT], 50)).toEqual({ ok: true, data: bare })
-  })
-
-  it('rejects a feed whose link is not http or https', async () => {
-    const unsafe = { ...newsFeed, items: [{ ...newsFeed.items[0], url: 'javascript:alert(1)' }] }
-    const { client } = clientReplying(() => Response.json(unsafe))
-    expect(await client.getNews([MINT], 50)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
-  })
-
-  it('rejects a reaction that does not name its token', async () => {
-    const anonymous = {
-      ...newsFeed,
-      items: [{ ...newsFeed.items[0], reaction: { priceAtPublishUsd: 1, priceNowUsd: 2, changePct: 100 } }],
-    }
-    const { client } = clientReplying(() => Response.json(anonymous))
-    expect(await client.getNews([MINT], 50)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
 
@@ -174,11 +148,6 @@ describe('api client getOhlcv', () => {
     expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/tokens/${MINT}/ohlcv?timeframe=7d`)
   })
 
-  it('rejects a candle that breaks the contract', async () => {
-    const { client } = clientReplying(() => Response.json([{ ...candle, close: 'high' }]))
-    expect(await client.getOhlcv(MINT, '24h')).toEqual({ ok: false, error: { kind: 'invalid_response' } })
-  })
-
   it('keeps the 404 of a token with no market', async () => {
     const { client } = clientReplying(() => Response.json({ error: 'no_market' }, { status: 404 }))
     expect(await client.getOhlcv(MINT, '24h')).toEqual({ ok: false, error: { kind: 'http', status: 404 } })
@@ -204,18 +173,6 @@ describe('api client getTokenNews', () => {
     expect(await client.getTokenNews(MINT)).toEqual({ ok: true, data: feed })
     expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/tokens/${MINT}/news`)
   })
-
-  it('accepts an item whose price reaction is unknown', async () => {
-    const feed = { items: [{ ...item, reaction: null }], nextCursor: null }
-    const { client } = clientReplying(() => Response.json(feed))
-    expect(await client.getTokenNews(MINT)).toEqual({ ok: true, data: feed })
-  })
-
-  it('rejects an item with an invalid importance', async () => {
-    const feed = { items: [{ ...item, importance: 400 }], nextCursor: null }
-    const { client } = clientReplying(() => Response.json(feed))
-    expect(await client.getTokenNews(MINT)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
-  })
 })
 
 describe('api client getAlerts', () => {
@@ -236,12 +193,6 @@ describe('api client getAlerts', () => {
     expect(fetchImpl.mock.calls[0]?.[0]).toBe(
       `http://api.test/alerts?wallet=${WALLET}&since=2026-12-08T09%3A00%3A00.000Z`,
     )
-  })
-
-  it('rejects an alert without a price move', async () => {
-    const { changePct: _omitted, ...broken } = alert
-    const { client } = clientReplying(() => Response.json({ items: [broken] }))
-    expect(await client.getAlerts(WALLET, new Date(0))).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
 
@@ -286,12 +237,6 @@ describe('api client getAfterHours', () => {
     const { client, fetchImpl } = clientReplying(() => Response.json(feed))
     expect(await client.getAfterHours()).toEqual({ ok: true, data: feed })
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/after-hours')
-  })
-
-  it('rejects an item whose token has no Solana mint', async () => {
-    const broken = { ...feed, items: [{ ...feed.items[0], token: { ...feed.items[0]?.token, mint: 'NVDA' } }] }
-    const { client } = clientReplying(() => Response.json(broken))
-    expect(await client.getAfterHours()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
 

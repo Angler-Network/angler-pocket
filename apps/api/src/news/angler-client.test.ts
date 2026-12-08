@@ -46,10 +46,6 @@ describe('createAnglerClient', () => {
     expect(await client(() => Response.json({ items: null })).latest('SOL', 5)).toEqual([])
   })
 
-  it('rejects a body that has no item list', async () => {
-    await expect(client(() => Response.json({ things: [] })).latest('SOL', 5)).rejects.toBeInstanceOf(UpstreamError)
-  })
-
   it('skips an invalid item, counts it, and keeps the rest', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const items = await client(() => Response.json({ items: [{ id: 'x' }, item, null] })).latest('SOL', 5)

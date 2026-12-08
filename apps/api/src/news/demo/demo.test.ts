@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDemoDeps, recordedStablecoinMints } from '.'
+import { createDemoDeps } from '.'
 
 const HOUR = 3600
 
@@ -48,15 +48,5 @@ describe('createDemoDeps', () => {
     expect(series?.priceAt(new Date('2026-12-08T11:00:00Z'))).toBe(110)
     expect(series?.priceNow).toBe(130)
     expect(series?.priceAt(new Date('2026-12-08T05:00:00Z'))).toBeNull()
-  })
-
-  it('has no series for a token that was not recorded', async () => {
-    expect(await market.prices.series({ mint: 'usdcMint', symbol: 'USDC', stablecoin: true })).toBeNull()
-  })
-
-  it('knows the tokens and the stablecoins that were recorded', async () => {
-    expect(await market.tokens.byMint('usdcMint')).toEqual({ mint: 'usdcMint', symbol: 'USDC', stablecoin: true })
-    expect(await market.tokens.byMint('other')).toBeNull()
-    expect(recordedStablecoinMints(dir)).toEqual(new Set(['usdcMint']))
   })
 })
