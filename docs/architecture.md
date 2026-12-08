@@ -112,8 +112,27 @@ The headline feature. Issues #30 to #35.
   `/tokens/:mint/ohlcv`. Portfolio moved to its own tab route `portfolio`.
 - The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries an "After hours" tag, and the first move names the close it starts from.
 - Follow is a list of tickers in local storage (`angler-pocket.following`). Alerts for followed stocks come with #35.
-- Buy and Sell are disabled until #34.
+- Buy and Sell open the swap screen (`swap/[id]`, #34); see Buy and sell below.
 - The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.
+
+### Buy and sell (#34)
+
+- **Aggregator.** The backend calls the Jupiter Swap API v2 (`api.jup.ag/swap/v2`): `GET /quote`, then `POST /swap` with the
+  quote unchanged. It was checked on 8 December 2026 against the Jupiter docs. `/quote` and `/swap` work without a key at
+  30 requests a minute; `JUPITER_API_KEY` (free) raises that. The `lite-api.jup.ag` host does not serve v2. The newer
+  `/order` and `/execute` path was not used: a quote can come from a market maker that adds its own signature at
+  `/execute`, so the wallet could not send it itself. The `/swap` path is Metis routing only, and a wallet can send it.
+- **Route.** `POST /swap` takes `{ taker, mint, side, amount }` (`swapRequestSchema` in `packages/shared`). The amount is in
+  whole units of the token that is spent (USDC on a buy, the stock on a sell); the backend reads the decimals of both mints
+  from the chain, so no decimals list is in code. It answers with the quote (whole-unit amounts, price impact in percent,
+  the venues of the route), the unsigned base64 transaction, `expiresAt` and `minContextSlot`. It refuses a price impact
+  above `SWAP_MAX_PRICE_IMPACT_PCT` and checks that the quote is for the swap that was asked. Every Jupiter answer is
+  validated with a schema; the quote keeps the fields the code does not read, because Jupiter needs them back.
+- **Signing.** The app decodes the transaction and calls `signAndSendTransaction` of Mobile Wallet Adapter. The wallet
+  shows it, signs it and sends it. The backend holds no key and sends nothing.
+- **Test without money.** `pnpm --filter @angler-pocket/api simulate-swap` picks a stock from Coingecko data (category
+  `xstocks-ecosystem`), picks wallets from the Coingecko top holders of USDC and of the stock, builds a real buy and a real
+  sell, and runs `simulateTransaction` with `sigVerify: false` and `replaceRecentBlockhash: true`. It sends nothing.
 
 ## Stack
 

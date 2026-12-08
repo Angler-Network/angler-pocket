@@ -294,3 +294,45 @@ describe('api client getAfterHours', () => {
     expect(await client.getAfterHours()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
   })
 })
+
+describe('api client postSwap', () => {
+  const request = { taker: WALLET, mint: MINT, side: 'buy', amount: '10' } as const
+  const response = {
+    quote: {
+      spendMint: MINT,
+      receiveMint: WALLET,
+      spendAmount: 10,
+      receiveAmount: 0.07,
+      minReceiveAmount: 0.069,
+      slippageBps: 50,
+      priceImpactPct: 0.01,
+      route: ['Raydium'],
+    },
+    transaction: 'AQID',
+    expiresAt: '2026-12-08T12:00:30.000Z',
+    minContextSlot: 99,
+  }
+
+  it('posts the request as JSON and parses the answer', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(response))
+    expect(await client.postSwap(request)).toEqual({ ok: true, data: response })
+    const [url, init] = fetchImpl.mock.calls[0] ?? []
+    expect(url).toBe('http://api.test/swap')
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(init?.body as string)).toEqual(request)
+  })
+
+  it('maps the refusals of the backend to typed errors the user can act on', async () => {
+    const noRoute = clientReplying(() => Response.json({ error: 'no_route' }, { status: 422 }))
+    expect(await noRoute.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'no_route' } })
+    const impact = clientReplying(() => Response.json({ error: 'price_impact_too_high' }, { status: 422 }))
+    expect(await impact.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'price_impact_too_high' } })
+    const unknown = clientReplying(() => Response.json({ error: 'unknown_mint' }, { status: 400 }))
+    expect(await unknown.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'invalid_swap' } })
+  })
+
+  it('rejects a transaction that is not base64', async () => {
+    const { client } = clientReplying(() => Response.json({ ...response, transaction: 'not base64!' }))
+    expect(await client.postSwap(request)).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+})

@@ -6,6 +6,7 @@ import {
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  swapResponseSchema,
   type AfterHoursFeed,
   type Alerts,
   type Health,
@@ -13,6 +14,8 @@ import {
   type OhlcvCandle,
   type OhlcvTimeframe,
   type Portfolio,
+  type SwapRequest,
+  type SwapResponse,
 } from '@angler-pocket/shared'
 import { z } from 'zod'
 
@@ -20,6 +23,9 @@ export type ApiError =
   | { kind: 'network' }
   | { kind: 'invalid_wallet' }
   | { kind: 'upstream_unavailable' }
+  | { kind: 'invalid_swap' }
+  | { kind: 'no_route' }
+  | { kind: 'price_impact_too_high' }
   | { kind: 'invalid_response' }
   | { kind: 'http'; status: number }
 
@@ -70,15 +76,21 @@ function toApiError(status: number, body: unknown): ApiError {
   const code = apiErrorSchema.safeParse(body)
   if (code.success && code.data.error === 'invalid_wallet') return { kind: 'invalid_wallet' }
   if (code.success && code.data.error === 'upstream_unavailable') return { kind: 'upstream_unavailable' }
+  if (code.success && code.data.error === 'no_route') return { kind: 'no_route' }
+  if (code.success && code.data.error === 'price_impact_too_high') return { kind: 'price_impact_too_high' }
+  // The backend names a mint it cannot read the same as a bad amount: both are a request the user can change.
+  if (code.success && (code.data.error === 'invalid_swap' || code.data.error === 'unknown_mint')) {
+    return { kind: 'invalid_swap' }
+  }
   return { kind: 'http', status }
 }
 
 export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiClientOptions) {
-  async function get<T>(path: string, schema: z.ZodType<T>): Promise<ApiResult<T>> {
+  async function send<T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<ApiResult<T>> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {
-      const response = await fetchImpl(`${baseUrl}${path}`, { signal: controller.signal })
+      const response = await fetchImpl(`${baseUrl}${path}`, { ...init, signal: controller.signal })
       const body = await readJson(response)
       if (!response.ok) return failure(toApiError(response.status, body))
       const parsed = schema.safeParse(body)
@@ -89,6 +101,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       clearTimeout(timer)
     }
   }
+
+  const get = <T>(path: string, schema: z.ZodType<T>) => send(path, schema)
 
   return {
     getHealth: (): Promise<ApiResult<Health>> => get('/health', healthSchema),
@@ -104,6 +118,12 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
     getTokenNews: (mint: string): Promise<ApiResult<NewsFeed>> =>
       get(`/tokens/${encodeURIComponent(mint)}/news`, newsFeedSchema),
     getAfterHours: (): Promise<ApiResult<AfterHoursFeed>> => get('/after-hours', afterHoursFeedSchema),
+    postSwap: (request: SwapRequest): Promise<ApiResult<SwapResponse>> =>
+      send('/swap', swapResponseSchema, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+      }),
     getNews: (mints: readonly string[], limit: number): Promise<ApiResult<NewsFeed>> =>
       get(`/news?mints=${mints.map(encodeURIComponent).join(',')}&limit=${limit}`, newsFeedSchema),
   }

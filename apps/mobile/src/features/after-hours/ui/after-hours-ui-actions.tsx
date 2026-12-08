@@ -1,17 +1,24 @@
 import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
-
 type AfterHoursUiActionsProps = {
   ticker: string
   isFollowed: boolean
   /** False until the saved list has loaded, so the button does not flash the wrong label. */
   followLoaded: boolean
   onToggleFollow: () => void
+  onBuy: () => void
+  onSell: () => void
 }
 
-export function AfterHoursUiActions({ followLoaded, isFollowed, onToggleFollow, ticker }: AfterHoursUiActionsProps) {
+export function AfterHoursUiActions({
+  followLoaded,
+  isFollowed,
+  onBuy,
+  onSell,
+  onToggleFollow,
+  ticker,
+}: AfterHoursUiActionsProps) {
   return (
     <View className="gap-3">
       <Button
@@ -24,14 +31,13 @@ export function AfterHoursUiActions({ followLoaded, isFollowed, onToggleFollow, 
         {isFollowed ? 'Following' : `Follow ${ticker}`}
       </Button>
       <View className="flex-row gap-3">
-        <Button className="flex-1" isDisabled size="lg" variant="outline">
+        <Button className="flex-1" onPress={onBuy} size="lg">
           Buy
         </Button>
-        <Button className="flex-1" isDisabled size="lg" variant="outline">
+        <Button className="flex-1" onPress={onSell} size="lg" variant="outline">
           Sell
         </Button>
       </View>
-      <Text className="text-center text-xs text-app-faint">Buy and sell are coming soon.</Text>
     </View>
   )
 }

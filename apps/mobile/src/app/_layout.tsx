@@ -54,6 +54,7 @@ function AppTabs() {
       />
       <Tabs.Screen name="news" options={{ tabBarIcon: tabIcon('newspaper', 'newspaper-outline'), title: 'News' }} />
       <Tabs.Screen name="after-hours/[id]" options={{ href: null, title: 'After Hours' }} />
+      <Tabs.Screen name="swap/[id]" options={{ href: null, title: 'Swap' }} />
       <Tabs.Screen name="token/[mint]" options={{ href: null, title: 'Token' }} />
       <Tabs.Screen
         name="settings"
