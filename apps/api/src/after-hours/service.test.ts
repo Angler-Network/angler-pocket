@@ -170,6 +170,15 @@ describe('after hours feed', () => {
     expect(item?.token).toMatchObject({ priceUsd: null, liquidityUsd: null })
   })
 
+  it('reports a token with an empty pool as having no liquidity, and thin', async () => {
+    const deps = fakeDeps({
+      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 120, 0)]))),
+    })
+    const item = (await service(deps).feed()).items[0]
+    expect(item?.token.liquidityUsd).toBeNull()
+    expect(item?.thinLiquidity).toBe(true)
+  })
+
   it('has no move when the prices start after the news', async () => {
     const late = weekendCandles().filter((candle) => candle.time >= at('2026-12-08T00:00:00Z'))
     const item = (await service(fakeDeps({ candles: () => Promise.resolve(late) })).feed()).items.find(

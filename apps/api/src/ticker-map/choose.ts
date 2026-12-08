@@ -24,6 +24,7 @@ export function tokenOf(row: TickerMapRow, snapshot: TokenSnapshot | null | unde
     // Without a snapshot there is no price, so the multiplier has nothing to scale.
     multiplier: snapshot?.multiplier ?? 1,
     multiplierSource: snapshot?.multiplierSource ?? 'none',
-    liquidityUsd: liquidityUsd !== null && liquidityUsd >= 0 ? liquidityUsd : null,
+    // A reserve of zero is a token with no priced pool, not a measured value.
+    liquidityUsd: liquidityUsd !== null && liquidityUsd > 0 ? liquidityUsd : null,
   }
 }

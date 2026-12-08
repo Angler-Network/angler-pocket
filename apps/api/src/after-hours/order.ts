@@ -13,7 +13,10 @@ function tier({ moveSinceClosePct, moveSincePublishPct, thinLiquidity }: Orderab
   return moveSinceClosePct !== null || moveSincePublishPct !== null ? 0 : 1
 }
 
-/** The feed order: the tiers above, and the newest story first inside each tier. */
+/**
+ * The feed order: the tiers above, and the newest story first inside each tier. The app shows one card per ticker,
+ * led by the first story of the ticker in this order, so the order also picks the lead story.
+ */
 export function orderFeed<T extends Orderable>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => tier(a) - tier(b) || b.publishedAt.localeCompare(a.publishedAt))
 }
