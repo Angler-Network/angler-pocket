@@ -1,6 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { Market } from '../coingecko/market'
+import { candleFromRow } from '../coingecko/schemas'
 import type { SnapshotMap } from '../portfolio/types'
 import type { DemoDataset } from './load'
 
@@ -22,7 +23,7 @@ export function createDemoPortfolioMarket(data: DemoDataset, now: () => Date): P
       const nowSeconds = now().getTime() / 1000
       const shift = Math.round(nowSeconds - series.fetchedAt / 1000)
       const candles = series.candles
-        .map(([time, open, high, low, close, volume]) => ({ time: time + shift, open, high, low, close, volume }))
+        .map((row) => candleFromRow(row, shift))
         .filter((candle) => candle.time <= nowSeconds)
       return Promise.resolve(candles)
     },

@@ -5,7 +5,8 @@ import { ohlcvTimeframeSchema, solanaAddressSchema, type OhlcvTimeframe } from '
 
 import { createCoingeckoData } from '../src/coingecko'
 import { loadConfig } from '../src/config'
-import { fixturesDir, type CandleRow, type DemoToken } from '../src/demo/schema'
+import type { OhlcvRow } from '../src/coingecko/schemas'
+import { fixturesDir, type DemoToken } from '../src/demo/schema'
 import { createAnglerClient } from '../src/news/angler-client'
 import type { AnglerNewsItem } from '../src/news/angler-schema'
 import { createPortfolioService } from '../src/portfolio/service'
@@ -106,7 +107,7 @@ const mints = [
   ...new Set([...holdings.map((holding) => holding.mint), ...[...newsTokens.values()].map((n) => n.token.mint)]),
 ]
 const snapshots = await market.snapshots(mints)
-type RecordedSeries = { fetchedAt: string; candles: CandleRow[] }
+type RecordedSeries = { fetchedAt: string; candles: OhlcvRow[] }
 const ohlcv = new Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>()
 for (const mint of mints) {
   const byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>> = {}
@@ -144,7 +145,7 @@ const write = (path: string, json: string) => {
   writeFileSync(join(staging, path), `${json}\n`)
 }
 const pretty = (data: unknown) => JSON.stringify(data, null, 2)
-const rows = (candles: CandleRow[]) => `[\n${candles.map((row) => `      ${JSON.stringify(row)}`).join(',\n')}\n    ]`
+const rows = (candles: OhlcvRow[]) => `[\n${candles.map((row) => `      ${JSON.stringify(row)}`).join(',\n')}\n    ]`
 const ohlcvJson = (byTimeframe: Partial<Record<OhlcvTimeframe, RecordedSeries>>) =>
   `{\n${Object.entries(byTimeframe)
     .map(

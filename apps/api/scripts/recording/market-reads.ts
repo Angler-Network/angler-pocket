@@ -1,7 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { AfterHoursDeps } from '../../src/after-hours/deps'
-import type { CandleRow } from '../../src/demo/schema'
+import type { OhlcvRow } from '../../src/coingecko/schemas'
 import type { TokenSnapshot } from '../../src/portfolio/types'
 import type { TickerMapRow } from '../../src/ticker-map/build'
 
@@ -41,7 +41,7 @@ export function recordMarketReads<Args extends unknown[]>(live: MarketReads<Args
       candles: Object.fromEntries(
         [...candles].map(([mint, rows]) => [
           mint,
-          rows.map((c): CandleRow => [c.time, c.open, c.high, c.low, c.close, c.volume]),
+          rows.map((c): OhlcvRow => [c.time, c.open, c.high, c.low, c.close, c.volume]),
         ]),
       ),
     }),

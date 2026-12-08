@@ -1,3 +1,4 @@
+import type { OhlcvCandle } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 // Coingecko sends every number as a decimal string. A missing price is null; a missing change or reserve can also be ''.
@@ -30,7 +31,14 @@ export const tokensMultiResponseSchema = z.object({
   ),
 })
 
-const ohlcvRowSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])
+/** A pool OHLCV row: [time in s, open, high, low, close, volume]. The recorded fixtures keep the same rows. */
+export const ohlcvRowSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])
+export type OhlcvRow = z.infer<typeof ohlcvRowSchema>
+
+/** `timeShift` (s) moves the candle in time: the demo replays a recording as if it ended now. */
+export function candleFromRow([time, open, high, low, close, volume]: OhlcvRow, timeShift = 0): OhlcvCandle {
+  return { time: time + timeShift, open, high, low, close, volume }
+}
 
 export const ohlcvResponseSchema = z.object({
   data: z.object({ attributes: z.object({ ohlcv_list: z.array(ohlcvRowSchema) }) }),
