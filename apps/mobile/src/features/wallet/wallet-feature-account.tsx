@@ -36,7 +36,7 @@ export function WalletFeatureAccount({ account }: { account: Account }) {
         {account.label ?? 'Mobile wallet'}
       </Text>
       <WalletUiIdentity address={account.address} {...identity} />
-      <Button isDisabled={isDisconnecting} onPress={handleDisconnect} variant="outline">
+      <Button isDisabled={isDisconnecting} onPress={handleDisconnect} testID="disconnect-button" variant="outline">
         Disconnect
       </Button>
     </Card>

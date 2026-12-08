@@ -1,0 +1,53 @@
+# Connect the Fake Wallet, send a test alert, see it in the notifications as a test with the market state, tap its Buy
+# button (a prepared quote, no wallet prompt), then disconnect.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow: ../subflows/connect-wallet.yaml
+- takeScreenshot: wallet-connected
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: send-test-alert
+- tapOn:
+    id: send-test-alert
+- runFlow:
+    when:
+      visible: Allow
+    commands:
+      - tapOn: Allow
+- assertVisible: Test alert sent.*
+# Maestro has no command for the notification shade: it is pulled down from the top edge. A slow emulator drops the first
+# swipe now and then, so the pull is tried again.
+- retry:
+    maxRetries: 3
+    commands:
+      - swipe:
+          start: 50%, 0%
+          end: 50%, 70%
+          duration: 800
+      - assertVisible: 'Test: .*'
+- assertVisible: Market closed.*
+- takeScreenshot: notification
+# The Buy button of the alert opens the swap screen with a quote and stops one tap before the wallet: the app never opens
+# the wallet by itself.
+- tapOn: Buy
+- extendedWaitUntil:
+    visible:
+      id: quote-summary
+    timeout: 60000
+- assertVisible:
+    id: confirm-button
+- assertNotVisible: Authorize
+- takeScreenshot: alert-buy-quote
+# The swap is on a stack over the tabs: back returns to the screen under it.
+- back
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: disconnect-button
+- tapOn:
+    id: disconnect-button
+- extendedWaitUntil:
+    visible: No wallet connected
+    timeout: 30000

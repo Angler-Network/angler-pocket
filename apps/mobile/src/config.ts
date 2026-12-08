@@ -1,10 +1,12 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { apiUrlSchema } from './lib/api-url'
+
 const API_RPC_PATH = '/rpc'
 
 const envSchema = z.object({
-  EXPO_PUBLIC_API_URL: z.httpUrl(),
+  EXPO_PUBLIC_API_URL: apiUrlSchema,
   EXPO_PUBLIC_SAMPLE_WALLET: z.preprocess(
     (value) => (value === '' ? undefined : value),
     solanaAddressSchema.optional(),

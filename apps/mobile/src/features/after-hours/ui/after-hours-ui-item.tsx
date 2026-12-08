@@ -29,6 +29,7 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: 
       <Pressable
         accessibilityRole="button"
         className="gap-3 px-4 py-3 active:bg-app-chip"
+        testID="story-row"
         onPress={() => onPress(item.id)}
       >
         <View className="flex-row items-center gap-3">

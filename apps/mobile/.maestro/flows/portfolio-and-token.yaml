@@ -1,0 +1,25 @@
+# The sample wallet: holdings, the news about them and the screen of a token.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Portfolio
+- tapOn: Try a sample wallet
+- assertVisible: Sample wallet, not yours
+- assertVisible: Holdings
+- takeScreenshot: portfolio
+- tapOn: News
+- assertNotVisible: No recent news about your tokens.
+- assertVisible: .*[mhd] ago.*
+- takeScreenshot: news
+# Wrapped SOL has a pool and candles in the recording.
+- openLink: anglerpocket://token/So11111111111111111111111111111111111111112
+- extendedWaitUntil:
+    visible: 24h
+    timeout: 30000
+- takeScreenshot: token-opened
+- assertNotVisible: No market data for this token yet.
+- takeScreenshot: token
+# The token is pushed over the tab it was opened from: back returns to the news.
+- back
+- assertVisible: .*[mhd] ago.*
+- takeScreenshot: back-to-news

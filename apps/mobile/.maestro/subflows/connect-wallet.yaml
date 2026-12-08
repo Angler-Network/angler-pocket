@@ -1,0 +1,12 @@
+# Connects the Fake Wallet from the Portfolio tab, which asks the wallet to authorize.
+appId: network.angler.pocket
+---
+- tapOn: Portfolio
+- tapOn: Connect Wallet
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 30000
+- tapOn: Authorize
+- extendedWaitUntil:
+    visible: Holdings
+    timeout: 60000

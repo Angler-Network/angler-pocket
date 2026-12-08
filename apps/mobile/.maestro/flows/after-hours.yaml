@@ -1,0 +1,55 @@
+# The headline: news while the market is closed, the market state and the as-of line, the story, and Follow both ways.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- extendedWaitUntil:
+    visible: Market (open|closed).*
+    timeout: 60000
+- assertVisible: Recorded data, as of.*
+- assertVisible: After hours
+# A clean start follows nothing: the list is the empty follow list.
+- assertNotVisible: Following
+- takeScreenshot: after-hours-list
+- tapOn:
+    id: story-row
+# The list leaves the screen when the story opens; a story that does not open fails here, with its own screenshot.
+- extendedWaitUntil:
+    notVisible:
+      id: story-row
+    timeout: 30000
+- takeScreenshot: story-opened
+- waitForAnimationToEnd
+- takeScreenshot: story-settled
+- extendedWaitUntil:
+    visible: Powered by CoinGecko API
+    timeout: 30000
+- takeScreenshot: story-chart
+- scrollUntilVisible:
+    element:
+      id: follow-button
+- assertVisible:
+    id: buy-button
+- assertVisible:
+    id: sell-button
+- takeScreenshot: after-hours-story
+- tapOn:
+    id: follow-button
+- assertVisible: Following
+- back
+- assertVisible: Following
+- takeScreenshot: after-hours-followed
+# Unfollowing empties the list again.
+- tapOn:
+    id: story-row
+- extendedWaitUntil:
+    notVisible:
+      id: story-row
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: follow-button
+- tapOn:
+    id: follow-button
+- assertVisible: Follow .*
+- back
+- assertNotVisible: Following
