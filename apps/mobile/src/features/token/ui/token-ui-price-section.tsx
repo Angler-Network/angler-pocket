@@ -12,6 +12,8 @@ type TokenUiPriceSectionProps = {
   /** 24 h move in percent, or null while it is unknown. */
   change24hPct: number | null
   name: string
+  /** A line under the price, for example the multiplier that the price was divided by. */
+  note?: string | null
   onTimeframeChange: (timeframe: OhlcvTimeframe) => void
   points: ChartPoint[]
   problem: ChartProblem | null
@@ -32,6 +34,7 @@ export function TokenUiPriceSection({ restingPriceUsd, ...props }: TokenUiPriceS
       <TokenUiHeader
         change24hPct={props.change24hPct}
         name={props.name}
+        note={props.note}
         priceUsd={touched?.close ?? restingPriceUsd}
         symbol={props.symbol}
       />
