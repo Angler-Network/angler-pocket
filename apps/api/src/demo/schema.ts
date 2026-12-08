@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { ohlcvTimeframeSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { ohlcvRowSchema, type OhlcvRow } from '../coingecko/schemas'
 import { anglerNewsItemSchema } from '../news/angler-schema'
 
 export const fixturesDir = fileURLToPath(new URL('../../fixtures/', import.meta.url))
@@ -22,13 +23,9 @@ export const manifestSchema = z.object({
 
 export const newsFileSchema = z.object({ items: z.array(anglerNewsItemSchema) })
 
-/** Coin OHLC is not used: the recording has the pool OHLCV of the live path, as [time in s, o, h, l, c, volume]. */
-export const candleRowSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])
-export type CandleRow = z.infer<typeof candleRowSchema>
-
 /** One recorded series: the candles and the time at which they were fetched, which is when their last candle ends. */
-const ohlcvSeriesSchema = z.object({ fetchedAt: z.iso.datetime(), candles: z.array(candleRowSchema) })
-export type OhlcvSeries = { fetchedAt: number; candles: CandleRow[] }
+const ohlcvSeriesSchema = z.object({ fetchedAt: z.iso.datetime(), candles: z.array(ohlcvRowSchema) })
+export type OhlcvSeries = { fetchedAt: number; candles: OhlcvRow[] }
 
 /** The series of one token, by timeframe. */
 export const ohlcvFileSchema = z.partialRecord(ohlcvTimeframeSchema, ohlcvSeriesSchema)
@@ -49,5 +46,6 @@ export const snapshotRowSchema = z.object({
   reserveUsd: z.number().nullable(),
   topPoolAddress: z.string().nullable(),
 })
+export type SnapshotRow = z.infer<typeof snapshotRowSchema>
 
 export const snapshotsFileSchema = z.object({ snapshots: z.array(snapshotRowSchema) })

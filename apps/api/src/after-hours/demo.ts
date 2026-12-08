@@ -1,11 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs'
-
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { candleRowSchema, fixturesDir, snapshotRowSchema } from '../demo/schema'
-import type { TickerMapRow } from '../ticker-map/build'
-import { tickerKey } from '../ticker-map/rules'
+import { ohlcvRowSchema } from '../coingecko/schemas'
+import { readFixture, recordedMarketReads } from '../demo/recorded-reads'
+import { fixturesDir, snapshotRowSchema } from '../demo/schema'
 import type { AfterHoursDeps } from './deps'
 import { equityNewsItemSchema } from './equity-news'
 
@@ -30,20 +28,18 @@ export const afterHoursFixtureSchema = z.object({
   usListed: z.array(z.string()),
   tokens: z.array(tokenRowSchema),
   snapshots: z.array(snapshotRowSchema),
-  candles: z.record(z.string(), z.array(candleRowSchema)),
+  candles: z.record(z.string(), z.array(ohlcvRowSchema)),
 })
 export type AfterHoursFixture = z.infer<typeof afterHoursFixtureSchema>
 
 /** The feed on the recording: the time stands at the recording, so the prices and the market state stay as they were. */
 export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursDeps {
-  const path = `${dir}/${AFTER_HOURS_FIXTURE}`
-  if (!existsSync(path)) throw new Error(`demo fixtures: ${AFTER_HOURS_FIXTURE} is missing; run record-fixtures`)
-  const fixture = afterHoursFixtureSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
+  const fixture = readFixture(dir, AFTER_HOURS_FIXTURE, afterHoursFixtureSchema)
   const recordedAt = new Date(fixture.recordedAt)
   const usListed = new Set(fixture.usListed)
-  const snapshots = new Map(fixture.snapshots.map((snapshot) => [snapshot.mint, snapshot]))
 
   return {
+    ...recordedMarketReads(fixture),
     now: () => recordedAt,
     news: (from, limit) =>
       Promise.resolve(
@@ -53,17 +49,5 @@ export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursD
           .slice(0, limit),
       ),
     isUsListed: (ticker) => Promise.resolve(usListed.has(ticker)),
-    tokens: (ticker): Promise<readonly TickerMapRow[]> =>
-      Promise.resolve(fixture.tokens.filter((row) => tickerKey(row.ticker) === tickerKey(ticker))),
-    snapshots: (mints) =>
-      Promise.resolve(
-        new Map(mints.flatMap((mint) => (snapshots.has(mint) ? [[mint, snapshots.get(mint) ?? null] as const] : []))),
-      ),
-    candles: (mint) => {
-      const rows = fixture.candles[mint]
-      if (!rows?.length) return Promise.resolve(null)
-      const candles = rows.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }))
-      return Promise.resolve(candles.sort((a, b) => a.time - b.time))
-    },
   }
 }

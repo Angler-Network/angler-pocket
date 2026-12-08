@@ -5,6 +5,7 @@ import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../upstream'
 import { coingeckoCalls } from './usage'
 import {
+  candleFromRow,
   categoryCoinsSchema,
   coinPlatformsSchema,
   ohlcvResponseSchema,
@@ -119,9 +120,7 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         token: mint,
         ...(beforeTimestamp === undefined ? {} : { before_timestamp: beforeTimestamp }),
       })
-      return response.data.attributes.ohlcv_list
-        .map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }))
-        .sort((a, b) => a.time - b.time)
+      return response.data.attributes.ohlcv_list.map((row) => candleFromRow(row)).sort((a, b) => a.time - b.time)
     },
   }
 }

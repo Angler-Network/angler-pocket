@@ -1,6 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { CoingeckoData } from '../../src/coingecko'
+import { candleFromRow } from '../../src/coingecko/schemas'
 import type { Config } from '../../src/config'
 import { createLiveEarningsDeps } from '../../src/earnings/create-deps'
 import type { EarningsFixture } from '../../src/earnings/demo'
@@ -101,8 +102,7 @@ export async function recordEarnings(
   const recorded = reads.recorded()
   const priceAt = (mint: string): number | null => {
     const rows = recorded.candles[mint]
-    const candles: OhlcvCandle[] | null =
-      rows?.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume })) ?? null
+    const candles: OhlcvCandle[] | null = rows?.map((row) => candleFromRow(row)) ?? null
     return priceAtNow(candles, asOf)
   }
   return {
