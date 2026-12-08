@@ -32,12 +32,13 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 02-story
 
-# Buy from that story: the quote at the recorded price (demo mode sends nothing).
-- scrollUntilVisible:
-    element:
-      id: buy-button
-- tapOn:
-    id: buy-button
+# Buy from that story: the quote at the recorded price (demo mode sends nothing). The link is the one of the Buy button: the
+# buttons are below the related stories, which a story of a stock with much news has many of, so scrolling to them is slow.
+- openLink: anglerpocket://swap/${STORY_ID}?side=buy
+- extendedWaitUntil:
+    visible:
+      id: swap-amount
+    timeout: 60000
 - tapOn:
     id: swap-amount
 - inputText: '10'
