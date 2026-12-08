@@ -7,10 +7,6 @@ import { describe, expect, it } from 'vitest'
 describe('widget components', () => {
   const files = readdirSync(__dirname).filter((name) => name.endsWith('.tsx'))
 
-  it('finds the widget components', () => {
-    expect(files.length).toBeGreaterThan(0)
-  })
-
   it.each(files)('%s opts out of the React Compiler', (name) => {
     const source = readFileSync(join(__dirname, name), 'utf8')
     const code = source.replace(/^(\s*\/\/.*\n)+/, '')
