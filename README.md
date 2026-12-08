@@ -46,7 +46,7 @@ The steps to check these on a real phone are in [docs/device-checklist.md](docs/
 - A completed swap: the Fake Wallet signs, but the transaction is for Solana mainnet and the Fake Wallet holds no funds. A swap that is signed and confirmed needs a real wallet with USDC or the stock.
 - Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
 - The widgets were not yet drawn on a device or an emulator.
-- The release APK holds the arm64-v8a build only, so it does not install on an x86_64 emulator (see Setup).
+- The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see Setup).
 
 ## How Coingecko API is used
 
@@ -123,17 +123,13 @@ curl localhost:8787/after-hours             # the recorded After Hours feed
 
 **Backend in live mode.** Set these in `apps/api/.env`: `ANGLER_API_KEY` (live mode starts when it is set; `DEMO_MODE=true` forces demo mode), `COINGECKO_API_KEY` (a free [Demo key](https://www.coingecko.com/en/api) works), and `SEC_USER_AGENT` (the SEC asks for a contact in the User-Agent). The keys stay on the backend; the app holds none. `SOLANA_RPC_URL` is the public endpoint by default and is rate limited, so use your own RPC URL for more than a try.
 
-The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator
-takes the `-x86_64` release asset when one is attached, or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and
-a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see [docs/android-dev.md](docs/android-dev.md)).
-
 **App.** With the backend running and an emulator or a device connected:
 
 ```bash
 pnpm --filter @angler-pocket/mobile android # build, install and start the app; it reaches the backend at 10.0.2.2:8787
 ```
 
-The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/android-dev.md](docs/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator needs the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
+The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/android-dev.md](docs/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator takes the `-x86_64` release asset when one is attached (the `release-apk` workflow builds it with `abi: x86_64`), or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
 
 Checks: `pnpm check` runs format, lint, typecheck and tests (under a minute with warm caches). The pre-commit hook runs gitleaks.
 
