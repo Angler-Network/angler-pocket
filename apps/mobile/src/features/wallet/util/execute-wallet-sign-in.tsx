@@ -1,11 +1,9 @@
-import { type Account, type SignInOutput, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
-import { createSignInPayload } from '@/features/wallet/util/create-sign-in-payload'
+import type { Account, SignInOutput, SignInPayload, SolanaClusterId } from '@wallet-ui/react-native-kit'
 
-export type WalletSignInSession = {
-  issuedAt: Date
-  nonce: string
-  requestId: string
-}
+import { signIn as signInConfig } from '@/config'
+import { createSignInPayload } from '@/features/wallet/util/create-sign-in-payload'
+import type { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
+import { verifySignInOutput } from '@/features/wallet/util/verify-sign-in'
 
 export async function executeWalletSignIn({
   account,
@@ -20,11 +18,8 @@ export async function executeWalletSignIn({
   signIn: (signInPayload: SignInPayload) => Promise<SignInOutput>
   statement: string
 }) {
-  const result = await signIn(createSignInPayload({ account, cluster, session, statement }))
+  const output = await signIn(createSignInPayload({ account, cluster, session, statement }))
+  await verifySignInOutput({ domain: signInConfig.domain, output, session })
 
-  if (result.account.address !== account.address) {
-    throw new Error('Signed-in account does not match the requested account.')
-  }
-
-  return result
+  return output
 }

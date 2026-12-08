@@ -1,12 +1,12 @@
-import { type Account } from '@wallet-ui/react-native-kit'
+import type { Account } from '@wallet-ui/react-native-kit'
 import { Button } from 'heroui-native/button'
 import { Chip } from 'heroui-native/chip'
 import { useToast } from 'heroui-native/toast'
-import { useState } from 'react'
 import { View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
+import { useWalletDisconnect } from '@/features/wallet/data-access/use-wallet-disconnect'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
@@ -14,32 +14,24 @@ import { formatError } from '@/features/wallet/util/format-error'
 
 const WALLET_DISCONNECT_TOAST_ID = 'wallet-disconnect-error'
 
-export function WalletFeatureAccount({ account, disconnect }: { account: Account; disconnect: () => Promise<void> }) {
+export function WalletFeatureAccount({ account }: { account: Account }) {
   const { toast } = useToast()
-  const [isDisconnecting, setIsDisconnecting] = useState(false)
   const { data: skrDomain } = useGetPrimarySkrDomain(account.address)
   const { data: isSeekerVerified } = useHasSeekerGenesisToken(account.address)
+  const { isPending: isDisconnecting, mutate: disconnect } = useWalletDisconnect()
 
-  async function handleDisconnect() {
-    if (isDisconnecting) {
-      return
-    }
-
-    setIsDisconnecting(true)
-    try {
-      toast.hide(WALLET_DISCONNECT_TOAST_ID)
-      await disconnect()
-    } catch (error) {
-      toast.show({
-        description: formatError(error),
-        id: WALLET_DISCONNECT_TOAST_ID,
-        label: 'Could not disconnect wallet',
-        placement: 'bottom',
-        variant: 'danger',
-      })
-    } finally {
-      setIsDisconnecting(false)
-    }
+  function handleDisconnect() {
+    toast.hide(WALLET_DISCONNECT_TOAST_ID)
+    disconnect(undefined, {
+      onError: (error) =>
+        toast.show({
+          description: formatError(error),
+          id: WALLET_DISCONNECT_TOAST_ID,
+          label: 'Could not disconnect wallet',
+          placement: 'bottom',
+          variant: 'danger',
+        }),
+    })
   }
 
   return (
@@ -57,7 +49,7 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
           Seeker verified
         </Chip>
       ) : null}
-      <Button isDisabled={isDisconnecting} onPress={() => void handleDisconnect()} variant="outline">
+      <Button isDisabled={isDisconnecting} onPress={handleDisconnect} variant="outline">
         Disconnect
       </Button>
     </Card>

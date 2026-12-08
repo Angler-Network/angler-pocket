@@ -1,5 +1,7 @@
 import { randomUUID } from 'react-native-quick-crypto'
 
+import { signIn } from '@/config'
+
 export type WalletSignInSession = {
   issuedAt: Date
   nonce: string
@@ -18,9 +20,9 @@ function createRequestId() {
   return randomUUID()
 }
 
-function createNonce(length = 16) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-  const bytes = new Uint8Array(length)
+function createNonce() {
+  const { nonceAlphabet: alphabet, nonceLength } = signIn
+  const bytes = new Uint8Array(nonceLength)
   crypto.getRandomValues(bytes)
 
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')

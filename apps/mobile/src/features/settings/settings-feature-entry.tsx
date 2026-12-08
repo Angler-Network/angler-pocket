@@ -13,14 +13,14 @@ import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
 import packageJson from '../../../package.json'
 
 export function SettingsFeatureEntry() {
-  const { account, connect, disconnect, signIn } = useMobileWallet()
+  const { account, connect, signIn } = useMobileWallet()
 
   return (
     <ShellUiPage>
       <SectionHeader title="Wallet" />
       {account ? (
         <>
-          <WalletFeatureAccount account={account} disconnect={disconnect} />
+          <WalletFeatureAccount account={account} />
           <WalletFeatureSignIn account={account} signIn={signIn} />
         </>
       ) : (

@@ -5,6 +5,7 @@ import { Tabs } from 'expo-router/js-tabs'
 import type { ComponentProps } from 'react'
 import type { ColorValue } from 'react-native'
 
+import { fonts } from '@/config'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -37,7 +38,7 @@ function AppTabs() {
         tabBarActiveTintColor: navigationHeaderOptions.headerTintColor,
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: mutedColor,
-        tabBarLabelStyle: { fontFamily: 'Sora_500Medium' },
+        tabBarLabelStyle: { fontFamily: fonts.medium },
         tabBarStyle: { backgroundColor: cardColor, borderTopColor: hairlineColor },
       }}
     >

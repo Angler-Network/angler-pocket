@@ -2,6 +2,8 @@ import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
 import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 
+import { fonts } from '@/config'
+
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
 
@@ -64,7 +66,7 @@ export function useTheme(): UseThemeResult {
       headerStyle: { backgroundColor },
       headerTintColor: foregroundColor,
       headerTitleAlign: 'left',
-      headerTitleStyle: { color: foregroundColor, fontFamily: 'Sora_600SemiBold' },
+      headerTitleStyle: { color: foregroundColor, fontFamily: fonts.semibold },
     },
     theme,
     themes,

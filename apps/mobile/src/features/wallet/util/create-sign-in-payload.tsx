@@ -1,11 +1,10 @@
-import { type Account, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
+import type { Account, SignInPayload, SolanaClusterId } from '@wallet-ui/react-native-kit'
 
 import * as Linking from 'expo-linking'
-import { app } from '@/config'
-import { type WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
+import { signIn } from '@/config'
+import type { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
 export const APP_URI = Linking.createURL('/')
-export const EXPIRES_AT_SECONDS = 60
 
 export function createSignInPayload({
   account,
@@ -24,18 +23,19 @@ export function createSignInPayload({
   return {
     address: account.address.toString(),
     chainId: cluster,
-    domain: app.domain,
-    expirationTime: new Date(session.issuedAt.getTime() + EXPIRES_AT_SECONDS * 1000).toISOString(),
+    domain: signIn.domain,
+    expirationTime: new Date(session.issuedAt.getTime() + signIn.expirySeconds * 1000).toISOString(),
     issuedAt,
     nonce: session.nonce,
     notBefore: issuedAt,
     requestId: session.requestId,
-    resources: [createAppResource('/settings')],
+    resources: [createAppResource(signIn.resourcePath)],
     statement,
     uri,
     version: '1',
   }
 }
+
 function createAppResource(path: string) {
   return `${APP_URI.replace(/\/$/, '')}${path}`
 }
