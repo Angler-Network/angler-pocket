@@ -1,28 +1,37 @@
-import { anglerNewsPageSchema, type AnglerNewsItem } from './angler-schema'
+import type { Config } from '../config'
+import { fetchJson, type Fetch } from '../upstream'
+import { anglerNewsItemSchema, anglerNewsPageSchema, type AnglerNewsItem } from './angler-schema'
 import type { NewsSource } from './source'
 
-const REQUEST_TIMEOUT_MS = 10_000
+const SERVICE = 'angler'
 
-export class AnglerError extends Error {
-  constructor(readonly status: number) {
-    super(`angler responded with status ${status}`)
-  }
-}
+export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): NewsSource {
+  const { baseUrl, apiKey } = config.angler
+  if (apiKey === undefined) throw new Error('ANGLER_API_KEY is required for the live Angler client')
 
-type ClientOptions = { baseUrl: string; apiKey: string; fetchImpl?: typeof fetch }
-
-export function createAnglerClient({ baseUrl, apiKey, fetchImpl = fetch }: ClientOptions): NewsSource {
   return {
     async latest(symbol, limit): Promise<AnglerNewsItem[]> {
       const url = new URL('/v1/news', baseUrl)
       url.searchParams.set('coin', symbol)
       url.searchParams.set('limit', String(limit))
-      const response = await fetchImpl(url, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      const page = await fetchJson({
+        fetchImpl,
+        service: SERVICE,
+        url,
+        init: { headers: { Authorization: `Bearer ${apiKey}` } },
+        schema: anglerNewsPageSchema,
+        timeoutMs: config.upstreamTimeoutMs,
       })
-      if (!response.ok) throw new AnglerError(response.status)
-      return anglerNewsPageSchema.parse(await response.json()).items ?? []
+
+      const items: AnglerNewsItem[] = []
+      let skipped = 0
+      for (const raw of page.items ?? []) {
+        const parsed = anglerNewsItemSchema.safeParse(raw)
+        if (parsed.success) items.push(parsed.data)
+        else skipped += 1
+      }
+      if (skipped > 0) console.warn(`${SERVICE} news for ${symbol}: skipped ${skipped} invalid items`)
+      return items
     },
   }
 }

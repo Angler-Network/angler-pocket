@@ -1,27 +1,57 @@
 import { newsFeedSchema } from '@angler-pocket/shared'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
-import { testConfig } from '../testing'
+import { createCoingeckoData } from '../coingecko'
+import { WSOL_MINT } from '../solana/constants'
+import { address, jsonResponse, testConfig } from '../testing'
+import { newsRoutes } from './news'
 
 const app = createApp(testConfig)
 
 describe('news routes in demo mode', () => {
-  it('serves fixture items on GET /news', async () => {
-    const response = await app.request('/news?symbols=sol,JUP&limit=3')
+  it('serves fixture items with a named reaction on GET /news', async () => {
+    const response = await app.request(`/news?mints=${WSOL_MINT}&limit=3`)
     expect(response.status).toBe(200)
     const feed = newsFeedSchema.parse(await response.json())
     expect(feed.items).toHaveLength(3)
+    expect(feed.items.find((item) => item.reaction)?.reaction?.mint).toBe(WSOL_MINT)
   })
 
-  it('rejects a missing or malformed symbols list', async () => {
+  it('serves the SOL feed on the token route for the wrapped SOL mint', async () => {
+    const response = await app.request(`/tokens/${WSOL_MINT}/news?limit=2`)
+    expect(response.status).toBe(200)
+    expect(newsFeedSchema.parse(await response.json()).items).toHaveLength(2)
+  })
+
+  it('answers an empty feed for a mint that the demo does not know', async () => {
+    const response = await app.request(`/news?mints=${address(1)}`)
+    expect(newsFeedSchema.parse(await response.json()).items).toEqual([])
+  })
+
+  it('rejects a missing, malformed or too long mints list', async () => {
+    const tooMany = Array.from({ length: testConfig.news.maxMints + 1 }, (_, i) => address(i + 1)).join(',')
     expect((await app.request('/news')).status).toBe(400)
-    expect((await app.request('/news?symbols=SOL,%20,x$')).status).toBe(400)
-    expect((await app.request('/news?symbols=SOL&limit=500')).status).toBe(400)
+    expect((await app.request(`/news?mints=${WSOL_MINT},x$`)).status).toBe(400)
+    expect((await app.request('/news?mints=SOL')).status).toBe(400)
+    expect((await app.request(`/news?mints=${tooMany}`)).status).toBe(400)
+    expect((await app.request(`/news?mints=${WSOL_MINT}&limit=500`)).status).toBe(400)
   })
 
   it('answers 400 for a bad mint and 404 for a mint that the token directory does not know', async () => {
     expect((await app.request('/tokens/not-a-mint/news')).status).toBe(400)
-    expect((await app.request('/tokens/11111111111111111111111111111111/news')).status).toBe(404)
+    expect((await app.request(`/tokens/${address(1)}/news`)).status).toBe(404)
+  })
+})
+
+describe('news routes in live mode', () => {
+  it('answers 502 with a code, not a 500, when Coingecko fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const live = { ...testConfig, demo: false, angler: { baseUrl: 'https://angler.test', apiKey: 'k' } }
+    const coingecko = createCoingeckoData(live, () => Promise.resolve(jsonResponse({}, 401)))
+    const response = await newsRoutes(live, coingecko).request(`/tokens/${address(1)}/news`)
+    expect(response.status).toBe(502)
+    expect(await response.json()).toEqual({ error: 'upstream_unavailable' })
+    warn.mockRestore()
   })
 })

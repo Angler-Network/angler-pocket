@@ -24,6 +24,7 @@ export const testConfig: Config = {
   cacheTtlSeconds: 60,
   upstreamTimeoutMs: 1000,
   portfolio: { minValueUsd: 1, minLiquidityUsd: 1000, maxTokens: 100 },
+  news: { maxMints: 5 },
   demo: true,
 }
 

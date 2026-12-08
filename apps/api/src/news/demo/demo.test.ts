@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDemoDeps } from '.'
+import { createDemoDeps, recordedStablecoinMints } from '.'
 
 const HOUR = 3_600_000
 
@@ -13,7 +13,7 @@ function writeFixtures(): string {
   mkdirSync(join(dir, 'angler'))
   mkdirSync(join(dir, 'coingecko'))
   const tokens = [
-    { symbol: 'SOL', name: 'Solana', mint: null, stablecoin: false },
+    { symbol: 'SOL', name: 'Solana', mint: 'solMint', stablecoin: false },
     { symbol: 'USDC', name: 'USDC', mint: 'usdcMint', stablecoin: true },
   ]
   const item = { id: 1, title: 't', importance_score: 10, coins: ['SOL'], published_at: '2026-01-01T09:00:00Z' }
@@ -29,8 +29,10 @@ function writeFixtures(): string {
 }
 
 describe('createDemoDeps', () => {
+  const dir = writeFixtures()
   const now = () => new Date('2026-12-08T12:00:00Z')
-  const { source, market } = createDemoDeps(writeFixtures(), now)
+  const { source, market } = createDemoDeps(dir, now)
+  const sol = { mint: 'solMint', symbol: 'SOL', stablecoin: false }
 
   it('shifts publication times so that an item keeps its age relative to now', async () => {
     const [item] = await source.latest('SOL', 5)
@@ -39,13 +41,19 @@ describe('createDemoDeps', () => {
   })
 
   it('looks up the recorded price at the unshifted time', async () => {
-    const sol = { symbol: 'SOL', mint: null, stablecoin: false }
-    expect(await market.prices.priceAt(sol, new Date('2026-12-08T11:00:00Z'))).toBe(100)
-    expect(await market.prices.priceNow(sol)).toBe(130)
-    expect(await market.prices.priceAt(sol, new Date('2026-12-08T05:00:00Z'))).toBeNull()
+    const series = await market.prices.series(sol)
+    expect(series?.priceAt(new Date('2026-12-08T11:00:00Z'))).toBe(100)
+    expect(series?.priceNow).toBe(130)
+    expect(series?.priceAt(new Date('2026-12-08T05:00:00Z'))).toBeNull()
   })
 
-  it('knows the stablecoins that were recorded', async () => {
-    expect(await market.tokens.byMint('usdcMint')).toMatchObject({ symbol: 'USDC', stablecoin: true })
+  it('has no series for a token that was not recorded', async () => {
+    expect(await market.prices.series({ mint: 'usdcMint', symbol: 'USDC', stablecoin: true })).toBeNull()
+  })
+
+  it('knows the tokens and the stablecoins that were recorded', async () => {
+    expect(await market.tokens.byMint('usdcMint')).toEqual({ mint: 'usdcMint', symbol: 'USDC', stablecoin: true })
+    expect(await market.tokens.byMint('other')).toBeNull()
+    expect(recordedStablecoinMints(dir)).toEqual(new Set(['usdcMint']))
   })
 })

@@ -5,19 +5,24 @@ import type { DemoDataset } from './load'
 export function createDemoMarket(data: DemoDataset, now: () => Date): Market {
   return {
     prices: {
-      priceAt({ symbol }, at) {
-        const candles = data.candles.get(symbol) ?? []
-        const recordedTime = at.getTime() - (now().getTime() - data.recordedAt)
-        const candle = candles.findLast((entry) => entry[0] <= recordedTime)
-        return Promise.resolve(candle?.[1] ?? null)
-      },
-      priceNow({ symbol }) {
-        return Promise.resolve(data.candles.get(symbol)?.at(-1)?.[4] ?? null)
+      series({ symbol }) {
+        const candles = data.candles.get(symbol ?? '')
+        const priceNow = candles?.at(-1)?.[4] ?? null
+        if (!candles) return Promise.resolve(null)
+        return Promise.resolve({
+          priceAt(at) {
+            const recordedTime = at.getTime() - (now().getTime() - data.recordedAt)
+            return candles.findLast((entry) => entry[0] <= recordedTime)?.[1] ?? null
+          },
+          priceNow,
+        })
       },
     },
     tokens: {
-      bySymbol: (symbol) => Promise.resolve(data.tokens.find((token) => token.symbol === symbol) ?? null),
-      byMint: (mint) => Promise.resolve(data.tokens.find((token) => token.mint === mint) ?? null),
+      byMint(mint) {
+        const token = data.tokens.find((entry) => entry.mint === mint)
+        return Promise.resolve(token ? { mint, symbol: token.symbol, stablecoin: token.stablecoin } : null)
+      },
     },
   }
 }

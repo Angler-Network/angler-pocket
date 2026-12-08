@@ -40,6 +40,8 @@ export const ohlcvCandleSchema = z.object({
 export type OhlcvCandle = z.infer<typeof ohlcvCandleSchema>
 
 export const priceReactionSchema = z.object({
+  // The token whose price moved: an item can mention several of the requested tokens.
+  mint: solanaAddressSchema,
   priceAtPublishUsd: z.number().positive(),
   priceNowUsd: z.number().positive(),
   changePct: z.number(),
@@ -50,7 +52,7 @@ export const newsItemSchema = z.object({
   id: z.string(),
   title: z.string(),
   summary: z.string().nullable(),
-  url: z.url().nullable(),
+  url: z.httpUrl().nullable(),
   source: z.string().nullable(),
   coins: z.array(z.string()),
   importance: z.number().int().min(0).max(100),

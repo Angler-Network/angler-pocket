@@ -9,7 +9,7 @@ export const fixturesDir = fileURLToPath(new URL('../../../fixtures/', import.me
 export const demoTokenSchema = z.object({
   symbol: z.string(),
   name: z.string(),
-  mint: z.string().nullable(),
+  mint: z.string(),
   stablecoin: z.boolean(),
 })
 export type DemoToken = z.infer<typeof demoTokenSchema>

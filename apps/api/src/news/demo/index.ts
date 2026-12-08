@@ -11,8 +11,9 @@ export function createDemoDeps(dir = fixturesDir, now: () => Date = () => new Da
 
 /** Stablecoin mints that the recorder found in Coingecko categories; live mode skips news matching for them too. */
 export function recordedStablecoinMints(dir = fixturesDir): Set<string> {
-  const mints = loadDataset(dir)
-    .tokens.filter((token) => token.stablecoin)
-    .flatMap((token) => (token.mint === null ? [] : [token.mint]))
-  return new Set(mints)
+  return new Set(
+    loadDataset(dir)
+      .tokens.filter((token) => token.stablecoin)
+      .map((token) => token.mint),
+  )
 }
