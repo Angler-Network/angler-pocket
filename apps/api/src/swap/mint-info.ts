@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import { fetchJson, UpstreamError, type Fetch } from '../upstream'
+import { RPC_SERVICE, rpcRequest } from '../solana/rpc'
+import { UpstreamError, type Fetch } from '../upstream'
 import { SwapRefused } from './refused'
 
-const SERVICE = 'solana-rpc'
 const MS_PER_SECOND = 1000
 // The multiplier of a scaled mint moves with corporate actions, so it is read again when the saved one is this old.
 const MULTIPLIER_MAX_AGE_MS = 60_000
@@ -62,7 +62,8 @@ function multiplierNow(extensions: readonly Extension[] | undefined, nowMs: numb
   const scaled = extensions?.find(({ extension }) => extension === 'scaledUiAmountConfig')
   if (scaled === undefined) return NO_MULTIPLIER
   const state = scaledSchema.safeParse(scaled.state)
-  if (!state.success) throw new UpstreamError(SERVICE, `${SERVICE} sent a scaled UI amount that failed validation`)
+  if (!state.success)
+    throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} sent a scaled UI amount that failed validation`)
   const { multiplier, newMultiplier, newMultiplierEffectiveTimestamp } = state.data
   return nowMs >= newMultiplierEffectiveTimestamp * MS_PER_SECOND ? newMultiplier : multiplier
 }
@@ -91,26 +92,20 @@ export function createMintReader({ cacheSize, now = Date.now, timeoutMs, url }: 
       known.set(mint, saved)
       return { decimals: saved.decimals, multiplier: saved.multiplier }
     }
-    const envelope = await fetchJson({
+    const envelope = await rpcRequest({
       fetchImpl,
-      service: SERVICE,
-      url: new URL(url),
-      init: {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 1,
-          method: 'getAccountInfo',
-          params: [mint, { encoding: 'jsonParsed' }],
-        }),
-      },
-      schema: accountSchema,
+      url,
       timeoutMs,
+      method: 'getAccountInfo',
+      params: [mint, { encoding: 'jsonParsed' }],
+      schema: accountSchema,
     })
     // A node that answers with an error is a failing node, whatever the address was.
     if (envelope.result === undefined) {
-      throw new UpstreamError(SERVICE, `${SERVICE} could not read the mint: ${envelope.error?.message ?? 'no result'}`)
+      throw new UpstreamError(
+        RPC_SERVICE,
+        `${RPC_SERVICE} could not read the mint: ${envelope.error?.message ?? 'no result'}`,
+      )
     }
     const parsed = envelope.result.value?.data.parsed
     if (parsed?.type !== 'mint' || parsed.info.decimals === undefined) throw new SwapRefused('unknown_mint')

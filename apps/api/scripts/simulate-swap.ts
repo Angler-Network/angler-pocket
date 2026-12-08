@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { loadConfig } from '../src/config'
 import { createSwapDeps } from '../src/routes/swap'
+import { rpcEnvelopeSchema, rpcRequest } from '../src/solana/rpc'
 import { fetchJson } from '../src/upstream'
 
 const STOCK_CATEGORY = 'xstocks-ecosystem'
@@ -33,17 +34,13 @@ async function coingecko<T>(path: string, schema: z.ZodType<T>): Promise<T> {
 }
 
 async function rpc<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
-  const envelope = await fetchJson({
+  const envelope = await rpcRequest({
     fetchImpl: fetch,
-    service: 'solana-rpc',
-    url: new URL(config.solanaRpcUrl),
-    init: {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    },
-    schema: z.object({ result: z.unknown().optional(), error: z.object({ message: z.string() }).optional() }),
+    url: config.solanaRpcUrl,
     timeoutMs: config.rpcTimeoutMs,
+    method,
+    params,
+    schema: rpcEnvelopeSchema,
   })
   if (envelope.error) throw new Error(`${method}: ${envelope.error.message}`)
   return schema.parse(envelope.result)
