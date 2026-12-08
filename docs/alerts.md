@@ -5,14 +5,22 @@ publication, and the news title: `SOL +3.20%`, then `since: <title>`. A tap open
 
 ## Flow
 
-1. In Settings the user turns alerts on. The app asks for the notification permission (Android 13 and later) and
-   registers a periodic background task with `expo-background-task`. The app saves the wallet and the time of this
-   moment as the last check.
+1. In Settings the user turns alerts on. The app asks for the notification permission (Android 13 and later), checks
+   that the phone allows background work, and registers a periodic task with `expo-background-task`. The app saves the
+   active wallet, the time of this moment, and an empty list of alerted news ids.
 2. About every 15 minutes Android runs the task, also when the app is closed. The task calls
-   `GET /alerts?wallet=<address>&since=<last check>` and shows one local notification per item with
-   `expo-notifications`. Then it moves the last check to the time the request started. A failed request leaves the
-   last check as it was, so the next poll covers the gap.
-3. A tap carries the mint in the notification data. The app validates it and opens `/token/<mint>`.
+   `GET /alerts?wallet=<address>&since=<time>`. `since` is 30 minutes before the last check, but never before the
+   moment the user turned alerts on. The overlap finds news that reached the backend late, and it makes a slow or fast
+   phone clock harmless.
+3. The task skips ids that already alerted (the app remembers the last 100). It shows the newest 3 new items as local
+   notifications with `expo-notifications`, and one summary notification for the rest. Then it saves the ids and moves
+   the last check to the time the request started. A failed request changes nothing, so the next poll covers the gap.
+4. A tap carries the mint in the notification data. The app validates it and opens `/token/<mint>`, also after a cold
+   start (it waits until the navigator is ready).
+
+The wallet follows the active wallet from any screen. When the user disconnects the wallet, or leaves the sample wallet,
+alerts turn off and the task is unregistered. The wallet kit loads the saved account asynchronously, so a missing wallet
+at app start does not turn alerts off; only a wallet that goes away while the app runs does.
 
 The "Send test alert" button in Settings reads the newest alert from the same endpoint (with `since` at the start of
 time) and shows it through the same function as the background task.
@@ -22,20 +30,27 @@ time) and shows it through the same function as the background task.
 `matchAlerts` in `apps/api/src/alerts/match.ts` is a pure function. An item becomes an alert when:
 
 - it was published after `since`,
-- its price reaction names a token the wallet holds. The reaction names the token by mint, so two tokens with the same
-  symbol do not mix.
+- its Angler importance score is at least `ALERTS_MIN_IMPORTANCE` (0 to 100, default 35),
+- its price reaction names a token the wallet holds. The reaction names the token by mint.
 
 An item without a price reaction is left out: it has no known token and no move to show. Each news id appears once,
-newest first. Stablecoins never get news: the news service skips them (`newsForMints`), and the demo manifest marks
-them.
+newest first.
 
-The held tokens come from the portfolio service in live mode. Demo mode has no demo portfolio yet, so a demo wallet
-holds all tokens of the recording (`apps/api/fixtures/manifest.json`). The alerts then work offline, from the fixtures.
+The news service picks the token of an item by symbol, because Angler tags news with symbols. A worthless token named
+`SOL` next to real SOL would take the real news. So of held tokens that share a symbol, only the most valuable one is
+looked at (`dropSymbolCollisions`). Stablecoins and unknown mints never get news and use no slot of the feed
+(`NEWS_MAX_MINTS` counts only tokens that can have news).
+
+The route shares the news service and the portfolio service (and their caches) with `/news` and `/portfolio`.
+
+The held tokens come from the portfolio service. Demo mode has no demo portfolio yet, so a demo wallet holds all tokens
+of the recording (`apps/api/fixtures/manifest.json`). The alerts then work offline, from the fixtures.
 
 ## Limits
 
 - Android decides when the task runs. The interval is a minimum, not a promise, and some phone makers delay it more.
-- Alerts need a notification permission and a saved wallet. With no wallet the switch stays off.
+- News older than the overlap window that the backend did not yet have at the last check is missed.
+- Alerts need a notification permission and an active wallet. With no wallet the switch stays off.
 
 ## What remote push would need
 
