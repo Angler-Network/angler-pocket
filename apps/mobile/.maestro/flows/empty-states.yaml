@@ -1,0 +1,11 @@
+# No wallet: each tab that needs one says so and offers to connect.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: Portfolio
+- assertVisible: No wallet connected
+- assertVisible: Connect Wallet
+- tapOn: News
+- assertVisible: No wallet connected
+- assertVisible: Connect Wallet
+- takeScreenshot: empty-states

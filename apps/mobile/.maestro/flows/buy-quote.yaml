@@ -1,0 +1,38 @@
+# Buy from the story: a quote at the recorded price. The API is in demo mode, which hands no transaction to the wallet, so
+# Confirm is disabled and the screen says that no swap is sent. The wallet is connected first, as a user would.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow: ../subflows/connect-wallet.yaml
+- tapOn: After Hours
+- tapOn:
+    id: story-row
+# The list leaves the screen when the story opens; a story that does not open fails here, with its own screenshot.
+- extendedWaitUntil:
+    notVisible:
+      id: story-row
+    timeout: 30000
+- takeScreenshot: story-opened
+- scrollUntilVisible:
+    element:
+      id: buy-button
+- tapOn:
+    id: buy-button
+- tapOn:
+    id: swap-amount
+- inputText: '1'
+- hideKeyboard
+- tapOn:
+    id: get-quote-button
+- extendedWaitUntil:
+    visible:
+      id: quote-summary
+    timeout: 60000
+- assertVisible: You get, about.*
+- assertVisible: Recorded price
+- assertVisible: 'Demo mode: no swap is sent.'
+- assertVisible: Powered by Jupiter.*
+- assertVisible:
+    id: confirm-button
+    enabled: false
+- takeScreenshot: quote

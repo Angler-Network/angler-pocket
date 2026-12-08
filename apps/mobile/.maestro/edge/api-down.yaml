@@ -1,0 +1,8 @@
+# Run with the API stopped (run-e2e.sh stops it first): the app opens, and a screen says that it cannot reach the server.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- extendedWaitUntil:
+    visible: Cannot reach the server
+    timeout: 90000
+- takeScreenshot: api-down
