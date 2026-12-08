@@ -267,7 +267,6 @@ describe('api client getAfterHours', () => {
         },
         token: {
           mint: MINT,
-          coingeckoId: 'nvidia-xstock',
           symbol: 'NVDAx',
           name: 'NVIDIA xStock',
           issuer: 'xstocks-ecosystem',
@@ -275,12 +274,12 @@ describe('api client getAfterHours', () => {
           priceUsd: 140.2,
           liquidityUsd: null,
         },
+        closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
         moveSinceClosePct: 1.2,
         moveSincePublishPct: null,
       },
     ],
     asOf: '2026-12-06T10:00:00.000Z',
-    nextCursor: null,
   }
 
   it('parses the feed, keeping unknown moves and liquidity as null', async () => {

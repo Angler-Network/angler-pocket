@@ -78,8 +78,7 @@ The headline feature. Issues #30 to #35.
 
 ### App screens (#33)
 
-- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The app reads the
-  first page only; `nextCursor` is not used yet. The detail screen is `after-hours/[id]`: it finds the story in the cached
+- `index` (the first tab) is the After Hours feed, from `GET /after-hours` through the typed API client. The detail screen is `after-hours/[id]`: it finds the story in the cached
   feed by id, so nothing but the id travels through the route. It reuses the token chart and the OHLCV route of
   `/tokens/:mint/ohlcv`. Portfolio moved to its own tab route `portfolio`.
 - The next open is shown in the time zone of the device.
