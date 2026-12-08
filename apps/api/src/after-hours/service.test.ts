@@ -113,6 +113,23 @@ describe('after hours feed', () => {
     expect(item?.moveSinceClosePct).toBeCloseTo(10)
   })
 
+  // The headline move starts at the last close of the exchange, whatever came before the news: on a Tuesday night the number
+  // is the move since Tuesday's close, not since the Monday close that came before an article of Monday afternoon.
+  it.each([
+    ['an article from the weekend, before the last close', '1', FRIDAY_CLOSE, 21, 10],
+    ['an article after the last close', '2', '2026-12-07T21:00:00.000Z', 10, 10],
+  ])(
+    'measures the headline move from the last close for %s',
+    async (_name, id, closeBefore, sinceThatClose, sinceLastClose) => {
+      const item = (await service(fakeDeps()).feed()).items.find((entry) => entry.id === id)
+      expect(item?.closeBeforePublishAt).toBe(closeBefore)
+      expect(item?.market.lastCloseAt).toBe('2026-12-07T21:00:00.000Z')
+      expect(item?.moveSinceClosePct).toBeCloseTo(sinceThatClose)
+      // The price was 110 at Monday's close and is 121 now.
+      expect(item?.moveSinceLastClosePct).toBeCloseTo(sinceLastClose)
+    },
+  )
+
   it('states the market at the time of the feed', async () => {
     const feed = await service(fakeDeps()).feed()
     expect(feed.asOf).toBe(AS_OF.toISOString())
@@ -166,7 +183,7 @@ describe('after hours feed', () => {
       snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, null, null)]))),
     })
     const item = (await service(deps).feed()).items[0]
-    expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
+    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
     expect(item?.token).toMatchObject({ priceUsd: null, liquidityUsd: null })
   })
 
@@ -175,7 +192,7 @@ describe('after hours feed', () => {
     const item = (await service(fakeDeps({ candles: () => Promise.resolve(late) })).feed()).items.find(
       (entry) => entry.id === '1',
     )
-    expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
+    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
   })
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {

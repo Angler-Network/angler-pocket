@@ -37,7 +37,8 @@ function item(overrides: Partial<AfterHoursItem> = {}): AfterHoursItem {
       liquidityUsd: null,
     },
     closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
-    moveSinceClosePct: 1.2,
+    moveSinceLastClosePct: 1.2,
+    moveSinceClosePct: 0.9,
     moveSincePublishPct: 0.4,
     thinLiquidity: false,
     ...overrides,
@@ -81,11 +82,11 @@ describe('matchAfterHoursAlerts', () => {
 })
 
 describe('toAfterHoursNotification', () => {
-  // The title is the number the user reads first: the move since the article, else since the close, else none.
+  // The title is the number the user reads first: the move since the last close, as on the card, else since the article.
   it.each([
-    [{}, 'NVDA +0.40% on Solana'],
-    [{ moveSincePublishPct: null }, 'NVDA +1.20% on Solana'],
-    [{ moveSincePublishPct: null, moveSinceClosePct: null }, 'NVDA news, market closed'],
+    [{}, 'NVDA +1.20% on Solana'],
+    [{ moveSinceLastClosePct: null }, 'NVDA +0.40% on Solana'],
+    [{ moveSinceLastClosePct: null, moveSincePublishPct: null }, 'NVDA news, market closed'],
   ])('%j gives the title %s', (overrides, title) => {
     const content = toAfterHoursNotification(item(overrides))
     expect(content.title).toBe(title)

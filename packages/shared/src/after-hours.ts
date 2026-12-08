@@ -41,13 +41,14 @@ export const afterHoursItemSchema = newsItemSchema
     company: z.string(),
     /** True when the news came out while the exchange was closed. */
     closedAtPublish: z.boolean(),
-    /** The market state at `asOf` of the feed. */
+    /** The market state at `asOf` of the feed. `market.lastCloseAt` is the reference of `moveSinceLastClosePct`. */
     market: marketStateSchema,
     /** The most liquid tokenized stock for the ticker. */
     token: tokenizedStockSchema,
     /** The last exchange close before publication: the reference of `moveSinceClosePct`. */
     closeBeforePublishAt: z.iso.datetime(),
     /** Moves of the token on Solana up to `asOf`, in percent; null when the price history does not cover the instant. */
+    moveSinceLastClosePct: z.number().nullable(),
     moveSinceClosePct: z.number().nullable(),
     moveSincePublishPct: z.number().nullable(),
     /** The top pool of the token holds less than the floor of the backend (or its reserve is unknown): a trade moves the price a lot. */

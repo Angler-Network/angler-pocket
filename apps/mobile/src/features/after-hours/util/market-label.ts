@@ -35,16 +35,23 @@ export function formatAsOf(asOf: string, timeZone?: string): string {
   }).format(new Date(asOf))
 }
 
-/** The label of the move since the close that came before the article, for example "On Solana since Fri close". */
+function weekdayOf(closeAt: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
+}
+
+/** The label of the move since the last close of the exchange, for example "On Solana since Tue close". */
 export function formatSinceClose(closeAt: string, timeZone?: string): string {
-  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
-  return `On Solana since ${weekday} close`
+  return `On Solana since ${weekdayOf(closeAt, timeZone)} close`
+}
+
+/** The label of the move since the close that came before the article, when that is not the last close. */
+export function formatSinceCloseBeforeArticle(closeAt: string, timeZone?: string): string {
+  return `On Solana since ${weekdayOf(closeAt, timeZone)} close, before the article`
 }
 
 /** The chip of a story that came out while the exchange was closed, for example "Came out after the Fri close". */
 export function formatCameOutAfterClose(closeAt: string, timeZone?: string): string {
-  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
-  return `Came out after the ${weekday} close`
+  return `Came out after the ${weekdayOf(closeAt, timeZone)} close`
 }
 
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */

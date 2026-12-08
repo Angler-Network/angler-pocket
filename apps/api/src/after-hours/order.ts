@@ -1,6 +1,9 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-type Orderable = Pick<AfterHoursItem, 'publishedAt' | 'moveSinceClosePct' | 'moveSincePublishPct' | 'thinLiquidity'>
+type Orderable = Pick<
+  AfterHoursItem,
+  'publishedAt' | 'moveSinceLastClosePct' | 'moveSinceClosePct' | 'moveSincePublishPct' | 'thinLiquidity'
+>
 
 /** A pool with no known reserve is thin: there is nothing to trade against that anybody can see. */
 export function isThin(liquidityUsd: number | null, floorUsd: number): boolean {
@@ -8,9 +11,9 @@ export function isThin(liquidityUsd: number | null, floorUsd: number): boolean {
 }
 
 // Deep pool with a move first, a deep pool without a move next, thin pools last.
-function tier({ moveSinceClosePct, moveSincePublishPct, thinLiquidity }: Orderable): number {
+function tier({ moveSinceLastClosePct, moveSinceClosePct, moveSincePublishPct, thinLiquidity }: Orderable): number {
   if (thinLiquidity) return 2
-  return moveSinceClosePct !== null || moveSincePublishPct !== null ? 0 : 1
+  return moveSinceLastClosePct !== null || moveSinceClosePct !== null || moveSincePublishPct !== null ? 0 : 1
 }
 
 /**

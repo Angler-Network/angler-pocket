@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import { Card } from '@/components/card'
 import { AfterHoursUiLiquidity } from '@/features/after-hours/ui/after-hours-ui-liquidity'
 import { AfterHoursUiMarketStatus } from '@/features/after-hours/ui/after-hours-ui-market-status'
+import { moveBeforeArticle } from '@/features/after-hours/util/before-article'
 import { formatSinceClose } from '@/features/after-hours/util/market-label'
 import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-moves'
 import { AfterHoursUiThinChip } from '@/features/after-hours/ui/after-hours-ui-thin-chip'
@@ -19,8 +20,9 @@ export function AfterHoursUiSummary({ asOfLabel, item }: AfterHoursUiSummaryProp
     <Card className="gap-3 p-4">
       <AfterHoursUiMarketStatus asOfLabel={asOfLabel} market={item.market} />
       <AfterHoursUiMoves
-        sinceCloseLabel={formatSinceClose(item.closeBeforePublishAt)}
-        sinceClosePct={item.moveSinceClosePct}
+        beforeArticle={moveBeforeArticle(item)}
+        sinceCloseLabel={formatSinceClose(item.market.lastCloseAt)}
+        sinceClosePct={item.moveSinceLastClosePct}
         sincePublishPct={item.moveSincePublishPct}
       />
       <View className="gap-1 border-t border-app-hairline pt-3">
