@@ -25,6 +25,8 @@ export type ApiError =
   | { kind: 'upstream_unavailable' }
   | { kind: 'invalid_swap' }
   | { kind: 'no_route' }
+  | { kind: 'unsupported_token' }
+  | { kind: 'busy' }
   | { kind: 'price_impact_too_high' }
   | { kind: 'invalid_response' }
   | { kind: 'http'; status: number }
@@ -77,6 +79,8 @@ function toApiError(status: number, body: unknown): ApiError {
   if (code.success && code.data.error === 'invalid_wallet') return { kind: 'invalid_wallet' }
   if (code.success && code.data.error === 'upstream_unavailable') return { kind: 'upstream_unavailable' }
   if (code.success && code.data.error === 'no_route') return { kind: 'no_route' }
+  if (code.success && code.data.error === 'unsupported_mint') return { kind: 'unsupported_token' }
+  if (code.success && (code.data.error === 'busy' || code.data.error === 'rate_limited')) return { kind: 'busy' }
   if (code.success && code.data.error === 'price_impact_too_high') return { kind: 'price_impact_too_high' }
   // The backend names a mint it cannot read the same as a bad amount: both are a request the user can change.
   if (code.success && (code.data.error === 'invalid_swap' || code.data.error === 'unknown_mint')) {

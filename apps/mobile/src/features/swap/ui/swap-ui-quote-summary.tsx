@@ -12,17 +12,22 @@ type SwapUiQuoteSummaryProps = {
   receiveSymbol: string
   /** Whole seconds until the quote expires; 0 when it has. */
   secondsLeft: number
+  /** The wallet does not hold what the quote spends. */
+  insufficient: boolean
   isSigning: boolean
   onSign: () => void
   /** Asks for a fresh quote with the same amount. */
   onRefresh: () => void
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ danger = false, label, value }: { danger?: boolean; label: string; value: string }) {
   return (
     <View className="flex-row items-start justify-between gap-4">
-      <Text className="text-sm text-app-muted">{label}</Text>
-      <Text className="flex-1 text-right text-sm" weight="medium">
+      <Text className={danger ? 'text-sm text-app-danger' : 'text-sm text-app-muted'}>{label}</Text>
+      <Text
+        className={danger ? 'flex-1 text-right text-sm text-app-danger' : 'flex-1 text-right text-sm'}
+        weight="medium"
+      >
         {value}
       </Text>
     </View>
@@ -30,6 +35,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function SwapUiQuoteSummary({
+  insufficient,
   isSigning,
   onRefresh,
   onSign,
@@ -45,16 +51,26 @@ export function SwapUiQuoteSummary({
       <Row label="You pay" value={`${formatAmount(quote.spendAmount)} ${spendSymbol}`} />
       <Row label="You get, about" value={`${formatAmount(quote.receiveAmount)} ${receiveSymbol}`} />
       <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
-      <Row label="Price impact" value={`${quote.priceImpactPct.toFixed(2)}%`} />
+      <Row danger={quote.highPriceImpact} label="Price impact" value={`${quote.priceImpactPct.toFixed(2)}%`} />
+      {quote.highPriceImpact ? (
+        <Text className="text-xs text-app-danger">
+          High price impact: you get noticeably less than the market price. A smaller amount costs less.
+        </Text>
+      ) : null}
       <Row label="Slippage allowed" value={`${(quote.slippageBps / 100).toFixed(2)}%`} />
-      <Row label="Route" value={quote.route.length === 0 ? 'Jupiter' : quote.route.join(', ')} />
+      <Row label="Route" value={quote.route.length === 0 ? 'Metis' : quote.route.join(', ')} />
+      {insufficient ? (
+        <Text accessibilityRole="alert" className="text-sm text-app-danger">
+          Not enough balance in this wallet for this swap.
+        </Text>
+      ) : null}
       {expired ? (
         <Button onPress={onRefresh} size="lg">
           Quote expired, get a new one
         </Button>
       ) : (
         <>
-          <Button isDisabled={isSigning} onPress={onSign} size="lg">
+          <Button isDisabled={isSigning || insufficient} onPress={onSign} size="lg">
             {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
           </Button>
           <Text className="text-center text-xs text-app-faint">
@@ -62,6 +78,7 @@ export function SwapUiQuoteSummary({
           </Text>
         </>
       )}
+      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Metis Swap API</Text>
     </Card>
   )
 }

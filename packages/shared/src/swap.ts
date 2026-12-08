@@ -30,6 +30,8 @@ export const swapQuoteSchema = z.object({
   slippageBps: z.number().int().nonnegative(),
   /** In percent, for example 0.35 for 0.35%. */
   priceImpactPct: z.number(),
+  /** True when the price impact is high enough that the app must warn, though the backend still allows it. */
+  highPriceImpact: z.boolean(),
   /** The names of the venues of the route. */
   route: z.array(z.string()),
 })
@@ -39,8 +41,8 @@ export const swapResponseSchema = z.object({
   quote: swapQuoteSchema,
   /** Base64 of the unsigned transaction. The wallet signs and sends it. */
   transaction: z.base64(),
-  /** After this instant the quote and the transaction are stale: ask again. */
-  expiresAt: z.iso.datetime(),
+  /** How long the quote and the transaction stay good, counted from the moment this answer arrives. */
+  ttlSeconds: z.number().int().positive(),
   /** The slot the quote was routed at; the wallet sends from a node at least this far. */
   minContextSlot: z.number().int().nonnegative(),
 })

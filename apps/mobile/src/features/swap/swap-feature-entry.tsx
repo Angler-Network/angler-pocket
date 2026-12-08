@@ -15,7 +15,7 @@ import { SwapUiQuoteSummary } from '@/features/swap/ui/swap-ui-quote-summary'
 import { SwapUiSent } from '@/features/swap/ui/swap-ui-sent'
 import { SwapUiWalletError } from '@/features/swap/ui/swap-ui-wallet-error'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
-import { formatError } from '@/features/wallet/util/format-error'
+import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 
 type SwapParams = { id?: string; side?: string }
@@ -55,9 +55,21 @@ export function SwapFeatureEntry() {
 }
 
 function SwapWithWallet({ item, side }: { item: AfterHoursItem; side: SwapSide }) {
-  const { address } = useActiveWallet()
+  const { address, isSample } = useActiveWallet()
   // The gate shows the connect card until there is an address.
-  return address === null ? null : <SwapScreen item={item} side={side} wallet={address} />
+  if (address === null) return null
+  // The sample wallet is a public address: nobody here can sign for it.
+  if (isSample) {
+    return (
+      <EmptyState
+        description="The sample wallet cannot sign. Exit it and connect your own wallet to swap."
+        icon="wallet-outline"
+        title="Connect your wallet"
+      />
+    )
+  }
+  // Keyed by the wallet, so a quote for one wallet never reaches another.
+  return <SwapScreen item={item} key={address} side={side} wallet={address} />
 }
 
 type SwapScreenProps = { item: AfterHoursItem; side: SwapSide; wallet: string }
@@ -69,6 +81,8 @@ function SwapScreen({ item, side, wallet }: SwapScreenProps) {
   const flow = useSwapFlow(item, side, wallet)
   // The quote token of the backend is USDC; the app names it the way every wallet does.
   const stock = item.token.symbol
+  // A prompt the user cancelled is not an error: the quote stays, ready to sign again.
+  const walletMessage = flow.send.error === null ? null : walletErrorMessage(classifyWalletError(flow.send.error))
   const [spendSymbol, receiveSymbol] = side === 'buy' ? ['USDC', stock] : [stock, 'USDC']
 
   if (flow.send.isSuccess) return <SwapUiSent onDone={() => router.back()} signature={flow.send.data} />
@@ -81,7 +95,7 @@ function SwapScreen({ item, side, wallet }: SwapScreenProps) {
       </Text>
       {health?.demo === true ? (
         <Text className="px-1 text-xs text-app-faint">
-          The news and prices of this app are recorded data. The quote here is live, from Jupiter.
+          The news and prices of this app are recorded data. The quote here is live, from the Metis Swap API.
         </Text>
       ) : null}
       <SwapUiAmountForm
@@ -100,6 +114,7 @@ function SwapScreen({ item, side, wallet }: SwapScreenProps) {
       {flow.quote.error === null ? null : <ApiUiError error={flow.quote.error.error} onRetry={flow.requestQuote} />}
       {flow.quote.data === undefined ? null : (
         <SwapUiQuoteSummary
+          insufficient={flow.insufficient}
           isSigning={flow.send.isPending}
           onRefresh={flow.requestQuote}
           onSign={flow.sign}
@@ -109,7 +124,7 @@ function SwapScreen({ item, side, wallet }: SwapScreenProps) {
           spendSymbol={spendSymbol}
         />
       )}
-      {flow.send.error === null ? null : <SwapUiWalletError message={formatError(flow.send.error)} />}
+      {walletMessage === null ? null : <SwapUiWalletError message={walletMessage} />}
     </>
   )
 }

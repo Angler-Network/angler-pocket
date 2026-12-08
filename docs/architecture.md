@@ -123,13 +123,32 @@ The headline feature. Issues #30 to #35.
   `/order` and `/execute` path was not used: a quote can come from a market maker that adds its own signature at
   `/execute`, so the wallet could not send it itself. The `/swap` path is Metis routing only, and a wallet can send it.
 - **Route.** `POST /swap` takes `{ taker, mint, side, amount }` (`swapRequestSchema` in `packages/shared`). The amount is in
-  whole units of the token that is spent (USDC on a buy, the stock on a sell); the backend reads the decimals of both mints
-  from the chain, so no decimals list is in code. It answers with the quote (whole-unit amounts, price impact in percent,
-  the venues of the route), the unsigned base64 transaction, `expiresAt` and `minContextSlot`. It refuses a price impact
-  above `SWAP_MAX_PRICE_IMPACT_PCT` and checks that the quote is for the swap that was asked. Every Jupiter answer is
-  validated with a schema; the quote keeps the fields the code does not read, because Jupiter needs them back.
-- **Signing.** The app decodes the transaction and calls `signAndSendTransaction` of Mobile Wallet Adapter. The wallet
-  shows it, signs it and sends it. The backend holds no key and sends nothing.
+  the units a wallet shows, for the token that is spent (USDC on a buy, the stock on a sell). It answers with the quote
+  (amounts in the same units, price impact in percent, a `highPriceImpact` flag, the venues of the route), the unsigned
+  base64 transaction, `ttlSeconds` and `minContextSlot`. The app counts `ttlSeconds` from the moment the answer arrives, on
+  the monotonic clock of the phone, and checks it again when the user taps sign.
+- **Mint rules.** The backend reads each mint account from the chain (`getAccountInfo`, `jsonParsed`), so no decimals list is
+  in code. An address that is not a mint is refused (`unknown_mint`). The xStocks are Token-2022 mints with a **scaled UI
+  amount** (a multiplier of about 1.003, which moves with corporate actions): a wallet shows `raw x multiplier / 10^decimals`.
+  The backend converts the typed amount to the raw amount with that multiplier, rounding down, so the whole balance that a
+  wallet shows can be sold. The multiplier of a scaled mint is read again when the saved one is a minute old. A mint with a
+  transfer fee, a transfer hook that has a program, or a pause is refused (`unsupported_mint`), because the quoted amount
+  would not be the amount that moves. The other extensions of the xStocks (permanent delegate, confidential transfer, default
+  account state) change no swap amount. The cache of mints is bounded (`SWAP_MINT_CACHE_SIZE`, the mint used longest ago
+  goes first). The route accepts any mint that passes these rules until the ticker map of #44 merges; then it accepts the
+  mints of that map and USDC only.
+- **Limits.** A quote with a price impact above `SWAP_MAX_PRICE_IMPACT_PCT` is refused; from `SWAP_WARN_PRICE_IMPACT_PCT` it
+  is sent with `highPriceImpact`, and the app shows the row in red with a note. A 400 of Jupiter is "no route" only for the
+  text it uses for that (`No routes found`); any other 400 is an outage. `/swap` has its own counter per client
+  (`RATE_LIMIT_SWAP_MAX_REQUESTS`) and the whole backend has a cap on calls to Jupiter (`JUPITER_MAX_CALLS_PER_MINUTE`, below
+  the quota of the plan); past it the answer is `429 busy` with `Retry-After`.
+- **Terms.** The Jupiter SDK and API License Agreement (clause 2.3) requires a prominent label of the API in use: "Metis" for
+  every swap API except Jupiter Ultra, and it calls "Jupiter" alone misleading. Clause 8.4 asks for the message "Powered by
+  Jupiter". The quote shows "Powered by Jupiter · Metis Swap API", and the README names it under the data sources.
+- **Signing.** The app decodes the transaction, checks that its fee payer (the first account) is the connected wallet, and
+  calls `signAndSendTransaction` of Mobile Wallet Adapter. The wallet shows it, signs it and sends it. The backend holds no
+  key and sends nothing. A cancelled prompt is quiet (it is told by the code of the Mobile Wallet Adapter error, not by its
+  text). The app checks the balance of the token that is spent, from the portfolio, before it lets the user sign.
 - **Test without money.** `pnpm --filter @angler-pocket/api simulate-swap` picks a stock from Coingecko data (category
   `xstocks-ecosystem`), picks wallets from the Coingecko top holders of USDC and of the stock, builds a real buy and a real
   sell, and runs `simulateTransaction` with `sigVerify: false` and `replaceRecentBlockhash: true`. It sends nothing.

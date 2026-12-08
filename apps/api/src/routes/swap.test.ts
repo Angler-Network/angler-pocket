@@ -54,6 +54,14 @@ describe('POST /swap', () => {
     expect(await outage.json()).toEqual({ error: 'upstream_unavailable' })
   })
 
+  it('says how long to wait when the backend is busy', async () => {
+    const busy = swapRoutes(testConfig, () => Promise.reject(new SwapRefused('busy', 12)))
+    const res = await post(busy, body)
+    expect(res.status).toBe(429)
+    expect(res.headers.get('retry-after')).toBe('12')
+    expect(await res.json()).toEqual({ error: 'busy' })
+  })
+
   it('refuses a large body', async () => {
     const res = await post(swapRoutes(testConfig, vi.fn()), { ...body, pad: 'x'.repeat(2000) })
     expect(res.status).toBe(413)

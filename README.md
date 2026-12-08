@@ -30,6 +30,11 @@ Reused from our existing Angler apps:
 - The visual design is ported from our Angler News and Angler Terminal web apps: the `--app-*` color tokens (light and dark theme), the up and down colors, the radius scale, the Sora type face and the Angler logo mark, which became the app icon and splash. The tokens live in `apps/mobile/src/global.css`. The components are rebuilt natively; no web code or view came along.
 - To be completed with every other reused part as it is added.
 
+## Third-party services
+
+- **Coingecko API**: prices, onchain data and charts. See "How Coingecko API is used".
+- **Jupiter, Metis Swap API** (Powered by Jupiter): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
+
 ## Setup
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.

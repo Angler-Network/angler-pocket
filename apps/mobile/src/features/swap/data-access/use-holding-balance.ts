@@ -1,23 +1,21 @@
-import type { SwapSide } from '@angler-pocket/shared'
-
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 
-type SellLimit = {
-  /** What the wallet holds of the token; null when it is not known, or when the swap is a buy. */
+type HoldingBalance = {
+  /** What the wallet holds of the token; null when it is not known or not asked for. */
   balance: number | null
   /** True while the balance is still on its way, so the swap does not run against a guess. */
   loading: boolean
 }
 
 /**
- * A sell cannot be more than the wallet holds. The balance comes from the portfolio of the wallet, which the app
- * already loads. Recorded data (demo mode) is the portfolio of another wallet, so there it is not a limit.
+ * What the wallet holds of a token, from the portfolio the app already loads. `mint` is null when no limit applies.
+ * Recorded data (demo mode) is the portfolio of another wallet, so there the balance is not a limit.
  */
-export function useSellLimit(side: SwapSide, wallet: string, mint: string): SellLimit {
+export function useHoldingBalance(wallet: string, mint: string | null): HoldingBalance {
   const { data: health } = useApiHealth()
-  const portfolio = usePortfolio(side === 'sell' ? wallet : null)
-  if (side === 'buy') return { balance: null, loading: false }
+  const portfolio = usePortfolio(mint === null ? null : wallet)
+  if (mint === null) return { balance: null, loading: false }
   if (health === undefined) return { balance: null, loading: true }
   if (health.demo) return { balance: null, loading: false }
   if (portfolio.data === undefined) return { balance: null, loading: portfolio.error === null }

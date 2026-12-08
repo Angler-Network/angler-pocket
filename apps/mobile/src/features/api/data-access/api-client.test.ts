@@ -306,10 +306,11 @@ describe('api client postSwap', () => {
       minReceiveAmount: 0.069,
       slippageBps: 50,
       priceImpactPct: 0.01,
+      highPriceImpact: false,
       route: ['Raydium'],
     },
     transaction: 'AQID',
-    expiresAt: '2026-12-08T12:00:30.000Z',
+    ttlSeconds: 30,
     minContextSlot: 99,
   }
 
@@ -327,6 +328,12 @@ describe('api client postSwap', () => {
     expect(await noRoute.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'no_route' } })
     const impact = clientReplying(() => Response.json({ error: 'price_impact_too_high' }, { status: 422 }))
     expect(await impact.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'price_impact_too_high' } })
+    const busy = clientReplying(() => Response.json({ error: 'busy' }, { status: 429 }))
+    expect(await busy.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'busy' } })
+    const limited = clientReplying(() => Response.json({ error: 'rate_limited' }, { status: 429 }))
+    expect(await limited.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'busy' } })
+    const unsupported = clientReplying(() => Response.json({ error: 'unsupported_mint' }, { status: 422 }))
+    expect(await unsupported.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'unsupported_token' } })
     const unknown = clientReplying(() => Response.json({ error: 'unknown_mint' }, { status: 400 }))
     expect(await unknown.client.postSwap(request)).toEqual({ ok: false, error: { kind: 'invalid_swap' } })
   })

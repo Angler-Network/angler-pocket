@@ -1,8 +1,13 @@
-export type SwapRefusal = 'invalid_swap' | 'unknown_mint' | 'no_route' | 'price_impact_too_high'
+export type SwapRefusal =
+  'invalid_swap' | 'unknown_mint' | 'unsupported_mint' | 'no_route' | 'price_impact_too_high' | 'busy'
 
-/** A swap that cannot be built because of the request or the market, not because a service is down. */
+/** A swap that cannot be built because of the request, the market or the load, not because a service is down. */
 export class SwapRefused extends Error {
-  constructor(readonly code: SwapRefusal) {
+  constructor(
+    readonly code: SwapRefusal,
+    /** For `busy`: seconds until a call is free again. */
+    readonly retryAfterSeconds?: number,
+  ) {
     super(`swap refused: ${code}`)
     this.name = 'SwapRefused'
   }

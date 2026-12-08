@@ -2,56 +2,73 @@ import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
 import { useState } from 'react'
 
 import { SWAP_CLOCK_MS } from '@/config'
-import { useNow } from '@/features/shell/data-access/use-now'
-import { useSellLimit } from '@/features/swap/data-access/use-sell-limit'
+import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
+import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
 import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
 import { useSwapQuote } from '@/features/swap/data-access/use-swap-quote'
 import { cleanAmountInput, isSwapAmount } from '@/features/swap/util/amount-input'
+import { quoteSecondsLeft } from '@/features/swap/util/quote-clock'
 import { exceedsBalance, maxAmountText } from '@/features/swap/util/sell-limit'
 
-const MS_PER_SECOND = 1000
-
-/** The steps of one swap: type an amount, get a quote, sign it in the wallet. `wallet` is the address that signs. */
+/**
+ * The steps of one swap: type an amount, get a quote, sign it in the wallet. `wallet` is the address that signs; the
+ * screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it.
+ */
 export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string) {
-  const limit = useSellLimit(side, wallet, item.token.mint)
+  // A sell cannot be more than the wallet holds, and the Max button needs the balance before there is a quote.
+  const sellLimit = useHoldingBalance(wallet, side === 'sell' ? item.token.mint : null)
   const [amountText, setAmountText] = useState('')
+  const [, recheck] = useState(0)
   const quote = useSwapQuote()
   const send = useSendSwap()
-  const now = useNow(SWAP_CLOCK_MS)
+  const now = useMonotonicNow(SWAP_CLOCK_MS)
 
-  const overBalance = exceedsBalance(amountText, limit.balance)
+  // Whatever the quote costs must be in the wallet: this covers the USDC of a buy as well as the stock of a sell.
+  const spend = useHoldingBalance(wallet, quote.data?.quote.spendMint ?? null)
+  const insufficient = quote.data !== undefined && exceedsBalance(String(quote.data.quote.spendAmount), spend.balance)
+
+  const overBalance = exceedsBalance(amountText, sellLimit.balance)
+  const secondsLeft = quote.data === undefined ? 0 : quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, now)
 
   const requestQuote = () => {
     send.reset()
     quote.mutate({ taker: wallet, mint: item.token.mint, side, amount: amountText })
   }
 
+  const clear = () => {
+    quote.reset()
+    send.reset()
+  }
+
   return {
     amountText,
+    balance: sellLimit.balance,
     // A new amount makes the old quote and its transaction wrong, so they go.
-    // The whole balance, for a sell that closes the position.
-    fillMax: () => {
-      if (limit.balance === null) return
-      quote.reset()
-      send.reset()
-      setAmountText(maxAmountText(limit.balance))
-    },
     changeAmount: (text: string) => {
-      quote.reset()
-      send.reset()
+      clear()
       setAmountText(cleanAmountInput(text))
     },
-    balance: limit.balance,
-    canQuote: isSwapAmount(amountText) && !overBalance && !limit.loading && !quote.isPending,
+    // The whole balance, for a sell that closes the position.
+    fillMax: () => {
+      if (sellLimit.balance === null) return
+      clear()
+      setAmountText(maxAmountText(sellLimit.balance))
+    },
+    canQuote: isSwapAmount(amountText) && !overBalance && !sellLimit.loading && !quote.isPending,
+    insufficient,
     overBalance,
-    expired: quote.data !== undefined && Date.parse(quote.data.expiresAt) <= now,
     quote,
     requestQuote,
-    secondsLeft:
-      quote.data === undefined ? 0 : Math.max(0, Math.ceil((Date.parse(quote.data.expiresAt) - now) / MS_PER_SECOND)),
+    secondsLeft,
     send,
+    // The clock is read again here, not only at the last render: a quote that ran out a moment ago is not signed.
     sign: () => {
-      if (quote.data !== undefined) send.mutate(quote.data)
+      if (quote.data === undefined || insufficient || spend.loading) return
+      if (quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, performance.now()) === 0) {
+        recheck((count) => count + 1)
+        return
+      }
+      send.mutate(quote.data)
     },
   }
 }

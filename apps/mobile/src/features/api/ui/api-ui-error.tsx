@@ -17,6 +17,11 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     title: 'No route for this swap',
     description: 'There is not enough liquidity to swap this amount right now. Try a smaller amount.',
   },
+  unsupported_token: {
+    title: 'This token cannot be swapped here',
+    description: 'Its transfers take a fee or run extra code, so the amount of the quote would not be what arrives.',
+  },
+  busy: { title: 'Swaps are busy', description: 'Too many requests right now. Try again in a minute.' },
   price_impact_too_high: {
     title: 'Price impact is too high',
     description: 'This amount would move the price too much. Try a smaller amount.',

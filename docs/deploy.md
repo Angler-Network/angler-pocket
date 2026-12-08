@@ -81,8 +81,9 @@ user's wallet through Mobile Wallet Adapter, and the wallet sends it. A buy spen
 the stock token for it. The backend refuses a quote whose price impact is above `SWAP_MAX_PRICE_IMPACT_PCT`.
 
 Jupiter answers without a key at 30 requests a minute for the whole backend (a swap is two requests). Set
-`JUPITER_API_KEY` (free, from developers.jup.ag) for 60 a minute or more. The key stays on the backend. `/swap` is under
-the general rate limit of each client.
+`JUPITER_API_KEY` (free, from developers.jup.ag) for 60 a minute or more, and raise `JUPITER_MAX_CALLS_PER_MINUTE` to
+match; past that cap `/swap` answers `429 busy`. The key stays on the backend. `/swap` has its own counter per client
+(`RATE_LIMIT_SWAP_MAX_REQUESTS`, 6 by default, below the general limit).
 
 ## Release APK
 

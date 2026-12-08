@@ -2,25 +2,17 @@ import type { SwapRequest, SwapResponse } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
 import { UpstreamError } from '../upstream'
-import { fromBaseUnits, toBaseUnits } from './amount'
+import { fromRawUnits, toRawUnits } from './amount'
 import type { JupiterClient, JupiterQuote } from './jupiter'
-import type { MintDecimals } from './mint-decimals'
+import type { MintReader } from './mint-info'
 import { SwapRefused } from './refused'
 
-const MS_PER_SECOND = 1000
 const PERCENT = 100
-const BAD_REQUEST = 400
 
 type SwapDeps = {
   jupiter: JupiterClient
-  decimalsOf: MintDecimals
+  readMint: MintReader
   settings: Config['swap']
-  now?: () => number
-}
-
-/** Jupiter answers 400 when there is no route, not enough liquidity, or the token cannot be traded. */
-function noRouteOn(failure: unknown): unknown {
-  return failure instanceof UpstreamError && failure.status === BAD_REQUEST ? new SwapRefused('no_route') : failure
 }
 
 function routeNames(quote: JupiterQuote): string[] {
@@ -29,20 +21,17 @@ function routeNames(quote: JupiterQuote): string[] {
 }
 
 /** Builds the quote and the unsigned transaction of a buy (quote token for the stock) or a sell (the reverse). */
-export function createSwapService({ decimalsOf, jupiter, now = Date.now, settings }: SwapDeps) {
+export function createSwapService({ jupiter, readMint, settings }: SwapDeps) {
   return async function swap(request: SwapRequest): Promise<SwapResponse> {
-    const { quoteMint, maxPriceImpactPct, quoteTtlSeconds, slippageBps } = settings
+    const { quoteMint, maxPriceImpactPct, quoteTtlSeconds, slippageBps, warnPriceImpactPct } = settings
     if (request.mint === quoteMint) throw new SwapRefused('invalid_swap')
     const [spendMint, receiveMint] = request.side === 'buy' ? [quoteMint, request.mint] : [request.mint, quoteMint]
-    const [spendDecimals, receiveDecimals] = await Promise.all([decimalsOf(spendMint), decimalsOf(receiveMint)])
-    const amount = toBaseUnits(request.amount, spendDecimals)
+    const [spend, receive] = await Promise.all([readMint(spendMint), readMint(receiveMint)])
+    // The user types what the wallet shows; the raw amount is what the route and the chain use.
+    const amount = toRawUnits(request.amount, spend.decimals, spend.multiplier)
     if (amount === null || amount === 0n) throw new SwapRefused('invalid_swap')
 
-    const quote = await jupiter
-      .getQuote({ inputMint: spendMint, outputMint: receiveMint, amount, slippageBps })
-      .catch((failure: unknown) => {
-        throw noRouteOn(failure)
-      })
+    const quote = await jupiter.getQuote({ inputMint: spendMint, outputMint: receiveMint, amount, slippageBps })
     // The transaction is built from this quote, so a quote for something else is never signed.
     if (quote.inputMint !== spendMint || quote.outputMint !== receiveMint || quote.inAmount !== amount.toString()) {
       throw new UpstreamError('jupiter', 'jupiter quoted a different swap than asked')
@@ -50,23 +39,22 @@ export function createSwapService({ decimalsOf, jupiter, now = Date.now, setting
     const priceImpactPct = Math.abs(Number(quote.priceImpactPct)) * PERCENT
     if (priceImpactPct > maxPriceImpactPct) throw new SwapRefused('price_impact_too_high')
 
-    const transaction = await jupiter.buildSwap(quote, request.taker).catch((failure: unknown) => {
-      throw noRouteOn(failure)
-    })
+    const transaction = await jupiter.buildSwap(quote, request.taker)
 
     return {
       quote: {
         spendMint,
         receiveMint,
-        spendAmount: fromBaseUnits(amount, spendDecimals),
-        receiveAmount: fromBaseUnits(quote.outAmount, receiveDecimals),
-        minReceiveAmount: fromBaseUnits(quote.otherAmountThreshold, receiveDecimals),
+        spendAmount: fromRawUnits(amount, spend.decimals, spend.multiplier),
+        receiveAmount: fromRawUnits(quote.outAmount, receive.decimals, receive.multiplier),
+        minReceiveAmount: fromRawUnits(quote.otherAmountThreshold, receive.decimals, receive.multiplier),
         slippageBps: quote.slippageBps,
         priceImpactPct,
+        highPriceImpact: priceImpactPct >= warnPriceImpactPct,
         route: routeNames(quote),
       },
       transaction,
-      expiresAt: new Date(now() + quoteTtlSeconds * MS_PER_SECOND).toISOString(),
+      ttlSeconds: quoteTtlSeconds,
       minContextSlot: quote.contextSlot,
     }
   }

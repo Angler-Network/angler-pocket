@@ -9,9 +9,11 @@ import { createSwapService } from './service'
 const USDC = testConfig.swap.quoteMint
 const STOCK = 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp'
 const TAKER = '11111111111111111111111111111111'
-const NOW = Date.parse('2026-12-08T12:00:00.000Z')
 
-const decimals: Record<string, number> = { [USDC]: 6, [STOCK]: 8 }
+const mints: Record<string, { decimals: number; multiplier: string }> = {
+  [USDC]: { decimals: 6, multiplier: '1' },
+  [STOCK]: { decimals: 8, multiplier: '1' },
+}
 
 function quoteOf(overrides: Partial<JupiterQuote> = {}): JupiterQuote {
   return {
@@ -39,9 +41,8 @@ function serviceWith(jupiter: Partial<JupiterClient>) {
       buildSwap: vi.fn(() => Promise.resolve('AQID')),
       ...jupiter,
     },
-    decimalsOf: (mint) => Promise.resolve(decimals[mint] ?? 0),
+    readMint: (mint) => Promise.resolve(mints[mint] ?? { decimals: 0, multiplier: '1' }),
     settings: testConfig.swap,
-    now: () => NOW,
   })
 }
 
@@ -60,10 +61,11 @@ describe('swap service', () => {
         minReceiveAmount: 0.06965,
         slippageBps: 50,
         priceImpactPct: 0,
+        highPriceImpact: false,
         route: ['Raydium', 'Meteora'],
       },
       transaction: 'AQID',
-      expiresAt: '2026-12-08T12:00:30.000Z',
+      ttlSeconds: 30,
       minContextSlot: 99,
     })
   })
@@ -75,6 +77,21 @@ describe('swap service', () => {
     const response = await serviceWith({ getQuote })({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1.5' })
     expect(getQuote).toHaveBeenCalledWith({ inputMint: STOCK, outputMint: USDC, amount: 150_000_000n, slippageBps: 50 })
     expect(response.quote.receiveAmount).toBe(210)
+  })
+
+  it('turns the amount of a scaled stock token into raw units and back, so a shown balance can be sold whole', async () => {
+    const scaled = { decimals: 8, multiplier: '1.0028200945446666' }
+    const getQuote = vi.fn(() =>
+      Promise.resolve(quoteOf({ inputMint: STOCK, outputMint: USDC, inAmount: '99718783', outAmount: '1000000' })),
+    )
+    const swap = createSwapService({
+      jupiter: { getQuote, buildSwap: () => Promise.resolve('AQID') },
+      readMint: (mint) => Promise.resolve(mint === STOCK ? scaled : (mints[mint] ?? scaled)),
+      settings: testConfig.swap,
+    })
+    const response = await swap({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1' })
+    expect(getQuote).toHaveBeenCalledWith(expect.objectContaining({ amount: 99_718_783n }))
+    expect(response.quote.spendAmount).toBeCloseTo(1, 6)
   })
 
   it('refuses an amount that is zero, has too many decimals, or swaps the quote token for itself', async () => {
@@ -93,8 +110,14 @@ describe('swap service', () => {
     expect(buildSwap).not.toHaveBeenCalled()
   })
 
-  it('reads a 400 of Jupiter as no route, and any other failure stays an outage', async () => {
-    const noRoute = serviceWith({ getQuote: () => Promise.reject(new UpstreamError('jupiter', 'no route', 400)) })
+  it('warns of a high price impact that is still allowed', async () => {
+    const swap = serviceWith({ getQuote: () => Promise.resolve(quoteOf({ priceImpactPct: '0.02' })) })
+    const { quote } = await swap({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })
+    expect(quote.highPriceImpact).toBe(true)
+  })
+
+  it('lets a refusal of the quote step through, and an outage stay an outage', async () => {
+    const noRoute = serviceWith({ getQuote: () => Promise.reject(new SwapRefused('no_route')) })
     await expect(noRoute({ taker: TAKER, mint: STOCK, side: 'buy', amount: '10' })).rejects.toMatchObject({
       code: 'no_route',
     })
