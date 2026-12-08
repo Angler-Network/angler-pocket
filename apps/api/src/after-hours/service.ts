@@ -16,6 +16,7 @@ import { computeReaction } from '../news/reaction'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
+import { isThin, orderFeed } from './order'
 import { pickCompanies, type CompanyPick } from './pick'
 
 const MS_PER_HOUR = 3_600_000
@@ -42,7 +43,7 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
  * market state, the move of the token since the last close and since the news, and the pool liquidity.
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
-  const { newsLimit, windowHours, degradedTtlSeconds } = config.afterHours
+  const { newsLimit, windowHours, degradedTtlSeconds, liquidityFloorUsd } = config.afterHours
   const cache = new TtlCache<AfterHoursFeed>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND)
   // A feed that lacks some prices is replaced sooner than a complete one.
   const degradedCache = new TtlCache<AfterHoursFeed>(degradedTtlSeconds * MS_PER_SECOND)
@@ -81,14 +82,18 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       }
       const prices = series.get(token.mint) ?? null
       items.push(
-        itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, [
-          moveSince(token.mint, prices, atPublish.lastClose),
-          moveSince(token.mint, prices, published),
-        ]),
+        itemOf(
+          pick,
+          tokenOf(token, snapshots.get(token.mint)),
+          atPublish,
+          now,
+          [moveSince(token.mint, prices, atPublish.lastClose), moveSince(token.mint, prices, published)],
+          liquidityFloorUsd,
+        ),
       )
     }
 
-    const parsed = afterHoursFeedSchema.safeParse({ items, asOf: asOf.toISOString() })
+    const parsed = afterHoursFeedSchema.safeParse({ items: orderFeed(items), asOf: asOf.toISOString() })
     if (!parsed.success) {
       const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
       throw new UpstreamError('after-hours', `feed failed validation: ${fields}`)
@@ -96,7 +101,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     console.log(
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
         `${items.length} in the feed (${items.filter((item) => item.closedAtPublish).length} closed at publish, ` +
-        `${items.filter((item) => item.moveSinceClosePct !== null).length} with moves); left out: ${notUs} non-US, ` +
+        `${items.filter((item) => item.moveSinceClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
         `${noToken} no token, ${outOfCalendar} outside the calendar; ${failed} candle reads failed`,
     )
     return { feed: parsed.data, degraded: failed > 0 }
@@ -125,6 +130,7 @@ function itemOf(
   atPublish: MarketState,
   market: AfterHoursItem['market'],
   [moveSinceClosePct, moveSincePublishPct]: [number | null, number | null],
+  liquidityFloorUsd: number,
 ): AfterHoursItem {
   return {
     id: String(item.id),
@@ -141,6 +147,7 @@ function itemOf(
     closeBeforePublishAt: atPublish.lastClose.toISOString(),
     moveSinceClosePct,
     moveSincePublishPct,
+    thinLiquidity: isThin(token.liquidityUsd, liquidityFloorUsd),
   }
 }
 

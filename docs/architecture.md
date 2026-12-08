@@ -101,6 +101,9 @@ The headline feature. Issues #30 to #35.
    publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
    at its recording time (`asOf`), so the market state and the prices stay as recorded.
+   The order of the feed: stories whose token has a deep pool and a move first, deep pools without a move next, then
+   the thin ones (`thinLiquidity`: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD`, or its reserve is
+   unknown), newest first in each group. The app marks a thin story and warns before the quote of a Buy or a Sell.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.

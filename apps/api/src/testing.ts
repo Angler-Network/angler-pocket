@@ -49,6 +49,7 @@ export const testConfig: Config = {
     maxPages: 5,
     degradedTtlSeconds: 5,
     cacheTtlSeconds: 60,
+    liquidityFloorUsd: 10_000,
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },

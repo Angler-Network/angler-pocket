@@ -39,6 +39,7 @@ function item(overrides: Partial<AfterHoursItem> = {}): AfterHoursItem {
     closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
     moveSinceClosePct: 1.2,
     moveSincePublishPct: 0.4,
+    thinLiquidity: false,
     ...overrides,
   }
 }

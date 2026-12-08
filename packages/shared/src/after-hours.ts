@@ -50,6 +50,8 @@ export const afterHoursItemSchema = newsItemSchema
     /** Moves of the token on Solana up to `asOf`, in percent; null when the price history does not cover the instant. */
     moveSinceClosePct: z.number().nullable(),
     moveSincePublishPct: z.number().nullable(),
+    /** The top pool of the token holds less than the floor of the backend (or its reserve is unknown): a trade moves the price a lot. */
+    thinLiquidity: z.boolean(),
   })
 export type AfterHoursItem = z.infer<typeof afterHoursItemSchema>
 

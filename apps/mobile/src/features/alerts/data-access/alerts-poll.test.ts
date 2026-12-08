@@ -166,6 +166,7 @@ describe('runAlertsPoll', () => {
       closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
       moveSinceClosePct: 1,
       moveSincePublishPct: null,
+      thinLiquidity: false,
     })
     const fresh = story('s1', '2026-12-08T11:30:00.000Z')
 

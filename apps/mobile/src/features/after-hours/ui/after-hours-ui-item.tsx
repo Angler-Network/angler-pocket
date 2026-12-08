@@ -8,6 +8,7 @@ import { TokenLogo } from '@/components/token-logo'
 import { AfterHoursUiLiquidity } from '@/features/after-hours/ui/after-hours-ui-liquidity'
 import { AfterHoursUiMarketStatus } from '@/features/after-hours/ui/after-hours-ui-market-status'
 import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-moves'
+import { AfterHoursUiThinChip } from '@/features/after-hours/ui/after-hours-ui-thin-chip'
 import { formatSinceClose } from '@/features/after-hours/util/market-label'
 import { formatTimeAgo } from '@/lib/time-ago'
 
@@ -44,11 +45,14 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, now, onPress }: 
             </Chip>
           ) : null}
         </View>
-        {item.closedAtPublish ? (
-          <View className="flex-row">
-            <Chip color="default" size="sm" variant="soft">
-              After hours
-            </Chip>
+        {item.closedAtPublish || item.thinLiquidity ? (
+          <View className="flex-row gap-2">
+            {item.closedAtPublish ? (
+              <Chip color="default" size="sm" variant="soft">
+                After hours
+              </Chip>
+            ) : null}
+            {item.thinLiquidity ? <AfterHoursUiThinChip /> : null}
           </View>
         ) : null}
         <View className="gap-1">
