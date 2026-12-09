@@ -1,5 +1,5 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
@@ -18,6 +18,7 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { formatPriceNote } from '@/features/after-hours/util/price-note'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
+import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type DetailParams = { id?: string }
 
@@ -84,11 +85,12 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
         />
       }
     >
+      <Stack.Screen options={{ title: item.ticker }} />
       <TokenUiPriceSection
         {...price.section}
         name={item.token.name}
         note={formatPriceNote(item.token)}
-        symbol={item.token.symbol}
+        symbol={formatStockSymbol(item.token.symbol, item.ticker)}
       />
       <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} priceUsd={price.section.restingPriceUsd} />
       {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
