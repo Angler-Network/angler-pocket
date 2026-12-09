@@ -1,4 +1,4 @@
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native'
 
 type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold'

@@ -1,5 +1,5 @@
 import { Pressable, ScrollView } from 'react-native'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 
 import { Text } from '@/components/text'
 import type { NewsToken } from '@/features/news/util/news-shaping'
