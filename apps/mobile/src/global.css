@@ -7,6 +7,8 @@
 /*
   Angler design tokens, ported from Angler News (app/globals.css) and Angler Terminal. Light is the News default
   theme, dark is the "midnight" theme. Only the tokens a phone UI needs came along; the web shell and frame tokens did not.
+  The light field is the chip fill with a hairline border, not the News field blue: on a white card the News fill reads as
+  a heavy block. The dark field is the News one.
   Green and red (--color-app-up, --color-app-down) are for price direction and PnL only. The brand blue is for the
   interaction state: the primary button and focus.
 */
@@ -44,8 +46,8 @@
       --color-app-faint: rgb(103 118 139);
       --color-app-dialog: rgb(221 232 247);
       --color-app-selected: rgb(198 218 243);
-      --color-app-field: rgb(189 211 240);
-      --color-app-field-border: rgb(163 190 227);
+      --color-app-field: rgb(238 242 248);
+      --color-app-field-border: rgb(210 218 231);
       --color-app-danger: rgb(180 55 47);
       --color-app-up: rgb(38 166 154);
       --color-app-down: rgb(239 83 80);
