@@ -4,7 +4,10 @@ import { View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
+import { formatPercent } from '@/lib/change'
 import { formatAmount } from '@/lib/format'
+
+const BPS_PER_PERCENT = 100
 
 type SwapUiQuoteSummaryProps = {
   quote: SwapQuote
@@ -60,14 +63,14 @@ export function SwapUiQuoteSummary({
       <Row
         danger={quote.highPriceImpact}
         label="Price impact"
-        value={quote.priceImpactPct === null ? 'Not measured in demo mode' : `${quote.priceImpactPct.toFixed(2)}%`}
+        value={quote.priceImpactPct === null ? 'Not measured in demo mode' : formatPercent(quote.priceImpactPct)}
       />
       {quote.highPriceImpact ? (
         <Text className="text-xs text-app-danger">
           High price impact: you get noticeably less than the market price. A smaller amount costs less.
         </Text>
       ) : null}
-      <Row label="Slippage allowed" value={`${(quote.slippageBps / 100).toFixed(2)}%`} />
+      <Row label="Slippage allowed" value={formatPercent(quote.slippageBps / BPS_PER_PERCENT)} />
       <Row label="Route" value={quote.route.length === 0 ? 'Jupiter' : quote.route.join(', ')} />
       {shortfall === null ? null : (
         <Text accessibilityRole="alert" className="text-sm text-app-danger" testID="shortfall">

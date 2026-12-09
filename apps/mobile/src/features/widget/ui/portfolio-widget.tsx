@@ -43,10 +43,10 @@ export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null 
         {portfolio.priced && portfolio.change24hPct !== null ? (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
             <WidgetChange percent={portfolio.change24hPct} size={13} />
-            <WidgetLabel size={11} text={`${formatUsdChange(portfolio.change24hUsd)} in 24 h`} />
+            <WidgetLabel size={11} text={`${formatUsdChange(portfolio.change24hUsd)} in 24h`} />
           </FlexWidget>
         ) : (
-          <WidgetLabel size={11} text="No 24 h change yet" />
+          <WidgetLabel size={11} text="No 24h change yet" />
         )}
         {portfolio.topMover === null ? null : (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
