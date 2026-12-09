@@ -2,8 +2,7 @@ import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-// Follow carries the longest label, so it takes twice the spare width of Buy or Sell.
-const FOLLOW_WEIGHT = 2
+import { Icon } from '@/components/icon'
 
 type AfterHoursUiActionsProps = {
   ticker: string
@@ -16,8 +15,9 @@ type AfterHoursUiActionsProps = {
 }
 
 /**
- * Pinned to the bottom of the story screen, so Follow, Buy and Sell are in reach without a scroll. Each button is as wide
- * as its label; on a narrow screen or a large font the last one wraps to a second row rather than break a word.
+ * Pinned to the bottom of the story screen, so Follow, Buy and Sell are in reach without a scroll. Buy and Sell share one
+ * row in equal halves; Follow has the full row above them. The widths do not depend on a label, so nothing wraps or
+ * overflows at 360 dp, at 1080 px or with a large font.
  */
 export function AfterHoursUiActions({
   followLoaded,
@@ -31,24 +31,33 @@ export function AfterHoursUiActions({
 
   return (
     <View className="border-t border-app-hairline bg-app-card" style={{ paddingBottom: bottom }}>
-      <View className="w-full max-w-content flex-row flex-wrap gap-3 self-center px-4 py-3">
+      <View className="w-full max-w-content gap-2 self-center px-4 py-3">
         <Button
           accessibilityLabel={isFollowed ? `Stop following ${ticker}` : `Follow ${ticker}`}
+          className="w-full"
           isDisabled={!followLoaded}
           onPress={onToggleFollow}
           size="lg"
-          style={{ flexGrow: FOLLOW_WEIGHT, flexShrink: 0 }}
           testID="follow-button"
-          variant={isFollowed ? 'outline' : 'primary'}
+          variant="outline"
         >
-          {isFollowed ? 'Following' : `Follow ${ticker}`}
+          {isFollowed ? (
+            <>
+              <Icon colorClassName="accent-app-ink" name="checkmark" size={18} />
+              <Button.Label>Following</Button.Label>
+            </>
+          ) : (
+            `Follow ${ticker}`
+          )}
         </Button>
-        <Button className="shrink-0 grow" onPress={onBuy} size="lg" testID="buy-button">
-          Buy
-        </Button>
-        <Button className="shrink-0 grow" onPress={onSell} size="lg" testID="sell-button" variant="outline">
-          Sell
-        </Button>
+        <View className="flex-row gap-3">
+          <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
+            Buy
+          </Button>
+          <Button className="flex-1" onPress={onSell} size="lg" testID="sell-button" variant="outline">
+            Sell
+          </Button>
+        </View>
       </View>
     </View>
   )
