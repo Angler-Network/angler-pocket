@@ -33,9 +33,7 @@ export function NewsReactionRow({ item, now, reactionSymbol }: NewsReactionRowPr
       {item.reaction === null ? null : (
         <View className="flex-row items-center gap-2">
           <ChangeBadge percent={item.reaction.changePct} />
-          <Text className="flex-1 text-xs text-app-muted" numberOfLines={1}>
-            {formatReactionDetail(item.reaction, reactionSymbol)}
-          </Text>
+          <Text className="flex-1 text-xs text-app-muted">{formatReactionDetail(item.reaction, reactionSymbol)}</Text>
         </View>
       )}
     </Pressable>
