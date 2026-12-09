@@ -1,15 +1,14 @@
 {
   "items": [
     {
-      "id": 1245706,
-      "title": "SEC official questions whether immutable lending contracts count as securities",
-      "url": "https://cryptobriefing.com/sec-official-questions-onchain-lending-securities/",
-      "summary_short": "SEC Deputy Director of Corporation Finance Sebastian Gomez Abero questioned at the Blockchain Association Policy Summit whether immutable onchain lending contracts create investment contracts under the Howey test. He posed this as a question without conclusion; the SEC has announced no formal guidance or enforcement tied to the remarks. On October 26, 2026, Aave Labs, Veda and Kamino submitted a confidential legal framework paper to the SEC arguing decentralized, non-custodial lending protocols should not be securities; a public summary followed November 2, 2026.",
-      "published_at": "2026-12-08T17:26:45Z",
+      "id": 1254558,
+      "title": "Kamino Cofounder Reports $13.3M Commodity Vault Queue",
+      "url": "https://thedefiant.io/news/defi/kamino-cofounder-reports-13-3m-commodity-vault-queue",
+      "summary_short": "Kamino's cofounder said the oldest open request in its commodity vault queue was nearly 18 days old. The queue holds $13.3 million. An expected $1 million interest payment would go to the front of the line.",
+      "published_at": "2026-12-09T01:29:06Z",
       "lang": "en",
-      "importance_score": 42,
+      "importance_score": 35,
       "coins": [
-        "IMX",
         "KMNO"
       ]
     },
