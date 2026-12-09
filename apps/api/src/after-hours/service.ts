@@ -39,8 +39,9 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
 }
 
 /**
- * News about US listed companies that have a tokenized stock on Solana and that came out while the exchange was closed,
- * with the market state, the move of the token since the last close and since the news, and the pool liquidity.
+ * News about US listed companies that have a tokenized stock on Solana, that came out while the exchange was closed and
+ * have a move since the last close to show, with the market state, that move and the move since the news, and the pool
+ * liquidity.
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
   const { newsLimit, windowHours, degradedTtlSeconds, liquidityFloorUsd } = config.afterHours
@@ -72,6 +73,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     const items: AfterHoursItem[] = []
     let outOfCalendar = 0
     let openAtPublish = 0
+    let noMove = 0
     for (const { pick, token } of chosen) {
       const published = new Date(pick.item.published_at)
       let atPublish: MarketState
@@ -88,20 +90,17 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         continue
       }
       const prices = series.get(token.mint) ?? null
-      items.push(
-        itemOf(
-          pick,
-          tokenOf(token, snapshots.get(token.mint)),
-          atPublish,
-          now,
-          [
-            moveSince(token.mint, prices, nowState.lastClose),
-            moveSince(token.mint, prices, atPublish.lastClose),
-            moveSince(token.mint, prices, published),
-          ],
-          liquidityFloorUsd,
-        ),
-      )
+      const moves: [number | null, number | null, number | null] = [
+        moveSince(token.mint, prices, nowState.lastClose),
+        moveSince(token.mint, prices, atPublish.lastClose),
+        moveSince(token.mint, prices, published),
+      ]
+      // No move since the close means no pool to read it from, or one too young: the card would say nothing about the chain.
+      if (moves[0] === null) {
+        noMove += 1
+        continue
+      }
+      items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves, liquidityFloorUsd))
     }
 
     const parsed = afterHoursFeedSchema.safeParse({ items: orderFeed(items), asOf: asOf.toISOString() })
@@ -111,8 +110,9 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     }
     console.log(
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
-        `${items.length} in the feed (${items.filter((item) => item.moveSinceLastClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
-        `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ${roundups} roundups; ${failed} candle reads failed`,
+        `${items.length} in the feed (${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
+        `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ` +
+        `${noMove} with no move since the close, ${roundups} roundups; ${failed} candle reads failed`,
     )
     return { feed: parsed.data, degraded: failed > 0 }
   }
