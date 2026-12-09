@@ -45,11 +45,12 @@ export async function fetchAnglerItems<T>(
 
 /**
  * Angler lists an item under a coin when its text names the symbol, which a horoscope of Jupiter in Leo does for JUP. The
- * item is kept for the coin only when the item has a tag for that coin that Angler is sure of; the rest are counted.
+ * item is kept for the coin only when it has a tag for that coin that Angler is sure of, and is not a roundup: an item
+ * with more coin tags than `maxCoinTags` is about none of them. The rest are counted.
  */
 export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): NewsSource {
   if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required for the live Angler client')
-  const floor = config.news.minEntityConfidence
+  const { minEntityConfidence, maxCoinTags } = config.news
   return {
     async latest(symbol, limit): Promise<AnglerNewsItem[]> {
       const page = await fetchAnglerItems(
@@ -60,14 +61,16 @@ export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): Ne
       )
       const wanted = symbol.toUpperCase()
       const sure = page.items.filter((item) =>
-        item.entities.some((tag) => tag.symbol.toUpperCase() === wanted && tag.confidence >= floor),
+        item.entities.some((tag) => tag.symbol?.toUpperCase() === wanted && tag.confidence >= minEntityConfidence),
       )
-      if (sure.length < page.items.length)
+      const about = sure.filter((item) => item.entities.length <= maxCoinTags)
+      if (about.length < page.items.length)
         console.log(
-          `angler news ${symbol}: ${page.items.length - sure.length} of ${page.items.length} items not sure enough`,
+          `angler news ${symbol}: ${page.items.length - sure.length} of ${page.items.length} items not sure enough, ` +
+            `${sure.length - about.length} roundups with more than ${maxCoinTags} coin tags`,
         )
       // The parse of the plain item drops the tags, which only this filter reads.
-      return sure.map((item) => anglerNewsItemSchema.parse(item))
+      return about.map((item) => anglerNewsItemSchema.parse(item))
     },
   }
 }

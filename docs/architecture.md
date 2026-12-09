@@ -59,6 +59,12 @@ sits at 0.9; the tags of a model that is sure are 0.95 and more. The backend kee
 tag for that coin at or above `NEWS_MIN_ENTITY_CONFIDENCE` (default 0.95), and an After Hours story only when the company
 that Angler names `primary` is at or above it too. The recorders go through the same code, so a new recording follows.
 
+A roundup or a promotion carries the same high confidence for every coin or company it lists, so the floor does not drop it.
+An item with more coin tags than `NEWS_MAX_COIN_TAGS` (default 5) is kept for no coin, and one with more equity tags than
+`NEWS_MAX_EQUITY_TAGS` (default 3) is no After Hours story ("US MARKET MOVERS" carries 4 equities, a Binance Earn promotion
+6 coins). A regional market wrap that tags one company ("Asian shares trade mixed ...") has no count that separates it
+from a real story, so it stays.
+
 ## After Hours
 
 The headline feature. Issues #30 to #35.

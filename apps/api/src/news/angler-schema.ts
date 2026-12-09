@@ -19,7 +19,12 @@ export const anglerNewsItemSchema = anglerItemBaseSchema.extend({
 })
 export type AnglerNewsItem = z.infer<typeof anglerNewsItemSchema>
 
-const coinEntitySchema = z.object({ type: z.literal('coin'), symbol: z.string().min(1), confidence: z.number() })
+// A coin that Angler cannot resolve has no symbol. It still counts as a tag of the item, so a roundup that tags it is seen.
+const coinEntitySchema = z.object({
+  type: z.literal('coin'),
+  symbol: z.string().min(1).nullish(),
+  confidence: z.number(),
+})
 
 /** An item with the coins that Angler tagged it with, each with its confidence; a tag that does not fit is dropped. */
 export const anglerTaggedItemSchema = anglerNewsItemSchema.extend({
