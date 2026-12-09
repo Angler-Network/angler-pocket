@@ -51,12 +51,14 @@ jobs:
         env:
           WANT: ${{ github.event.workflow_run.head_sha }}
         run: |
-          for _ in $(seq 1 60); do
-            got="$(curl -s -m 10 "$LIVE_API_URL/health" | jq -r '.commit // empty' || true)"
-            [ "$got" = "$WANT" ] && { sleep 30; exit 0; }
+          # Up to 10 minutes; a newer commit already live also counts, since it contains the published one.
+          while [ "$SECONDS" -lt 600 ]; do
+            got="$(curl -s -m 5 "$LIVE_API_URL/health" | jq -r '.commit // empty' || true)"
+            if [ "$got" = "$WANT" ]; then sleep 30; exit 0; fi
+            if [ -n "$got" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$WANT...$got" --jq .status 2>/dev/null || true)" = ahead ]; then exit 0; fi
             sleep 15
           done
-          echo "::notice::the public API did not report $WANT within 15 minutes; checking what runs now"
+          echo "::notice::the public API did not report $WANT within 10 minutes; checking what runs now"
 
       - name: Check the public API
         id: smoke
