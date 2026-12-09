@@ -50,6 +50,8 @@ Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend ser
 time and records in the same run the Angler news (coin and equity), the ticker map rows, the Coingecko prices and OHLCV, and a sample wallet. The fixtures carry the recording time. In demo mode the backend computes market state and moves at that time, not at the clock time, so the recorded news and prices stay consistent. The Coingecko
 onchain endpoints answer 401 without a key, so live mode needs `COINGECKO_API_KEY` (a free Demo key works), next to
 `ANGLER_API_KEY` and `SEC_USER_AGENT`; without a key, demo mode serves the recorded Coingecko data.
+`GET /tokens/:mint/news` answers for the tokenized stocks of the After Hours recording too, with the recorded news about their
+company (the same items as the feed, tagged with the symbol of the token), like live mode.
 
 ## After Hours
 
