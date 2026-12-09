@@ -40,6 +40,8 @@ export type AfterHoursRow = z.infer<typeof afterHoursRowSchema>
 export const widgetSnapshotSchema = z.object({
   /** Null when no wallet is connected: the followed stocks still show. */
   wallet: z.string().nullable(),
+  /** True when the wallet is the sample wallet of the app, not the user's: the widget says so. A snapshot saved before this has false. */
+  sample: z.boolean().default(false),
   /** When data last loaded into the snapshot. */
   savedAt: z.iso.datetime(),
   /** The followed tickers, kept for the widget refresh when storage cannot be read. */
@@ -106,6 +108,7 @@ export function toAfterHoursRows(
 
 type SnapshotInput = {
   wallet: string | null
+  sample: boolean
   now: Date
   /** Absent when it could not be loaded; then the saved part of the same wallet stays. */
   portfolio: Portfolio | undefined
@@ -123,6 +126,7 @@ export function composeSnapshot(previous: WidgetSnapshot | null, input: Snapshot
   const heldMints = input.portfolio?.holdings.map((holding) => holding.mint) ?? kept?.heldMints ?? []
   return {
     wallet: input.wallet,
+    sample: input.sample,
     // It moves only when something loaded: a snapshot of failed requests is as old as the data in it.
     savedAt: input.portfolio || input.feed ? input.now.toISOString() : (previous?.savedAt ?? input.now.toISOString()),
     followed: [...followed],

@@ -18,7 +18,7 @@ const WIDGET_NAMES = [widget.portfolioName, widget.afterHoursName] as const
  * it. The widgets do the same on their own interval; this makes them current whenever the app loads fresh data.
  */
 export function useWidgetSync(): void {
-  const { address } = useActiveWallet()
+  const { address, isSample } = useActiveWallet()
   const portfolio = usePortfolio(address).data
   const feed = useAfterHours().data
   const { followed, loaded } = useFollowing()
@@ -35,6 +35,7 @@ export function useWidgetSync(): void {
     void (async () => {
       const next = composeSnapshot(await loadWidgetSnapshot(), {
         wallet: address,
+        sample: isSample,
         now: new Date(),
         portfolio,
         feed,
@@ -48,5 +49,5 @@ export function useWidgetSync(): void {
         if (view) await requestWidgetUpdate({ widgetName, renderWidget: () => view(next) })
       }
     })().catch(() => undefined)
-  }, [address, demo, feed, followed, loaded, portfolio])
+  }, [address, demo, feed, followed, isSample, loaded, portfolio])
 }
