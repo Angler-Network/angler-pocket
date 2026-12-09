@@ -38,9 +38,9 @@ describe('GET /after-hours in demo mode', () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
     const ids = feed.items.map((item) => item.id)
     expect(new Set(ids).size).toBe(ids.length)
-    const firstThin = feed.items.findIndex((item) => item.thinLiquidity)
-    expect(firstThin).toBeGreaterThan(0)
-    expect(feed.items.slice(firstThin).every((item) => item.thinLiquidity)).toBe(true)
+    // The recording may hold no thin pool with a move: the rule is that no deep pool follows a thin one.
+    const thin = feed.items.map((item) => Number(item.thinLiquidity))
+    expect(thin).toEqual([...thin].sort((a, b) => a - b))
   })
 
   it('stays at the recording whatever the clock says', async () => {

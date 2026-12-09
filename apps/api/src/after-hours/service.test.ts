@@ -227,22 +227,33 @@ describe('after hours feed', () => {
     expect((await service(deps).feed()).items).toEqual([])
   })
 
-  it('has no move and no liquidity when the prices and the pool are unknown', async () => {
+  it('leaves out a story whose token has no price history, and counts it', async () => {
     const deps = fakeDeps({
       candles: () => Promise.resolve(null),
       snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, null, null)]))),
     })
-    const item = (await service(deps).feed()).items[0]
-    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
-    expect(item?.token).toMatchObject({ priceUsd: null, liquidityUsd: null })
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    expect((await service(deps).feed()).items).toEqual([])
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('2 with no move since the close'))
+    log.mockRestore()
   })
 
-  it('has no move when the prices start after the news', async () => {
-    const late = weekendCandles().filter((candle) => candle.time >= at('2026-12-08T00:00:00Z'))
+  it('keeps a story with the moves it has when the prices start after the news but cover the last close', async () => {
+    const late = weekendCandles().filter((candle) => candle.time >= at('2026-12-07T20:00:00Z'))
     const item = (await service(fakeDeps({ candles: () => Promise.resolve(late) })).feed()).items.find(
       (entry) => entry.id === '1',
     )
-    expect(item).toMatchObject({ moveSinceLastClosePct: null, moveSinceClosePct: null, moveSincePublishPct: null })
+    expect(item?.moveSinceLastClosePct).toBeCloseTo(10)
+    expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
+  })
+
+  it('keeps a story with a thin pool and a move, tagged thin', async () => {
+    const deps = fakeDeps({
+      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 18.6)]))),
+    })
+    const feed = await service(deps).feed()
+    expect(feed.items.length).toBeGreaterThan(0)
+    expect(feed.items.every((item) => item.thinLiquidity && item.moveSinceLastClosePct !== null)).toBe(true)
   })
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {
@@ -310,16 +321,17 @@ describe('after hours feed', () => {
       })
     }
 
-    it('serves the feed without moves, says so in the log, and builds it again after the short time', async () => {
+    it('serves the feed without the stories it has no moves for, says so in the log, and builds it again after the short time', async () => {
       vi.useFakeTimers()
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
       try {
         const feed = service(failing())
         const first = await feed.feed()
-        expect(first.items[0]?.moveSinceClosePct).toBeNull()
+        expect(first.items).toEqual([])
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('rate limited'))
         expect(log).toHaveBeenCalledWith(expect.stringContaining('1 candle reads failed'))
+        expect(log).toHaveBeenCalledWith(expect.stringContaining('2 with no move since the close'))
 
         vi.advanceTimersByTime((testConfig.afterHours.degradedTtlSeconds - 1) * 1000)
         expect(await feed.feed()).toBe(first)
