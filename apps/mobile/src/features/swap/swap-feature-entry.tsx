@@ -52,7 +52,7 @@ export function SwapFeatureEntry() {
   if (item === undefined) {
     return (
       <ShellUiPage>
-        <ApiUiPending error={feed.error?.error ?? null} label="Loading" onRetry={() => void feed.refetch()} />
+        <ApiUiPending error={feed.error?.error ?? null} label="Loading the swap" onRetry={() => void feed.refetch()} />
       </ShellUiPage>
     )
   }

@@ -37,8 +37,8 @@ export function AlertsUiSettings({
         <View className="flex-1 gap-0.5">
           <Text weight="medium">News alerts</Text>
           <Text className="text-sm text-app-muted">
-            A notification when news about a token you hold arrives, with its price move. Also for news about a stock
-            you follow, or hold, that comes out while its market is closed. A followed stock needs no wallet.
+            Get a notification when news breaks about a token you hold, with its price move. Also for a stock you follow
+            or hold, when its market is closed. Following a stock needs no wallet.
           </Text>
         </View>
         <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />
