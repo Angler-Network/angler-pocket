@@ -11,6 +11,8 @@ import { SwapRefused } from './refused'
 import { prepareWalletTransaction } from './wallet-transaction'
 
 const PERCENT = 100
+// The router takes the amount as an unsigned 64-bit integer; a larger one is a typo, not a swap.
+const MAX_RAW_AMOUNT = 2n ** 64n - 1n
 
 type SwapDeps = {
   chain: Chain
@@ -54,7 +56,7 @@ export function createSwapService({ chain, jupiter, readMint, settings, stockMin
     const [spend, receive] = await Promise.all([readMint(spendMint), readMint(receiveMint)])
     // The user types what the wallet shows; the raw amount is what the route and the chain use.
     const amount = toRawUnits(request.amount, spend.decimals, spend.multiplier)
-    if (amount === null || amount === 0n) throw new SwapRefused('invalid_swap')
+    if (amount === null || amount === 0n || amount > MAX_RAW_AMOUNT) throw new SwapRefused('invalid_swap')
 
     const quote = await jupiter.getOrder({
       inputMint: spendMint,
