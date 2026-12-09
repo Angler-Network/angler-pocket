@@ -19,11 +19,16 @@ export function formatUsd(value: number): string {
   return usd.format(value)
 }
 
-const usdWhole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const usdCompact = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 2,
+})
 
-/** A large reserve or total in whole dollars; cents are noise from one thousand up. Below that it keeps cents. */
-export function formatUsdRounded(value: number): string {
-  return value >= WHOLE_FROM ? usdWhole.format(value) : formatUsd(value)
+/** A large reserve or total as $3.98M or $12.4K, which reads in one glance. Below one thousand it keeps cents. */
+export function formatUsdCompact(value: number): string {
+  return value >= WHOLE_FROM ? usdCompact.format(value) : formatUsd(value)
 }
 
 // Significant digits alone would print $0.5; a price always carries cents.
