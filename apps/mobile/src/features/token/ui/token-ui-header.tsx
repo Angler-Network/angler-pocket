@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { ChangeBadge } from '@/components/change-badge'
 import { Text } from '@/components/text'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, UNPRICED } from '@/lib/format'
 
 type TokenUiHeaderProps = {
   /** 24 h move in percent, or null while it is unknown. */
@@ -13,8 +13,6 @@ type TokenUiHeaderProps = {
   priceUsd: number | null
   symbol: string
 }
-
-const UNPRICED = '—'
 
 export function TokenUiHeader({ change24hPct, name, note = null, priceUsd, symbol }: TokenUiHeaderProps) {
   return (
