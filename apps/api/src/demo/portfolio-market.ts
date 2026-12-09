@@ -7,11 +7,8 @@ import type { DemoDataset } from './load'
 
 export type PortfolioMarket = Pick<Market, 'snapshots' | 'candles'>
 
-/**
- * Snapshots and candles from the recording, in the shapes of the live market. Each series is shifted by the time since
- * it was fetched, so it ends now, and a candle that would start after now is dropped.
- */
-export function createDemoPortfolioMarket(data: DemoDataset, now: () => Date): PortfolioMarket {
+/** Snapshots and candles from the recording, in the shapes of the live market, with the times they were recorded at. */
+export function createDemoPortfolioMarket(data: DemoDataset): PortfolioMarket {
   return {
     snapshots(mints): Promise<SnapshotMap> {
       return Promise.resolve(new Map(mints.map((mint) => [mint, data.snapshots.get(mint) ?? null])))
@@ -19,13 +16,7 @@ export function createDemoPortfolioMarket(data: DemoDataset, now: () => Date): P
 
     candles(mint, timeframe): Promise<OhlcvCandle[] | null> {
       const series = data.candles.get(mint)?.get(timeframe)
-      if (series === undefined) return Promise.resolve(null)
-      const nowSeconds = now().getTime() / 1000
-      const shift = Math.round(nowSeconds - series.fetchedAt / 1000)
-      const candles = series.candles
-        .map((row) => candleFromRow(row, shift))
-        .filter((candle) => candle.time <= nowSeconds)
-      return Promise.resolve(candles)
+      return Promise.resolve(series === undefined ? null : series.candles.map((row) => candleFromRow(row)))
     },
   }
 }

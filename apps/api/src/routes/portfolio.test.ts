@@ -47,14 +47,22 @@ describe('portfolio routes in demo mode, without a Coingecko key', () => {
     }
   })
 
-  it('serves 24h candles for a token of the sample wallet that end at or before now', async () => {
+  it('serves 24h candles for a token of the sample wallet at their recorded times, not moved by the clock', async () => {
     const mint = wallet?.balances[0]?.mint
-    const response = await app.request(`/tokens/${mint}/ohlcv?timeframe=24h`)
-    expect(response.status).toBe(200)
-    const candles = ohlcvCandleSchema.array().parse(await response.json())
-    expect(candles.length).toBeGreaterThan(10)
-    expect(candles.at(-1)?.time).toBeLessThanOrEqual(Date.now() / 1000)
-    expect(candles.at(-1)?.time).toBeGreaterThan(Date.now() / 1000 - 3600)
+    const read = async () => {
+      const response = await app.request(`/tokens/${mint}/ohlcv?timeframe=24h`)
+      expect(response.status).toBe(200)
+      return ohlcvCandleSchema.array().parse(await response.json())
+    }
+    const first = await read()
+    expect(first.length).toBeGreaterThan(10)
+    expect(first.at(-1)?.time).toBeLessThanOrEqual(Date.now() / 1000)
+    vi.useFakeTimers({ now: Date.now() + 3600_000, toFake: ['Date'] })
+    try {
+      expect(await read()).toEqual(first)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('answers 404 for a mint without a recording', async () => {

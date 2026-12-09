@@ -58,21 +58,20 @@ function writeFixtures(): string {
 
 describe('createDemoDeps', () => {
   const dir = writeFixtures()
-  const now = () => new Date('2026-12-08T12:00:00Z')
-  const { source, market } = createDemoDeps(40, dir, now)
+  const { source, market } = createDemoDeps(40, dir)
   const sol = { mint: 'solMint', symbol: 'SOL', stablecoin: false }
 
-  it('shifts publication times so that an item keeps its age relative to now', async () => {
+  it('serves the publication times as they were recorded', async () => {
     const [item] = await source.latest('SOL', 5)
-    expect(item?.published_at).toBe('2026-12-08T11:00:00.000Z')
+    expect(item?.published_at).toBe('2026-01-01T09:00:00Z')
     expect(await source.latest('JUP', 5)).toEqual([])
   })
 
-  it('prices an item from the hourly candles, shifted like the news', async () => {
+  it('prices an item from the hourly candles at the recorded time', async () => {
     const series = await market.prices.series(sol)
-    expect(series?.priceAt(new Date('2026-12-08T11:00:00Z'))).toBe(110)
+    expect(series?.priceAt(new Date('2026-01-01T09:00:00Z'))).toBe(110)
     expect(series?.priceNow).toBe(130)
-    expect(series?.priceAt(new Date('2026-12-08T05:00:00Z'))).toBeNull()
+    expect(series?.priceAt(new Date('2026-01-01T05:00:00Z'))).toBeNull()
   })
 
   it('knows the tokenized stocks of the After Hours recording and serves the news about their company', async () => {
@@ -86,7 +85,7 @@ describe('createDemoDeps', () => {
       id: 2,
       coins: ['nvdax'],
       importance_score: 40,
-      published_at: '2026-12-08T11:30:00.000Z',
+      published_at: '2026-01-01T09:30:00Z',
     })
     expect(await source.latest('tslax', 5)).toEqual([])
   })

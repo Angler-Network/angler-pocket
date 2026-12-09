@@ -5,8 +5,8 @@ import { HOURLY_TIMEFRAME, hourlySeries } from '../coingecko-market'
 import type { Market } from '../market'
 
 /**
- * Prices from the recorded candles, read like live prices; tokens from the manifest. Publication times of the news are
- * shifted by the age of the recording and the candles by the age of their own fetch, which differ by minutes.
+ * Prices from the recorded candles, read like live prices; tokens from the manifest. Candles and news keep their recorded
+ * times, so the price at an article is the price that was recorded at that time.
  */
 export function createDemoMarket(
   data: DemoDataset,

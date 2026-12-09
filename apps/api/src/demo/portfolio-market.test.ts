@@ -59,8 +59,7 @@ const oneToken = { wallet, snapshots: [snapshot], ohlcv: { solMint: { '24h': ser
 
 describe('demo portfolio market', () => {
   const data = loadDataset(writeFixtures(oneToken))
-  const now = () => new Date((FETCHED_AT + 24 * HOUR) * 1000)
-  const market = createDemoPortfolioMarket(data, now)
+  const market = createDemoPortfolioMarket(data)
 
   it('returns the recorded snapshot as the live market does, and null for a mint that was not recorded', async () => {
     const snapshots = await market.snapshots(['solMint', 'other'])
@@ -68,11 +67,11 @@ describe('demo portfolio market', () => {
     expect(snapshots.get('other')).toBeNull()
   })
 
-  it('shifts the candles so that the series ends now and keeps the recorded volume', async () => {
+  it('serves the candles at the times they were recorded, with the recorded volume', async () => {
     const candles = await market.candles('solMint', '24h')
     expect(candles).toHaveLength(4)
     expect(candles?.at(-1)).toEqual({
-      time: FETCHED_AT + 24 * HOUR - 900,
+      time: FETCHED_AT - 900,
       open: 13,
       high: 14,
       low: 12,
@@ -85,19 +84,6 @@ describe('demo portfolio market', () => {
     expect(await market.candles('solMint', '7d')).toHaveLength(2)
     expect(await market.candles('solMint', '90d')).toBeNull()
     expect(await market.candles('other', '24h')).toBeNull()
-  })
-
-  it('shifts each series by its own fetch time and drops a candle that would start after now', async () => {
-    const later = loadDataset(
-      writeFixtures({
-        ...oneToken,
-        ohlcv: { solMint: { '24h': series([...quarter, [FETCHED_AT + HOUR, 1, 1, 1, 1, 1]], '2026-01-01T10:30:00Z') } },
-      }),
-    )
-    const candles = await createDemoPortfolioMarket(later, now).candles('solMint', '24h')
-    const nowSeconds = now().getTime() / 1000
-    expect(candles).toHaveLength(4)
-    expect(candles?.at(-1)?.time).toBe(nowSeconds - 2700)
   })
 })
 
@@ -121,7 +107,7 @@ describe('loadDataset', () => {
 
 describe('the committed fixtures', () => {
   const data = loadDataset(fixturesDir)
-  const market = createDemoPortfolioMarket(data, () => new Date())
+  const market = createDemoPortfolioMarket(data)
 
   it('have sorted candles, none of them in the future, for every token and timeframe', async () => {
     const nowSeconds = Date.now() / 1000

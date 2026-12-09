@@ -37,8 +37,9 @@ directory and moves the result in at the end, so a failed run keeps the old reco
   multiplier at its own time); a snapshot also holds `rawPriceUsd`, `multiplier` and `multiplierSource` as recorded,
   see `docs/scaled-ui-amount.md`.
 
-The demo has the shapes of live mode. What differs: the data is as of the recording, so prices do not move; only the
-time axis is shifted, per series by the time since it was fetched, and a candle that would start after now is dropped.
+The demo has the shapes of live mode. What differs: the data is as of the recording, so prices do not move, and no time
+is shifted: an article has the time it was recorded at on every route (`/after-hours`, `/news`, `/tokens/:mint/news`,
+`/alerts`) and a candle keeps its own time, so a price at an article is the recorded price at that time.
 The recorded wallet is served for every wallet address, and demo mode makes no RPC call.
 
 How the sample wallet is picked, when no address is given: the largest holders of the news tokens (Coingecko top
