@@ -22,6 +22,7 @@ import { SwapUiWalletError } from '@/features/swap/ui/swap-ui-wallet-error'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
+import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type SwapParams = { id?: string; side?: string; prepared?: string }
 
@@ -89,7 +90,7 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
   // A swap that a notification button opened asks for its quote by itself; the user still taps to sign.
   usePreparedQuote(flow, prepared)
   // The quote token of the backend is USDC; the app names it the way every wallet does.
-  const stock = item.token.symbol
+  const stock = formatStockSymbol(item.token.symbol, item.ticker)
   // A prompt the user cancelled is not an error: the quote stays, ready to sign again.
   const walletMessage = flow.send.error === null ? null : walletErrorMessage(classifyWalletError(flow.send.error))
   const [spendSymbol, receiveSymbol] = side === 'buy' ? ['USDC', stock] : [stock, 'USDC']
