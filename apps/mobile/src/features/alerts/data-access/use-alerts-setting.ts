@@ -13,6 +13,7 @@ import {
 import { alertsPollingAvailable, pollEarningsNight, startAlertsPolling, stopAlertsPolling } from './alerts-task'
 import { loadAlertsState } from './alerts-store'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
+import { useNotificationPermission } from './use-notification-permission'
 
 export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none'
 
@@ -23,6 +24,7 @@ const FROM_THE_START = new Date(0)
 export function useAlertsSetting(wallet: string | null) {
   const { data: state } = useAlertsState()
   const patch = usePatchAlertsState()
+  const permitted = useNotificationPermission()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<AlertsNotice | null>(null)
 
@@ -97,11 +99,15 @@ export function useAlertsSetting(wallet: string | null) {
     [rememberAlerted, run, wallet],
   )
 
+  // The saved choice stays "on" while Android blocks the notifications, so the switch returns when the permission does.
+  const chosen = state?.enabled ?? false
+  const blocked = chosen && permitted === false
+
   return {
     busy,
-    enabled: state?.enabled ?? false,
+    enabled: chosen && !blocked,
     loaded: state !== undefined,
-    notice,
+    notice: notice ?? (blocked ? 'blocked' : null),
     sendTest,
     setEnabled,
   }

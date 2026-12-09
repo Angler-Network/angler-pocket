@@ -32,6 +32,11 @@ export async function registerTradeCategories(): Promise<void> {
   await Notifications.setNotificationCategoryAsync(alerts.tradeCategoryId, [buy, sell])
 }
 
+/** Whether notifications may be shown now. It never asks. */
+export async function notificationsAllowed(): Promise<boolean> {
+  return (await Notifications.getPermissionsAsync()).granted
+}
+
 /** Asks for the notification permission when it is not decided yet. True when notifications may be shown. */
 export async function requestAlertPermission(): Promise<boolean> {
   await ensureChannel()
