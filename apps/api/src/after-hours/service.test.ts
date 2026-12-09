@@ -16,6 +16,9 @@ const at = (iso: string) => Date.parse(iso) / 1000
 // Tuesday 8 December 2026, 15:00 UTC: XNYS is open, and it closed last on Monday 21:00. The weekend before was closed.
 const AS_OF = new Date('2026-12-08T15:00:00Z')
 const FRIDAY_CLOSE = '2026-12-04T21:00:00.000Z'
+// Monday night, after the close at 21:00: the exchange was closed when the news came out. Tuesday 14:45 was in its session.
+const CLOSED_EVENING = '2026-12-07T23:00:00Z'
+const OPEN_AFTERNOON = '2026-12-08T14:45:00Z'
 
 /** 100 until Saturday noon, 110 until Tuesday, then 121: hourly candles from Friday evening up to the hour of asOf. */
 function weekendCandles(): OhlcvCandle[] {
@@ -76,7 +79,7 @@ const MINT_ON = address(2)
 function fakeDeps(overrides: Partial<AfterHoursDeps> = {}): AfterHoursDeps {
   return {
     now: () => AS_OF,
-    news: () => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, '2026-12-08T14:45:00Z')]),
+    news: () => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, CLOSED_EVENING)]),
     isUsListed: (ticker) => Promise.resolve(ticker === 'NVDA' || ticker === 'BF.B'),
     tokens: (ticker) => Promise.resolve(ticker === 'NVDA' ? [row('NVDAx', MINT_X)] : []),
     snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 5000)]))),
@@ -107,12 +110,14 @@ describe('after hours feed', () => {
     expect(item?.moveSincePublishPct).toBeCloseTo(10)
   })
 
-  it('keeps news from open hours and says so, with the last close before it', async () => {
-    const feed = await service(fakeDeps()).feed()
-    const item = feed.items.find((entry) => entry.id === '2')
-    expect(item).toMatchObject({ closedAtPublish: false, closeBeforePublishAt: '2026-12-07T21:00:00.000Z' })
-    // The price was 110 at Monday's close and is 121 now.
-    expect(item?.moveSinceClosePct).toBeCloseTo(10)
+  it('leaves out news that came out while the exchange was open, and counts it', async () => {
+    const deps = fakeDeps({ news: () => Promise.resolve([news(1, CLOSED_EVENING), news(2, OPEN_AFTERNOON)]) })
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const feed = await service(deps).feed()
+    expect(feed.items.map((item) => item.id)).toEqual(['1'])
+    expect(feed.items.every((item) => item.closedAtPublish)).toBe(true)
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('1 published while the market was open'))
+    log.mockRestore()
   })
 
   // The headline move starts at the last close of the exchange, whatever came before the news. Here the market is open on
@@ -132,7 +137,7 @@ describe('after hours feed', () => {
     },
   )
 
-  // Tuesday night: the exchange closed at 21:00 UTC, an article from the afternoon has Monday's close before it, and the
+  // Tuesday night: the exchange closed at 21:00 UTC, an article from Monday night has Monday's close before it, and the
   // headline move is the one since Tuesday's close (the price was 121 then and is 133.1 now), not the 21% since Monday's.
   it('leads with the move since the close of the same day on a night after it', async () => {
     const night = new Date('2026-12-08T23:00:00Z')
@@ -152,7 +157,7 @@ describe('after hours feed', () => {
     const feed = await service(
       fakeDeps({
         now: () => night,
-        news: () => Promise.resolve([news(3, '2026-12-08T19:54:00Z')]),
+        news: () => Promise.resolve([news(3, CLOSED_EVENING)]),
         candles: () => Promise.resolve(candles),
       }),
     ).feed()
@@ -166,14 +171,12 @@ describe('after hours feed', () => {
   // A company that Angler names primary but is not sure of (a story that merely mentions a stock) is not the story's company.
   it('leaves out news whose company tag is below the confidence floor', async () => {
     const unsure = {
-      ...news(7, '2026-12-08T14:00:00Z'),
+      ...news(7, CLOSED_EVENING),
       entities: [
         { type: 'equity' as const, name: 'NVDA Inc.', canonical_id: 'NVDA', role: 'primary', confidence: 0.7 },
       ],
     }
-    const feed = await service(
-      fakeDeps({ news: () => Promise.resolve([news(2, '2026-12-08T14:45:00Z'), unsure]) }),
-    ).feed()
+    const feed = await service(fakeDeps({ news: () => Promise.resolve([news(2, CLOSED_EVENING), unsure]) })).feed()
     expect(feed.items.map((entry) => entry.id)).toEqual(['2'])
   })
 
@@ -207,9 +210,9 @@ describe('after hours feed', () => {
     const deps = fakeDeps({
       news: () =>
         Promise.resolve([
-          news(1, '2026-12-08T14:00:00Z', 'LLOY.L'),
-          news(2, '2026-12-08T14:00:00Z', 'BF.B'),
-          news(3, '2026-12-08T14:00:00Z', 'NVDA'),
+          news(1, CLOSED_EVENING, 'LLOY.L'),
+          news(2, CLOSED_EVENING, 'BF.B'),
+          news(3, CLOSED_EVENING, 'NVDA'),
         ]),
     })
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
@@ -220,7 +223,7 @@ describe('after hours feed', () => {
   })
 
   it('reads only the company that the news is about', async () => {
-    const deps = fakeDeps({ news: () => Promise.resolve([news(1, '2026-12-08T14:00:00Z', 'NVDA', 'mentioned')]) })
+    const deps = fakeDeps({ news: () => Promise.resolve([news(1, CLOSED_EVENING, 'NVDA', 'mentioned')]) })
     expect((await service(deps).feed()).items).toEqual([])
   })
 
@@ -244,7 +247,7 @@ describe('after hours feed', () => {
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {
     const deps = fakeDeps({
-      news: () => Promise.resolve([news(1, '2026-09-01T14:00:00Z'), news(2, '2026-12-08T14:45:00Z')]),
+      news: () => Promise.resolve([news(1, '2026-09-01T14:00:00Z'), news(2, CLOSED_EVENING)]),
     })
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     expect((await service(deps).feed()).items.map((item) => item.id)).toEqual(['2'])
@@ -253,7 +256,7 @@ describe('after hours feed', () => {
   })
 
   it('asks the SEC once for each ticker and reads the news once within the cache time', async () => {
-    const readNews = vi.fn(() => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, '2026-12-08T14:45:00Z')]))
+    const readNews = vi.fn(() => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, CLOSED_EVENING)]))
     const askSec = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA'))
     const feed = service(fakeDeps({ news: readNews, isUsListed: askSec }))
     await feed.feed()
@@ -280,7 +283,7 @@ describe('after hours feed', () => {
       .filter((mint) => solanaAddressSchema.safeParse(mint).success)
       .slice(0, tickers.length)
     const deps = fakeDeps({
-      news: () => Promise.resolve(tickers.map((ticker, i) => news(i + 1, '2026-12-08T14:00:00Z', ticker))),
+      news: () => Promise.resolve(tickers.map((ticker, i) => news(i + 1, CLOSED_EVENING, ticker))),
       isUsListed: () => Promise.resolve(true),
       tokens: (ticker) => Promise.resolve([row(`${ticker}x`, mints[Number(ticker.slice(1))] ?? '', ticker)]),
       candles: async () => {
