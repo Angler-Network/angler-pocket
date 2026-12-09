@@ -18,6 +18,12 @@ describe('connectFailureMessage', () => {
     )
   })
 
+  it('drops the numeric code the adapter puts before the message', () => {
+    expect(
+      connectFailureMessage(new Error("-32603/Error while processing authorization request: 'Internal error'")),
+    ).toBe("The wallet could not connect: Error while processing authorization request: 'Internal error'")
+  })
+
   it('asks to try again when there is no reason', () => {
     expect(connectFailureMessage({})).toBe('The wallet could not connect. Try again.')
   })
