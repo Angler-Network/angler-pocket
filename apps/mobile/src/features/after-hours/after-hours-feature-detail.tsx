@@ -13,9 +13,9 @@ import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-re
 import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
 import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
-import { formatScalingNote, isScaled } from '@/lib/multiplier-label'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { formatPriceNote } from '@/features/after-hours/util/price-note'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
 
@@ -87,7 +87,7 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
       <TokenUiPriceSection
         {...price.section}
         name={item.token.name}
-        note={isScaled(item.token) ? formatScalingNote(item.token.multiplier) : null}
+        note={formatPriceNote(item.token)}
         symbol={item.token.symbol}
       />
       <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} />
