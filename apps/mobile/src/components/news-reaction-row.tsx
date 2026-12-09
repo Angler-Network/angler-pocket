@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native'
 import { ChangeBadge } from '@/components/change-badge'
 import { Text } from '@/components/text'
 import { formatReactionDetail } from '@/lib/reaction'
-import { formatTimeAgo } from '@/lib/time-ago'
+import { formatSourceAge } from '@/lib/time-ago'
 
 type NewsReactionRowProps = {
   item: NewsItem
@@ -17,7 +17,7 @@ type NewsReactionRowProps = {
 
 export function NewsReactionRow({ item, now, reactionSymbol }: NewsReactionRowProps) {
   const { url } = item
-  const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
+  const meta = formatSourceAge(item.source, item.publishedAt, now)
 
   return (
     <Pressable

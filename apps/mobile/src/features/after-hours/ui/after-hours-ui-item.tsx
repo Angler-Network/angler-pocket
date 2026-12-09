@@ -11,7 +11,7 @@ import { AfterHoursUiMoves } from '@/features/after-hours/ui/after-hours-ui-move
 import { AfterHoursUiThinChip } from '@/features/after-hours/ui/after-hours-ui-thin-chip'
 import { formatMoreStories } from '@/features/after-hours/util/group-stories'
 import { formatCameOutAfterClose, formatSinceClose } from '@/features/after-hours/util/market-label'
-import { formatTimeAgo } from '@/lib/time-ago'
+import { formatSourceAge } from '@/lib/time-ago'
 
 // Android measures a headline that fills the card to the pixel as two lines and draws it on one, which leaves a blank
 // line under it. One dp of room in the measure pass settles it; the card padding hides the overhang.
@@ -29,7 +29,7 @@ type AfterHoursUiItemProps = {
 }
 
 export function AfterHoursUiItem({ asOfLabel, isFollowed, item, moreStories, now, onPress }: AfterHoursUiItemProps) {
-  const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
+  const meta = formatSourceAge(item.source, item.publishedAt, now)
 
   return (
     <Card className="overflow-hidden">
