@@ -37,7 +37,7 @@ export function createDemoSwapService(settings: Config['swap'], dir: string = fi
         receiveAmount: receive,
         minReceiveAmount: (receive * (BPS - slippageBps)) / BPS,
         slippageBps,
-        priceImpactPct: 0,
+        priceImpactPct: null,
         highPriceImpact: false,
         route: ['Recorded price'],
       },

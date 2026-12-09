@@ -137,7 +137,7 @@ async function simulate(
   console.log(`  taker      ${taker}`)
   console.log(`  spend      ${quote.spendAmount} of ${quote.spendMint}`)
   console.log(`  receive    ${quote.receiveAmount} of ${quote.receiveMint} (at least ${quote.minReceiveAmount})`)
-  console.log(`  impact     ${quote.priceImpactPct.toFixed(4)}%   route ${quote.route.join(', ')}`)
+  console.log(`  impact     ${quote.priceImpactPct?.toFixed(4) ?? 'n/a'}%   route ${quote.route.join(', ')}`)
   console.log(
     `  simulate   err=${JSON.stringify(simulation.value.err)} units=${simulation.value.unitsConsumed ?? 'n/a'} of ${limits.unitLimit ?? 'no limit'}`,
   )

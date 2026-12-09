@@ -31,6 +31,8 @@ describe('the swap in demo mode', () => {
       spendAmount: 10,
       receiveMint: priced?.mint,
       route: ['Recorded price'],
+      priceImpactPct: null,
+      highPriceImpact: false,
     })
     expect(buy.quote.receiveAmount).toBeCloseTo(10 / price, 8)
 

@@ -28,8 +28,8 @@ export const swapQuoteSchema = z.object({
   /** The least the user receives at the slippage of the quote. */
   minReceiveAmount: z.number().nonnegative(),
   slippageBps: z.number().int().nonnegative(),
-  /** In percent, for example 0.35 for 0.35%. */
-  priceImpactPct: z.number(),
+  /** In percent, for example 0.35 for 0.35%. Null in demo mode: a recorded price has no pool to measure against. */
+  priceImpactPct: z.number().nullable(),
   /** True when the price impact is high enough that the app must warn, though the backend still allows it. */
   highPriceImpact: z.boolean(),
   /** The names of the venues of the route. */

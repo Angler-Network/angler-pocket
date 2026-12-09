@@ -36,7 +36,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **News tab.** News about the tokens you hold, each with the price at the article and now.
 
-**Demo mode.** Without an Angler key the backend serves the recording of 8 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, and each market state is marked "Recorded data, as of ...". Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed.
+**Demo mode.** Without an Angler key the backend serves the recording of 8 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, and each market state is marked "Recorded data, as of ...". Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed. The price impact is "Not measured in demo mode" (there is no pool to measure it against), so the high-impact warning and the refusal need live mode.
 
 **What an emulator cannot show**
 
