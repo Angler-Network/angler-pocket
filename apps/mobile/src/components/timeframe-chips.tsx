@@ -1,5 +1,5 @@
 import { ohlcvTimeframeSchema, type OhlcvTimeframe } from '@angler-pocket/shared'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/text'

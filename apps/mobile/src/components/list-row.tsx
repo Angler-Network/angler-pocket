@@ -1,4 +1,4 @@
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 

@@ -1,4 +1,4 @@
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'

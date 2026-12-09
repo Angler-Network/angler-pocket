@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 import type { ComponentProps } from 'react'
 import { Pressable, View } from 'react-native'
 

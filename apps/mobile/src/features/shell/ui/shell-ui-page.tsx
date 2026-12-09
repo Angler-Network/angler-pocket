@@ -1,6 +1,6 @@
 import { ScrollView, View, type ScrollViewProps } from 'react-native'
 import type { PropsWithChildren, ReactNode } from 'react'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/cn'
 
 type ShellUiPageProps = PropsWithChildren<{
   contentClassName?: string
