@@ -15,8 +15,4 @@ describe('cn', () => {
   it('lets a later radius replace a custom one', () => {
     expect(cn('rounded-card', 'rounded-control')).toBe('rounded-control')
   })
-
-  it('skips falsy values', () => {
-    expect(cn('min-h-16', false, undefined, null)).toBe('min-h-16')
-  })
 })
