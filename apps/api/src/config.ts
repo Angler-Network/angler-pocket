@@ -82,6 +82,8 @@ const envSchema = z
     STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     NEWS_MIN_ENTITY_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.95),
+    NEWS_MAX_COIN_TAGS: z.coerce.number().int().positive().default(5),
+    NEWS_MAX_EQUITY_TAGS: z.coerce.number().int().positive().default(3),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
     JUPITER_API_KEY: optionalSecret,
@@ -175,6 +177,10 @@ export type Config = {
     maxMints: number
     /** An item is kept for a coin or a ticker only when Angler is at least this sure that the item is about it. */
     minEntityConfidence: number
+    /** An item that Angler tags with more coins than this is a roundup or a promotion: it is kept for none of them. */
+    maxCoinTags: number
+    /** The same for the equities (companies with a ticker) that an item is tagged with. */
+    maxEquityTags: number
   }
   alerts: { minImportance: number }
   rateLimit: {
@@ -252,7 +258,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },
-    news: { maxMints: e.NEWS_MAX_MINTS, minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE },
+    news: {
+      maxMints: e.NEWS_MAX_MINTS,
+      minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE,
+      maxCoinTags: e.NEWS_MAX_COIN_TAGS,
+      maxEquityTags: e.NEWS_MAX_EQUITY_TAGS,
+    },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     rateLimit: {
       windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,

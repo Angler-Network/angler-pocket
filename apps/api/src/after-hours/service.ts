@@ -52,7 +52,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
   async function build(): Promise<{ feed: AfterHoursFeed; degraded: boolean }> {
     const asOf = deps.now()
     const news = await deps.news(new Date(asOf.getTime() - windowHours * MS_PER_HOUR), newsLimit)
-    const { picks, notUs, noToken } = await pickCompanies(deps, news, config.news.minEntityConfidence)
+    const { picks, notUs, noToken, roundups } = await pickCompanies(deps, news, config.news)
 
     const mints = [...new Set(picks.flatMap((pick) => pick.tokens.map((token) => token.mint)))]
     const snapshots = await deps.snapshots(mints)
@@ -107,7 +107,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
         `${items.length} in the feed (${items.filter((item) => item.closedAtPublish).length} closed at publish, ` +
         `${items.filter((item) => item.moveSinceLastClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
-        `${noToken} no token, ${outOfCalendar} outside the calendar; ${failed} candle reads failed`,
+        `${noToken} no token, ${outOfCalendar} outside the calendar, ${roundups} roundups; ${failed} candle reads failed`,
     )
     return { feed: parsed.data, degraded: failed > 0 }
   }
