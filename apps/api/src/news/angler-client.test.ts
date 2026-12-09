@@ -12,6 +12,8 @@ const item = {
   published_at: '2026-12-08T10:00:00Z',
   source_id: 3,
   late: false,
+  coins: ['SOL'],
+  entities: [{ type: 'coin', name: 'Solana', symbol: 'SOL', canonical_id: 'SOL', role: 'primary', confidence: 0.99 }],
 }
 
 function client(respond: (request: Request) => Response) {
@@ -61,5 +63,56 @@ describe('createAnglerClient', () => {
     ).latest('SOL', 5)
     expect(read?.url).toBeNull()
     expect(read?.coins).toBeNull()
+  })
+
+  // The live case of 9 December 2026: a horoscope of Jupiter in Leo is listed under JUP with the tag that a symbol found in the
+  // text gets (0.9), while the tags of a model that is sure of the coin are 0.95 and more.
+  describe('the confidence of the tag of the coin', () => {
+    const tag = (symbol: string, confidence: number) => ({
+      type: 'coin',
+      name: symbol,
+      symbol,
+      canonical_id: symbol,
+      confidence,
+    })
+    const items = [
+      { ...item, id: 1, title: 'Virgo astrological prediction', coins: ['JUP'], entities: [tag('JUP', 0.9)] },
+      {
+        ...item,
+        id: 2,
+        title: 'Jupiter regains dominance',
+        coins: ['SOL', 'JUP'],
+        entities: [tag('SOL', 0.999), tag('JUP', 0.999)],
+      },
+      {
+        ...item,
+        id: 3,
+        title: 'Only the other coin is sure',
+        coins: ['SOL', 'JUP'],
+        entities: [tag('SOL', 0.999), tag('JUP', 0.7)],
+      },
+      { ...item, id: 4, title: 'Listed, but not tagged', coins: ['JUP'], entities: [tag('SOL', 0.999)] },
+      { ...item, id: 5, title: 'No tags at all', coins: ['JUP'], entities: null },
+      { ...item, id: 6, title: 'At the floor', coins: ['JUP'], entities: [tag('jup', 0.95)] },
+    ]
+
+    it('keeps an item for the coin only when its tag of that coin is at or above the floor', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+      const kept = await client(() => Response.json({ items })).latest('JUP', 10)
+      expect(kept.map((entry) => entry.id)).toEqual([2, 6])
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('4 of 6 items not sure enough'))
+    })
+
+    it('gives the items back without the tags', async () => {
+      const [kept] = await client(() => Response.json({ items })).latest('JUP', 10)
+      expect(kept).not.toHaveProperty('entities')
+    })
+
+    it('takes the floor from the config', async () => {
+      const lax = createAnglerClient({ ...config, news: { ...config.news, minEntityConfidence: 0.5 } }, () =>
+        Promise.resolve(Response.json({ items })),
+      )
+      expect((await lax.latest('JUP', 10)).map((entry) => entry.id)).toEqual([1, 2, 3, 6])
+    })
   })
 })

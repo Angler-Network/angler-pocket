@@ -53,7 +53,7 @@ export const testConfig: Config = {
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
-  news: { maxMints: 5 },
+  news: { maxMints: 5, minEntityConfidence: 0.95 },
   alerts: { minImportance: 35 },
   rateLimit: {
     windowMs: 60_000,

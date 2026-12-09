@@ -109,7 +109,12 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
       .filter((item) => item.coins?.includes(coin))
       .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
       .slice(0, Number(url.searchParams.get('limit')))
-    return jsonResponse({ items, next_cursor: null })
+    // The items of the recording are the ones that the demo shows, so each coin of an item is tagged as a sure one.
+    const tagged = items.map((item) => ({
+      ...item,
+      entities: (item.coins ?? []).map((symbol) => ({ type: 'coin', symbol, confidence: 1 })),
+    }))
+    return jsonResponse({ items: tagged, next_cursor: null })
   }
 
   // The quote token of the swap has 6 decimals and every stock token 8, as USDC and the xStocks do.

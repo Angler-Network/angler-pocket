@@ -81,6 +81,7 @@ const envSchema = z
       .pipe(z.array(z.string()).min(1)),
     STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
+    NEWS_MIN_ENTITY_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.95),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
     JUPITER_API_KEY: optionalSecret,
@@ -170,7 +171,11 @@ export type Config = {
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
-  news: { maxMints: number }
+  news: {
+    maxMints: number
+    /** An item is kept for a coin or a ticker only when Angler is at least this sure that the item is about it. */
+    minEntityConfidence: number
+  }
   alerts: { minImportance: number }
   rateLimit: {
     windowMs: number
@@ -247,7 +252,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },
-    news: { maxMints: e.NEWS_MAX_MINTS },
+    news: { maxMints: e.NEWS_MAX_MINTS, minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     rateLimit: {
       windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,
