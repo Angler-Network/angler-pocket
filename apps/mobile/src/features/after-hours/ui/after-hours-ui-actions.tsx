@@ -2,6 +2,8 @@ import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { Icon } from '@/components/icon'
+
 type AfterHoursUiActionsProps = {
   ticker: string
   isFollowed: boolean
@@ -37,9 +39,16 @@ export function AfterHoursUiActions({
           onPress={onToggleFollow}
           size="lg"
           testID="follow-button"
-          variant={isFollowed ? 'outline' : 'secondary'}
+          variant="outline"
         >
-          {isFollowed ? 'Following' : `Follow ${ticker}`}
+          {isFollowed ? (
+            <>
+              <Icon colorClassName="accent-app-ink" name="checkmark" size={18} />
+              <Button.Label>Following</Button.Label>
+            </>
+          ) : (
+            `Follow ${ticker}`
+          )}
         </Button>
         <View className="flex-row gap-3">
           <Button className="flex-1" onPress={onBuy} size="lg" testID="buy-button">
