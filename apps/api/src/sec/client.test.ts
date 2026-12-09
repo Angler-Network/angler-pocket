@@ -113,18 +113,26 @@ describe('SEC earnings filings', () => {
   })
 
   it('starts requests apart by the configured gap, however many are asked for at once', async () => {
-    const starts: number[] = []
-    const fetchImpl = vi.fn(() => {
-      starts.push(Date.now())
-      return Promise.resolve(jsonResponse(submissions))
-    })
-    const gap = 40
-    const config = { ...testConfig, sec: { ...testConfig.sec, requestGapMs: gap } }
-    const sec = createSecClient(config, fetchImpl)
-    await Promise.all(['0000000001', '0000000002', '0000000003'].map((cik) => sec.earningsFilings(cik)))
-    expect(starts).toHaveLength(3)
-    expect((starts[1] ?? 0) - (starts[0] ?? 0)).toBeGreaterThanOrEqual(gap - 5)
-    expect((starts[2] ?? 0) - (starts[1] ?? 0)).toBeGreaterThanOrEqual(gap - 5)
+    // Fake timers: the gap is checked exactly, not against a busy runner's clock.
+    vi.useFakeTimers()
+    try {
+      const starts: number[] = []
+      const fetchImpl = vi.fn(() => {
+        starts.push(Date.now())
+        return Promise.resolve(jsonResponse(submissions))
+      })
+      const gap = 40
+      const config = { ...testConfig, sec: { ...testConfig.sec, requestGapMs: gap } }
+      const sec = createSecClient(config, fetchImpl)
+      const all = Promise.all(['0000000001', '0000000002', '0000000003'].map((cik) => sec.earningsFilings(cik)))
+      await vi.advanceTimersByTimeAsync(gap * 3)
+      await all
+      expect(starts).toHaveLength(3)
+      expect((starts[1] ?? 0) - (starts[0] ?? 0)).toBe(gap)
+      expect((starts[2] ?? 0) - (starts[1] ?? 0)).toBe(gap)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('refuses a request that would wait longer than the cap for its turn, instead of queueing it', async () => {
