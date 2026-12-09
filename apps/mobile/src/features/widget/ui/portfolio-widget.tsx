@@ -31,7 +31,7 @@ export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null 
   return (
     <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
       <WidgetHeader demo={snapshot.demo === true}>
-        <WidgetLabel text="Portfolio" />
+        <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
       </WidgetHeader>
       <TextWidget
         style={{ color: widgetTheme.ink, fontSize: 26, fontWeight: '700' }}

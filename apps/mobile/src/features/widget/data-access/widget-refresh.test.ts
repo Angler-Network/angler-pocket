@@ -6,6 +6,7 @@ import { refreshWidgetSnapshot, type WidgetRefreshDeps } from './widget-refresh'
 const WALLET = '11111111111111111111111111111111'
 const saved: WidgetSnapshot = {
   wallet: WALLET,
+  sample: false,
   savedAt: '2026-12-08T10:00:00.000Z',
   followed: ['NVDA'],
   demo: false,
@@ -57,6 +58,11 @@ describe('refreshWidgetSnapshot', () => {
     expect(next.portfolio?.totalValueUsd).toBe(99)
     expect(next.demo).toBe(true)
     expect(next.followed).toEqual(['NVDA'])
+  })
+
+  it('keeps the sample flag of the saved wallet, so the widget still says so after its own refresh', async () => {
+    const { all } = deps({}, { ...saved, sample: true })
+    expect((await refreshWidgetSnapshot(all)).sample).toBe(true)
   })
 
   it('works with no wallet: the followed stocks load, and no portfolio is asked for', async () => {

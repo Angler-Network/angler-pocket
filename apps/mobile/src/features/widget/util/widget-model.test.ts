@@ -122,7 +122,7 @@ describe('composeSnapshot', () => {
   const WALLET = '11111111111111111111111111111111'
   const now = new Date('2026-12-08T12:00:00.000Z')
   const later = new Date('2026-12-08T13:00:00.000Z')
-  const base = { wallet: WALLET, followed: ['NVDA'], demo: false, afterHoursRows: 3 }
+  const base = { wallet: WALLET, sample: false, followed: ['NVDA'], demo: false, afterHoursRows: 3 }
   const feed = {
     asOf: '2026-12-06T10:00:00.000Z',
     items: [story('n1', 'NVDA', MINT, '2026-12-05T11:00:00.000Z')],
@@ -139,6 +139,14 @@ describe('composeSnapshot', () => {
       demo: undefined,
     })
     expect(failed).toEqual(first)
+  })
+
+  it('marks the sample wallet, and drops the mark when a wallet of the user replaces it', () => {
+    const sample = composeSnapshot(first, { ...base, now: later, sample: true, portfolio: undefined, feed: undefined })
+    expect(sample.sample).toBe(true)
+    expect(
+      composeSnapshot(sample, { ...base, wallet: OTHER, now: later, portfolio: undefined, feed: undefined }).sample,
+    ).toBe(false)
   })
 
   it('forgets the portfolio and the rows of another wallet, or of none, but keeps the followed stocks', () => {

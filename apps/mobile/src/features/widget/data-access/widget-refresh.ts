@@ -34,6 +34,7 @@ export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<Wi
   ])
   const next = composeSnapshot(saved, {
     wallet,
+    sample: saved?.sample ?? false,
     now: deps.now(),
     portfolio: dataOf(portfolio),
     feed: dataOf(feed),

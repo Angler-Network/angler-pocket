@@ -23,6 +23,7 @@ async function main([apiUrl, wallet, rows, tickers]: readonly (string | undefine
 
   const snapshot = composeSnapshot(null, {
     wallet,
+    sample: false,
     now: new Date(),
     portfolio: portfolioSchema.parse(await read(`/portfolio/${wallet}`)),
     feed: afterHoursFeedSchema.parse(await read('/after-hours')),
