@@ -133,7 +133,7 @@ Everything else is new: the ticker map, the market state, the After Hours feed, 
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
 
-Which path to take (the README matches release v0.1.0-rc9 or later):
+Which path to take (the README matches release v0.1.0 or later):
 
 | You have                                                                                                           | Take                                                                                                                                                    | Data                          | Keys |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |

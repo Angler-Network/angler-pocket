@@ -1,6 +1,6 @@
 # Device checklist
 
-For a real Seeker or Android phone with the release APK `v0.1.0-rc3` or later. It lists only what an emulator cannot show.
+For a real Seeker or Android phone with the release APK `v0.1.0` or later. It lists only what an emulator cannot show.
 Everything else (screens, charts, demo mode) is covered by the tests and the emulator. Tick one box for each line. Write
 down the phone, the Android version, the APK tag and the date.
 
