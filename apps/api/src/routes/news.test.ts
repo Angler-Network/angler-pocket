@@ -1,4 +1,4 @@
-import { newsFeedSchema, solanaAddressSchema } from '@angler-pocket/shared'
+import { afterHoursFeedSchema, newsFeedSchema, solanaAddressSchema } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
@@ -29,6 +29,24 @@ describe('news routes in demo mode', () => {
   it('answers an empty feed for a mint that the demo does not know', async () => {
     const response = await app.request(`/news?mints=${address(1)}`)
     expect(newsFeedSchema.parse(await response.json()).items).toEqual([])
+  })
+
+  // A tokenized stock is not in the recorded wallet, but live mode answers for it: so does the demo, with the recorded news
+  // about its company, and the symbol of the token among the coins as Angler tags them.
+  it('serves the recorded news about the company of a tokenized stock on the token route', async () => {
+    const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
+    const { mint, symbol } = feed.items[0]?.token ?? { mint: '', symbol: '' }
+    const response = await app.request(`/tokens/${mint}/news?limit=5`)
+    expect(response.status).toBe(200)
+    const items = newsFeedSchema.parse(await response.json()).items
+    expect(items.length).toBeGreaterThan(0)
+    expect(items.every((item) => item.coins.includes(symbol))).toBe(true)
+    expect(items.map((item) => item.publishedAt)).toEqual(
+      items
+        .map((item) => item.publishedAt)
+        .sort()
+        .reverse(),
+    )
   })
 
   it('serves a wallet with more mints than the feed covers, after unknown mints use no slot', async () => {

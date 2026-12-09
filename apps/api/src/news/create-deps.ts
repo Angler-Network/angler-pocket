@@ -9,7 +9,7 @@ import type { NewsDeps } from './service'
 
 /** Demo mode (no live sources) serves the recorded news, tokens and prices; live mode uses Angler and Coingecko. */
 export function createNewsDeps(config: Config, coingecko: CoingeckoData, sources: LiveSources | null): NewsDeps {
-  if (sources === null) return createDemoDeps()
+  if (sources === null) return createDemoDeps(config.afterHours.minImportance)
   return {
     source: cachedSource(createAnglerClient(config), config.cacheTtlSeconds),
     market: createCoingeckoNewsMarket(coingecko, sources.stablecoins),
