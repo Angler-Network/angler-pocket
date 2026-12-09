@@ -44,9 +44,9 @@ export function NewsUiContent({
     return (
       <Card>
         <EmptyState
-          description="This wallet holds no tokens we can follow yet."
+          description="News here is about the tokens you hold. This wallet holds none we can show yet."
           icon="newspaper-outline"
-          title="Nothing to follow"
+          title="No news for this wallet"
         />
       </Card>
     )
