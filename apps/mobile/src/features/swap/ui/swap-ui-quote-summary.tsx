@@ -57,7 +57,11 @@ export function SwapUiQuoteSummary({
       <Row label="You pay" value={`${formatAmount(quote.spendAmount)} ${spendSymbol}`} />
       <Row label="You get, about" value={`${formatAmount(quote.receiveAmount)} ${receiveSymbol}`} />
       <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
-      <Row danger={quote.highPriceImpact} label="Price impact" value={`${quote.priceImpactPct.toFixed(2)}%`} />
+      <Row
+        danger={quote.highPriceImpact}
+        label="Price impact"
+        value={quote.priceImpactPct === null ? 'Not measured in demo mode' : `${quote.priceImpactPct.toFixed(2)}%`}
+      />
       {quote.highPriceImpact ? (
         <Text className="text-xs text-app-danger">
           High price impact: you get noticeably less than the market price. A smaller amount costs less.
