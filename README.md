@@ -16,7 +16,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 - News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed has a "Came out after the Fri close" tag.
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
-- The price is the price of one share-equivalent. The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the story screen shows it and the onchain price next to the price. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
+- The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the story screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the story screen shows it and the onchain price next to the price. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
 - The story screen has the price chart, the article, related stories, and Buy, Sell and Follow.
 - There is no exchange close price. No source with terms that allow showing it was found, so the moves start from the price of the token on Solana at the close.
 
@@ -59,6 +59,12 @@ screen that shows Coingecko data says "Powered by CoinGecko API" and links to co
 | The price, 24 h change and liquidity of a token, and of each wallet holding                             | `/onchain/networks/solana/tokens/multi/{mints}` and `/onchain/simple/networks/solana/token_price/{mints}`                                                                                                     |
 | The move on Solana since the exchange closed, since an article and since an earnings release; the chart | `/onchain/networks/solana/pools/{top pool}/ohlcv/{minute,hour,day}`                                                                                                                                           |
 | The sample wallet of demo mode, picked from data                                                        | `/onchain/networks/solana/tokens/{mint}/top_holders`                                                                                                                                                          |
+
+The price of a tokenized stock in the app is the price of its **top pool** on Solana (the pool with the deepest reserve),
+divided by the Token-2022 multiplier of that moment (see [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md)). It is not the
+token price that Coingecko publishes for the mint, which blends all pools and can differ for a thin token with a small second
+pool. The price, the chart and every move come from the same pool, so they agree with each other. The story screen says "Top
+pool price on Solana", with the reserve of that pool next to it.
 
 The ticker map is built from these categories at run time and kept in memory for minutes, never written down: on
 8 December 2026 the four tokenized-stock categories had 2,042 coins, of which 614 have a Solana mint and map to 490
