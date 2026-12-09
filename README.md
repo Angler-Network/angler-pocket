@@ -108,13 +108,13 @@ Everything else is new: the ticker map, the market state, the After Hours feed, 
 ## Third-party services
 
 - **Coingecko API**: prices, onchain data and charts. See "How Coingecko API is used".
-- **Jupiter, Metis Swap API** (Powered by Jupiter): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
+- **Jupiter Swap API v2** (Powered by Jupiter): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
 
 ## Setup
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
 
-Which path to take (the README matches release v0.1.0-rc6 or later):
+Which path to take (the README matches release v0.1.0-rc9 or later):
 
 | You have                                                                                                           | Take                                                                                                                                                    | Data                          | Keys |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---- |
