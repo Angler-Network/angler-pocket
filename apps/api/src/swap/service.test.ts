@@ -109,6 +109,14 @@ describe('swap service', () => {
     await expect(swap({ ...buy, mint: USDC, amount: '1' })).rejects.toThrow(SwapRefused)
   })
 
+  it('refuses an amount beyond the 64-bit integer of the router, before it quotes anything', async () => {
+    const getOrder = vi.fn(() => Promise.resolve(orderOf()))
+    await expect(serviceWith({ getOrder })({ ...buy, amount: '99999999999999' })).rejects.toMatchObject({
+      code: 'invalid_swap',
+    })
+    expect(getOrder).not.toHaveBeenCalled()
+  })
+
   it('refuses a price impact above the limit, and prepares no transaction', async () => {
     const { chain, asked } = fakeChain()
     const swap = serviceWith({ getOrder: () => Promise.resolve(orderOf({ priceImpactPct: '0.051' })) }, chain)

@@ -56,6 +56,8 @@ describe('jupiter client', () => {
   it('reads the 400 of a pair without a route as no route, and any other failure as an outage', async () => {
     const none = client(undefined, () => jsonResponse({ error: 'No routes found' }, 400))
     await expect(none.jupiter.getOrder(params)).rejects.toMatchObject({ code: 'no_route' })
+    const tooLarge = client(undefined, () => jsonResponse({ error: 'Failed to get quotes' }, 400))
+    await expect(tooLarge.jupiter.getOrder(params)).rejects.toMatchObject({ code: 'no_route' })
     const invalid = client(undefined, () => jsonResponse({ error: 'Invalid outputMint' }, 400))
     await expect(invalid.jupiter.getOrder(params)).rejects.toMatchObject({ name: 'UpstreamError', status: 400 })
     const down = client(undefined, () => jsonResponse({ error: 'No routes found' }, 503))

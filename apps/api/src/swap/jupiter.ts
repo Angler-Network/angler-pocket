@@ -10,8 +10,9 @@ const BAD_REQUEST = 400
 const CALL_WINDOW_MS = 60_000
 
 // The Swap API names a missing route only in the text of a 400, with no code. These are the texts it sent for a pair
-// without a route (checked on 8 December 2026); any other 400 is a request this backend should not have made.
-const NO_ROUTE_ERRORS: ReadonlySet<string> = new Set(['No routes found'])
+// without a route, and for an amount that is more than the pools can fill (checked on 9 December 2026: 1,000,000 USDC for
+// NVDAx); any other 400 is a request this backend should not have made.
+const NO_ROUTE_ERRORS: ReadonlySet<string> = new Set(['No routes found', 'Failed to get quotes'])
 
 const errorBodySchema = z.object({ error: z.string() })
 
