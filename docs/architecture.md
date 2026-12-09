@@ -115,7 +115,7 @@ The headline feature. Issues #30 to #35.
    second number. The story screen adds `moveSinceClosePct` as a third line, "since Mon close, before the article", only when
    the close before the article is not the last one. The moves come from the hourly Coingecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
-   liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). Open-hours news stays in the feed, so the app can show both. The contract is
+   liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose
    publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`

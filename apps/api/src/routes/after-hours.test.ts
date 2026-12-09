@@ -23,10 +23,10 @@ describe('GET /after-hours in demo mode', () => {
     expect(feed.asOf).toBe(recordedAt)
   })
 
-  it('has news from closed and from open hours, with a move on Solana for some of it', async () => {
+  it('has only news that came out while the exchange was closed, with a move on Solana for some of it', async () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
-    expect(feed.items.some((item) => item.closedAtPublish)).toBe(true)
-    expect(feed.items.some((item) => !item.closedAtPublish)).toBe(true)
+    expect(feed.items.length).toBeGreaterThan(0)
+    expect(feed.items.every((item) => item.closedAtPublish)).toBe(true)
     // The headline of the card is the move since the last close: a recording where it is null everywhere shows dashes.
     expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && item.moveSincePublishPct !== null)).toBe(
       true,

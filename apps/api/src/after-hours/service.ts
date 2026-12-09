@@ -39,8 +39,8 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
 }
 
 /**
- * News about US listed companies that have a tokenized stock on Solana, from open and closed hours alike, with the
- * market state, the move of the token since the last close and since the news, and the pool liquidity.
+ * News about US listed companies that have a tokenized stock on Solana and that came out while the exchange was closed,
+ * with the market state, the move of the token since the last close and since the news, and the pool liquidity.
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
   const { newsLimit, windowHours, degradedTtlSeconds, liquidityFloorUsd } = config.afterHours
@@ -71,6 +71,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     const now = marketOf(nowState)
     const items: AfterHoursItem[] = []
     let outOfCalendar = 0
+    let openAtPublish = 0
     for (const { pick, token } of chosen) {
       const published = new Date(pick.item.published_at)
       let atPublish: MarketState
@@ -79,6 +80,11 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       } catch (error) {
         if (!(error instanceof MarketCalendarRangeError)) throw error
         outOfCalendar += 1
+        continue
+      }
+      // A story from the open hours has a regular-session price to react to: it is not what this feed is for.
+      if (atPublish.open) {
+        openAtPublish += 1
         continue
       }
       const prices = series.get(token.mint) ?? null
@@ -105,9 +111,8 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     }
     console.log(
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
-        `${items.length} in the feed (${items.filter((item) => item.closedAtPublish).length} closed at publish, ` +
-        `${items.filter((item) => item.moveSinceLastClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
-        `${noToken} no token, ${outOfCalendar} outside the calendar, ${roundups} roundups; ${failed} candle reads failed`,
+        `${items.length} in the feed (${items.filter((item) => item.moveSinceLastClosePct !== null).length} with moves, ${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
+        `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ${roundups} roundups; ${failed} candle reads failed`,
     )
     return { feed: parsed.data, degraded: failed > 0 }
   }
