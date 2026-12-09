@@ -108,7 +108,7 @@ Everything else is new: the ticker map, the market state, the After Hours feed, 
 ## Third-party services
 
 - **Coingecko API**: prices, onchain data and charts. See "How Coingecko API is used".
-- **Jupiter Swap API v2** (Powered by Jupiter): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
+- **Jupiter** (Powered by Jupiter · Swap API v2): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
 
 ## Setup
 

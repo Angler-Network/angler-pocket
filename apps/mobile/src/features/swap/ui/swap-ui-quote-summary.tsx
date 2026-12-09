@@ -91,7 +91,7 @@ export function SwapUiQuoteSummary({
           )}
         </>
       )}
-      <Text className="text-center text-xs text-app-faint">Powered by Jupiter</Text>
+      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Swap API v2</Text>
     </Card>
   )
 }
