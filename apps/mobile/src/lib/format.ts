@@ -19,16 +19,33 @@ export function formatUsd(value: number): string {
   return usd.format(value)
 }
 
-const usdCompact = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  notation: 'compact',
-  maximumFractionDigits: 2,
-})
+const COMPACT_UNITS = [
+  { from: 1e3, suffix: 'K' },
+  { from: 1e6, suffix: 'M' },
+  { from: 1e9, suffix: 'B' },
+  { from: 1e12, suffix: 'T' },
+]
+const COMPACT_DECIMALS = 2
+const COMPACT_UNIT_STEP = 1000
+
+/**
+ * 3.59K, 4.04M, 2.5B. Written by hand: on Android, Intl compact notation works for a plain number but not together with
+ * the currency style (it printed $4,040,545.91 for a reserve). A value that rounds up to 1000 of a unit moves to the next.
+ */
+function compactNumber(value: number): string {
+  let text = String(value)
+  for (const { from, suffix } of COMPACT_UNITS) {
+    const scaled = Number((value / from).toFixed(COMPACT_DECIMALS))
+    if (scaled < 1) break
+    text = `${scaled}${suffix}`
+    if (scaled < COMPACT_UNIT_STEP) break
+  }
+  return text
+}
 
 /** A large reserve or total as $3.98M or $12.4K, which reads in one glance. Below one thousand it keeps cents. */
 export function formatUsdCompact(value: number): string {
-  return value >= WHOLE_FROM ? usdCompact.format(value) : formatUsd(value)
+  return value >= WHOLE_FROM ? `$${compactNumber(value)}` : formatUsd(value)
 }
 
 // Significant digits alone would print $0.5; a price always carries cents.
@@ -64,8 +81,6 @@ function decimalsFor(amount: number): number {
 /** Token amounts keep more decimals when small, so a dust balance does not read as zero. */
 export function formatAmount(amount: number): string {
   if (amount > 0 && amount < MIN_AMOUNT) return `<${MIN_AMOUNT.toFixed(MAX_AMOUNT_DECIMALS)}`
-  if (amount >= COMPACT_FROM) {
-    return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(amount)
-  }
+  if (amount >= COMPACT_FROM) return compactNumber(amount)
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: decimalsFor(amount) }).format(amount)
 }
