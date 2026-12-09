@@ -9,12 +9,14 @@ export type CompanyPick = { item: EquityNewsItem; entity: EquityEntity; tokens: 
 
 /**
  * The company that a news item is about, when it is a US listing that has a token on Solana. Of several such companies
- * the one that Angler is surest of wins. Items with no such company, and the count of those that name a non-US
+ * the one that Angler is surest of wins; a company that Angler is less sure of than `minConfidence` does not count. Items
+ * with no such company, and the count of those that name a non-US
  * company or a US company with no token, are left out and counted.
  */
 export async function pickCompanies(
   deps: Pick<AfterHoursDeps, 'isUsListed' | 'tokens'>,
   news: readonly EquityNewsItem[],
+  minConfidence: number,
 ): Promise<{ picks: CompanyPick[]; notUs: number; noToken: number }> {
   const usByTicker = new Map<string, Promise<boolean>>()
   const isUs = (ticker: string) => {
@@ -30,7 +32,7 @@ export async function pickCompanies(
   let noToken = 0
   for (const item of news) {
     const entities = item.entities
-      .filter((entity) => entity.role === ABOUT_ROLE)
+      .filter((entity) => entity.role === ABOUT_ROLE && entity.confidence >= minConfidence)
       .sort((a, b) => b.confidence - a.confidence)
     let found: CompanyPick | undefined
     let named = false

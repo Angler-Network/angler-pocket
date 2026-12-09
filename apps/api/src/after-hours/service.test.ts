@@ -161,6 +161,20 @@ describe('after hours feed', () => {
     expect(item?.moveSinceLastClosePct).toBeCloseTo(10)
   })
 
+  // A company that Angler names primary but is not sure of (a story that merely mentions a stock) is not the story's company.
+  it('leaves out news whose company tag is below the confidence floor', async () => {
+    const unsure = {
+      ...news(7, '2026-12-08T14:00:00Z'),
+      entities: [
+        { type: 'equity' as const, name: 'NVDA Inc.', canonical_id: 'NVDA', role: 'primary', confidence: 0.7 },
+      ],
+    }
+    const feed = await service(
+      fakeDeps({ news: () => Promise.resolve([news(2, '2026-12-08T14:45:00Z'), unsure]) }),
+    ).feed()
+    expect(feed.items.map((entry) => entry.id)).toEqual(['2'])
+  })
+
   it('states the market at the time of the feed', async () => {
     const feed = await service(fakeDeps()).feed()
     expect(feed.asOf).toBe(AS_OF.toISOString())

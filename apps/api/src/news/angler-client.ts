@@ -2,7 +2,12 @@ import type { z } from 'zod'
 
 import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../upstream'
-import { anglerNewsItemSchema, anglerNewsPageSchema, type AnglerNewsItem } from './angler-schema'
+import {
+  anglerNewsItemSchema,
+  anglerNewsPageSchema,
+  anglerTaggedItemSchema,
+  type AnglerNewsItem,
+} from './angler-schema'
 import type { NewsSource } from './source'
 
 const SERVICE = 'angler'
@@ -38,17 +43,31 @@ export async function fetchAnglerItems<T>(
   return { items, nextCursor: page.next_cursor ?? null }
 }
 
+/**
+ * Angler lists an item under a coin when its text names the symbol, which a horoscope of Jupiter in Leo does for JUP. The
+ * item is kept for the coin only when the item has a tag for that coin that Angler is sure of; the rest are counted.
+ */
 export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): NewsSource {
   if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required for the live Angler client')
+  const floor = config.news.minEntityConfidence
   return {
     async latest(symbol, limit): Promise<AnglerNewsItem[]> {
       const page = await fetchAnglerItems(
         config,
         fetchImpl,
         { coin: symbol, limit: String(limit) },
-        anglerNewsItemSchema,
+        anglerTaggedItemSchema,
       )
-      return page.items
+      const wanted = symbol.toUpperCase()
+      const sure = page.items.filter((item) =>
+        item.entities.some((tag) => tag.symbol.toUpperCase() === wanted && tag.confidence >= floor),
+      )
+      if (sure.length < page.items.length)
+        console.log(
+          `angler news ${symbol}: ${page.items.length - sure.length} of ${page.items.length} items not sure enough`,
+        )
+      // The parse of the plain item drops the tags, which only this filter reads.
+      return sure.map((item) => anglerNewsItemSchema.parse(item))
     },
   }
 }

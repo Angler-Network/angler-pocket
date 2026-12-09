@@ -52,7 +52,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
   async function build(): Promise<{ feed: AfterHoursFeed; degraded: boolean }> {
     const asOf = deps.now()
     const news = await deps.news(new Date(asOf.getTime() - windowHours * MS_PER_HOUR), newsLimit)
-    const { picks, notUs, noToken } = await pickCompanies(deps, news)
+    const { picks, notUs, noToken } = await pickCompanies(deps, news, config.news.minEntityConfidence)
 
     const mints = [...new Set(picks.flatMap((pick) => pick.tokens.map((token) => token.mint)))]
     const snapshots = await deps.snapshots(mints)

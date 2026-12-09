@@ -53,6 +53,12 @@ onchain endpoints answer 401 without a key, so live mode needs `COINGECKO_API_KE
 `GET /tokens/:mint/news` answers for the tokenized stocks of the After Hours recording too, with the recorded news about their
 company (the same items as the feed, tagged with the symbol of the token), like live mode.
 
+Angler lists an item under a coin when its text names the symbol (a horoscope of Jupiter in Leo is listed under JUP), and tags
+every item with the coins and companies it is about, each with a confidence. A tag that comes from a symbol found in the text
+sits at 0.9; the tags of a model that is sure are 0.95 and more. The backend keeps an item for a coin only when the item has a
+tag for that coin at or above `NEWS_MIN_ENTITY_CONFIDENCE` (default 0.95), and an After Hours story only when the company
+that Angler names `primary` is at or above it too. The recorders go through the same code, so a new recording follows.
+
 ## After Hours
 
 The headline feature. Issues #30 to #35.

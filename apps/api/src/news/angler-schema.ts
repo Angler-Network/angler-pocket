@@ -19,6 +19,21 @@ export const anglerNewsItemSchema = anglerItemBaseSchema.extend({
 })
 export type AnglerNewsItem = z.infer<typeof anglerNewsItemSchema>
 
+const coinEntitySchema = z.object({ type: z.literal('coin'), symbol: z.string().min(1), confidence: z.number() })
+
+/** An item with the coins that Angler tagged it with, each with its confidence; a tag that does not fit is dropped. */
+export const anglerTaggedItemSchema = anglerNewsItemSchema.extend({
+  entities: z
+    .array(z.unknown())
+    .nullish()
+    .transform((entities) =>
+      (entities ?? []).flatMap((entity) => {
+        const parsed = coinEntitySchema.safeParse(entity)
+        return parsed.success ? [parsed.data] : []
+      }),
+    ),
+})
+
 /** Items are validated one by one by the client, so one bad item does not drop the page. */
 export const anglerNewsPageSchema = z.object({
   // An empty page comes as `null`, not `[]`.
