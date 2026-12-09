@@ -24,7 +24,7 @@ jobs:
     # A publish that failed has nothing new to check.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       LIVE_API_URL: ${{ vars.LIVE_API_URL }}
       GH_TOKEN: ${{ github.token }}
@@ -44,6 +44,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: ${{ env.LIVE_API_URL != '' }}
+
+      # After a publish, the deploy host swaps the container within about 5 minutes; checking before that answers 502.
+      - name: Wait until the public API runs the published commit
+        if: ${{ env.LIVE_API_URL != '' && github.event_name == 'workflow_run' }}
+        env:
+          WANT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          for _ in $(seq 1 60); do
+            got="$(curl -s -m 10 "$LIVE_API_URL/health" | jq -r '.commit // empty' || true)"
+            [ "$got" = "$WANT" ] && { sleep 30; exit 0; }
+            sleep 15
+          done
+          echo "::notice::the public API did not report $WANT within 15 minutes; checking what runs now"
 
       - name: Check the public API
         id: smoke
