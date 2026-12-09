@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatAmount, formatPrice, formatUsd, formatUsdChange } from './format'
+import { formatAmount, formatPrice, formatUsd, formatUsdChange, formatUsdRounded } from './format'
 
 describe('format', () => {
   it('formats dollars and never shows a positive amount as $0.00', () => {
     expect(formatUsd(1234.5)).toBe('$1,234.50')
     expect(formatUsd(0.004)).toBe('<$0.01')
     expect(formatUsd(0)).toBe('$0.00')
+  })
+
+  it('drops the cents from one thousand dollars up', () => {
+    expect(formatUsdRounded(999.99)).toBe('$999.99')
+    expect(formatUsdRounded(1000)).toBe('$1,000')
+    expect(formatUsdRounded(4_041_631.44)).toBe('$4,041,631')
+    expect(formatUsdRounded(0.004)).toBe('<$0.01')
   })
 
   it('signs a dollar move and leaves a move that rounds to zero unsigned', () => {

@@ -19,6 +19,13 @@ export function formatUsd(value: number): string {
   return usd.format(value)
 }
 
+const usdWhole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
+/** A large reserve or total in whole dollars; cents are noise from one thousand up. Below that it keeps cents. */
+export function formatUsdRounded(value: number): string {
+  return value >= WHOLE_FROM ? usdWhole.format(value) : formatUsd(value)
+}
+
 // Significant digits alone would print $0.5; a price always carries cents.
 const SINGLE_DECIMAL = /\.\d$/
 
