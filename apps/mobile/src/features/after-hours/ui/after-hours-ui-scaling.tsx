@@ -3,7 +3,7 @@ import { View } from 'react-native'
 
 import { Text } from '@/components/text'
 import { formatPrice, UNPRICED } from '@/lib/format'
-import { formatMultiplier, isScaled, rawPriceOf } from '@/lib/multiplier-label'
+import { formatMultiplier, isScaled } from '@/lib/multiplier-label'
 
 type Row = { label: string; value: string }
 
@@ -20,7 +20,7 @@ type AfterHoursUiScalingProps = {
  */
 export function AfterHoursUiScaling({ priceUsd, token }: AfterHoursUiScalingProps) {
   if (!isScaled(token)) return null
-  const rawPriceUsd = rawPriceOf(priceUsd, token.multiplier)
+  const rawPriceUsd = priceUsd === null ? null : priceUsd * token.multiplier
   const rows: Row[] = [
     { label: 'Price adjusted by', value: `${formatMultiplier(token.multiplier)} · Token-2022` },
     {

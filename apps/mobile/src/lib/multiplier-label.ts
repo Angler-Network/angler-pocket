@@ -24,11 +24,3 @@ export function formatScalingNote(multiplier: number): string {
 export function isScaled(token: Pick<TokenizedStock, 'multiplier'>): boolean {
   return token.multiplier !== 1
 }
-
-/**
- * The onchain price per raw unit that goes with a displayed price: the displayed price is the onchain one divided by the
- * multiplier, so this is exact for the same moment. The feed's own raw price is from the feed time, not the chart's.
- */
-export function rawPriceOf(priceUsd: number | null, multiplier: number): number | null {
-  return priceUsd === null ? null : priceUsd * multiplier
-}
