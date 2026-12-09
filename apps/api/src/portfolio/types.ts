@@ -15,8 +15,11 @@ export type TokenSnapshot = {
   multiplier: number
   multiplierSource: MultiplierSource
   change24hPct: number | null
+  /** The reserve of the token over all its pools. */
   reserveUsd: number | null
   topPoolAddress: string | null
+  /** The reserve of `topPoolAddress` alone: the pool that the price and the moves come from. */
+  topPoolReserveUsd: number | null
 }
 
 // A mint is absent when pricing it failed, and null when Coingecko does not know it.

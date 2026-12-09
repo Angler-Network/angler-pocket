@@ -54,7 +54,8 @@ const news = (id: number, publishedAt: string, ticker = 'NVDA', role = 'primary'
   entities: [{ type: 'equity', name: `${ticker} Inc.`, canonical_id: ticker, role, confidence: 0.99 }],
 })
 
-const snapshot = (mint: string, priceUsd: number | null, reserveUsd: number | null): TokenSnapshot => ({
+// The token holds three times what its top pool holds: the feed must show the pool, which is where the price comes from.
+const snapshot = (mint: string, priceUsd: number | null, topPoolReserveUsd: number | null): TokenSnapshot => ({
   mint,
   symbol: null,
   name: null,
@@ -64,8 +65,9 @@ const snapshot = (mint: string, priceUsd: number | null, reserveUsd: number | nu
   multiplier: 1,
   multiplierSource: 'none',
   change24hPct: null,
-  reserveUsd,
+  reserveUsd: topPoolReserveUsd === null ? null : topPoolReserveUsd * 3,
   topPoolAddress: null,
+  topPoolReserveUsd,
 })
 
 const MINT_X = address(1)

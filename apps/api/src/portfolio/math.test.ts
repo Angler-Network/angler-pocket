@@ -22,6 +22,7 @@ function snapshot(mint: string, fields: Partial<TokenSnapshot>): TokenSnapshot {
     change24hPct: 0,
     reserveUsd: 1_000_000,
     topPoolAddress: null,
+    topPoolReserveUsd: 500_000,
     ...fields,
   }
 }

@@ -29,6 +29,12 @@ export const tokensMultiResponseSchema = z.object({
       relationships: z.object({ top_pools: z.object({ data: z.array(z.object({ id: z.string() })) }) }).optional(),
     }),
   ),
+  // The pools of `include=top_pools`, with the reserve of each.
+  included: z
+    .array(
+      z.object({ id: z.string(), attributes: z.object({ reserve_in_usd: optionalDecimal.optional() }).optional() }),
+    )
+    .optional(),
 })
 
 /** A pool OHLCV row: [time in s, open, high, low, close, volume]. The recorded fixtures keep the same rows. */

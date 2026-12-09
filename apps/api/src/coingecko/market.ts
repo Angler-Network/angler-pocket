@@ -33,12 +33,13 @@ async function fetchSnapshots(
   mints: readonly string[],
   nowMs: number,
 ): Promise<Map<string, TokenSnapshot | null>> {
-  const [prices, infos, scaledByMint] = await Promise.all([
+  const [prices, { pools, tokens }, scaledByMint] = await Promise.all([
     client.tokenPrices(mints),
     client.tokenInfos(mints),
     multipliers.read(mints),
   ])
-  const infoByMint = new Map(infos.map((info) => [info.attributes.address, info]))
+  const infoByMint = new Map(tokens.map((info) => [info.attributes.address, info]))
+  const reserveOfPool = new Map(pools.map((pool) => [pool.id, pool.attributes?.reserve_in_usd ?? null]))
   const result = new Map<string, TokenSnapshot | null>()
   for (const mint of mints) {
     const info = infoByMint.get(mint)
@@ -63,6 +64,7 @@ async function fetchSnapshots(
       change24hPct: change24hPct === null ? null : adjustChange24h(change24hPct, scaled, nowMs),
       reserveUsd: prices.total_reserve_in_usd?.[mint] ?? null,
       topPoolAddress: topPool === undefined ? null : poolAddress(topPool.id),
+      topPoolReserveUsd: topPool === undefined ? null : (reserveOfPool.get(topPool.id) ?? null),
     })
   }
   return result

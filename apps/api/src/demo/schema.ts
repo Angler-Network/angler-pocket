@@ -36,7 +36,7 @@ export const walletFileSchema = z.object({
 })
 export type DemoWallet = z.infer<typeof walletFileSchema>
 
-export const snapshotRowSchema = z.object({
+const recordedSnapshotRowSchema = z.object({
   mint: z.string(),
   symbol: z.string().nullable(),
   name: z.string().nullable(),
@@ -48,7 +48,15 @@ export const snapshotRowSchema = z.object({
   change24hPct: z.number().nullable(),
   reserveUsd: z.number().nullable(),
   topPoolAddress: z.string().nullable(),
+  // Recordings made before 9 December hold the token total only; the next recording writes this field, and the
+  // fallback below goes with it.
+  topPoolReserveUsd: z.number().nullable().optional(),
 })
+export const snapshotRowSchema = recordedSnapshotRowSchema.transform((row) => ({
+  ...row,
+  topPoolReserveUsd:
+    row.topPoolReserveUsd === undefined ? (row.topPoolAddress === null ? null : row.reserveUsd) : row.topPoolReserveUsd,
+}))
 export type SnapshotRow = z.infer<typeof snapshotRowSchema>
 
 export const snapshotsFileSchema = z.object({ snapshots: z.array(snapshotRowSchema) })
