@@ -1,5 +1,5 @@
 import { Circle, Line as SkiaLine, LinearGradient, vec } from '@shopify/react-native-skia'
-import { memo, useCallback } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { runOnJS, type SharedValue, useAnimatedReaction, useDerivedValue } from 'react-native-reanimated'
 import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
@@ -46,6 +46,10 @@ function Crosshair({ bottom, theme, top, x, y }: CrosshairProps) {
 
 function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) {
   const { isActive, state } = useChartPressState({ x: 0, y: { close: 0 } })
+  const [width, setWidth] = useState(0)
+  // The chart is drawn at the width this view has now, not at the width its first layout had: a card that is capped
+  // after the first pass (large screens) would otherwise keep a stale canvas.
+  const size = useMemo(() => ({ width, height: CHART_HEIGHT }), [width])
 
   const report = useCallback((time: number | null) => onActiveTimeChange(time), [onActiveTimeChange])
   useAnimatedReaction(
@@ -57,42 +61,45 @@ function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) 
   )
 
   return (
-    <View style={{ height: CHART_HEIGHT }}>
-      <CartesianChart
-        axisOptions={{
-          font: null,
-          lineColor: { frame: 'transparent', grid: theme.grid },
-          lineWidth: { frame: 0, grid: GRID_WIDTH },
-          tickCount: GRID_TICKS,
-        }}
-        chartPressState={state}
-        data={points}
-        domainPadding={DOMAIN_PADDING}
-        xKey="time"
-        yKeys={['close']}
-      >
-        {({ chartBounds, points: series }) => (
-          <>
-            <Area points={series.close} y0={chartBounds.bottom}>
-              <LinearGradient
-                colors={[theme.lineFadeFrom, theme.lineFadeTo]}
-                end={vec(0, chartBounds.bottom)}
-                start={vec(0, chartBounds.top)}
-              />
-            </Area>
-            <Line color={theme.line} points={series.close} strokeWidth={LINE_WIDTH} />
-            {isActive ? (
-              <Crosshair
-                bottom={chartBounds.bottom}
-                theme={theme}
-                top={chartBounds.top}
-                x={state.x.position}
-                y={state.y.close.position}
-              />
-            ) : null}
-          </>
-        )}
-      </CartesianChart>
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ height: CHART_HEIGHT }}>
+      {width > 0 ? (
+        <CartesianChart
+          explicitSize={size}
+          axisOptions={{
+            font: null,
+            lineColor: { frame: 'transparent', grid: theme.grid },
+            lineWidth: { frame: 0, grid: GRID_WIDTH },
+            tickCount: GRID_TICKS,
+          }}
+          chartPressState={state}
+          data={points}
+          domainPadding={DOMAIN_PADDING}
+          xKey="time"
+          yKeys={['close']}
+        >
+          {({ chartBounds, points: series }) => (
+            <>
+              <Area points={series.close} y0={chartBounds.bottom}>
+                <LinearGradient
+                  colors={[theme.lineFadeFrom, theme.lineFadeTo]}
+                  end={vec(0, chartBounds.bottom)}
+                  start={vec(0, chartBounds.top)}
+                />
+              </Area>
+              <Line color={theme.line} points={series.close} strokeWidth={LINE_WIDTH} />
+              {isActive ? (
+                <Crosshair
+                  bottom={chartBounds.bottom}
+                  theme={theme}
+                  top={chartBounds.top}
+                  x={state.x.position}
+                  y={state.y.close.position}
+                />
+              ) : null}
+            </>
+          )}
+        </CartesianChart>
+      ) : null}
     </View>
   )
 }
