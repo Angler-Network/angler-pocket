@@ -20,8 +20,9 @@ live API on 9 December 2026 at 02:33 UTC; on the day of recording they are diffe
 
   ```bash
   B=https://pocket-api.angler.network
-  T=$(curl -s $B/after-hours | jq -r '[.items[].ticker]|unique|join(",")')
-  curl -s "$B/earnings-events?tickers=$T" | jq -r '.events[].ticker'
+  for T in $(curl -s $B/after-hours | jq -r '[.items[].ticker]|unique|_nwise(50)|join(",")'); do
+    curl -s "$B/earnings-events?tickers=$T" | jq -r '.events[].ticker'
+  done
   ```
 
   If it prints a ticker, open one of its stories and tap **Follow**. If it prints nothing, skip the earnings row (on
