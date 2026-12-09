@@ -13,6 +13,10 @@ import { formatMoreStories } from '@/features/after-hours/util/group-stories'
 import { formatCameOutAfterClose, formatSinceClose } from '@/features/after-hours/util/market-label'
 import { formatTimeAgo } from '@/lib/time-ago'
 
+// Android measures a headline that fills the card to the pixel as two lines and draws it on one, which leaves a blank
+// line under it. One dp of room in the measure pass settles it; the card padding hides the overhang.
+const TITLE_MEASURE_SLACK = { marginRight: -1 } as const
+
 type AfterHoursUiItemProps = {
   asOfLabel: string | null
   item: AfterHoursItem
@@ -60,7 +64,7 @@ export function AfterHoursUiItem({ asOfLabel, isFollowed, item, moreStories, now
           </View>
         ) : null}
         <View className="gap-1">
-          <Text numberOfLines={3} weight="medium">
+          <Text numberOfLines={3} style={TITLE_MEASURE_SLACK} weight="medium">
             {item.title}
           </Text>
           <Text className="text-xs text-app-faint">{meta}</Text>
