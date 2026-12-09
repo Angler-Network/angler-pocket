@@ -1,6 +1,6 @@
 # Demo script (3 minutes)
 
-The exact click path for the demo video, on the live product: release APK `v0.1.0-rc9` (arm64 on a Seeker or an Android
+The exact click path for the demo video, on the live product: the latest release APK (arm64 on a Seeker or an Android
 phone) against the hosted backend `https://pocket-api.angler.network` (live mode). The numbers below were read from the
 live API on 9 December 2026 at 07:43 UTC; on the day of recording they are different, so read them from the screen.
 

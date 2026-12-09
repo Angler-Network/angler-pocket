@@ -1,12 +1,31 @@
 # Angler Pocket
 
-When the stock market is closed, the chain is not. Angler Pocket is a native Android app for Solana Seeker.
+When the stock market is closed, the chain is not. Angler Pocket is a native Android app for Solana Seeker. It shows what tokenized stocks do on Solana while their exchange is shut, and the news behind it.
 
-> Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track.
+> Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track. Market data: [Powered by CoinGecko API](https://www.coingecko.com/en/api).
 
-**After Hours.** News about Nvidia breaks on a Saturday. Nasdaq is closed, so there is no regular-session price to react. On Solana, the tokenized Nvidia stock trades all weekend. Angler Pocket shows the news and that the market is closed. It shows what the tokenized stock did on Solana since the last close and since the article, and how deep its liquidity is. You can buy or sell it from your wallet. You get a notification for the stocks you follow or hold. A home-screen widget shows "market closed: what the chain says".
+**After Hours.** News about Nvidia breaks on a Saturday. Nasdaq is closed, so there is no regular-session price. The tokenized Nvidia stock trades on Solana all weekend. The app shows the news, that the market is closed, what the token did since the last close and since the article, and how deep its liquidity is. You can buy or sell it from your wallet. You get a notification for the stocks you follow or hold, and a home-screen widget shows "market closed: what the chain says".
 
 **Your wallet.** Connect your Solana wallet once. See what your tokens are worth and what moved them, and read the news about them. Get a notification when news about a token you hold breaks, with the price reaction next to it.
+
+## Try it
+
+1. Install the APK from the [latest release](https://github.com/Angler-Network/angler-pocket/releases/latest): the `arm64-v8a` file on a Seeker or an Android phone, the `x86_64` file on an emulator. It needs no key and talks to our hosted backend.
+2. To connect a wallet and sign on an emulator, install the Fake Wallet (see Setup).
+3. To run the backend yourself on recorded data, with no key, see Setup. Every screen works in demo mode.
+
+## Screenshots
+
+Taken on an Android emulator (Pixel 8) in demo mode, on the recording of 9 December 2026, by the `readme-screenshots` step of the E2E run (see [docs/e2e.md](docs/e2e.md)).
+
+| After Hours                                                                                                                                                                                | A story                                                                                                                                                   | Buy quote                                                                                                                         | Portfolio                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/01-after-hours.png" alt="After Hours: stocks whose exchange is closed, with the move of the token on Solana since the close and since the article" width="200"> | <img src="docs/screenshots/02-story.png" alt="A story: the price chart of the NVIDIA token, its Token-2022 multiplier, Follow, Buy and Sell" width="200"> | <img src="docs/screenshots/03-buy-quote.png" alt="The quote of a buy at the recorded price; demo mode sends no swap" width="200"> | <img src="docs/screenshots/04-portfolio.png" alt="The portfolio of a wallet: value, 24 hour change and holdings" width="200"> |
+
+1. **After Hours**: news about a listed stock that came out while its exchange was closed, the market state, and what the tokenized stock did on Solana since the last close and since the article.
+2. **A story**: the chart of the token (Coingecko data), the multiplier that the price was divided by, and Follow, Buy and Sell.
+3. **Buy quote**: the amount, the quote and the route. In demo mode the quote is at the recorded price and no swap is sent.
+4. **Portfolio**: the holdings of the wallet with their value and 24 hour change.
 
 ## Features
 
@@ -151,19 +170,6 @@ The first build downloads the Android toolchain and takes several minutes. To co
 Checks: `pnpm check` runs format, lint, typecheck and tests (under a minute with warm caches). The pre-commit hook runs gitleaks.
 
 Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md). Deploy: [docs/deploy.md](docs/deploy.md).
-
-## Screenshots
-
-Taken on an Android emulator (Pixel 8) in demo mode, on the recording of 9 December 2026, by the `readme-screenshots` step of the E2E run (see [docs/e2e.md](docs/e2e.md)).
-
-| After Hours                                                                                                                                                                                | A story                                                                                                                                                   | Buy quote                                                                                                                         | Portfolio                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/01-after-hours.png" alt="After Hours: stocks whose exchange is closed, with the move of the token on Solana since the close and since the article" width="200"> | <img src="docs/screenshots/02-story.png" alt="A story: the price chart of the NVIDIA token, its Token-2022 multiplier, Follow, Buy and Sell" width="200"> | <img src="docs/screenshots/03-buy-quote.png" alt="The quote of a buy at the recorded price; demo mode sends no swap" width="200"> | <img src="docs/screenshots/04-portfolio.png" alt="The portfolio of a wallet: value, 24 hour change and holdings" width="200"> |
-
-1. **After Hours**: news about a listed stock that came out while its exchange was closed, the market state, and what the tokenized stock did on Solana since the last close and since the article.
-2. **A story**: the chart of the token (Coingecko data), the multiplier that the price was divided by, and Follow, Buy and Sell.
-3. **Buy quote**: the amount, the quote and the route. In demo mode the quote is at the recorded price and no swap is sent.
-4. **Portfolio**: the holdings of the wallet with their value and 24 hour change.
 
 ## License
 
