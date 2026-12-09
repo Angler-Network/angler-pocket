@@ -43,15 +43,16 @@ export function AlertsUiSettings({
         </View>
         <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />
       </View>
-      <Button isDisabled={busy} onPress={onSendTest} testID="send-test-alert" variant="outline">
-        Send test alert
-      </Button>
+      {/* Above the buttons on purpose: this card starts low on the screen, and a line under the buttons hides behind the tab bar. */}
       {notice === null ? null : <Text className="text-sm text-app-muted">{noticeText[notice]}</Text>}
       {notice === 'blocked' ? (
         <Button onPress={onOpenSettings} variant="outline">
           Open settings
         </Button>
       ) : null}
+      <Button isDisabled={busy} onPress={onSendTest} testID="send-test-alert" variant="outline">
+        Send test alert
+      </Button>
     </Card>
   )
 }
