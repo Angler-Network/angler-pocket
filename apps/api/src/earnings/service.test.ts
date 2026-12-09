@@ -47,7 +47,7 @@ const row = (symbol: string, mint = MINT, ticker = 'NVDA'): TickerMapRow => ({
   logoUrl: null,
 })
 
-const snapshot = (mint: string, reserveUsd: number): TokenSnapshot => ({
+const snapshot = (mint: string, topPoolReserveUsd: number): TokenSnapshot => ({
   mint,
   symbol: null,
   name: null,
@@ -57,8 +57,9 @@ const snapshot = (mint: string, reserveUsd: number): TokenSnapshot => ({
   multiplier: 1,
   multiplierSource: 'none',
   change24hPct: null,
-  reserveUsd,
+  reserveUsd: topPoolReserveUsd * 3,
   topPoolAddress: null,
+  topPoolReserveUsd,
 })
 
 function fakeDeps(overrides: Partial<EarningsDeps> = {}, asOf = '2026-11-17T22:30:00Z'): EarningsDeps {

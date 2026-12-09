@@ -66,6 +66,12 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
             relationships: { top_pools: { data: s.topPoolAddress ? [{ id: `solana_${s.topPoolAddress}` }] : [] } },
           }
         }),
+        included: known(mints).flatMap((mint) => {
+          const s = snapshots.get(mint) as TokenSnapshot
+          if (!s.topPoolAddress) return []
+          const reserve = s.topPoolReserveUsd === null ? '' : String(s.topPoolReserveUsd)
+          return [{ id: `solana_${s.topPoolAddress}`, attributes: { reserve_in_usd: reserve } }]
+        }),
       })
     }
     if (path.includes('/ohlcv/')) {

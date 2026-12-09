@@ -78,8 +78,9 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
       const response = await get(
         `/onchain/networks/${NETWORK}/tokens/multi/${mints.join(',')}`,
         tokensMultiResponseSchema,
+        { include: 'top_pools' },
       )
-      return response.data
+      return { tokens: response.data, pools: response.included ?? [] }
     },
 
     /** Every coin of a Coingecko category, by market cap. */

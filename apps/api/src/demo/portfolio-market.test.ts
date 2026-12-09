@@ -40,6 +40,7 @@ const snapshot = {
   change24hPct: 3,
   reserveUsd: 5_000_000,
   topPoolAddress: 'pool',
+  topPoolReserveUsd: 2_000_000,
 }
 // Four 15 minute candles that end at the fetch time: [time in s, open, high, low, close, volume].
 const quarter = Array.from({ length: 4 }, (_, i) => [

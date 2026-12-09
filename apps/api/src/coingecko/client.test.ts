@@ -32,6 +32,10 @@ function infosBody(requested: string[]) {
       },
       relationships: { top_pools: { data: [{ id: `solana_pool${mint.slice(0, 5)}` }] } },
     })),
+    included: requested.map((mint) => ({
+      id: `solana_pool${mint.slice(0, 5)}`,
+      attributes: { reserve_in_usd: '40000.25' },
+    })),
   }
 }
 
@@ -59,6 +63,7 @@ describe('market snapshots', () => {
       change24hPct: -4.2,
       reserveUsd: 90000.5,
       topPoolAddress: `pool${(mints[0] ?? '').slice(0, 5)}`,
+      topPoolReserveUsd: 40000.25,
     })
 
     await market.snapshots(mints)
