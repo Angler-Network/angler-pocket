@@ -1,16 +1,10 @@
 {
-  "recordedAt": "2026-12-08T21:18:14.096Z",
+  "recordedAt": "2026-12-09T07:42:07.027Z",
   "tokens": [
     {
       "symbol": "SOL",
       "name": "Solana",
       "mint": "So11111111111111111111111111111111111111112",
-      "stablecoin": false
-    },
-    {
-      "symbol": "PUMP",
-      "name": "Pump.fun",
-      "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
       "stablecoin": false
     },
     {
@@ -32,21 +26,9 @@
       "stablecoin": false
     },
     {
-      "symbol": "JTO",
-      "name": "Jito",
-      "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
-      "stablecoin": false
-    },
-    {
       "symbol": "SKR",
       "name": "Seeker",
       "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
-      "stablecoin": false
-    },
-    {
-      "symbol": "FIGHT",
-      "name": "FIGHT",
-      "mint": "8f62NyJGo7He5uWeveTA2JJQf4xzf8aqxkmzxRQ3mxfU",
       "stablecoin": false
     },
     {
@@ -59,12 +41,6 @@
       "symbol": "BLESS",
       "name": "Bless",
       "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
-      "stablecoin": false
-    },
-    {
-      "symbol": "ARC",
-      "name": "AI Rig Complex",
-      "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
       "stablecoin": false
     },
     {
@@ -236,6 +212,12 @@
       "stablecoin": true
     },
     {
+      "symbol": "SBC",
+      "name": "Stable Coin",
+      "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
+      "stablecoin": true
+    },
+    {
       "symbol": "CADD",
       "name": "CAD Digital",
       "mint": "Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm",
@@ -257,12 +239,6 @@
       "symbol": "XSGD",
       "name": "XSGD",
       "mint": "71S9cppWipeUEQDFngYwxjoxB6Sz1MUqX72byLsVYJqy",
-      "stablecoin": true
-    },
-    {
-      "symbol": "SBC",
-      "name": "Stable Coin",
-      "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
       "stablecoin": true
     },
     {
@@ -320,12 +296,6 @@
       "stablecoin": true
     },
     {
-      "symbol": "AUDM",
-      "name": "Macropod",
-      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
-      "stablecoin": true
-    },
-    {
       "symbol": "TRYB",
       "name": "BiLira",
       "mint": "A94X2fRy3wydNShU4dRaDyap2UuoeWJGWyATtyp61WZf",
@@ -335,6 +305,12 @@
       "symbol": "ZARU",
       "name": "ZAR Universal",
       "mint": "2WvREMqcoxtGuKTyyuzVMH7xDkeH8mY6phduvUofPRXN",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUDM",
+      "name": "Macropod",
+      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
       "stablecoin": true
     },
     {
@@ -380,12 +356,6 @@
       "stablecoin": true
     },
     {
-      "symbol": "CADC",
-      "name": "CAD Coin",
-      "mint": "52spLAAFjKMwhNJ3TL2PUAUGYGgXsbvipP4whRtBp82S",
-      "stablecoin": true
-    },
-    {
       "symbol": "ZARSC",
       "name": "ZAR Supercoin",
       "mint": "5ekaHEqpRUXH4RoZVRMErdJE74bibWAzihMtPcjKyceQ",
@@ -395,6 +365,12 @@
       "symbol": "GGUSD",
       "name": "Good Game US Dollar",
       "mint": "GGUSDyBUPFg5RrgWwqEqhXoha85iYGs6cL57SyK4G2Y7",
+      "stablecoin": true
+    },
+    {
+      "symbol": "CADC",
+      "name": "CAD Coin",
+      "mint": "52spLAAFjKMwhNJ3TL2PUAUGYGgXsbvipP4whRtBp82S",
       "stablecoin": true
     },
     {
