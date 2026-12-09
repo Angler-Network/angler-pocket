@@ -43,6 +43,12 @@ export async function fetchAnglerItems<T>(
   return { items, nextCursor: page.next_cursor ?? null }
 }
 
+/** The language that Angler reports for the item is one that the app shows, or the title is translated to English. */
+function isShown(item: AnglerNewsItem, languages: readonly string[]): boolean {
+  if (item.lang === undefined || item.lang === null || languages.includes(item.lang.toLowerCase())) return true
+  return (item.translations?.en?.title?.trim() ?? '') !== ''
+}
+
 /**
  * Angler lists an item under a coin when its text names the symbol, which a horoscope of Jupiter in Leo does for JUP. The
  * item is kept for the coin only when it has a tag for that coin that Angler is sure of, and is not a roundup: an item
@@ -50,7 +56,7 @@ export async function fetchAnglerItems<T>(
  */
 export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): NewsSource {
   if (config.angler.apiKey === undefined) throw new Error('ANGLER_API_KEY is required for the live Angler client')
-  const { minEntityConfidence, maxCoinTags } = config.news
+  const { languages, minEntityConfidence, maxCoinTags } = config.news
   return {
     async latest(symbol, limit): Promise<AnglerNewsItem[]> {
       const page = await fetchAnglerItems(
@@ -60,14 +66,15 @@ export function createAnglerClient(config: Config, fetchImpl: Fetch = fetch): Ne
         anglerTaggedItemSchema,
       )
       const wanted = symbol.toUpperCase()
-      const sure = page.items.filter((item) =>
+      const shown = page.items.filter((item) => isShown(item, languages))
+      const sure = shown.filter((item) =>
         item.entities.some((tag) => tag.symbol?.toUpperCase() === wanted && tag.confidence >= minEntityConfidence),
       )
       const about = sure.filter((item) => item.entities.length <= maxCoinTags)
       if (about.length < page.items.length)
         console.log(
-          `angler news ${symbol}: ${page.items.length - sure.length} of ${page.items.length} items not sure enough, ` +
-            `${sure.length - about.length} roundups with more than ${maxCoinTags} coin tags`,
+          `angler news ${symbol}: ${page.items.length - shown.length} of ${page.items.length} items in another language, ` +
+            `${shown.length - sure.length} not sure enough, ${sure.length - about.length} roundups with more than ${maxCoinTags} coin tags`,
         )
       // The parse of the plain item drops the tags, which only this filter reads.
       return about.map((item) => anglerNewsItemSchema.parse(item))
