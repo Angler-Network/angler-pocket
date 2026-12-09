@@ -38,6 +38,23 @@ describe('createAnglerClient', () => {
     expect(items).toHaveLength(1)
   })
 
+  it('leaves out an item in a language that the app does not show, unless it has an English title', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const items = await client(() =>
+      Response.json({
+        items: [
+          { ...item, id: 1, lang: 'en' },
+          { ...item, id: 2, lang: 'zh' },
+          { ...item, id: 3, lang: 'zh', translations: { en: { title: 'Translated' } } },
+          { ...item, id: 4, lang: null },
+          { ...item, id: 5, lang: 'EN' },
+        ],
+      }),
+    ).latest('SOL', 5)
+    expect(items.map((entry) => entry.id)).toEqual([1, 3, 4, 5])
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('1 of 5 items in another language'))
+  })
+
   it('throws an UpstreamError on a failed status', async () => {
     await expect(client(() => new Response('no', { status: 429 })).latest('SOL', 5)).rejects.toBeInstanceOf(
       UpstreamError,
@@ -100,7 +117,7 @@ describe('createAnglerClient', () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
       const kept = await client(() => Response.json({ items })).latest('JUP', 10)
       expect(kept.map((entry) => entry.id)).toEqual([2, 6])
-      expect(log).toHaveBeenCalledWith(expect.stringContaining('4 of 6 items not sure enough'))
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('4 not sure enough'))
     })
 
     it('gives the items back without the tags', async () => {
