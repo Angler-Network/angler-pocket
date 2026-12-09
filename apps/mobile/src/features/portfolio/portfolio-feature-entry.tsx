@@ -24,6 +24,7 @@ export function PortfolioFeatureEntry() {
         ) : undefined
       }
     >
+      <CoingeckoAttribution className="items-start px-1 py-0" />
       <WalletFeatureGate>
         {address ? <PortfolioFeatureSeekerHeader address={address} /> : null}
         <PortfolioUiContent
@@ -32,7 +33,6 @@ export function PortfolioFeatureEntry() {
           portfolio={portfolio.data}
         />
       </WalletFeatureGate>
-      <CoingeckoAttribution />
     </ShellUiPage>
   )
 }

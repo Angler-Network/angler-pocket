@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
@@ -38,7 +37,6 @@ export function AfterHoursFeatureEntry() {
         onRetry={() => void feed.refetch()}
         onSelect={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
       />
-      <CoingeckoAttribution />
     </ShellUiPage>
   )
 }
