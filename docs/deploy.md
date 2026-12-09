@@ -125,11 +125,11 @@ ask within `CACHE_TTL_SECONDS`, so raise that if the use is high.
 ### Buy and sell
 
 `POST /swap` takes `{ taker, mint, side, amount }` and answers with a quote and an unsigned transaction from the Jupiter
-Swap API v2 (`/quote`, then `/swap`). The backend signs nothing and holds no wallet: the app signs the transaction in the
+Swap API v2 (one `GET /order`). The backend signs nothing and holds no wallet: the app signs the transaction in the
 user's wallet through Mobile Wallet Adapter, and the wallet sends it. A buy spends `SWAP_QUOTE_MINT` (USDC); a sell spends
 the stock token for it. The backend refuses a quote whose price impact is above `SWAP_MAX_PRICE_IMPACT_PCT`.
 
-Jupiter answers without a key at 30 requests a minute for the whole backend (a swap is two requests). Set
+Jupiter answers without a key at 30 requests a minute for the whole backend (a quote is one `/order` request, so that is 30 quotes a minute). Set
 `JUPITER_API_KEY` (free, from developers.jup.ag) for 60 a minute or more, and raise `JUPITER_MAX_CALLS_PER_MINUTE` to
 match; past that cap `/swap` answers `429 busy`. The key stays on the backend. `/swap` has its own counter per client
 (`RATE_LIMIT_SWAP_MAX_REQUESTS`, 6 by default, below the general limit).
