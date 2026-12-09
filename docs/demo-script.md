@@ -20,7 +20,7 @@ live API on 9 December 2026 at 02:33 UTC; on the day of recording they are diffe
 
   ```bash
   B=https://pocket-api.angler.network
-  for T in $(curl -s $B/after-hours | jq -r '[.items[].ticker]|unique|_nwise(50)|join(",")'); do
+  for T in $(curl -s $B/after-hours | jq -r '[.items[].ticker]|unique|range(0; length; 50) as $i|.[$i:$i+50]|join(",")'); do
     curl -s "$B/earnings-events?tickers=$T" | jq -r '.events[].ticker'
   done
   ```
