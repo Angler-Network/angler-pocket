@@ -1,7 +1,7 @@
 import type { TokenizedStock } from '@angler-pocket/shared'
 
-import { formatLiquidity } from '@/features/after-hours/util/format-liquidity'
-import { formatScalingNote, isScaled } from '@/lib/multiplier-label'
+import { formatLiquidity } from './format-liquidity'
+import { formatScalingNote, isScaled } from '../../../lib/multiplier-label'
 
 /**
  * The lines under the price on the story screen. The price is the one of the top pool of the token, the same pool as the chart
