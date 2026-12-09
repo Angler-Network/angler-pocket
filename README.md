@@ -30,13 +30,13 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **Widgets.** Two home-screen widgets: Portfolio (value, 24 h change, the biggest mover) and After Hours ("market closed: what the chain says" for up to three followed or held stocks). Android refreshes them at most every 30 minutes.
 
-**Portfolio.** Connect a wallet (Mobile Wallet Adapter) or load a sample wallet without one. SPL and Token-2022 tokens with value and 24 h change; dust and illiquid tokens are hidden. On a Seeker: the primary `.skr` name and the Seeker Genesis Token badge, and SKR is always listed. Settings has Sign-In With Solana.
+**Portfolio.** Connect a wallet (Mobile Wallet Adapter) or load a sample wallet without one. In demo mode every address gets the recorded sample wallet, so a connected wallet shows the sample holdings; to see a wallet as it is (an empty one too), use live mode. SPL and Token-2022 tokens with value and 24 h change; dust and illiquid tokens are hidden. On a Seeker: the primary `.skr` name and the Seeker Genesis Token badge, and SKR is never hidden as dust when you hold it. Settings has Sign-In With Solana.
 
 **Token screen.** Price chart (1 hour to 90 days), liquidity, and the news about the token with the price reaction after each article.
 
 **News tab.** News about the tokens you hold, each with the price at the article and now.
 
-**Demo mode.** Without an Angler key the backend serves the recording of 8 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, and each market state is marked "Recorded data, as of ...". The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed.
+**Demo mode.** Without an Angler key the backend serves the recording of 8 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, and each market state is marked "Recorded data, as of ...". Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed.
 
 **What an emulator cannot show**
 
@@ -68,7 +68,7 @@ pool price on Solana", with the reserve of that pool next to it.
 
 The ticker map is built from these categories at run time and kept in memory for minutes, never written down: on
 8 December 2026 the four tokenized-stock categories had 2,042 coins, of which 614 have a Solana mint and map to 490
-US tickers. Prices are cached for one minute. The recorded fixtures of demo mode come from one committed script
+US tickers. The prices of the After Hours feed are cached for one to five minutes (`AFTER_HOURS_CACHE_TTL_SECONDS`, 300 by default; a feed built with failed candles is kept shorter) and all other prices for one minute (`CACHE_TTL_SECONDS`). The recorded fixtures of demo mode come from one committed script
 (`pnpm --filter @angler-pocket/api record-fixtures`) that picks every token from Coingecko data.
 
 The tokenized stocks are Token-2022 mints with a scaled UI amount, so the onchain pool price is per raw unit. The
@@ -86,8 +86,8 @@ The app was scaffolded with `npx solana-mobile@latest create` from the official 
 - **Mobile Wallet Adapter**: connect, Sign-In With Solana, and sign-and-send of a buy or a sell of a tokenized stock.
   The app checks that the fee payer of the transaction is the connected wallet before the wallet sees it. It works
   with Seeker's wallet, Phantom and the Solana Mobile Fake Wallet.
-- **Seeker**: the wallet's primary `.skr` name and the Seeker Genesis Token badge on the portfolio, and SKR always
-  shown in the portfolio.
+- **Seeker**: the wallet's primary `.skr` name and the Seeker Genesis Token badge on the portfolio, and SKR never hidden as dust
+  in the portfolio when the wallet holds it.
 - **Android native**: two home-screen widgets (Portfolio, and After Hours: "market closed: what the chain says"), and
   notifications with Buy and Sell actions that open the prepared swap.
 - **Solana**: wallet balances (SPL and Token-2022) through our backend's RPC proxy, so no RPC key is in the app.
