@@ -64,7 +64,7 @@ export function SwapUiQuoteSummary({
         </Text>
       ) : null}
       <Row label="Slippage allowed" value={`${(quote.slippageBps / 100).toFixed(2)}%`} />
-      <Row label="Route" value={quote.route.length === 0 ? 'Metis' : quote.route.join(', ')} />
+      <Row label="Route" value={quote.route.length === 0 ? 'Jupiter' : quote.route.join(', ')} />
       {shortfall === null ? null : (
         <Text accessibilityRole="alert" className="text-sm text-app-danger" testID="shortfall">
           {shortfall}
@@ -91,7 +91,7 @@ export function SwapUiQuoteSummary({
           )}
         </>
       )}
-      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Metis Swap API</Text>
+      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Swap API v2</Text>
     </Card>
   )
 }

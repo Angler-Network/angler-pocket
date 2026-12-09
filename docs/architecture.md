@@ -200,9 +200,12 @@ The headline feature. Issues #30 to #35.
   text it uses for that (`No routes found`); any other 400 is an outage. `/swap` has its own counter per client
   (`RATE_LIMIT_SWAP_MAX_REQUESTS`) and the whole backend has a cap on calls to Jupiter (`JUPITER_MAX_CALLS_PER_MINUTE`, below
   the quota of the plan); past it the answer is `429 busy` with `Retry-After`.
-- **Terms.** The Jupiter SDK and API License Agreement (clause 2.3) requires a prominent label of the API in use: "Metis" for
-  every swap API except Jupiter Ultra, and it calls "Jupiter" alone misleading. Clause 8.4 asks for the message "Powered by
-  Jupiter". The quote shows "Powered by Jupiter · Metis Swap API", and the README names it under the data sources.
+- **Terms.** Clause 8.4 of the Jupiter SDK and API License Agreement asks for the message "Powered by Jupiter", and clause
+  2.3 asks for the name of the API in use and calls "Jupiter" alone misleading. The quote shows "Powered by Jupiter · Swap
+  API v2", and the README names the service under the third-party services. The labelling page of Jupiter (developers.jup.ag,
+  Brand Kit) asks for the label "Metis" only for the self-hosted Metis Swap API binary. We call the hosted Swap API v2
+  (`/order`), where Metis is one of several routers, so "Metis" would name the wrong thing. The wording of clause 2.3 was
+  checked on 9 December 2026; look at it again if Jupiter changes the guidance.
 - **Signing.** The app decodes the transaction, checks that its fee payer (the first account) is the connected wallet, and
   calls `signAndSendTransaction` of Mobile Wallet Adapter. The wallet shows it, signs it and sends it. The backend holds no
   key and sends nothing. A cancelled prompt is quiet (it is told by the code of the Mobile Wallet Adapter error, not by its
