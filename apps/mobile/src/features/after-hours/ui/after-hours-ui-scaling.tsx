@@ -2,22 +2,30 @@ import type { TokenizedStock } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
-import { formatMultiplier, isScaled } from '@/lib/multiplier-label'
 import { formatPrice, UNPRICED } from '@/lib/format'
+import { formatMultiplier, isScaled, rawPriceOf } from '@/lib/multiplier-label'
 
 type Row = { label: string; value: string }
 
+type AfterHoursUiScalingProps = {
+  /** The price shown at the top of the screen, which the raw price is derived from. */
+  priceUsd: number | null
+  token: Pick<TokenizedStock, 'multiplier'>
+}
+
 /**
  * A Token-2022 stock with a scaled UI amount: its onchain price is per raw unit, so the price shown is that price divided
- * by the multiplier (a split or a dividend step). The raw price and the multiplier are here, so the division can be checked.
+ * by the multiplier (a split or a dividend step). The raw price is the price shown times the multiplier, so the two rows
+ * and the price at the top are from one moment and the division can be checked.
  */
-export function AfterHoursUiScaling({ token }: { token: TokenizedStock }) {
+export function AfterHoursUiScaling({ priceUsd, token }: AfterHoursUiScalingProps) {
   if (!isScaled(token)) return null
+  const rawPriceUsd = rawPriceOf(priceUsd, token.multiplier)
   const rows: Row[] = [
     { label: 'Price adjusted by', value: `${formatMultiplier(token.multiplier)} · Token-2022` },
     {
       label: 'Onchain price per raw unit',
-      value: token.rawPriceUsd === null ? UNPRICED : formatPrice(token.rawPriceUsd),
+      value: rawPriceUsd === null ? UNPRICED : formatPrice(rawPriceUsd),
     },
   ]
   return (

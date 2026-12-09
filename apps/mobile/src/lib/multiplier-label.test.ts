@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMultiplier, formatScalingCompact, formatScalingNote, isScaled } from './multiplier-label'
+import { formatMultiplier, formatScalingCompact, formatScalingNote, isScaled, rawPriceOf } from './multiplier-label'
 
 describe('multiplier label', () => {
   it('writes the multiplier with four decimals', () => {
@@ -25,5 +25,14 @@ describe('multiplier label', () => {
     [1.0028200945446666, 'x1.0028 adj.'],
   ])('writes the multiplier %s in the compact form %j', (multiplier, expected) => {
     expect(formatScalingCompact(multiplier)).toBe(expected)
+  })
+
+  it('derives the raw price from the displayed price, so the division is exact', () => {
+    const multiplier = 1.0028200945
+    const displayed = 128.2
+    const raw = rawPriceOf(displayed, multiplier)
+    expect(raw).toBeCloseTo(128.5615, 4)
+    expect(raw! / multiplier).toBeCloseTo(displayed, 10)
+    expect(rawPriceOf(null, multiplier)).toBeNull()
   })
 })
