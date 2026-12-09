@@ -16,5 +16,5 @@ export function createPortfolioDeps(config: Config, coingecko: CoingeckoData, fe
     return { balances, market: coingecko.market }
   }
   const data = loadDataset(fixturesDir)
-  return { balances: createDemoBalanceReader(data), market: createDemoPortfolioMarket(data, () => new Date()) }
+  return { balances: createDemoBalanceReader(data), market: createDemoPortfolioMarket(data) }
 }
