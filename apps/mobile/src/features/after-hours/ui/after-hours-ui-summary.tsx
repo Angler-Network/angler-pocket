@@ -13,9 +13,11 @@ import { AfterHoursUiScaling } from '@/features/after-hours/ui/after-hours-ui-sc
 type AfterHoursUiSummaryProps = {
   asOfLabel: string | null
   item: AfterHoursItem
+  /** The price shown at the top of the screen. */
+  priceUsd: number | null
 }
 
-export function AfterHoursUiSummary({ asOfLabel, item }: AfterHoursUiSummaryProps) {
+export function AfterHoursUiSummary({ asOfLabel, item, priceUsd }: AfterHoursUiSummaryProps) {
   return (
     <Card className="gap-3 p-4">
       <AfterHoursUiMarketStatus asOfLabel={asOfLabel} market={item.market} />
@@ -26,7 +28,7 @@ export function AfterHoursUiSummary({ asOfLabel, item }: AfterHoursUiSummaryProp
         sincePublishPct={item.moveSincePublishPct}
       />
       <View className="gap-1 border-t border-app-hairline pt-3">
-        <AfterHoursUiScaling token={item.token} />
+        <AfterHoursUiScaling priceUsd={priceUsd} token={item.token} />
         {item.thinLiquidity ? (
           <View className="flex-row">
             <AfterHoursUiThinChip />

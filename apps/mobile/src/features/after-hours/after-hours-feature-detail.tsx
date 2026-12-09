@@ -90,7 +90,7 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
         note={formatPriceNote(item.token)}
         symbol={item.token.symbol}
       />
-      <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} />
+      <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} priceUsd={price.section.restingPriceUsd} />
       {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <AfterHoursUiArticle item={item} now={now} />
       <AfterHoursUiRelated
