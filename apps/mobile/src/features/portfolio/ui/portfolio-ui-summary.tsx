@@ -31,7 +31,7 @@ export function PortfolioUiSummary({ portfolio }: PortfolioUiSummaryProps) {
       {showChange && portfolio.change24hPct !== null ? (
         <View className="flex-row items-center gap-2">
           <ChangeBadge percent={portfolio.change24hPct} />
-          <Text className="text-sm text-app-muted">{formatUsdChange(portfolio.change24hUsd)} in 24 h</Text>
+          <Text className="text-sm text-app-muted">{formatUsdChange(portfolio.change24hUsd)} in 24h</Text>
         </View>
       ) : null}
       {status.kind === 'none' ? (
