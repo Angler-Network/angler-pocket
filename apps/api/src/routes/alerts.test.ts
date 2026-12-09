@@ -24,12 +24,16 @@ describe('GET /alerts in demo mode', () => {
     expect(alertsSchema.parse(await response.json()).items).toEqual([])
   })
 
-  it('rejects a missing or malformed wallet or since', async () => {
-    expect((await app.request(`/alerts?since=${LONG_AGO}`)).status).toBe(400)
-    const badWallet = await app.request(`/alerts?wallet=nope&since=${LONG_AGO}`)
-    expect(badWallet.status).toBe(400)
-    expect(await badWallet.json()).toEqual({ error: 'invalid_wallet' })
-    expect((await app.request(`/alerts?wallet=${WALLET}`)).status).toBe(400)
-    expect((await app.request(`/alerts?wallet=${WALLET}&since=yesterday`)).status).toBe(400)
+  // The README names these two codes: a missing or bad wallet is invalid_wallet, a missing or bad since is invalid_query.
+  it.each([
+    ['no query at all', '/alerts', 'invalid_wallet'],
+    ['no wallet', `/alerts?since=${LONG_AGO}`, 'invalid_wallet'],
+    ['a bad wallet', `/alerts?wallet=nope&since=${LONG_AGO}`, 'invalid_wallet'],
+    ['no since', `/alerts?wallet=${WALLET}`, 'invalid_query'],
+    ['a bad since', `/alerts?wallet=${WALLET}&since=yesterday`, 'invalid_query'],
+  ])('answers 400 %s with %s', async (_name, path, error) => {
+    const response = await app.request(path)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error })
   })
 })
