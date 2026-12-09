@@ -20,7 +20,7 @@ export function AfterHoursUiList({ asOfLabel, followed, items, now, onSelect }: 
     return (
       <Card>
         <EmptyState
-          description="No news about a listed stock has a token on Solana right now. Check again later."
+          description="No news about a stock with a token on Solana right now. Check again later."
           icon="moon-outline"
           title="Nothing after hours"
         />

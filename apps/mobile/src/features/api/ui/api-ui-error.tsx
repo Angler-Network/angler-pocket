@@ -43,6 +43,14 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
   http: { title: 'Something went wrong', description: 'The server could not load this data.' },
 }
 
+// The cloud with a slash is for a failure to get data; a refused amount or wallet is a problem with the request.
+const CONNECTION_KINDS: ReadonlySet<ApiError['kind']> = new Set([
+  'network',
+  'upstream_unavailable',
+  'invalid_response',
+  'http',
+])
+
 type ApiUiErrorProps = {
   error: ApiError
   onRetry: () => void
@@ -60,7 +68,7 @@ export function ApiUiError({ error, onRetry }: ApiUiErrorProps) {
           </Button>
         }
         description={description}
-        icon="cloud-offline-outline"
+        icon={CONNECTION_KINDS.has(error.kind) ? 'cloud-offline-outline' : 'alert-circle-outline'}
         title={title}
       />
     </Card>
