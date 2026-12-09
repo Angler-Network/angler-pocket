@@ -6,7 +6,7 @@ import { View } from 'react-native'
 import { Card } from '@/components/card'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
-import { formatTimeAgo } from '@/lib/time-ago'
+import { formatSourceAge } from '@/lib/time-ago'
 
 type AfterHoursUiArticleProps = {
   item: AfterHoursItem
@@ -16,7 +16,7 @@ type AfterHoursUiArticleProps = {
 
 export function AfterHoursUiArticle({ item, now }: AfterHoursUiArticleProps) {
   const { url } = item
-  const meta = [item.source, formatTimeAgo(item.publishedAt, now)].filter((part) => part !== null).join(' · ')
+  const meta = formatSourceAge(item.source, item.publishedAt, now)
 
   return (
     <View className="gap-2">
