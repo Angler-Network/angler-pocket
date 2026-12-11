@@ -2,6 +2,7 @@ import {
   afterHoursFeedSchema,
   type AfterHoursFeed,
   type AfterHoursItem,
+  type PriceReaction,
   type TokenizedStock,
   type UnreliableStory,
 } from '@angler-pocket/shared'
@@ -29,6 +30,9 @@ type MarketStateOf = (exchange: typeof TOKENIZED_STOCK_EXCHANGE, at: Date) => Ma
 function moveSince(mint: string, series: PriceSeries | null, at: Date): number | null {
   return series === null ? null : (computeReaction(mint, series.priceAt(at), series.priceNow)?.changePct ?? null)
 }
+
+/** The reaction since the last close always exists for an item: a story without it is not in the feed. */
+type Moves = { sinceLastClose: PriceReaction; sinceClosePct: number | null; sincePublishPct: number | null }
 
 function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market'] {
   return {
@@ -104,15 +108,17 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         continue
       }
       const prices = series.get(token.mint) ?? null
-      const moves: [number | null, number | null, number | null] = [
-        moveSince(token.mint, prices, nowState.lastClose),
-        moveSince(token.mint, prices, atPublish.lastClose),
-        moveSince(token.mint, prices, published),
-      ]
+      const sinceLastClose =
+        prices === null ? null : computeReaction(token.mint, prices.priceAt(nowState.lastClose), prices.priceNow)
       // No move since the close means no pool to read it from, or one too young: the card would say nothing about the chain.
-      if (moves[0] === null) {
+      if (sinceLastClose === null) {
         noMove += 1
         continue
+      }
+      const moves = {
+        sinceLastClose,
+        sinceClosePct: moveSince(token.mint, prices, atPublish.lastClose),
+        sincePublishPct: moveSince(token.mint, prices, published),
       }
       items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves))
     }
@@ -155,7 +161,7 @@ function itemOf(
   token: TokenizedStock,
   atPublish: MarketState,
   market: AfterHoursItem['market'],
-  [moveSinceLastClosePct, moveSinceClosePct, moveSincePublishPct]: [number | null, number | null, number | null],
+  { sinceLastClose, sinceClosePct, sincePublishPct }: Moves,
 ): AfterHoursItem {
   return {
     id: String(item.id),
@@ -170,9 +176,10 @@ function itemOf(
     market,
     token,
     closeBeforePublishAt: atPublish.lastClose.toISOString(),
-    moveSinceLastClosePct,
-    moveSinceClosePct,
-    moveSincePublishPct,
+    priceAtLastCloseUsd: sinceLastClose.priceAtPublishUsd,
+    moveSinceLastClosePct: sinceLastClose.changePct,
+    moveSinceClosePct: sinceClosePct,
+    moveSincePublishPct: sincePublishPct,
     thinLiquidity: false,
   }
 }

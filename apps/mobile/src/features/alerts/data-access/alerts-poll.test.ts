@@ -164,6 +164,7 @@ describe('runAlertsPoll', () => {
         liquidityUsd: null,
       },
       closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+      priceAtLastCloseUsd: 100,
       moveSinceLastClosePct: 1,
       moveSinceClosePct: 1,
       moveSincePublishPct: null,

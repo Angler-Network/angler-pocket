@@ -37,6 +37,7 @@ function item(overrides: Partial<AfterHoursItem> = {}): AfterHoursItem {
       liquidityUsd: null,
     },
     closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+    priceAtLastCloseUsd: 100,
     moveSinceLastClosePct: 1.2,
     moveSinceClosePct: 0.9,
     moveSincePublishPct: 0.4,

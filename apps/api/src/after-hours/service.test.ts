@@ -138,6 +138,18 @@ describe('after hours feed', () => {
     },
   )
 
+  // The dollars and the percent on a card must agree: a user can divide one by the other.
+  it('carries the token price at the last close, and the move since the close is made from it', async () => {
+    const feed = await service(fakeDeps()).feed()
+    const priceNow = weekendCandles().at(-1)?.close ?? 0
+    expect(feed.items.length).toBeGreaterThan(0)
+    for (const item of feed.items) {
+      expect(item.priceAtLastCloseUsd).toBe(110)
+      const moveFromPrices = ((priceNow - item.priceAtLastCloseUsd) / item.priceAtLastCloseUsd) * 100
+      expect(moveFromPrices.toFixed(2)).toBe(item.moveSinceLastClosePct?.toFixed(2))
+    }
+  })
+
   // Tuesday night: the exchange closed at 21:00 UTC, an article from Monday night has Monday's close before it, and the
   // headline move is the one since Tuesday's close (the price was 121 then and is 133.1 now), not the 21% since Monday's.
   it('leads with the move since the close of the same day on a night after it', async () => {
