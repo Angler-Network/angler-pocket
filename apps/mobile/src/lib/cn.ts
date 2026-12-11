@@ -8,7 +8,7 @@ import { type ClassNameValue, extendTailwindMerge } from 'tailwind-merge'
 const merge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['metric', 'metric-lg'],
+      text: ['metric', 'metric-lg', 'title', 'row', 'body', 'label', 'caption'],
       radius: ['card', 'inset', 'control'],
     },
   },

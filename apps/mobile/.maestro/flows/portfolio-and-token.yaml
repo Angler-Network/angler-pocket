@@ -7,7 +7,7 @@ appId: network.angler.pocket
 - assertVisible: Sample wallet, not yours
 - assertVisible: Holdings
 - takeScreenshot: portfolio
-- tapOn: News
+- tapOn: News about your tokens
 - assertNotVisible: No recent news about your tokens.
 - assertVisible: .*[mhd] ago.*
 - takeScreenshot: news

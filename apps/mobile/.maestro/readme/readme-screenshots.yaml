@@ -8,10 +8,10 @@ appId: network.angler.pocket
 # open, hides it for this run (the dev launcher applies `__expo_disable_fab` and keeps the project running).
 - openLink: exp+angler-pocket://?__expo_disable_fab=1
 
-# After Hours: recorded while the market is closed, so the rows show what the chain says, with the moves. The script warns
-# when the recording says "Market open"; such images are not for the README.
+# Markets: recorded while the market is closed, so the rows show what the chain says, with the moves. The script warns
+# when the recording says "Wall Street is open"; such images are not for the README.
 - extendedWaitUntil:
-    visible: Market (open|closed).*
+    visible: Wall Street is (open|closed)
     timeout: 60000
 - assertVisible: Recorded data, as of.*
 - waitForAnimationToEnd
@@ -60,15 +60,15 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 05-token
 
-# The story, the swap and the token were pushed over the tabs: back until the tab bar is there (run 48144671642 took the "News"
-# of the token screen for the tab, and the screen had no Settings tab).
+# The story, the swap, the token and the news were pushed over the tabs: back until the tab bar is there.
 - repeat:
     while:
       notVisible: Settings
     times: 6
     commands:
       - back
-- tapOn: News
+- tapOn: Portfolio
+- tapOn: News about your tokens
 - extendedWaitUntil:
     visible: .*[mhd] ago.*
     timeout: 60000

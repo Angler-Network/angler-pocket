@@ -2,22 +2,27 @@ import { useState } from 'react'
 import { Image, View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { cn } from '@/lib/cn'
 
 type TokenLogoProps = {
   logoUrl: string | null
+  /** 40 dp by default; `sm` is 36 dp, for a row of a list. */
+  size?: 'sm' | 'md'
   symbol: string
 }
 
-export function TokenLogo({ logoUrl, symbol }: TokenLogoProps) {
+const sizeClass = { sm: 'size-9', md: 'size-10' } as const
+
+export function TokenLogo({ logoUrl, size = 'md', symbol }: TokenLogoProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const showImage = logoUrl !== null && logoUrl !== failedUrl
 
   return (
-    <View className="size-10 items-center justify-center overflow-hidden rounded-full bg-app-chip">
+    <View className={cn(sizeClass[size], 'items-center justify-center overflow-hidden rounded-full bg-app-chip')}>
       {showImage ? (
         <Image
           accessibilityIgnoresInvertColors
-          className="size-10"
+          className={sizeClass[size]}
           onError={() => setFailedUrl(logoUrl)}
           source={{ uri: logoUrl }}
         />

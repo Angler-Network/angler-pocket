@@ -1,0 +1,51 @@
+import { useState } from 'react'
+import { Pressable, View } from 'react-native'
+
+import { Icon } from '@/components/icon'
+import { Text } from '@/components/text'
+import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
+import type { NewsSections } from '@/features/markets/util/market-board'
+
+type MarketsUiNewsProps = NewsSections & {
+  /** Epoch ms for the ages. */
+  now: number
+  onOpen: (id: string) => void
+}
+
+function formatEarlier(count: number): string {
+  return `Earlier this week · ${count} ${count === 1 ? 'story' : 'stories'}`
+}
+
+/** The stories since the last close, and the older ones of the feed folded away under them. */
+export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsProps) {
+  const [showEarlier, setShowEarlier] = useState(false)
+
+  return (
+    <View>
+      {recent.length === 0 ? (
+        <Text className="px-4 py-6 text-center text-label text-app-muted">No stories since the last close.</Text>
+      ) : (
+        recent.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} />)
+      )}
+      {earlier.length === 0 ? null : (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showEarlier }}
+            className="min-h-12 flex-row items-center justify-between px-4 active:bg-app-chip"
+            onPress={() => setShowEarlier((shown) => !shown)}
+            testID="earlier-toggle"
+          >
+            <Text className="text-label text-app-muted" weight="semibold">
+              {formatEarlier(earlier.length)}
+            </Text>
+            <Icon colorClassName="accent-app-muted" name={showEarlier ? 'chevron-up' : 'chevron-down'} size={18} />
+          </Pressable>
+          {showEarlier
+            ? earlier.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} />)
+            : null}
+        </>
+      )}
+    </View>
+  )
+}

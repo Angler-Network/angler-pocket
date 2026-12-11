@@ -31,9 +31,10 @@ Taken on an Android emulator (Pixel 8) in demo mode, on the recording of 9 Decem
 
 What the code on `main` does. Each screen works in demo mode (recorded data, no keys) and in live mode.
 
-**After Hours** (first tab)
+**Markets** (first tab)
 
-- News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed has a "Came out after the Fri close" tag.
+- The home is a market board with a clock. The header says whether Wall Street is open or closed, when it opens next, with a countdown, and how many stocks trade on Solana. Movers lists each tokenized stock with its price and its move since the last close, the biggest move first. News lists the stories since the close, each with the price and the moves of its stock. Following lists the stocks you follow or hold, and offers the most liquid ones while it is empty.
+- News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed says "After hours" with the weekday.
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
 - The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the story screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the story screen shows it and the onchain price next to the price. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
 - The story screen has the price chart, the article, related stories, and Buy, Sell and Follow.
@@ -53,7 +54,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **Token screen.** Price chart (1 hour to 90 days), liquidity, and the news about the token with the price reaction after each article.
 
-**News tab.** News about the tokens you hold, each with the price at the article and now.
+**News about your tokens.** Opens from the Portfolio tab: news about the tokens you hold, each with the price at the article and now.
 
 **Demo mode.** Without an Angler key the backend serves the recording of 9 December 2026 (news, prices, charts, a sample wallet, an earnings release), so a judge needs no key. Prices do not move, every article and candle keeps the time it was recorded at (the same on every screen), and each market state is marked "Recorded data, as of ...". Because nothing is newer than the recording, the background alerts of demo mode find nothing new; "Send test alert" in Settings shows one. Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed. The price impact is "Not measured in demo mode" (there is no pool to measure it against), so the high-impact warning and the refusal need live mode.
 

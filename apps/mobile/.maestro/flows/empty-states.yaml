@@ -5,7 +5,7 @@ appId: network.angler.pocket
 - tapOn: Portfolio
 - assertVisible: No wallet connected
 - assertVisible: Connect Wallet
-- tapOn: News
+- openLink: anglerpocket://news
 - assertVisible: No wallet connected
 - assertVisible: Connect Wallet
 - takeScreenshot: empty-states

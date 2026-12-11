@@ -16,5 +16,5 @@ appId: network.angler.pocket
     commands:
       - tapOn: Continue
 - extendedWaitUntil:
-    visible: After Hours
+    visible: Markets
     timeout: 300000

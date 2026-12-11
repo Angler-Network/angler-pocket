@@ -23,8 +23,8 @@ and the wallet handshake of the app, not the packaging of the release.
 
 | Flow                  | What it proves                                                                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `after-hours`         | market closed, the recorded as-of line, the story, Follow and Unfollow (the empty follow list before and after)                                                                                      |
-| `empty-states`        | no wallet: Portfolio and News each say "No wallet connected" and offer to connect                                                                                                                    |
+| `after-hours`         | the Markets home: the clock header, the recorded as-of line, a row per stock, the News segment, a story, Follow and Unfollow (the empty Following segment before and after)                                                                                      |
+| `empty-states`        | no wallet: Portfolio and the News screen each say "No wallet connected" and offer to connect                                                                                                                    |
 | `portfolio-and-token` | the sample wallet, its holdings, the news about them, a token screen by deep link, back to the news                                                                                                  |
 | `wallet-and-alerts`   | connect the Fake Wallet, send a test alert, see it in the notifications with "Test alert" and the market state in the sub-text, its Buy button opens a quote and stops before the wallet, disconnect |
 | `buy-quote`           | Buy from a story: a quote at the recorded price, "Demo mode: no swap is sent.", Confirm disabled                                                                                                     |
@@ -41,7 +41,7 @@ Home-screen widgets are not driven: Maestro cannot reach the launcher widgets.
 After the flows, `readme-screenshots.sh` runs `readme/readme-screenshots.yaml` on the same app and API (demo mode, the Fake Wallet
 connected: the sample wallet cannot sign, so it would stop the swap screen, and the demo API serves the recorded portfolio
 for any wallet) and takes seven screenshots at the phone size of the emulator (Pixel 8, 1080x2400), in the order of the README: the
-After Hours list, a story with its chart and multiplier, the buy quote, the portfolio, a token, News, and Settings with the
+Markets home, a story with its chart and multiplier, the buy quote, the portfolio, a token, News, and Settings with the
 alerts. The status bar is the demo status bar of Android (a fixed clock, a full battery). The story is the feed item of a
 liquid stock whose token has a multiplier, and the token is the largest holding of the recorded wallet; both are read from the
 API, so a new recording needs no change. The images are the artifact `readme-screenshots`. The recording must be of a closed
