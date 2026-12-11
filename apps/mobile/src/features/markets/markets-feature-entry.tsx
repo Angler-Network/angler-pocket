@@ -44,6 +44,7 @@ export function MarketsFeatureEntry() {
             onToggleFollow={board.toggleFollow}
             rows={board.board}
             segment={segment}
+            sinceLabel={board.sinceLabel}
             suggestions={board.suggestions}
           />
           <MarketsUiFooter />

@@ -13,6 +13,7 @@ import {
   mostLiquid,
 } from '@/features/markets/util/market-board'
 import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
+import { formatSinceCloseLabel } from '@/features/markets/util/news-line'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
@@ -60,6 +61,7 @@ export function useMarketsBoard() {
     refresh: () => void feed.refetch(),
     asOfLabel,
     clock,
+    sinceLabel: market === null ? null : formatSinceCloseLabel(market.lastCloseAt),
     board,
     news,
     following,

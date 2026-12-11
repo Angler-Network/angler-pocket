@@ -33,7 +33,7 @@ function zoneNameAt(iso: string, timeZone?: string): string {
 }
 
 /** An instant on the clock of the exchange, for example "Mon 9:30 AM ET". */
-export function formatExchangeTime(iso: string): string {
+function formatExchangeTime(iso: string): string {
   return `${weekdayAt(iso, marketClock.timeZone)} ${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}`
 }
 

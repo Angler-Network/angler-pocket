@@ -18,6 +18,7 @@ type MarketsUiContentProps = {
   loaded: boolean
   error: ApiError | null
   rows: readonly BoardRow[]
+  sinceLabel: string | null
   news: NewsSections
   followingRows: readonly BoardRow[]
   suggestions: readonly BoardRow[]
@@ -41,6 +42,7 @@ export function MarketsUiContent({
   onToggleFollow,
   rows,
   segment,
+  sinceLabel,
   suggestions,
 }: MarketsUiContentProps) {
   if (!loaded) {
@@ -71,7 +73,9 @@ export function MarketsUiContent({
           <ApiUiStaleNote />
         </View>
       )}
-      {segment === 'movers' ? <MarketsUiMovers onOpen={onOpen} onToggleFollow={onToggleFollow} rows={rows} /> : null}
+      {segment === 'movers' ? (
+        <MarketsUiMovers onOpen={onOpen} onToggleFollow={onToggleFollow} rows={rows} sinceLabel={sinceLabel} />
+      ) : null}
       {segment === 'news' ? <MarketsUiNews {...news} now={now} onOpen={onOpen} /> : null}
       {segment === 'following' ? (
         <MarketsUiFollowing
