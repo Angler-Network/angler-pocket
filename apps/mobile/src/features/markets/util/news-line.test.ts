@@ -16,16 +16,28 @@ describe('story lines', () => {
     expect(formatSinceCloseLabel(FRIDAY_NIGHT_NY)).toBe('Since Fri close')
   })
 
-  it('writes the price and both moves on one line', () => {
-    expect(formatStoryMoves({ market, token, moveSinceLastClosePct: -0.04, moveSincePublishPct: -1.4 } as never)).toBe(
-      '$127.68 · -0.04% since Fri close · -1.40% since this story',
-    )
+  it('writes the close, the price now and the move, then the move since the story', () => {
+    expect(
+      formatStoryMoves({
+        market,
+        priceAtLastCloseUsd: 131.87,
+        token,
+        moveSinceLastClosePct: -3.07,
+        moveSincePublishPct: -1.4,
+      } as never),
+    ).toEqual(['Closed Fri at $131.87 · now $127.68 · -3.07%', '-1.40% since this story'])
   })
 
   it('leaves out a move the feed does not know and writes a zero move without a sign', () => {
-    expect(formatStoryMoves({ market, token, moveSinceLastClosePct: 0, moveSincePublishPct: null } as never)).toBe(
-      '$127.68 · 0.00% since Fri close',
-    )
+    expect(
+      formatStoryMoves({
+        market,
+        priceAtLastCloseUsd: 127.68,
+        token,
+        moveSinceLastClosePct: 0,
+        moveSincePublishPct: null,
+      } as never),
+    ).toEqual(['Closed Fri at $127.68 · now $127.68 · 0.00%'])
   })
 
   it('says when an after hours story came out', () => {

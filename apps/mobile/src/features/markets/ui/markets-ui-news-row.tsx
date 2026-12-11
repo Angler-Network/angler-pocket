@@ -43,11 +43,13 @@ export function MarketsUiNewsRow({ item, now, onPress }: MarketsUiNewsRowProps) 
       <Text className="text-body" numberOfLines={2} style={TITLE_MEASURE_SLACK}>
         {item.title}
       </Text>
-      {moves === '' ? null : (
-        <Text className="text-label text-app-muted" tabular weight="medium">
-          {moves}
-        </Text>
-      )}
+      <View>
+        {moves.map((line) => (
+          <Text className="text-label text-app-muted" key={line} tabular weight="medium">
+            {line}
+          </Text>
+        ))}
+      </View>
     </Pressable>
   )
 }
