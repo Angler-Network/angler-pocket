@@ -25,13 +25,16 @@ export function MarketsUiSegments({ onSelect, selected }: MarketsUiSegmentsProps
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
-            className={cn('h-12 justify-center rounded-full px-4', isSelected ? 'bg-app-chip' : 'active:bg-app-chip')}
+            className={cn(
+              'h-12 justify-center rounded-full px-4',
+              isSelected ? 'bg-app-selected' : 'active:bg-app-chip',
+            )}
             key={key}
             onPress={() => onSelect(key)}
             testID={`segment-${key}`}
           >
             <Text
-              className={cn('text-label', isSelected ? 'text-app-brand' : 'text-app-muted')}
+              className={cn('text-label', isSelected ? 'text-app-ink' : 'text-app-muted')}
               weight={isSelected ? 'semibold' : 'medium'}
             >
               {label}

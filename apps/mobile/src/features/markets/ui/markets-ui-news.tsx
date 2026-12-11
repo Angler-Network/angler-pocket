@@ -18,7 +18,9 @@ function formatEarlier(count: number): string {
 
 /** The stories since the last close, and the older ones of the feed folded away under them. */
 export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsProps) {
-  const [showEarlier, setShowEarlier] = useState(false)
+  // With nothing new since the close, the older stories are the list, so they start open.
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const showEarlier = chosen ?? recent.length === 0
 
   return (
     <View>
@@ -33,7 +35,7 @@ export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsPro
             accessibilityRole="button"
             accessibilityState={{ expanded: showEarlier }}
             className="min-h-12 flex-row items-center justify-between px-4 active:bg-app-chip"
-            onPress={() => setShowEarlier((shown) => !shown)}
+            onPress={() => setChosen(!showEarlier)}
             testID="earlier-toggle"
           >
             <Text className="text-label text-app-muted" weight="semibold">
