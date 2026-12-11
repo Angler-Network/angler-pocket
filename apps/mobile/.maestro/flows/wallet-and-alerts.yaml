@@ -1,4 +1,5 @@
-# Connect the Fake Wallet, send a test alert, see it in the notifications as a test with the market state, tap its Buy
+# Connect the Fake Wallet, send a test alert, see it in the notifications with "Test alert" and the market state in the
+# sub-text (and no "Test:" in the title), tap its Buy
 # button (a prepared quote, no wallet prompt), then disconnect.
 appId: network.angler.pocket
 ---
@@ -26,8 +27,8 @@ appId: network.angler.pocket
           start: 50%, 0%
           end: 50%, 70%
           duration: 800
-      - assertVisible: 'Test: .*'
-- assertVisible: Market closed.*
+      - assertVisible: '.*Test alert · (US market closed|Market open).*'
+- assertNotVisible: 'Test: .*'
 - takeScreenshot: notification
 # The Buy button of the alert opens the swap screen with a quote and stops one tap before the wallet: the app never opens
 # the wallet by itself.

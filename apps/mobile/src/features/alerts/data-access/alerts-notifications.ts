@@ -6,7 +6,7 @@ import { alerts } from '@/config'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
 import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
 import { TRADE_ACTIONS } from '@/lib/notification-route'
-import { testTitle, toNotificationContent, toSummaryContent } from '@/lib/alert-notification'
+import { toNotificationContent, toNotificationSubtitle, toSummaryContent } from '@/lib/alert-notification'
 
 import { saveEarningsRecords } from './earnings-store'
 
@@ -53,7 +53,7 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
   await Notifications.scheduleNotificationAsync({
     // The news id as identifier: showing the same alert twice replaces it instead of stacking.
     identifier: alert.id,
-    content: { title: isTest ? testTitle(title) : title, body, data },
+    content: { title, body, data, ...toNotificationSubtitle(isTest) },
     trigger: { channelId: alerts.channelId },
   })
 }
@@ -61,12 +61,17 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
 /** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
 export async function presentAfterHoursAlert(item: AfterHoursItem, held: boolean, isTest = false): Promise<void> {
   await ensureChannel()
-  const { body, data, title } = toAfterHoursNotification(item)
+  const { body, data, subtitle, title } = toAfterHoursNotification(item, {
+    isTest,
+    marketName: alerts.marketName,
+    nowMs: Date.now(),
+  })
   await Notifications.scheduleNotificationAsync({
     identifier: item.id,
     content: {
-      title: isTest ? testTitle(title) : title,
+      title,
       body,
+      subtitle,
       data,
       categoryIdentifier: held ? alerts.tradeCategoryId : alerts.buyCategoryId,
     },

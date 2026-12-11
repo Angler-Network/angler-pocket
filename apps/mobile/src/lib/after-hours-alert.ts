@@ -1,7 +1,9 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
+import type { AfterHoursItem, MarketState } from '@angler-pocket/shared'
 
 import { z } from 'zod'
 
+import { formatNextOpen, weekdayOf } from '../features/after-hours/util/market-label'
+import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
 
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
@@ -38,20 +40,76 @@ export function matchAfterHoursAlerts(
 export type AfterHoursNotificationContent = {
   title: string
   body: string
+  /** The sub-text line of the notification: the state of the market, and "Test alert" for a test. */
+  subtitle: string
   data: { storyId: string; mint: string }
 }
 
+type NotificationOptions = {
+  /** What the alert calls the exchange, for example "US market". */
+  marketName: string
+  nowMs: number
+  /** The alert of the Settings test button: it is the same alert, with "Test alert" in the sub-text. */
+  isTest?: boolean
+  timeZone?: string
+}
+
 /**
- * For example the title "NVDA +1.20% on Solana" and the body "Market closed · Nvidia unveils a new chip". The number is the
- * move since the last close of the exchange, as on the card and the widget.
+ * For example the title "NVDA -3.07% since Fri close", the body with the headline, and the sub-text "US market closed ·
+ * opens Mon, 2:30 PM GMT" (or "Market open"). The number is the move since the last close of the exchange, as on the card
+ * and the widget; a story with no such move says what the move is since.
  */
-export function toAfterHoursNotification(item: AfterHoursItem): AfterHoursNotificationContent {
-  const move = item.moveSinceLastClosePct ?? item.moveSincePublishPct
+export function toAfterHoursNotification(
+  item: AfterHoursItem,
+  { isTest = false, marketName, nowMs, timeZone }: NotificationOptions,
+): AfterHoursNotificationContent {
+  const { market } = item
   return {
-    title: move === null ? `${item.ticker} news, market closed` : `${item.ticker} ${formatChange(move)} on Solana`,
-    body: `Market closed · ${item.title}`,
+    title: notificationTitle(item, timeZone),
+    body: item.title,
+    subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, timeZone)]
+      .filter(Boolean)
+      .join(' · '),
     data: { storyId: item.id, mint: item.token.mint },
   }
+}
+
+function notificationTitle(item: AfterHoursItem, timeZone?: string): string {
+  if (item.moveSinceLastClosePct !== null) {
+    return `${item.ticker} ${formatChange(item.moveSinceLastClosePct)} since ${weekdayOf(item.market.lastCloseAt, timeZone)} close`
+  }
+  if (item.moveSincePublishPct !== null) {
+    return `${item.ticker} ${formatChange(item.moveSincePublishPct)} since the article`
+  }
+  return `${item.ticker} news`
+}
+
+/** The state of the market at `nowMs`: a market that was closed when the feed was made and has since passed its open is open. */
+function marketLine(market: MarketState, marketName: string, nowMs: number, timeZone?: string): string {
+  if (market.isOpen || nowMs >= Date.parse(market.nextOpenAt)) return 'Market open'
+  return `${marketName} closed · opens ${formatNextOpen(market.nextOpenAt, timeZone)}`
+}
+
+/**
+ * The story the test alert shows: the newest story of the first stock the user follows that has one, else of a stock the
+ * wallet holds, else the story with the biggest move since the close. Undefined when the feed is empty.
+ */
+export function pickTestStory(
+  items: readonly AfterHoursItem[],
+  followed: readonly string[],
+  heldMints: ReadonlySet<string>,
+): AfterHoursItem | undefined {
+  for (const ticker of followed) {
+    const story = items.find((item) => item.ticker === ticker)
+    if (story !== undefined) return story
+  }
+  const held = items.find((item) => heldMints.has(item.token.mint))
+  if (held !== undefined) return held
+  const size = (item: AfterHoursItem) => Math.abs(item.moveSinceLastClosePct ?? item.moveSincePublishPct ?? 0)
+  return items.reduce<AfterHoursItem | undefined>(
+    (top, item) => (top === undefined || size(item) > size(top) ? item : top),
+    undefined,
+  )
 }
 
 /** The story a tapped notification carries, or null when the data is not an After Hours alert. */

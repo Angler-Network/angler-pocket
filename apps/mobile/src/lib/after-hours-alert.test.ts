@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { matchAfterHoursAlerts, toAfterHoursNotification } from './after-hours-alert'
+import { matchAfterHoursAlerts, pickTestStory, toAfterHoursNotification } from './after-hours-alert'
 
 const MINT = 'So11111111111111111111111111111111111111112'
 const OTHER_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -83,14 +83,61 @@ describe('matchAfterHoursAlerts', () => {
 })
 
 describe('toAfterHoursNotification', () => {
+  const closedNow = Date.parse('2026-12-05T12:00:00.000Z')
+  const openNow = Date.parse('2026-12-07T15:00:00.000Z')
+  const options = { marketName: 'US market', nowMs: closedNow, timeZone: 'UTC' }
+
   // The title is the number the user reads first: the move since the last close, as on the card, else since the article.
   it.each([
-    [{}, 'NVDA +1.20% on Solana'],
-    [{ moveSinceLastClosePct: null }, 'NVDA +0.40% on Solana'],
-    [{ moveSinceLastClosePct: null, moveSincePublishPct: null }, 'NVDA news, market closed'],
+    [{}, 'NVDA +1.20% since Fri close'],
+    [{ moveSinceLastClosePct: -3.07 }, 'NVDA -3.07% since Fri close'],
+    [{ moveSinceLastClosePct: null }, 'NVDA +0.40% since the article'],
+    [{ moveSinceLastClosePct: null, moveSincePublishPct: null }, 'NVDA news'],
   ])('%j gives the title %s', (overrides, title) => {
-    const content = toAfterHoursNotification(item(overrides))
+    const content = toAfterHoursNotification(item(overrides), options)
     expect(content.title).toBe(title)
+    expect(content.body).toBe('Nvidia unveils a new chip')
     expect(content.data).toEqual({ storyId: 'n1', mint: MINT })
+  })
+
+  // The market state is the one of the moment, not the one the story was written in.
+  it.each([
+    ['the market is closed', closedNow, false, 'US market closed · opens Mon, 2:30 PM UTC'],
+    ['the feed says open', closedNow, true, 'Market open'],
+    ['the open has passed since the feed was made', openNow, false, 'Market open'],
+  ])('says the market state when %s', (_name, nowMs, isOpen, subtitle) => {
+    const market = { ...item().market, isOpen }
+    expect(toAfterHoursNotification(item({ market }), { ...options, nowMs }).subtitle).toBe(subtitle)
+  })
+
+  it('puts "Test alert" in the sub-text of a test and leaves the title as it is', () => {
+    const real = toAfterHoursNotification(item(), options)
+    const test = toAfterHoursNotification(item(), { ...options, isTest: true })
+    expect(test.title).toBe(real.title)
+    expect(test.subtitle).toBe(`Test alert · ${real.subtitle}`)
+  })
+})
+
+describe('pickTestStory', () => {
+  const OTHER = { ...item().token, mint: OTHER_MINT }
+  const items = [
+    item({ id: 'big', ticker: 'AAPL', moveSinceLastClosePct: -5, token: OTHER }),
+    item({ id: 'nvda-new', ticker: 'NVDA' }),
+    item({ id: 'nvda-old', ticker: 'NVDA' }),
+    item({ id: 'tsla', ticker: 'TSLA', moveSinceLastClosePct: 0.1, token: { ...item().token, mint: 'M3' } }),
+  ]
+  const none = new Set<string>()
+
+  it.each([
+    ['the newest story of the first followed stock that has one', ['MSFT', 'NVDA', 'TSLA'], none, 'nvda-new'],
+    ['a followed stock before a held one', ['TSLA'], new Set([OTHER_MINT]), 'tsla'],
+    ['a held stock when none is followed', [], new Set([OTHER_MINT]), 'big'],
+    ['the biggest mover when nothing is followed or held', [], none, 'big'],
+  ])('picks %s', (_name, followed, held, id) => {
+    expect(pickTestStory(items, followed, held)?.id).toBe(id)
+  })
+
+  it('has no story for an empty feed', () => {
+    expect(pickTestStory([], ['NVDA'], none)).toBeUndefined()
   })
 })

@@ -34,8 +34,9 @@ tickers (local storage) and the mints of the wallet (the portfolio of the wallet
   app and by the widget refresh, so the poll makes no portfolio request),
 - its id has not alerted yet (one list of ids for both kinds of alert).
 
-The notification is `NVDA +1.20% on Solana` (the move since the last close, as on the card, else since the article, else no move) and the body
-`Market closed · <headline>`. A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
+The notification is `NVDA -3.07% since Fri close` (the move since the last close, as on the card; else `since the article`; else `NVDA news`),
+the body is the headline, and the sub-text is the state of the market at that moment: `US market closed · opens Mon, 2:30 PM EST`, or `Market open`
+(a feed that says closed, read after its next open, counts as open). A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
 and the one summary; a story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
 If the feed or the followed list cannot be read, the poll shows what it has, remembers the ids and does not move the last
 check, so the next poll covers the gap. If only the held mints are missing, the followed stocks still alert and the check
@@ -45,10 +46,12 @@ Followed stocks need no wallet. Alerts can be turned on without one: the poll th
 skips the news about tokens. When the user disconnects the wallet, the alerts stay on and drop the wallet.
 
 `matchAfterHoursAlerts` in `apps/mobile/src/lib/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
-button shows the newest story of the feed that came out while its exchange was closed, whether or not it is followed, so it
-works in demo mode (the recorded news is older than the moment alerts were turned on, so it would never alert by itself). Its
-title starts with `Test:` and its id is remembered like any alert, so the poll does not show the same story again. When the
-feed has no such story, the button shows the newest alert of `GET /alerts` for the wallet (with `since` at the start of time),
+button shows the alert the user would get, in the same format, with the state of the market of this moment. `pickTestStory`
+chooses the story: the newest story of the first followed stock that has one, else of a stock the wallet holds, else the
+story with the biggest move. It works in demo mode (the recorded news is older than the moment alerts were turned on, so it
+would never alert by itself). `Test alert` is the start of the sub-text (`Test alert · US market closed · opens ...`); the
+title is the one of a real alert. Its id is remembered like any alert, so the poll does not show the same story again. When the
+feed has no story, the button shows the newest alert of `GET /alerts` for the wallet (with `since` at the start of time),
 or says that there is no news yet.
 
 ## Buy and Sell on the alert

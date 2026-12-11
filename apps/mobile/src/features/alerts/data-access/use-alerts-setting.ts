@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react'
 
 import { alerts } from '@/config'
+import { loadFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
+import { pickTestStory } from '@/lib/after-hours-alert'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
 import {
@@ -74,14 +76,14 @@ export function useAlertsSetting(wallet: string | null) {
   const sendTest = useCallback(
     () =>
       run(async () => {
-        // The test shows how an After Hours alert looks even when no stock is followed yet: the newest story of the feed
-        // that came out while its exchange was closed. Without one, it falls back to the newest news of a held token.
+        // The test is the alert the user would get: a story of a followed stock, else of a held one, else the top mover of
+        // the feed, with the market state of this moment. Without a feed it falls back to the newest news of a held token.
         const feed = await apiClient.getAfterHours()
-        const story = feed.ok ? feed.data.items.find((item) => item.closedAtPublish) : undefined
+        const heldMints = wallet === null ? new Set<string>() : await loadHeldMints(wallet)
+        const story = feed.ok ? pickTestStory(feed.data.items, await loadFollowedTickers(), heldMints) : undefined
         if (story !== undefined) {
           if (!(await requestAlertPermission())) return 'blocked'
-          const held = wallet !== null && (await loadHeldMints(wallet)).has(story.token.mint)
-          await presentAfterHoursAlert(story, held, true)
+          await presentAfterHoursAlert(story, heldMints.has(story.token.mint), true)
           await rememberAlerted(story.id)
           await pollEarningsNight().catch(() => undefined)
           return 'test_sent'
