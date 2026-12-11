@@ -17,7 +17,7 @@ import { createApp } from '../src/app'
 import { testConfig } from '../src/testing'
 
 /**
- * The API as a judge runs it: started with no keys (demo mode) and asked over HTTP. `API_URL` is the running server;
+ * The API as someone trying it runs it: started with no keys (demo mode) and asked over HTTP. `API_URL` is the running server;
  * CI starts the image of apps/api/Dockerfile. The answers are what is checked; the code of the API is read only for its
  * list of routes, so that a route cannot ship without a probe here.
  */

@@ -27,7 +27,7 @@ async function charts(mint: string) {
   )
 }
 
-// A judge opens the story of any token of the feed, and the token of the earnings night, in demo mode: the chart has to be
+// Someone trying the app opens the story of any token of the feed, and the token of the earnings night, in demo mode: the chart has to be
 // there. A token whose pool has no price (priceUsd null) has no chart, live and in the demo alike.
 describe('the price chart in demo mode', () => {
   it('has candles for every timeframe of every priced token of the feed, per UI token like its price', async () => {
