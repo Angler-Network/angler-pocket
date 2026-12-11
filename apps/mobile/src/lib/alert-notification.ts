@@ -17,9 +17,11 @@ export function toNotificationContent(alert: Alert): NotificationContent {
   }
 }
 
-/** A test alert says so, so that nobody takes it for news. */
-export function testTitle(title: string): string {
-  return `Test: ${title}`
+/** The sub-text of a test alert, so that nobody takes it for news. The title stays the one of a real alert. */
+export const TEST_ALERT_LABEL = 'Test alert'
+
+export function toNotificationSubtitle(isTest: boolean): { subtitle: string } | Record<string, never> {
+  return isTest ? { subtitle: TEST_ALERT_LABEL } : {}
 }
 
 /** One notification for the news items that came beyond the per-poll cap. */

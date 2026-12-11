@@ -21,14 +21,14 @@ and the wallet handshake of the app, not the packaging of the release.
 
 ## Flows
 
-| Flow                  | What it proves                                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `after-hours`         | market closed, the recorded as-of line, the story, Follow and Unfollow (the empty follow list before and after)                                              |
-| `empty-states`        | no wallet: Portfolio and News each say "No wallet connected" and offer to connect                                                                            |
-| `portfolio-and-token` | the sample wallet, its holdings, the news about them, a token screen by deep link, back to the news                                                          |
-| `wallet-and-alerts`   | connect the Fake Wallet, send a test alert, see it as "Test: ..." in the notifications, its Buy button opens a quote and stops before the wallet, disconnect |
-| `buy-quote`           | Buy from a story: a quote at the recorded price, "Demo mode: no swap is sent.", Confirm disabled                                                             |
-| `edge/api-down`       | the API is stopped: the app opens and says that it cannot reach the server                                                                                   |
+| Flow                  | What it proves                                                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `after-hours`         | market closed, the recorded as-of line, the story, Follow and Unfollow (the empty follow list before and after)                                                                                      |
+| `empty-states`        | no wallet: Portfolio and News each say "No wallet connected" and offer to connect                                                                                                                    |
+| `portfolio-and-token` | the sample wallet, its holdings, the news about them, a token screen by deep link, back to the news                                                                                                  |
+| `wallet-and-alerts`   | connect the Fake Wallet, send a test alert, see it in the notifications with "Test alert" and the market state in the sub-text, its Buy button opens a quote and stops before the wallet, disconnect |
+| `buy-quote`           | Buy from a story: a quote at the recorded price, "Demo mode: no swap is sent.", Confirm disabled                                                                                                     |
+| `edge/api-down`       | the API is stopped: the app opens and says that it cannot reach the server                                                                                                                           |
 
 The API under test is in demo mode, which hands no transaction to the wallet, so the run cannot sign a swap and does not
 try. The signing path (a quote with a transaction, the Fake Wallet prompt, a declined prompt) needs a live API with keys

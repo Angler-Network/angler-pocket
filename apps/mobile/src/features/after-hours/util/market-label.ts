@@ -35,7 +35,7 @@ export function formatAsOf(asOf: string, timeZone?: string): string {
   }).format(new Date(asOf))
 }
 
-function weekdayOf(closeAt: string, timeZone?: string): string {
+export function weekdayOf(closeAt: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
 }
 
