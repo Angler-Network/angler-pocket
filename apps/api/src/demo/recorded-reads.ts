@@ -27,10 +27,8 @@ export function recordedMarketReads(fixture: RecordedMarket): Pick<AfterHoursDep
 
   return {
     tokens: (ticker) => Promise.resolve(fixture.tokens.filter((row) => tickerKey(row.ticker) === tickerKey(ticker))),
-    snapshots: (mints) =>
-      Promise.resolve(
-        new Map(mints.flatMap((mint) => (snapshots.has(mint) ? [[mint, snapshots.get(mint) ?? null] as const] : []))),
-      ),
+    // A mint without a recorded snapshot had no pool data when it was recorded.
+    snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshots.get(mint) ?? null] as const))),
     candles: (mint) => {
       const rows = fixture.candles[mint]
       if (!rows?.length) return Promise.resolve(null)

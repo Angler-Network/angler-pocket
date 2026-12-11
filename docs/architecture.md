@@ -121,9 +121,20 @@ The headline feature. Issues #30 to #35.
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
    at its recording time (`asOf`), so the market state and the prices stay as recorded.
    A story whose token has no move since the last close (no top pool, or one with no candle at that time) is left out
-   of the feed and counted in the log: its card would say nothing about the chain. The order of the feed: deep pools
-   first, then the thin ones (`thinLiquidity`: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD`, or its
-   reserve is unknown), newest first in each group. The app marks a thin story and warns before the quote of a Buy or a Sell.
+   of the feed and counted in the log: its card would say nothing about the chain. The feed is newest first.
+   A stock without a reliable price is not flagged, it is gone: the stock guard (`apps/api/src/stock-guard`) removes it
+   from the feed (so from the alerts and the widget, which read the feed) and the swap route refuses its mint. Two rules,
+   independent of each other: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD` (or its reserve is unknown),
+   or the pool price per share is more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` percent from the Coingecko coin price of
+   the same mint (`/simple/token_price/solana`, behind `createReferencePrices`, one function to replace with the all-venue
+   RWA price). A read that fails is not a verdict. A mint that has no Coingecko price is judged by the pool depth alone. When the
+   snapshots or the reference prices cannot be read (rate limit, outage), no stock is listed as unreliable: the feed leaves
+   out the stocks it could not read, applies the depth rule to the others, and is kept for `AFTER_HOURS_DEGRADED_TTL_SECONDS`
+   only; the swap route answers `502 upstream_unavailable`, which the app words as a retry, and builds no quote. Each stock removed is logged with its prices and counted in the
+   summary line of the feed. The feed lists the stories of removed stocks in `unreliable` (`id`, `ticker`, `company`,
+   `reason`: `thin_pool` or `price_gap`), so a link to one of them shows "No reliable price on Solana right now" instead of
+   a price, a chart and Buy. Demo mode has no reference price in its recording, so it applies the depth rule only.
+   `thinLiquidity` stays in the item as the constant `false` so the apps of release v0.1.0 still parse the feed.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.

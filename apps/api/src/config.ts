@@ -68,6 +68,7 @@ const envSchema = z
     AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
     AFTER_HOURS_LIQUIDITY_FLOOR_USD: z.coerce.number().nonnegative().default(10_000),
+    AFTER_HOURS_MAX_REFERENCE_GAP_PCT: z.coerce.number().positive().default(5),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -178,8 +179,10 @@ export type Config = {
     maxPages: number
     degradedTtlSeconds: number
     cacheTtlSeconds: number
-    /** A token whose top pool holds less than this is marked thin and listed after the others. */
+    /** A stock whose top pool holds less than this has no reliable price: it is left out of the feed and the swap route. */
     liquidityFloorUsd: number
+    /** A stock whose pool price is more than this percent from the Coingecko reference price is left out the same way. */
+    maxReferenceGapPct: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -267,6 +270,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
       cacheTtlSeconds: e.AFTER_HOURS_CACHE_TTL_SECONDS,
       liquidityFloorUsd: e.AFTER_HOURS_LIQUIDITY_FLOOR_USD,
+      maxReferenceGapPct: e.AFTER_HOURS_MAX_REFERENCE_GAP_PCT,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

@@ -82,6 +82,7 @@ const story = (id: string, ticker: string, mint: string, publishedAt: string): A
 
 describe('toAfterHoursRows', () => {
   const feed = {
+    unreliable: [],
     asOf: '2026-12-06T10:00:00.000Z',
     items: [
       story('a1', 'AAPL', OTHER, '2026-12-05T10:00:00.000Z'),
@@ -124,6 +125,7 @@ describe('composeSnapshot', () => {
   const later = new Date('2026-12-08T13:00:00.000Z')
   const base = { wallet: WALLET, sample: false, followed: ['NVDA'], demo: false, afterHoursRows: 3 }
   const feed = {
+    unreliable: [],
     asOf: '2026-12-06T10:00:00.000Z',
     items: [story('n1', 'NVDA', MINT, '2026-12-05T11:00:00.000Z')],
   }

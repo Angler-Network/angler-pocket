@@ -82,7 +82,8 @@ function fakeDeps(overrides: Partial<AfterHoursDeps> = {}): AfterHoursDeps {
     news: () => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, CLOSED_EVENING)]),
     isUsListed: (ticker) => Promise.resolve(ticker === 'NVDA' || ticker === 'BF.B'),
     tokens: (ticker) => Promise.resolve(ticker === 'NVDA' ? [row('NVDAx', MINT_X)] : []),
-    snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 5000)]))),
+    snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 50_000)]))),
+    referencePrices: () => Promise.resolve(new Map()),
     candles: () => Promise.resolve(weekendCandles()),
     ...overrides,
   }
@@ -104,7 +105,7 @@ describe('after hours feed', () => {
       company: 'NVDA Inc.',
       closedAtPublish: true,
       closeBeforePublishAt: FRIDAY_CLOSE,
-      token: { mint: MINT_X, symbol: 'NVDAx', priceUsd: 123.4, liquidityUsd: 5000 },
+      token: { mint: MINT_X, symbol: 'NVDAx', priceUsd: 123.4, liquidityUsd: 50_000 },
     })
     expect(item?.moveSinceClosePct).toBeCloseTo(21)
     expect(item?.moveSincePublishPct).toBeCloseTo(10)
@@ -200,7 +201,7 @@ describe('after hours feed', () => {
     const deps = fakeDeps({
       tokens: () => Promise.resolve([row('NVDAx', MINT_X), row('NVDAon', MINT_ON, 'NVDA', 'ondo-tokenized-assets')]),
       snapshots: (mints) =>
-        Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 1, mint === MINT_ON ? 900_000 : 5000)]))),
+        Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 1, mint === MINT_ON ? 900_000 : 20_000)]))),
     })
     const feed = await service(deps).feed()
     expect(feed.items.map((item) => item.token.symbol)).toEqual(['NVDAon', 'NVDAon'])
@@ -230,7 +231,7 @@ describe('after hours feed', () => {
   it('leaves out a story whose token has no price history, and counts it', async () => {
     const deps = fakeDeps({
       candles: () => Promise.resolve(null),
-      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, null, null)]))),
+      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, null, 50_000)]))),
     })
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     expect((await service(deps).feed()).items).toEqual([])
@@ -247,14 +248,32 @@ describe('after hours feed', () => {
     expect(item).toMatchObject({ moveSinceClosePct: null, moveSincePublishPct: null })
   })
 
-  it('keeps a story with a thin pool and a move, tagged thin', async () => {
-    const deps = fakeDeps({
-      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 18.6)]))),
-    })
-    const feed = await service(deps).feed()
-    expect(feed.items.length).toBeGreaterThan(0)
-    expect(feed.items.every((item) => item.thinLiquidity && item.moveSinceLastClosePct !== null)).toBe(true)
-  })
+  // The JNJ of 11 December: a pool of $1.78 priced a $259 stock at $1,918 and the card showed +715%. It is gone, not flagged.
+  it.each([
+    ['a pool under the floor', 1918.86, 1.78, undefined, 'thin_pool'],
+    ['a deep pool far from the Coingecko price', 1918.86, 50_000, 259.17, 'price_gap'],
+  ] as const)(
+    'leaves a stock with %s out of the feed and lists its stories',
+    async (_name, price, reserve, reference, reason) => {
+      const deps = fakeDeps({
+        snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, price, reserve)]))),
+        referencePrices: (mints) =>
+          Promise.resolve(new Map(reference === undefined ? [] : mints.map((mint) => [mint, reference]))),
+      })
+      const candles = vi.fn((mint: string) => deps.candles(mint))
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const feed = await service({ ...deps, candles }).feed()
+      expect(feed.items).toEqual([])
+      expect(feed.unreliable).toEqual([
+        { id: '1', ticker: 'NVDA', company: 'NVDA Inc.', reason },
+        { id: '2', ticker: 'NVDA', company: 'NVDA Inc.', reason },
+      ])
+      // Nothing of the stock is read or shown.
+      expect(candles).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(`no reliable price (${reason})`))
+      warn.mockRestore()
+    },
+  )
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {
     const deps = fakeDeps({
@@ -274,6 +293,38 @@ describe('after hours feed', () => {
     await feed.feed()
     expect(askSec).toHaveBeenCalledTimes(1)
     expect(readNews).toHaveBeenCalledTimes(1)
+  })
+
+  // A Coingecko outage is not a verdict on the stocks: none is listed as unreliable, and the feed is built again soon.
+  it.each([
+    ['the snapshots are not read', 'snapshots', 0],
+    ['the reference prices cannot be read', 'reference', 2],
+  ] as const)('when %s, keeps the feed for the short time only', async (_name, failing, shown) => {
+    vi.useFakeTimers()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    let down = true
+    const base = fakeDeps()
+    const deps = fakeDeps({
+      snapshots: (mints) => (down && failing === 'snapshots' ? Promise.resolve(new Map()) : base.snapshots(mints)),
+      referencePrices: () =>
+        down && failing === 'reference'
+          ? Promise.reject(new Error('coingecko answered 429'))
+          : Promise.resolve(new Map()),
+    })
+    try {
+      const feed = service(deps)
+      const outage = await feed.feed()
+      expect(outage.items).toHaveLength(shown)
+      expect(outage.unreliable).toEqual([])
+      down = false
+      vi.advanceTimersByTime((testConfig.afterHours.degradedTtlSeconds + 1) * 1000)
+      expect((await feed.feed()).items).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+      warn.mockRestore()
+      log.mockRestore()
+    }
   })
 
   it('fails with the calendar error when the sessions do not reach the time of the feed', async () => {

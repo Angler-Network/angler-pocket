@@ -1,5 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
+import type { ReferencePrices } from '../coingecko/reference-prices'
 import type { SnapshotMap } from '../portfolio/types'
 import type { TickerMapRow } from '../ticker-map/build'
 import type { EquityNewsItem } from './equity-news'
@@ -14,6 +15,8 @@ export type AfterHoursDeps = {
   /** The tokenized stocks of a ticker, the other spellings of a share class included. */
   tokens(ticker: string): Promise<readonly TickerMapRow[]>
   snapshots(mints: readonly string[]): Promise<SnapshotMap>
+  /** The Coingecko price of each mint, to check the pool price against. Empty when there is none (demo mode). */
+  referencePrices: ReferencePrices
   /** Hourly candles of the last 7 days from the top pool of the token. Null when there are none; throws when the read fails. */
   candles(mint: string): Promise<OhlcvCandle[] | null>
 }

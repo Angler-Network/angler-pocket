@@ -17,6 +17,9 @@ export const tokenPriceResponseSchema = z.object({
   }),
 })
 
+/** `/simple/token_price/solana`: the coin price by contract address; a coin that Coingecko cannot price has no entry or a null price. */
+export const coinPricesResponseSchema = z.record(z.string(), z.object({ usd: z.number().nullish() }))
+
 export const tokensMultiResponseSchema = z.object({
   data: z.array(
     z.object({

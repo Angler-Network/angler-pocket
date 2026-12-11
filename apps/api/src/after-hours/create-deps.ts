@@ -11,7 +11,7 @@ import { createAnglerEquityNews } from './equity-news'
 /** Angler news, the SEC list, the Coingecko ticker map, snapshots and candles. The recorder passes its retrying fetch. */
 export function createLiveAfterHoursDeps(
   config: Config,
-  { market }: CoingeckoData,
+  { market, referencePrices }: CoingeckoData,
   { sec, tickerMap }: LiveSources,
   fetchImpl: Fetch = fetch,
 ): AfterHoursDeps {
@@ -22,6 +22,7 @@ export function createLiveAfterHoursDeps(
     isUsListed: (ticker) => sec.isUsListed(ticker),
     tokens: async (ticker) => findTokens(await tickerMap.get(), ticker),
     snapshots: (mints) => market.snapshots(mints),
+    referencePrices,
     candles: (mint) => market.candles(mint, HOURLY_TIMEFRAME),
   }
 }

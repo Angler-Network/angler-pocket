@@ -8,6 +8,7 @@ import {
   candleFromRow,
   categoryCoinsSchema,
   coinPlatformsSchema,
+  coinPricesResponseSchema,
   ohlcvResponseSchema,
   tokenPriceResponseSchema,
   tokensMultiResponseSchema,
@@ -71,6 +72,20 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         { include_24hr_price_change: 'true', include_total_reserve_in_usd: 'true' },
       )
       return response.data.attributes
+    },
+
+    /** The Coingecko coin price (all venues) by Solana mint; a mint with no price is not in the map. */
+    async coinPrices(mints: readonly string[]): Promise<Map<string, number>> {
+      assertBatch(mints)
+      const response = await get(`/simple/token_price/${NETWORK}`, coinPricesResponseSchema, {
+        contract_addresses: mints.join(','),
+        vs_currencies: 'usd',
+      })
+      const prices = new Map<string, number>()
+      for (const [mint, { usd }] of Object.entries(response)) {
+        if (typeof usd === 'number' && usd > 0) prices.set(mint, usd)
+      }
+      return prices
     },
 
     async tokenInfos(mints: readonly string[]) {

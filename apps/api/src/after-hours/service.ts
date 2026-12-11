@@ -3,6 +3,7 @@ import {
   type AfterHoursFeed,
   type AfterHoursItem,
   type TokenizedStock,
+  type UnreliableStory,
 } from '@angler-pocket/shared'
 
 import { readCandles } from '../batch'
@@ -14,9 +15,9 @@ import { hourlySeries } from '../news/coingecko-market'
 import type { PriceSeries } from '../news/market'
 import { computeReaction } from '../news/reaction'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
+import { createStockGuard } from '../stock-guard/guard'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
-import { isThin, orderFeed } from './order'
 import { pickCompanies, type CompanyPick } from './pick'
 
 const MS_PER_HOUR = 3_600_000
@@ -41,12 +42,13 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
 /**
  * News about US listed companies that have a tokenized stock on Solana, that came out while the exchange was closed and
  * have a move since the last close to show, with the market state, that move and the move since the news, and the pool
- * liquidity.
+ * liquidity. A stock without a reliable price (see the stock guard) is left out and listed in `unreliable`.
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
-  const { newsLimit, windowHours, degradedTtlSeconds, liquidityFloorUsd } = config.afterHours
+  const { newsLimit, windowHours, degradedTtlSeconds } = config.afterHours
+  const guard = createStockGuard(deps, config.afterHours)
   const cache = new TtlCache<AfterHoursFeed>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND)
-  // A feed that lacks some prices is replaced sooner than a complete one.
+  // A feed that lacks some prices or checks is replaced sooner than a complete one.
   const degradedCache = new TtlCache<AfterHoursFeed>(degradedTtlSeconds * MS_PER_SECOND)
   let building: Promise<AfterHoursFeed> | undefined
 
@@ -61,7 +63,19 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       const token = mostLiquid(pick.tokens, snapshots)
       return token === undefined ? [] : [{ pick, token }]
     })
-    const read = await readCandles('after hours', [...new Set(chosen.map(({ token }) => token.mint))], (mint) =>
+    // A stock without a reliable price leaves before its candles are read: nothing of it is shown.
+    const assessment = await guard.assess(chosen.map(({ token }) => token.mint))
+    const unreliableMints = assessment.unreliable
+    const unreliable: UnreliableStory[] = []
+    const reliable = chosen.filter(({ pick, token }) => {
+      // A stock that could not be read is neither shown nor listed as unreliable: the feed is built again soon.
+      if (assessment.unreadable.has(token.mint)) return false
+      const reason = unreliableMints.get(token.mint)
+      if (reason === undefined) return true
+      unreliable.push({ id: String(pick.item.id), ticker: pick.entity.canonical_id, company: pick.entity.name, reason })
+      return false
+    })
+    const read = await readCandles('after hours', [...new Set(reliable.map(({ token }) => token.mint))], (mint) =>
       deps.candles(mint),
     )
     const failed = read.failed
@@ -74,7 +88,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     let outOfCalendar = 0
     let openAtPublish = 0
     let noMove = 0
-    for (const { pick, token } of chosen) {
+    for (const { pick, token } of reliable) {
       const published = new Date(pick.item.published_at)
       let atPublish: MarketState
       try {
@@ -100,21 +114,23 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         noMove += 1
         continue
       }
-      items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves, liquidityFloorUsd))
+      items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves))
     }
 
-    const parsed = afterHoursFeedSchema.safeParse({ items: orderFeed(items), asOf: asOf.toISOString() })
+    const parsed = afterHoursFeedSchema.safeParse({ items: newestFirst(items), unreliable, asOf: asOf.toISOString() })
     if (!parsed.success) {
       const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
       throw new UpstreamError('after-hours', `feed failed validation: ${fields}`)
     }
     console.log(
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
-        `${items.length} in the feed (${items.filter((item) => item.thinLiquidity).length} thin); left out: ${notUs} non-US, ` +
+        `${items.length} in the feed; left out: ${notUs} non-US, ` +
         `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ` +
-        `${noMove} with no move since the close, ${roundups} roundups; ${failed} candle reads failed`,
+        `${noMove} with no move since the close, ${roundups} roundups, ` +
+        `${unreliable.length} stories of ${unreliableMints.size} stocks with no reliable price; ${assessment.unreadable.size} stocks not read, reference prices ` +
+        `${assessment.referenceFailed ? 'not read' : 'read'}; ${failed} candle reads failed`,
     )
-    return { feed: parsed.data, degraded: failed > 0 }
+    return { feed: parsed.data, degraded: failed > 0 || assessment.unreadable.size > 0 || assessment.referenceFailed }
   }
 
   return {
@@ -140,7 +156,6 @@ function itemOf(
   atPublish: MarketState,
   market: AfterHoursItem['market'],
   [moveSinceLastClosePct, moveSinceClosePct, moveSincePublishPct]: [number | null, number | null, number | null],
-  liquidityFloorUsd: number,
 ): AfterHoursItem {
   return {
     id: String(item.id),
@@ -158,8 +173,13 @@ function itemOf(
     moveSinceLastClosePct,
     moveSinceClosePct,
     moveSincePublishPct,
-    thinLiquidity: isThin(token.liquidityUsd, liquidityFloorUsd),
+    thinLiquidity: false,
   }
+}
+
+/** The app shows one card per ticker, led by the first story of the ticker in this order, so the order picks the lead story. */
+function newestFirst(items: readonly AfterHoursItem[]): AfterHoursItem[] {
+  return [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
 export type AfterHoursService = ReturnType<typeof createAfterHoursService>

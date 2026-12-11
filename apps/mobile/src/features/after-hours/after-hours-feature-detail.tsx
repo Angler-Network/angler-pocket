@@ -9,9 +9,9 @@ import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
 import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
+import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
 import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
-import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -31,6 +31,14 @@ export function AfterHoursFeatureDetail() {
   if (item !== undefined && feed.data !== undefined) {
     const related = feed.data.items.filter((other) => other.ticker === item.ticker && other.id !== item.id)
     return <AfterHoursDetail item={item} key={item.id} related={related} />
+  }
+  const unreliable = feed.data?.unreliable.find((story) => story.id === id)
+  if (unreliable !== undefined) {
+    return (
+      <ShellUiPage>
+        <AfterHoursUiNoReliablePrice story={unreliable} />
+      </ShellUiPage>
+    )
   }
   if (feed.data !== undefined) {
     return (
@@ -93,7 +101,6 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
         symbol={formatStockSymbol(item.token.symbol, item.ticker)}
       />
       <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} priceUsd={price.section.restingPriceUsd} />
-      {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <AfterHoursUiArticle item={item} now={now} />
       <AfterHoursUiRelated
         items={related}

@@ -34,13 +34,15 @@ describe('GET /after-hours in demo mode', () => {
     expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && !item.market.isOpen)).toBe(true)
   })
 
-  it('has each news item once, and the thin pools after the others', async () => {
+  it('has each news item once, and no stock whose pool is under the floor', async () => {
     const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
     const ids = feed.items.map((item) => item.id)
     expect(new Set(ids).size).toBe(ids.length)
-    // The recording may hold no thin pool with a move: the rule is that no deep pool follows a thin one.
-    const thin = feed.items.map((item) => Number(item.thinLiquidity))
-    expect(thin).toEqual([...thin].sort((a, b) => a - b))
+    expect(feed.items.every((item) => (item.token.liquidityUsd ?? 0) >= testConfig.afterHours.liquidityFloorUsd)).toBe(
+      true,
+    )
+    // A story that is left out for its price is listed, never in both.
+    expect(feed.unreliable.filter((story) => ids.includes(story.id))).toEqual([])
   })
 
   it('stays at the recording whatever the clock says', async () => {

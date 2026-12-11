@@ -1,5 +1,12 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
+/** The items in consecutive groups of at most `size`. */
+export function chunk<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = []
+  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size))
+  return chunks
+}
+
 // Candles are read a few at a time: each read can be several Coingecko requests.
 const MAX_PARALLEL_CANDLES = 4
 

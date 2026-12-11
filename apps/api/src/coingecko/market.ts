@@ -1,5 +1,6 @@
 import type { OhlcvCandle, OhlcvTimeframe } from '@angler-pocket/shared'
 
+import { chunk } from '../batch'
 import { TtlCache } from '../cache'
 import { UpstreamError } from '../upstream'
 import type { Config } from '../config'
@@ -11,12 +12,6 @@ import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
 const MS_PER_SECOND = 1000
 const MAX_PARALLEL_BATCHES = 4
-
-function chunk<T>(items: readonly T[], size: number): T[][] {
-  const chunks: T[][] = []
-  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size))
-  return chunks
-}
 
 function poolAddress(id: string): string {
   const prefix = `${NETWORK}_`

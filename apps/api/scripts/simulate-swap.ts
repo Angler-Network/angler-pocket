@@ -6,8 +6,10 @@ import { solanaAddressSchema, type SwapResponse, type SwapSide } from '@angler-p
 import { z } from 'zod'
 
 import { loadConfig } from '../src/config'
+import { createCoingeckoData } from '../src/coingecko'
 import { createSwapDeps } from '../src/routes/swap'
 import { rpcEnvelopeSchema, rpcRequest } from '../src/solana/rpc'
+import { createLiveStockGuard } from '../src/stock-guard/guard'
 import { SwapRefused } from '../src/swap/refused'
 import { limitsOf } from '../src/swap/wallet-transaction'
 import { fetchJson } from '../src/upstream'
@@ -25,7 +27,11 @@ type Holder = { address: string; amount: number }
 
 const config = loadConfig(process.env)
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required')
-const swap = createSwapDeps(config, createLiveSources(config))
+const swap = createSwapDeps(
+  config,
+  createLiveSources(config),
+  createLiveStockGuard(config, createCoingeckoData(config)),
+)
 
 async function coingecko<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   return fetchJson({
