@@ -55,9 +55,13 @@ export function createSwapService({ chain, guard, jupiter, readMint, settings, s
     // Only the tokenized stocks the app lists: this route is not a swap of any token for anyone.
     if (!(await stockMints.has(request.mint))) throw new SwapRefused('unsupported_mint')
     // A stock whose pool is thin or far from the Coingecko price is not traded: the quote would be built on a wrong price.
-    const unreliable = (await guard.assess([request.mint])).get(request.mint)
-    if (unreliable !== undefined)
-      throw new SwapRefused('unsupported_mint', undefined, `no reliable price: ${unreliable}`)
+    const { referenceFailed, unreadable, unreliable } = await guard.assess([request.mint])
+    const reason = unreliable.get(request.mint)
+    if (reason !== undefined) throw new SwapRefused('unsupported_mint', undefined, `no reliable price: ${reason}`)
+    // A price that could not be checked is not trusted either, but that is not the token's fault: the user can retry.
+    if (unreadable.has(request.mint) || referenceFailed) {
+      throw new UpstreamError('coingecko', 'the price of the stock could not be checked')
+    }
     const [spendMint, receiveMint] = request.side === 'buy' ? [quoteMint, request.mint] : [request.mint, quoteMint]
     const [spend, receive] = await Promise.all([readMint(spendMint), readMint(receiveMint)])
     // The user types what the wallet shows; the raw amount is what the route and the chain use.

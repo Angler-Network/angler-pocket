@@ -127,8 +127,10 @@ The headline feature. Issues #30 to #35.
    independent of each other: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD` (or its reserve is unknown),
    or the pool price per share is more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` percent from the Coingecko coin price of
    the same mint (`/simple/token_price/solana`, behind `createReferencePrices`, one function to replace with the all-venue
-   RWA price). A reference that cannot be read (rate limit, outage) does not remove anything: the pool depth decides alone,
-   and the swap route and the feed share that rule. Each stock removed is logged with its prices and counted in the
+   RWA price). A read that fails is not a verdict. A mint that has no Coingecko price is judged by the pool depth alone. When the
+   snapshots or the reference prices cannot be read (rate limit, outage), no stock is listed as unreliable: the feed leaves
+   out the stocks it could not read, applies the depth rule to the others, and is kept for `AFTER_HOURS_DEGRADED_TTL_SECONDS`
+   only; the swap route answers `502 upstream_unavailable`, which the app words as a retry, and builds no quote. Each stock removed is logged with its prices and counted in the
    summary line of the feed. The feed lists the stories of removed stocks in `unreliable` (`id`, `ticker`, `company`,
    `reason`: `thin_pool` or `price_gap`), so a link to one of them shows "No reliable price on Solana right now" instead of
    a price, a chart and Buy. Demo mode has no reference price in its recording, so it applies the depth rule only.

@@ -7,8 +7,7 @@ const MS_PER_SECOND = 1000
 
 /**
  * The price of each mint in USD that the stock guard compares the pool price with. A mint that has none is not in the
- * map. It never throws: a reference that cannot be read says nothing about our prices, so the guard then rests on the
- * pool depth alone.
+ * map: Coingecko has none for it. It throws when a read fails, for the guard to tell that apart from "no price".
  */
 export type ReferencePrices = (mints: readonly string[]) => Promise<Map<string, number>>
 
@@ -30,16 +29,11 @@ export function createReferencePrices(
       else if (cached !== null) prices.set(mint, cached)
     }
     for (const batch of chunk(missing, MAX_ADDRESSES_PER_REQUEST)) {
-      try {
-        const read = await client.coinPrices(batch)
-        for (const mint of batch) {
-          const price = read.get(mint) ?? null
-          cache.set(mint, price)
-          if (price !== null) prices.set(mint, price)
-        }
-      } catch (error) {
-        console.warn(`reference prices: not read: ${error instanceof Error ? error.message : 'unknown error'}`)
-        break
+      const read = await client.coinPrices(batch)
+      for (const mint of batch) {
+        const price = read.get(mint) ?? null
+        cache.set(mint, price)
+        if (price !== null) prices.set(mint, price)
       }
     }
     return prices

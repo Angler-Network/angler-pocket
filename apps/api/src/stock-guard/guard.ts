@@ -20,11 +20,12 @@ type GuardReads = {
 }
 
 /**
- * Why the price of a tokenized stock cannot be trusted, or null. `referenceUsd` is undefined when the reference price is
- * unknown: the depth of the pool decides alone then. The pool price here is per share, after the multiplier.
+ * Why the price of a tokenized stock cannot be trusted, or null. A null snapshot is a token that Coingecko has no pool
+ * data for. `referenceUsd` is undefined when Coingecko has no price for the mint: the depth of the pool decides alone then.
+ * The pool price compared is `priceUsd`, per share, after the multiplier.
  */
 export function unreliableReason(
-  snapshot: TokenSnapshot | null | undefined,
+  snapshot: TokenSnapshot | null,
   referenceUsd: number | undefined,
   { liquidityFloorUsd, maxReferenceGapPct }: GuardSettings,
 ): UnreliableReason | null {
@@ -35,22 +36,44 @@ export function unreliableReason(
   return (Math.abs(priceUsd - referenceUsd) / referenceUsd) * PERCENT > maxReferenceGapPct ? 'price_gap' : null
 }
 
+export type Assessment = {
+  /** The reason for each stock that has no reliable price; a reliable stock is not in the map. */
+  unreliable: Map<string, UnreliableReason>
+  /** The stocks whose snapshot the read did not answer: nothing is known about them, so they are not judged. */
+  unreadable: Set<string>
+  /** The reference prices could not be read: the gap rule was not applied, only the depth of the pools. */
+  referenceFailed: boolean
+}
+
 /**
  * The tokenized stocks whose price must not be shown or traded: the feed, the alerts, the widget and the swap route
- * leave them out. Each one is logged with the prices that decided it.
+ * leave them out. Each one is logged with the prices that decided it. A read that fails is not a verdict: the caller
+ * sees it in `unreadable` and `referenceFailed` and decides (the feed is short-lived, the swap is refused to retry).
  */
 export function createStockGuard(reads: GuardReads, settings: GuardSettings) {
   return {
-    /** The reason for each of `mints` that has no reliable price; a reliable mint is not in the map. */
-    async assess(mints: readonly string[]): Promise<Map<string, UnreliableReason>> {
+    async assess(mints: readonly string[]): Promise<Assessment> {
       const unique = [...new Set(mints)]
       const snapshots = unique.length === 0 ? new Map<string, TokenSnapshot | null>() : await reads.snapshots(unique)
+      const unreadable = new Set(unique.filter((mint) => !snapshots.has(mint)))
       // The reference is read for the stocks that pass the depth rule only: the rest are out whatever it says.
-      const deep = unique.filter((mint) => unreliableReason(snapshots.get(mint), undefined, settings) === null)
-      const references = deep.length === 0 ? new Map<string, number>() : await reads.referencePrices(deep)
+      const deep = unique.filter(
+        (mint) => snapshots.has(mint) && unreliableReason(snapshots.get(mint) ?? null, undefined, settings) === null,
+      )
+      let references = new Map<string, number>()
+      let referenceFailed = false
+      if (deep.length > 0) {
+        try {
+          references = await reads.referencePrices(deep)
+        } catch (error) {
+          referenceFailed = true
+          console.warn(`stock guard: no reference prices: ${error instanceof Error ? error.message : 'unknown error'}`)
+        }
+      }
       const unreliable = new Map<string, UnreliableReason>()
       for (const mint of unique) {
-        const snapshot = snapshots.get(mint)
+        if (unreadable.has(mint)) continue
+        const snapshot = snapshots.get(mint) ?? null
         const reason = unreliableReason(snapshot, references.get(mint), settings)
         if (reason === null) continue
         unreliable.set(mint, reason)
@@ -59,7 +82,7 @@ export function createStockGuard(reads: GuardReads, settings: GuardSettings) {
             `${snapshot?.priceUsd ?? 'none'}, reference ${references.get(mint) ?? 'none'}, top pool ${snapshot?.topPoolReserveUsd ?? 'unknown'} USD`,
         )
       }
-      return unreliable
+      return { unreliable, unreadable, referenceFailed }
     },
   }
 }

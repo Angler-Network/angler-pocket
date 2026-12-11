@@ -295,6 +295,38 @@ describe('after hours feed', () => {
     expect(readNews).toHaveBeenCalledTimes(1)
   })
 
+  // A Coingecko outage is not a verdict on the stocks: none is listed as unreliable, and the feed is built again soon.
+  it.each([
+    ['the snapshots are not read', 'snapshots', 0],
+    ['the reference prices cannot be read', 'reference', 2],
+  ] as const)('when %s, keeps the feed for the short time only', async (_name, failing, shown) => {
+    vi.useFakeTimers()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    let down = true
+    const base = fakeDeps()
+    const deps = fakeDeps({
+      snapshots: (mints) => (down && failing === 'snapshots' ? Promise.resolve(new Map()) : base.snapshots(mints)),
+      referencePrices: () =>
+        down && failing === 'reference'
+          ? Promise.reject(new Error('coingecko answered 429'))
+          : Promise.resolve(new Map()),
+    })
+    try {
+      const feed = service(deps)
+      const outage = await feed.feed()
+      expect(outage.items).toHaveLength(shown)
+      expect(outage.unreliable).toEqual([])
+      down = false
+      vi.advanceTimersByTime((testConfig.afterHours.degradedTtlSeconds + 1) * 1000)
+      expect((await feed.feed()).items).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+      warn.mockRestore()
+      log.mockRestore()
+    }
+  })
+
   it('fails with the calendar error when the sessions do not reach the time of the feed', async () => {
     const deps = fakeDeps({ now: () => new Date('2031-01-01T15:00:00Z') })
     await expect(service(deps).feed()).rejects.toThrow(MarketCalendarRangeError)

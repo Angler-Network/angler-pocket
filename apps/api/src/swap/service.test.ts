@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../testing'
 import type { JupiterClient, JupiterOrder } from './jupiter'
+import type { Assessment } from '../stock-guard/guard'
 import { SwapRefused } from './refused'
 import { createSwapService } from './service'
 import { fakeChain, orderTransaction, readTransaction, TAKER } from './testing'
@@ -35,7 +36,12 @@ function orderOf(overrides: Partial<JupiterOrder> = {}): JupiterOrder {
   }
 }
 
-const reliable = { assess: () => Promise.resolve(new Map<string, UnreliableReason>()) }
+const assessmentOf = (unreliable: [string, UnreliableReason][] = [], unreadable: string[] = []): Assessment => ({
+  unreliable: new Map(unreliable),
+  unreadable: new Set(unreadable),
+  referenceFailed: false,
+})
+const reliable = { assess: () => Promise.resolve(assessmentOf()) }
 
 function serviceWith(jupiter: Partial<JupiterClient>, chain = fakeChain().chain, guard = reliable) {
   return createSwapService({
@@ -109,7 +115,7 @@ describe('swap service', () => {
 
   it('refuses a stock that has no reliable price, before it quotes anything', async () => {
     const getOrder = vi.fn(() => Promise.resolve(orderOf()))
-    const unreliable = { assess: () => Promise.resolve(new Map<string, UnreliableReason>([[STOCK, 'thin_pool']])) }
+    const unreliable = { assess: () => Promise.resolve(assessmentOf([[STOCK, 'thin_pool']])) }
     await expect(serviceWith({ getOrder }, undefined, unreliable)(buy)).rejects.toMatchObject({
       code: 'unsupported_mint',
     })

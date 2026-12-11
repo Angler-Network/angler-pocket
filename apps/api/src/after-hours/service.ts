@@ -48,7 +48,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
   const { newsLimit, windowHours, degradedTtlSeconds } = config.afterHours
   const guard = createStockGuard(deps, config.afterHours)
   const cache = new TtlCache<AfterHoursFeed>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND)
-  // A feed that lacks some prices is replaced sooner than a complete one.
+  // A feed that lacks some prices or checks is replaced sooner than a complete one.
   const degradedCache = new TtlCache<AfterHoursFeed>(degradedTtlSeconds * MS_PER_SECOND)
   let building: Promise<AfterHoursFeed> | undefined
 
@@ -64,9 +64,12 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       return token === undefined ? [] : [{ pick, token }]
     })
     // A stock without a reliable price leaves before its candles are read: nothing of it is shown.
-    const unreliableMints = await guard.assess(chosen.map(({ token }) => token.mint))
+    const assessment = await guard.assess(chosen.map(({ token }) => token.mint))
+    const unreliableMints = assessment.unreliable
     const unreliable: UnreliableStory[] = []
     const reliable = chosen.filter(({ pick, token }) => {
+      // A stock that could not be read is neither shown nor listed as unreliable: the feed is built again soon.
+      if (assessment.unreadable.has(token.mint)) return false
       const reason = unreliableMints.get(token.mint)
       if (reason === undefined) return true
       unreliable.push({ id: String(pick.item.id), ticker: pick.entity.canonical_id, company: pick.entity.name, reason })
@@ -124,9 +127,10 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         `${items.length} in the feed; left out: ${notUs} non-US, ` +
         `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ` +
         `${noMove} with no move since the close, ${roundups} roundups, ` +
-        `${unreliable.length} stories of ${unreliableMints.size} stocks with no reliable price; ${failed} candle reads failed`,
+        `${unreliable.length} stories of ${unreliableMints.size} stocks with no reliable price; ${assessment.unreadable.size} stocks not read, reference prices ` +
+        `${assessment.referenceFailed ? 'not read' : 'read'}; ${failed} candle reads failed`,
     )
-    return { feed: parsed.data, degraded: failed > 0 }
+    return { feed: parsed.data, degraded: failed > 0 || assessment.unreadable.size > 0 || assessment.referenceFailed }
   }
 
   return {

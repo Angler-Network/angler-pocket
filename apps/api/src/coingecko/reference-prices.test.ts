@@ -14,10 +14,8 @@ describe('reference prices', () => {
     expect(coinPrices).toHaveBeenCalledTimes(1)
   })
 
-  it('answers with what it has when Coingecko fails, so the guard rests on the pool depth', async () => {
+  it('throws when Coingecko fails, so the guard can tell a failed read from a mint with no price', async () => {
     const coinPrices = vi.fn(() => Promise.reject(new Error('coingecko answered 429')))
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    expect(await createReferencePrices(testConfig, { coinPrices })(['a'])).toEqual(new Map())
-    warn.mockRestore()
+    await expect(createReferencePrices(testConfig, { coinPrices })(['a'])).rejects.toThrow('429')
   })
 })

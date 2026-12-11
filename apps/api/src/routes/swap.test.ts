@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import type { TokenSnapshot } from '../portfolio/types'
+import { createStockGuard } from '../stock-guard/guard'
+import { createSwapService } from '../swap/service'
+import { fakeChain } from '../swap/testing'
 import { SwapRefused, type SwapRefusal } from '../swap/refused'
 import { testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
@@ -76,4 +80,68 @@ describe('POST /swap', () => {
     expect(res.status).toBe(502)
     expect(await res.json()).toEqual({ error: 'upstream_unavailable' })
   })
+})
+
+// JNJ on 11 December 2026: a $1.78 pool priced a $259 stock at $1,918. The whole path, from the route to the code the app reads.
+describe('POST /swap of a stock with no reliable price', () => {
+  const JNJ = 'XsGVi5eo1Dh2zUpic4qACcjuWGjNv8GCt3dm5XcX6Dn'
+  const jnj = (reserve: number): TokenSnapshot => ({
+    mint: JNJ,
+    symbol: 'JNJx',
+    name: null,
+    logoUrl: null,
+    priceUsd: 1918.86,
+    rawPriceUsd: 1918.86 * 1.0231299904240583,
+    multiplier: 1.0231299904240583,
+    multiplierSource: 'token-2022 scaledUiAmountConfig',
+    change24hPct: null,
+    reserveUsd: null,
+    topPoolAddress: null,
+    topPoolReserveUsd: reserve,
+  })
+  const coingecko = () => Promise.resolve(new Map([[JNJ, 259.17]]))
+
+  it.each([
+    [
+      'the pool is under the floor',
+      () => Promise.resolve(new Map([[JNJ, jnj(1.8078)]])),
+      coingecko,
+      422,
+      'unsupported_mint',
+    ],
+    [
+      'the pool is deep but far from Coingecko',
+      () => Promise.resolve(new Map([[JNJ, jnj(50_000)]])),
+      coingecko,
+      422,
+      'unsupported_mint',
+    ],
+    ['the snapshot cannot be read', () => Promise.resolve(new Map()), coingecko, 502, 'upstream_unavailable'],
+    [
+      'the reference price cannot be read',
+      () => Promise.resolve(new Map([[JNJ, jnj(50_000)]])),
+      () => Promise.reject(new Error('coingecko answered 429')),
+      502,
+      'upstream_unavailable',
+    ],
+  ])(
+    'refuses when %s, before it asks the router for a quote',
+    async (_name, snapshots, referencePrices, status, code) => {
+      const getOrder = vi.fn()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const swap = createSwapService({
+        chain: fakeChain().chain,
+        jupiter: { getOrder },
+        readMint: () => Promise.resolve({ decimals: 6, multiplier: '1' }),
+        settings: testConfig.swap,
+        stockMints: { has: () => Promise.resolve(true) },
+        guard: createStockGuard({ snapshots, referencePrices }, testConfig.afterHours),
+      })
+      const res = await post(swapRoutes(testConfig, swap), { ...body, mint: JNJ })
+      expect(res.status).toBe(status)
+      expect(await res.json()).toEqual({ error: code })
+      expect(getOrder).not.toHaveBeenCalled()
+      warn.mockRestore()
+    },
+  )
 })
