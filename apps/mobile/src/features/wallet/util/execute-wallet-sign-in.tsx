@@ -13,7 +13,7 @@ export async function executeWalletSignIn({
   signIn,
   statement,
 }: {
-  account: Account
+  account?: Account | undefined
   cluster: SolanaClusterId
   session: WalletSignInSession
   signIn: (signInPayload: SignInPayload) => Promise<SignInOutput>

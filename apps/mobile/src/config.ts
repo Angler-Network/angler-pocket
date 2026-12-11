@@ -78,6 +78,13 @@ export const signIn = {
   resourcePath: '/settings',
   // SIWS wallets compare the domain with the origin of the requesting service, which is our API.
   domain: new URL(apiUrl).host,
+  statement: `Sign in to ${app.name}`,
+  // The address of the wallet that signed in; it counts only while that wallet is the connected one.
+  walletStorageKey: 'angler-pocket.signed-in-wallet',
+} as const
+
+export const welcome = {
+  storageKey: 'angler-pocket.welcome-seen',
 } as const
 
 // Candles and news move on the order of minutes; the backend caches them for CACHE_TTL_SECONDS as well.

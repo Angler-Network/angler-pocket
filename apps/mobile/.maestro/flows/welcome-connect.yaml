@@ -1,0 +1,25 @@
+# First run with the Fake Wallet: one tap on Connect wallet and one tap in the wallet sheet sign the user in. The home
+# shows the wallet chip with its check, and Settings says "Signed in".
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/launch-app.yaml
+- assertVisible: Wall Street closes at 4. Solana does not.
+- assertVisible: Data by CoinGecko
+- takeScreenshot: welcome
+- tapOn: Connect wallet
+- extendedWaitUntil:
+    visible: Sign in
+    timeout: 30000
+- tapOn: Sign in
+- extendedWaitUntil:
+    visible:
+      id: wallet-chip
+    timeout: 60000
+- assertVisible: Wallet .*, signed in
+- takeScreenshot: home-signed-in
+- tapOn:
+    id: wallet-chip
+- extendedWaitUntil:
+    visible: Signed in
+    timeout: 30000
+- takeScreenshot: settings-signed-in

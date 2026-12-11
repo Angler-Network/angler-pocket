@@ -105,10 +105,12 @@ Notes:
 ## Prove connect and Sign-In
 
 1. Open the Fake Wallet once (`adb shell monkey -p com.solana.mobilewalletadapter.fakewallet 1`) so it creates a key.
-2. Open Angler Pocket, tap **Connect Wallet** on the Portfolio tab. The Fake Wallet opens and asks to authorize. Approve.
-3. Open Settings. The wallet card shows the connected address. Tap **Sign in**. Approve in the Fake Wallet. The app
-   shows "Signed in" with the signature.
-4. Tap **Disconnect** to clear the session.
+2. Open Angler Pocket. On the first run the welcome screen shows: tap **Connect wallet**. The Fake Wallet opens one
+   "Sign in with Solana" sheet that connects and signs in. Tap **Sign in**. Tap **Decline** instead to see "Connection
+   cancelled" on the welcome screen.
+3. The home screen has a chip with the short address and a check. Tap it: Settings opens, and the Sign-In card says
+   "Signed in".
+4. Tap **Disconnect** to clear the session. The welcome screen does not come back (clear the app data to see it again).
 
 Screenshots: `adb exec-out screencap -p > shot.png`. Compress with `pngquant` or reduce the size with
 `adb shell wm size 540x1200` first when a file exceeds 300 KB.

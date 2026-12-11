@@ -1,12 +1,12 @@
-# Connects the Fake Wallet from the Portfolio tab, which asks the wallet to authorize.
+# Connects the Fake Wallet from the Portfolio tab. One wallet sheet connects and signs in.
 appId: network.angler.pocket
 ---
 - tapOn: Portfolio
 - tapOn: Connect Wallet
 - extendedWaitUntil:
-    visible: Authorize
+    visible: Sign in
     timeout: 30000
-- tapOn: Authorize
+- tapOn: Sign in
 - extendedWaitUntil:
     visible: Holdings
     timeout: 60000

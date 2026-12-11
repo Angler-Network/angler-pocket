@@ -1,0 +1,21 @@
+# First run, the wallet sheet is declined: the welcome screen says so and stays. "Look around first" opens the home with a
+# Connect chip, and the welcome screen does not come back.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/launch-app.yaml
+- tapOn: Connect wallet
+- extendedWaitUntil:
+    visible: Decline
+    timeout: 30000
+- tapOn: Decline
+- extendedWaitUntil:
+    visible: Connection cancelled
+    timeout: 30000
+- assertVisible: Look around first
+- takeScreenshot: connection-cancelled
+- tapOn: Look around first
+- extendedWaitUntil:
+    visible: After Hours
+    timeout: 60000
+- assertVisible: Connect a wallet
+- assertNotVisible: Wall Street closes at 4. Solana does not.
