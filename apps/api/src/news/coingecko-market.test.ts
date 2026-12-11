@@ -37,10 +37,12 @@ function coingeckoStub(known: readonly Known[], onOhlcv?: () => void): Fetch {
   }
 }
 
-function marketFor(fetchImpl: Fetch) {
-  return createCoingeckoNewsMarket(createCoingeckoData(testConfig, withChainReads(fetchImpl)), {
-    has: (mint) => Promise.resolve(mint === USDC_MINT),
-  })
+function marketFor(fetchImpl: Fetch, priceMayShow = () => Promise.resolve(true)) {
+  return createCoingeckoNewsMarket(
+    createCoingeckoData(testConfig, withChainReads(fetchImpl)),
+    { has: (mint) => Promise.resolve(mint === USDC_MINT) },
+    priceMayShow,
+  )
 }
 
 describe('createCoingeckoNewsMarket tokens', () => {
@@ -127,6 +129,16 @@ describe('createCoingeckoNewsMarket prices', () => {
     expect(series?.priceAt(new Date((T0 + HOUR + 10) * 1000))).toBe(11)
     expect(series?.priceAt(new Date((T0 - HOUR) * 1000))).toBeNull()
     expect(calls).toBe(1)
+  })
+
+  it('has no series, and reads no candles, for a stock whose price may not show', async () => {
+    let calls = 0
+    const market = marketFor(
+      coingeckoStub([{ mint: JUP_MINT, symbol: 'JUP' }], () => (calls += 1)),
+      () => Promise.resolve(false),
+    )
+    expect(await market.prices.series({ mint: JUP_MINT, symbol: 'JUP', stablecoin: false })).toBeNull()
+    expect(calls).toBe(0)
   })
 
   it('has no series for a token without a pool', async () => {

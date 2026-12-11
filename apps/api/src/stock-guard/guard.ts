@@ -39,7 +39,7 @@ export function unreliableReason(
 export type Assessment = {
   /** The reason for each stock that has no reliable price; a reliable stock is not in the map. */
   unreliable: Map<string, UnreliableReason>
-  /** The stocks whose snapshot the read did not answer: nothing is known about them, so they are not judged. */
+  /** The stocks whose snapshot the read did not answer: nothing is known about them, so they get no verdict. */
   unreadable: Set<string>
   /** The reference prices could not be read: the gap rule was not applied, only the depth of the pools. */
   referenceFailed: boolean

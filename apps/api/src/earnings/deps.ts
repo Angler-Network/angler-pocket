@@ -4,7 +4,7 @@ import type { AfterHoursDeps } from '../after-hours/deps'
 import type { EarningsFiling, SecCompany } from '../sec/client'
 
 /** Everything the earnings events read from outside; live mode, demo mode and the recorder each bring their own. */
-export type EarningsDeps = Pick<AfterHoursDeps, 'now' | 'tokens' | 'snapshots'> & {
+export type EarningsDeps = Pick<AfterHoursDeps, 'now' | 'tokens' | 'snapshots' | 'referencePrices'> & {
   /** The SEC company of a ticker, as Angler writes it; null when the SEC does not list it. */
   company(ticker: string): Promise<SecCompany | null>
   /** The earnings releases among the recent filings of a company, newest first. */

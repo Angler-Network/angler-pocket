@@ -3,6 +3,9 @@ import type { Config } from '../config'
 import type { LiveSources } from '../sources'
 import { createAnglerClient } from './angler-client'
 import { cachedSource } from './cached-source'
+import { createLiveStockGuard } from '../stock-guard/guard'
+import { createPriceCheck } from '../stock-guard/price-check'
+import { createStockMints } from '../swap/stock-mints'
 import { createCoingeckoNewsMarket } from './coingecko-market'
 import { createDemoDeps } from './demo'
 import type { NewsDeps } from './service'
@@ -12,6 +15,10 @@ export function createNewsDeps(config: Config, coingecko: CoingeckoData, sources
   if (sources === null) return createDemoDeps(config.afterHours.minImportance)
   return {
     source: cachedSource(createAnglerClient(config), config.cacheTtlSeconds),
-    market: createCoingeckoNewsMarket(coingecko, sources.stablecoins),
+    market: createCoingeckoNewsMarket(
+      coingecko,
+      sources.stablecoins,
+      createPriceCheck(createStockMints(sources), createLiveStockGuard(config, coingecko)),
+    ),
   }
 }

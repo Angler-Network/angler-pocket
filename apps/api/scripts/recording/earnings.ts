@@ -58,7 +58,9 @@ export async function recordEarnings(
   found.sort((a, b) => b.filing.acceptedAt.localeCompare(a.filing.acceptedAt))
 
   const moveAt = async ({ ticker }: Found, asOf: Date): Promise<number | null> => {
-    const result = await createEarningsService(1, { ...live, now: () => asOf }, marketState).events([ticker])
+    const result = await createEarningsService(1, { ...live, now: () => asOf }, marketState, config.afterHours).events([
+      ticker,
+    ])
     return result.events[0]?.moveSinceReleasePct ?? null
   }
   const {
@@ -87,6 +89,7 @@ export async function recordEarnings(
   const reads = recordMarketReads(live)
   const deps: EarningsDeps = {
     ...reads.deps,
+    referencePrices: live.referencePrices,
     now: () => asOf,
     async company(ticker) {
       const company = await live.company(ticker)
@@ -98,7 +101,7 @@ export async function recordEarnings(
       return filings[cik]
     },
   }
-  const { events } = await createEarningsService(tickers.length, deps, marketState).events(tickers)
+  const { events } = await createEarningsService(tickers.length, deps, marketState, config.afterHours).events(tickers)
   if (events.length === 0) throw new Error('the live earnings events are empty, so there is nothing to record')
 
   const recorded = reads.recorded()

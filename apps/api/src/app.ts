@@ -46,7 +46,12 @@ export function createApp(config: Config) {
   const marketState = loadMarketState()
   const afterHours = createAfterHoursService(config, createAfterHoursDeps(config, coingecko, sources), marketState)
   app.route('/', afterHoursRoutes(afterHours))
-  const earnings = createEarningsService(EARNINGS_TICKERS_MAX, createEarningsDeps(coingecko, sources), marketState)
+  const earnings = createEarningsService(
+    EARNINGS_TICKERS_MAX,
+    createEarningsDeps(coingecko, sources),
+    marketState,
+    config.afterHours,
+  )
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
