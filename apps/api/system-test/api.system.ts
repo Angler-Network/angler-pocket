@@ -5,6 +5,8 @@ import { resolve } from 'node:path'
 import {
   afterHoursFeedSchema,
   alertsSchema,
+  APP_ICON_PATH,
+  ASSET_LINKS_PATH,
   earningsEventsSchema,
   healthSchema,
   newsFeedSchema,
@@ -51,6 +53,8 @@ async function post(path: string, body: unknown): Promise<Response> {
 // Every route of the app and the test below that asks it. A route that is not here fails `every route has a probe`.
 const PROBED_ROUTES = new Set([
   'GET /health',
+  'GET /.well-known/assetlinks.json',
+  'GET /app-icon.png',
   'GET /after-hours',
   'GET /alerts',
   'GET /earnings-events',
@@ -68,6 +72,17 @@ describe('the API in demo mode, with no keys', () => {
       .routes.filter((route) => route.method !== 'ALL')
       .map((route) => `${route.method} ${route.path}`)
     expect(new Set(routes)).toEqual(PROBED_ROUTES)
+  })
+
+  it('serves the identity of the app that a wallet verifies: the asset links as JSON and the icon as a PNG', async () => {
+    const links = await fetch(`${API_URL}${ASSET_LINKS_PATH}`, { redirect: 'error' })
+    expect(links.status).toBe(200)
+    expect(links.headers.get('content-type')).toContain('application/json')
+    expect(JSON.stringify(await links.json())).toContain('android_app')
+
+    const icon = await fetch(`${API_URL}${APP_ICON_PATH}`, { redirect: 'error' })
+    expect(icon.status).toBe(200)
+    expect(icon.headers.get('content-type')).toBe('image/png')
   })
 
   it('says that it is the demo', async () => {

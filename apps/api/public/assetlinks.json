@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "network.angler.pocket",
+      "sha256_cert_fingerprints": [
+        "49:A3:17:02:AB:8F:40:66:43:E5:27:16:7E:FB:6A:CC:83:0C:3D:51:3B:6B:80:11:8D:4B:E1:66:2B:16:84:49"
+      ]
+    }
+  }
+]
