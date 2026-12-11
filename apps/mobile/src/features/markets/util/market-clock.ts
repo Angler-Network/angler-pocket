@@ -52,6 +52,16 @@ export function exchangeWeekday(iso: string): string {
   return weekdayAt(iso, marketClock.timeZone)
 }
 
+/**
+ * How long until the feed of a closed exchange is stale: the milliseconds to its next open, or `retryMs` once that
+ * instant has passed and the payload still says closed. Null for an open exchange, whose close the payload does not give.
+ */
+export function refreshDelayMs(market: MarketState, nowMs: number, retryMs: number): number | null {
+  if (market.isOpen) return null
+  const left = Date.parse(market.nextOpenAt) - nowMs
+  return left > 0 ? left : retryMs
+}
+
 export type MarketHeaderText = {
   isOpen: boolean
   title: string

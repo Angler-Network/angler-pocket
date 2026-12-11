@@ -10,7 +10,7 @@ import { MarketsUiMovers } from '@/features/markets/ui/markets-ui-movers'
 import { MarketsUiNews } from '@/features/markets/ui/markets-ui-news'
 import type { Segment } from '@/features/markets/ui/markets-ui-segments'
 import { MarketsUiSkeleton } from '@/features/markets/ui/markets-ui-skeleton'
-import type { BoardRow, NewsSections } from '@/features/markets/util/market-board'
+import type { BoardRow, FollowingList, NewsSections } from '@/features/markets/util/market-board'
 
 type MarketsUiContentProps = {
   segment: Segment
@@ -20,7 +20,7 @@ type MarketsUiContentProps = {
   rows: readonly BoardRow[]
   sinceLabel: string | null
   news: NewsSections
-  followingRows: readonly BoardRow[]
+  following: FollowingList
   suggestions: readonly BoardRow[]
   followed: readonly string[]
   /** Epoch ms for the ages. */
@@ -33,7 +33,7 @@ type MarketsUiContentProps = {
 export function MarketsUiContent({
   error,
   followed,
-  followingRows,
+  following,
   loaded,
   news,
   now,
@@ -82,7 +82,7 @@ export function MarketsUiContent({
           followed={followed}
           onOpen={onOpen}
           onToggleFollow={onToggleFollow}
-          rows={followingRows}
+          list={following}
           suggestions={suggestions}
         />
       ) : null}

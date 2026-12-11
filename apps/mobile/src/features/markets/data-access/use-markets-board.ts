@@ -9,9 +9,10 @@ import {
   buildBoard,
   buildNewsSections,
   feedMarket,
-  followingRows,
+  followingList,
   mostLiquid,
 } from '@/features/markets/util/market-board'
+import { useRefreshAtOpen } from '@/features/markets/data-access/use-refresh-at-open'
 import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
 import { formatSinceCloseLabel } from '@/features/markets/util/news-line'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
@@ -48,10 +49,11 @@ export function useMarketsBoard() {
   const board = useMemo(() => buildBoard(items ?? []), [items])
   const news = useMemo(() => buildNewsSections(items ?? []), [items])
   const heldMints = useMemo(() => new Set((holdings ?? []).map((holding) => holding.mint)), [holdings])
-  const following = useMemo(() => followingRows(board, followed, heldMints), [board, followed, heldMints])
+  const following = useMemo(() => followingList(board, followed, heldMints), [board, followed, heldMints])
   const suggestions = useMemo(() => mostLiquid(board, FOLLOW_SUGGESTIONS), [board])
 
   const market = items === undefined ? null : feedMarket(items)
+  useRefreshAtOpen(market, asOfLabel === null, feed.dataUpdatedAt)
   const clock = headerClock(market, items !== undefined, feed.error !== null, clockMs)
 
   return {

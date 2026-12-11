@@ -13,7 +13,7 @@ const REFRESH_KEYS = [['after-hours']] as const
 
 function countLine(count: number): string | null {
   if (count === 0) return null
-  return `${count} ${count === 1 ? 'stock' : 'stocks'} trading on Solana now`
+  return `${count} ${count === 1 ? 'stock' : 'stocks'} with news this week`
 }
 
 export function MarketsFeatureEntry() {
@@ -35,7 +35,7 @@ export function MarketsFeatureEntry() {
           <MarketsUiContent
             error={board.error}
             followed={board.followed}
-            followingRows={board.following}
+            following={board.following}
             loaded={board.loaded}
             news={board.news}
             now={board.now}

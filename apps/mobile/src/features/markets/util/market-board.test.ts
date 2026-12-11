@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { buildBoard, buildNewsSections, followingRows, mostLiquid } from './market-board'
+import { buildBoard, buildNewsSections, followingList, mostLiquid } from './market-board'
 
 const CLOSE = '2026-12-11T21:00:00.000Z'
 
@@ -86,7 +86,12 @@ describe('following', () => {
   ])
 
   it('takes followed tickers and held mints, in board order', () => {
-    expect(followingRows(rows, ['KO'], new Set(['NVDAMint'])).map((row) => row.ticker)).toEqual(['NVDA', 'KO'])
+    expect(followingList(rows, ['KO'], new Set(['NVDAMint'])).rows.map((row) => row.ticker)).toEqual(['NVDA', 'KO'])
+  })
+
+  it('keeps a followed ticker that the feed has no story for, so it can be unfollowed', () => {
+    expect(followingList(rows, ['KO', 'MU'], new Set())).toMatchObject({ missing: ['MU'] })
+    expect(followingList(rows, [], new Set())).toEqual({ rows: [], missing: [] })
   })
 
   it('offers the most liquid stocks first', () => {

@@ -63,13 +63,21 @@ export function buildNewsSections(items: readonly AfterHoursItem[]): NewsSection
   return { recent: newestFirst.filter(sinceClose), earlier: newestFirst.filter((item) => !sinceClose(item)) }
 }
 
-/** The stocks the user follows or holds, in board order. */
-export function followingRows(
+export type FollowingList = {
+  /** The stocks the user follows or holds that the feed has a price for, in board order. */
+  rows: BoardRow[]
+  /** Followed tickers the feed has no story for this week: they have no price yet, but can be unfollowed. */
+  missing: string[]
+}
+
+export function followingList(
   rows: readonly BoardRow[],
   followed: readonly string[],
   heldMints: ReadonlySet<string>,
-): BoardRow[] {
-  return rows.filter((row) => followed.includes(row.ticker) || heldMints.has(row.token.mint))
+): FollowingList {
+  const listed = rows.filter((row) => followed.includes(row.ticker) || heldMints.has(row.token.mint))
+  const onBoard = new Set(rows.map((row) => row.ticker))
+  return { rows: listed, missing: followed.filter((ticker) => !onBoard.has(ticker)) }
 }
 
 /** The most liquid stocks, for the empty Following list to offer. */

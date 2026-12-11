@@ -1,12 +1,13 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import type { BoardRow, FollowingList } from '@/features/markets/util/market-board'
 
 type MarketsUiFollowingProps = {
   /** The stocks the user follows or holds. */
-  rows: readonly BoardRow[]
+  list: FollowingList
   /** What the empty list offers instead. */
   suggestions: readonly BoardRow[]
   followed: readonly string[]
@@ -14,12 +15,20 @@ type MarketsUiFollowingProps = {
   onToggleFollow: (ticker: string) => void
 }
 
-export function MarketsUiFollowing({ followed, onOpen, onToggleFollow, rows, suggestions }: MarketsUiFollowingProps) {
-  if (rows.length > 0) {
+export function MarketsUiFollowing({ followed, list, onOpen, onToggleFollow, suggestions }: MarketsUiFollowingProps) {
+  if (list.rows.length > 0 || list.missing.length > 0) {
     return (
       <View>
-        {rows.map((row) => (
-          <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
+        {list.rows.map((row) => (
+          <MarketsUiRow
+            key={row.ticker}
+            onPress={onOpen}
+            row={row}
+            star={{ isFollowed: followed.includes(row.ticker), onToggle: onToggleFollow }}
+          />
+        ))}
+        {list.missing.map((ticker) => (
+          <MarketsUiMissingRow key={ticker} onUnfollow={onToggleFollow} ticker={ticker} />
         ))}
       </View>
     )

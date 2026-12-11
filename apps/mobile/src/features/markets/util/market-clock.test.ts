@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/config', () => ({ marketClock: { timeZone: 'America/New_York', zoneLabel: 'ET' } }))
 
-const { formatCountdown, formatLocalTime, marketHeaderText } = await import('./market-clock')
+const { formatCountdown, formatLocalTime, marketHeaderText, refreshDelayMs } = await import('./market-clock')
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -72,5 +72,21 @@ describe('formatLocalTime', () => {
 
   it('names the weekday when the phone is already on the next day', () => {
     expect(formatLocalTime('2026-12-14T23:30:00.000Z', 'Pacific/Auckland')).toMatch(/^Tue 12:30 PM /)
+  })
+})
+
+describe('refreshDelayMs', () => {
+  const RETRY = 30_000
+
+  it('waits for the open of a closed exchange', () => {
+    expect(refreshDelayMs(weekend, Date.parse('2026-12-14T14:00:00.000Z'), RETRY)).toBe(30 * MINUTE)
+  })
+
+  it('retries while the payload still says closed after the open', () => {
+    expect(refreshDelayMs(weekend, Date.parse('2026-12-14T14:31:00.000Z'), RETRY)).toBe(RETRY)
+  })
+
+  it('has nothing to wait for while the exchange is open', () => {
+    expect(refreshDelayMs({ ...weekend, isOpen: true }, fridayNight, RETRY)).toBeNull()
   })
 })
