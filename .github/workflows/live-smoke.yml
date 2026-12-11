@@ -1,7 +1,7 @@
 name: live-smoke
 
 # Asks the public API what a user needs, every hour and after each publish of the API image. The repository variable
-# LIVE_API_URL holds its URL (the lead sets it after the deploy); while it is empty the job skips with a notice.
+# LIVE_API_URL holds its URL (set after the deploy); while it is empty the job skips with a notice.
 # A failure opens one issue labelled live-smoke, or adds a comment to the one that is open.
 on:
   schedule:

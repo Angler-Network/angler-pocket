@@ -153,7 +153,7 @@ for every wallet (`apps/api/fixtures/portfolio`), so the alerts work offline, fr
 
 ## What remote push would need
 
-Local notifications need no server state, so a judge's APK works as is. Remote push (news while the phone sleeps, within
+Local notifications need no server state, so the released APK works as is. Remote push (news while the phone sleeps, within
 seconds) would need:
 
 - A Firebase project with Cloud Messaging, `google-services.json` in the app, and the Expo push service or the FCM

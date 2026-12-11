@@ -1,6 +1,6 @@
 name: api-system
 
-# Starts the API from the image of apps/api/Dockerfile with no keys, as a judge or the host would, and asks it over HTTP.
+# Starts the API from the image of apps/api/Dockerfile with no keys, as anyone who clones the repository or hosts it would, and asks it over HTTP.
 on:
   pull_request:
   push:

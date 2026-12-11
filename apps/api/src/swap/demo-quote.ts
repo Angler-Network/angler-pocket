@@ -12,7 +12,7 @@ const BPS = 10_000
 
 /**
  * The swap in demo mode: a quote at the recorded price of the stock, and no transaction. A demo never hands a wallet something
- * to sign, so it asks neither Jupiter nor the chain, and a judge cannot spend real money by pressing Confirm. The price is the
+ * to sign, so it asks neither Jupiter nor the chain, and nobody can spend real money by pressing Confirm. The price is the
  * recorded one per UI token (already divided by the multiplier), so the quote reads like the price in the feed.
  */
 export function createDemoSwapService(settings: Config['swap'], dir: string = fixturesDir): SwapService {

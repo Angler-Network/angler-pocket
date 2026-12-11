@@ -3,7 +3,7 @@ const { withAppBuildGradle } = require('expo/config-plugins')
 const MARKER = '// angler-release-signing'
 
 // The keystore settings are read from the environment of the Gradle process, so that no key or password is in the repo
-// or in the generated android/ folder. Without ANGLER_KEYSTORE_FILE the release build keeps the debug key, so a judge
+// or in the generated android/ folder. Without ANGLER_KEYSTORE_FILE the release build keeps the debug key, so anyone
 // can build the APK from a fresh clone; scripts/build-release-apk.sh refuses to run without the settings.
 const SIGNING_CONFIG = `        release {
             ${MARKER}

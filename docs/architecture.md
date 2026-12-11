@@ -41,7 +41,7 @@
 4. A background task on the phone polls `GET /alerts?wallet=...&since=...`. The backend matches new Angler news to
    the coins the wallet holds and returns the matches with the price move since publication. The same task reads
    `GET /after-hours` and `GET /earnings-events` for the stocks the user follows or holds. The phone shows local
-   notifications. This needs no Firebase project, so a judge's APK works as is. See [alerts](alerts.md).
+   notifications. This needs no Firebase project, so the released APK works as is. See [alerts](alerts.md).
 5. The two widgets (Portfolio and After Hours) read the last snapshot that the app stored and refresh it on the widget
    update interval. See [widget.md](widget.md).
 
@@ -180,7 +180,7 @@ The headline feature. Issues #30 to #35.
   8 December 2026), which is in the quoted amounts.
 - **Demo mode hands out no transaction.** Without live sources `POST /swap` answers a quote at the recorded price of the stock
   (`swap/demo-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null` and `priceImpactPct: null` (the screen says "Not measured in demo mode"). The swap screen shows that quote, a note
-  "Demo mode: no swap is sent" and a Confirm button that is off, so a judge cannot spend real money from a demo.
+  "Demo mode: no swap is sent" and a Confirm button that is off, so nobody can spend real money from a demo.
 - **The transaction for the wallet.** Phantom refuses to sign what it cannot simulate, what another account pays for or signs,
   and what has no explicit limits ("This dApp could be malicious"). Our Angler Terminal found this recipe, and the backend
   applies it to the transaction of every swap (`swap/wallet-transaction.ts`): (1) it **simulates** the transaction on our RPC
