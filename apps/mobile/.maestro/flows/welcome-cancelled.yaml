@@ -20,7 +20,7 @@ appId: network.angler.pocket
 - takeScreenshot: connection-cancelled
 - tapOn: Look around first
 - extendedWaitUntil:
-    visible: After Hours
+    visible: Markets
     timeout: 60000
 - assertVisible: Connect a wallet
 - assertNotVisible: Wall Street closes at 4. Solana does not.
