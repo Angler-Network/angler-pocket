@@ -50,6 +50,7 @@ export const testConfig: Config = {
     degradedTtlSeconds: 5,
     cacheTtlSeconds: 60,
     liquidityFloorUsd: 10_000,
+    maxReferenceGapPct: 5,
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },

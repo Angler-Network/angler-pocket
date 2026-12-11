@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { Text } from '@/components/text'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
-import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-ui-thin-warning'
+import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
@@ -42,6 +42,14 @@ export function SwapFeatureEntry() {
     if (staleWithoutStory && !isFetching && feedError === null) void refetch()
   }, [staleWithoutStory, isFetching, feedError, refetch])
 
+  const unreliable = feed.data?.unreliable.find((story) => story.id === id)
+  if (side.success && unreliable !== undefined) {
+    return (
+      <ShellUiPage>
+        <AfterHoursUiNoReliablePrice story={unreliable} />
+      </ShellUiPage>
+    )
+  }
   if (!side.success || (feed.data !== undefined && item === undefined && feedIsFresh)) {
     return (
       <ShellUiPage>
@@ -108,7 +116,6 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
           The news, the prices and the quote of this app are recorded data. No swap is sent in demo mode.
         </Text>
       ) : null}
-      {item.thinLiquidity ? <AfterHoursUiThinWarning /> : null}
       <SwapUiAmountForm
         amountText={flow.amountText}
         balance={side === 'sell' ? flow.balance : null}

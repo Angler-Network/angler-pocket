@@ -14,6 +14,7 @@ import { createNewsDeps } from './news/create-deps'
 import { createPortfolioDeps } from './portfolio/create-deps'
 import { createPortfolioService } from './portfolio/service'
 import { rateLimit } from './rate-limit'
+import { createLiveStockGuard } from './stock-guard/guard'
 import { afterHoursRoutes } from './routes/after-hours'
 import { alertsRoutes } from './routes/alerts'
 import { earningsRoutes } from './routes/earnings'
@@ -51,7 +52,7 @@ export function createApp(config: Config) {
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))
   app.route('/', alertsRoutes({ config, news, portfolios }))
-  app.route('/', swapRoutes(config, createSwapDeps(config, sources)))
+  app.route('/', swapRoutes(config, createSwapDeps(config, sources, createLiveStockGuard(config, coingecko))))
 
   return app
 }

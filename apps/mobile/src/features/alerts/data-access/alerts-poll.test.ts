@@ -56,7 +56,7 @@ function setup(
         Promise.resolve(
           stories === null
             ? { ok: false as const, error: { kind: 'network' as const } }
-            : { ok: true as const, data: { items: stories, asOf: NOW.toISOString() } },
+            : { ok: true as const, data: { items: stories, unreliable: [], asOf: NOW.toISOString() } },
         ),
       loadFollowed: () => Promise.resolve(followed),
       loadHeldMints: heldMints,

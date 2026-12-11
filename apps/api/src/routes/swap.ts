@@ -5,6 +5,7 @@ import { bodyLimit } from 'hono/body-limit'
 import type { Config } from '../config'
 import type { LiveSources } from '../sources'
 import { createChain } from '../swap/chain'
+import type { StockGuard } from '../stock-guard/guard'
 import { createDemoSwapService } from '../swap/demo-quote'
 import { createJupiterClient } from '../swap/jupiter'
 import { createMintReader } from '../swap/mint-info'
@@ -27,7 +28,12 @@ const REFUSAL_STATUS = {
   busy: 429,
 } as const
 
-export function createSwapDeps(config: Config, sources: LiveSources | null, fetchImpl: Fetch = fetch): SwapService {
+export function createSwapDeps(
+  config: Config,
+  sources: LiveSources | null,
+  guard: StockGuard,
+  fetchImpl: Fetch = fetch,
+): SwapService {
   // Demo mode has no live sources: its swap is the recorded quote, with no transaction to sign.
   if (sources === null) return createDemoSwapService(config.swap)
   const { jupiterBaseUrl, jupiterApiKey, jupiterMaxCallsPerMinute, mintCacheSize } = config.swap
@@ -48,6 +54,7 @@ export function createSwapDeps(config: Config, sources: LiveSources | null, fetc
     ),
     settings: config.swap,
     stockMints: createStockMints(sources),
+    guard,
   })
 }
 

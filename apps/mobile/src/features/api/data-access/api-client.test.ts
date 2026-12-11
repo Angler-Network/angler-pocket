@@ -235,6 +235,7 @@ describe('api client getAfterHours', () => {
         thinLiquidity: false,
       },
     ],
+    unreliable: [],
     asOf: '2026-12-06T10:00:00.000Z',
   }
 

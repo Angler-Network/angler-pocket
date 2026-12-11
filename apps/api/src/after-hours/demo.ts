@@ -41,6 +41,8 @@ export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursD
   return {
     ...recordedMarketReads(fixture),
     now: () => recordedAt,
+    // The recording has no reference price: the depth of the pools decides alone.
+    referencePrices: () => Promise.resolve(new Map()),
     news: (from, limit) =>
       Promise.resolve(
         fixture.news

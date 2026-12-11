@@ -67,7 +67,7 @@ function setup(options: Options) {
       Promise.resolve(
         options.stories === null
           ? { ok: false, error: { kind: 'network' } }
-          : { ok: true, data: { asOf: NOW.toISOString(), items: options.stories ?? [] } },
+          : { ok: true, data: { asOf: NOW.toISOString(), items: options.stories ?? [], unreliable: [] } },
       ),
     loadFollowed: () => Promise.resolve(options.followed ?? ['NVDA']),
     loadHeldMints: () => Promise.resolve(new Set(options.held ?? [])),

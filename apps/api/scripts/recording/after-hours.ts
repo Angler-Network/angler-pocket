@@ -20,6 +20,7 @@ function recordDeps(live: AfterHoursDeps) {
 
   const deps: AfterHoursDeps = {
     ...reads.deps,
+    referencePrices: live.referencePrices,
     now() {
       recordedAt = live.now()
       return recordedAt

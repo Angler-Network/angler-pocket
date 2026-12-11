@@ -6,6 +6,7 @@ import { fromRawUnits, toRawUnits } from './amount'
 import type { Chain } from './chain'
 import type { JupiterClient, JupiterOrder } from './jupiter'
 import type { MintReader } from './mint-info'
+import type { StockGuard } from '../stock-guard/guard'
 import type { StockMints } from './stock-mints'
 import { SwapRefused } from './refused'
 import { prepareWalletTransaction } from './wallet-transaction'
@@ -19,6 +20,7 @@ type SwapDeps = {
   jupiter: JupiterClient
   readMint: MintReader
   stockMints: StockMints
+  guard: StockGuard
   settings: Config['swap']
 }
 
@@ -46,12 +48,16 @@ function refusalOf(order: JupiterOrder, quote: SwapQuote): SwapRefused {
  * Builds the quote and the transaction of a buy (quote token for the stock) or a sell (the reverse): the order of Jupiter,
  * then the transaction made fit for the wallet (simulated, with limits and a priority fee).
  */
-export function createSwapService({ chain, jupiter, readMint, settings, stockMints }: SwapDeps) {
+export function createSwapService({ chain, guard, jupiter, readMint, settings, stockMints }: SwapDeps) {
   return async function swap(request: SwapRequest): Promise<SwapResponse> {
     const { quoteMint, maxPriceImpactPct, quoteTtlSeconds, slippageBps, warnPriceImpactPct } = settings
     if (request.mint === quoteMint) throw new SwapRefused('invalid_swap')
     // Only the tokenized stocks the app lists: this route is not a swap of any token for anyone.
     if (!(await stockMints.has(request.mint))) throw new SwapRefused('unsupported_mint')
+    // A stock whose pool is thin or far from the Coingecko price is not traded: the quote would be built on a wrong price.
+    const unreliable = (await guard.assess([request.mint])).get(request.mint)
+    if (unreliable !== undefined)
+      throw new SwapRefused('unsupported_mint', undefined, `no reliable price: ${unreliable}`)
     const [spendMint, receiveMint] = request.side === 'buy' ? [quoteMint, request.mint] : [request.mint, quoteMint]
     const [spend, receive] = await Promise.all([readMint(spendMint), readMint(receiveMint)])
     // The user types what the wallet shows; the raw amount is what the route and the chain use.

@@ -51,13 +51,34 @@ export const afterHoursItemSchema = newsItemSchema
     moveSinceLastClosePct: z.number().nullable(),
     moveSinceClosePct: z.number().nullable(),
     moveSincePublishPct: z.number().nullable(),
-    /** The top pool of the token holds less than the floor of the backend (or its reserve is unknown): a trade moves the price a lot. */
-    thinLiquidity: z.boolean(),
+    /**
+     * Always false: a stock under the liquidity floor is not in the feed. Kept so that the apps built before that rule
+     * (release v0.1.0) still read the feed; remove it with the next app release.
+     */
+    thinLiquidity: z.literal(false),
   })
 export type AfterHoursItem = z.infer<typeof afterHoursItemSchema>
 
+/**
+ * Why the backend does not trust the price of a tokenized stock on Solana: its top pool holds less than the floor (or its
+ * reserve is unknown), or the pool price is too far from the Coingecko reference price of the same stock.
+ */
+export const unreliableReasonSchema = z.enum(['thin_pool', 'price_gap'])
+export type UnreliableReason = z.infer<typeof unreliableReasonSchema>
+
+/** A story whose stock is left out of the feed for its price: a link to the story can say so instead of showing a price. */
+export const unreliableStorySchema = z.object({
+  id: afterHoursItemSchema.shape.id,
+  ticker: z.string(),
+  company: z.string(),
+  reason: unreliableReasonSchema,
+})
+export type UnreliableStory = z.infer<typeof unreliableStorySchema>
+
 export const afterHoursFeedSchema = z.object({
   items: z.array(afterHoursItemSchema),
+  /** The stories whose stock has no reliable price now. They are not in `items`. */
+  unreliable: z.array(unreliableStorySchema),
   /** The instant the states and moves are computed for: now, or the recording time in demo mode. */
   asOf: z.iso.datetime(),
 })

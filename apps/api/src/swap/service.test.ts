@@ -1,3 +1,4 @@
+import type { UnreliableReason } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../testing'
@@ -34,13 +35,16 @@ function orderOf(overrides: Partial<JupiterOrder> = {}): JupiterOrder {
   }
 }
 
-function serviceWith(jupiter: Partial<JupiterClient>, chain = fakeChain().chain) {
+const reliable = { assess: () => Promise.resolve(new Map<string, UnreliableReason>()) }
+
+function serviceWith(jupiter: Partial<JupiterClient>, chain = fakeChain().chain, guard = reliable) {
   return createSwapService({
     chain,
     jupiter: { getOrder: vi.fn(() => Promise.resolve(orderOf())), ...jupiter },
     readMint: (mint) => Promise.resolve(mints[mint] ?? { decimals: 0, multiplier: '1' }),
     settings: testConfig.swap,
     stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
+    guard,
   })
 }
 
@@ -90,6 +94,7 @@ describe('swap service', () => {
       readMint: (mint) => Promise.resolve(mint === STOCK ? scaled : (mints[mint] ?? scaled)),
       settings: testConfig.swap,
       stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
+      guard: reliable,
     })
     const response = await swap({ taker: TAKER, mint: STOCK, side: 'sell', amount: '1' })
     expect(getOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 99_718_783n }))
@@ -99,6 +104,15 @@ describe('swap service', () => {
   it('refuses a token that is not a listed tokenized stock, before it reads or quotes anything', async () => {
     const getOrder = vi.fn(() => Promise.resolve(orderOf()))
     await expect(serviceWith({ getOrder })({ ...buy, mint: TAKER })).rejects.toMatchObject({ code: 'unsupported_mint' })
+    expect(getOrder).not.toHaveBeenCalled()
+  })
+
+  it('refuses a stock that has no reliable price, before it quotes anything', async () => {
+    const getOrder = vi.fn(() => Promise.resolve(orderOf()))
+    const unreliable = { assess: () => Promise.resolve(new Map<string, UnreliableReason>([[STOCK, 'thin_pool']])) }
+    await expect(serviceWith({ getOrder }, undefined, unreliable)(buy)).rejects.toMatchObject({
+      code: 'unsupported_mint',
+    })
     expect(getOrder).not.toHaveBeenCalled()
   })
 
