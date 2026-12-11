@@ -1,0 +1,69 @@
+import { Pressable, View } from 'react-native'
+
+import { ChangeText } from '@/components/change-text'
+import { Icon } from '@/components/icon'
+import { Text } from '@/components/text'
+import { TokenLogo } from '@/components/token-logo'
+import type { BoardRow } from '@/features/markets/util/market-board'
+import { formatPrice, UNPRICED } from '@/lib/format'
+
+type MarketsUiRowProps = {
+  row: BoardRow
+  onPress: (leadId: string) => void
+  /** Follow or unfollow with a long press, a shortcut for the star. */
+  onLongPress?: (ticker: string) => void
+  /** Shows a star the user can tap; omitted on the rows where Follow is not offered. */
+  star?: { isFollowed: boolean; onToggle: (ticker: string) => void }
+}
+
+function formatStories(count: number): string {
+  return `${count} ${count === 1 ? 'story' : 'stories'}`
+}
+
+/** A stock of the board: ticker over company, price over the move since the last close. 68 dp high. */
+export function MarketsUiRow({ onLongPress, onPress, row, star }: MarketsUiRowProps) {
+  return (
+    <View className="h-17 flex-row items-center border-b border-app-hairline">
+      <Pressable
+        accessibilityRole="button"
+        className="h-full min-w-0 flex-1 flex-row items-center gap-3 pl-4 active:bg-app-chip"
+        onLongPress={onLongPress === undefined ? undefined : () => onLongPress(row.ticker)}
+        onPress={() => onPress(row.leadId)}
+        testID="board-row"
+      >
+        <TokenLogo logoUrl={row.token.logoUrl} size="sm" symbol={row.ticker} />
+        <View className="min-w-0 flex-1">
+          <Text className="text-row" weight="semibold">
+            {row.ticker}
+          </Text>
+          <Text className="text-label text-app-muted" numberOfLines={1} weight="medium">
+            {row.company}
+            {row.stories > 0 ? (
+              <Text className="text-label text-app-brand" weight="medium">
+                {' · '}
+                {formatStories(row.stories)}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
+        <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
+          <Text className="text-row" tabular weight="semibold">
+            {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
+          </Text>
+          <ChangeText percent={row.movePct} />
+        </View>
+      </Pressable>
+      {star === undefined ? null : (
+        <Pressable
+          accessibilityLabel={`${star.isFollowed ? 'Unfollow' : 'Follow'} ${row.ticker}`}
+          accessibilityRole="button"
+          className="size-12 items-center justify-center"
+          onPress={() => star.onToggle(row.ticker)}
+          testID={`follow-${row.ticker}`}
+        >
+          <Icon colorClassName="accent-app-brand" name={star.isFollowed ? 'star' : 'star-outline'} size={22} />
+        </Pressable>
+      )}
+    </View>
+  )
+}

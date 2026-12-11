@@ -31,6 +31,7 @@ function AppStack() {
     <Stack screenOptions={{ ...navigationHeaderOptions, contentStyle: { backgroundColor } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
+      <Stack.Screen name="news" options={{ title: 'News' }} />
       <Stack.Screen name="swap/[id]" options={{ title: 'Swap' }} />
       <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />
     </Stack>

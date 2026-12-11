@@ -49,11 +49,6 @@ export function formatSinceCloseBeforeArticle(closeAt: string, timeZone?: string
   return `On Solana since ${weekdayOf(closeAt, timeZone)} close, before the article`
 }
 
-/** The chip of a story that came out while the exchange was closed, for example "Came out after the Fri close". */
-export function formatCameOutAfterClose(closeAt: string, timeZone?: string): string {
-  return `Came out after the ${weekdayOf(closeAt, timeZone)} close`
-}
-
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
 export function formatMarketState(market: MarketState, timeZone?: string): string {
   if (market.isOpen) return 'Market open'

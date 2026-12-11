@@ -11,6 +11,8 @@
   a heavy block. The dark field is the News one.
   Green and red (--color-app-up, --color-app-down) are for price direction and PnL only. The brand blue is for the
   interaction state: the primary button and focus.
+  --color-app-night and --color-app-day start the gradient of the Markets header (exchange closed, open) and fade into the
+  panel. The light theme uses pale blues so the ink text on the header keeps its contrast.
 */
 
 @theme {
@@ -24,6 +26,18 @@
   --radius-card: 1rem;
   --radius-inset: 0.75rem;
   --radius-control: 0.5rem;
+
+  /* The type scale of the market board: Title 20/26, Row 16/22, Body 15/22, Label 13/18, Caption 12/16. Keep the names in lib/cn.ts. */
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.625rem;
+  --text-row: 1rem;
+  --text-row--line-height: 1.375rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
 
   --text-metric-lg: 1.75rem;
   --text-metric-lg--line-height: 2.125rem;
@@ -53,6 +67,8 @@
       --color-app-down: rgb(239 83 80);
       --color-app-brand: rgb(110 168 255);
       --color-app-on-brand: rgb(11 19 32);
+      --color-app-night: rgb(200 214 240);
+      --color-app-day: rgb(184 212 250);
     }
 
     @variant dark {
@@ -73,6 +89,8 @@
       --color-app-down: rgb(239 83 80);
       --color-app-brand: rgb(110 168 255);
       --color-app-on-brand: rgb(11 19 32);
+      --color-app-night: rgb(16 28 52);
+      --color-app-day: rgb(40 74 124);
     }
   }
 }

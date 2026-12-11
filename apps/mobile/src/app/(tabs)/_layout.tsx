@@ -17,7 +17,7 @@ function tabIcon(active: IconName, inactive: IconName) {
   }
 }
 
-/** The four tabs. A story, a token and a swap are not tabs: the root stack pushes them over these. */
+/** The three tabs. A story, a token, a swap and the news of the holdings are not tabs: the root stack pushes them over these. */
 export default function TabsLayout() {
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()
   const contentInset = useContentInset()
@@ -39,12 +39,14 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: cardColor, borderTopColor: hairlineColor },
       }}
     >
-      <Tabs.Screen name="index" options={{ tabBarIcon: tabIcon('moon', 'moon-outline'), title: 'After Hours' }} />
+      <Tabs.Screen
+        name="index"
+        options={{ headerShown: false, tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline'), title: 'Markets' }}
+      />
       <Tabs.Screen
         name="portfolio"
         options={{ tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline'), title: 'Portfolio' }}
       />
-      <Tabs.Screen name="news" options={{ tabBarIcon: tabIcon('newspaper', 'newspaper-outline'), title: 'News' }} />
       <Tabs.Screen
         name="settings"
         options={{ tabBarIcon: tabIcon('settings', 'settings-outline'), title: 'Settings' }}

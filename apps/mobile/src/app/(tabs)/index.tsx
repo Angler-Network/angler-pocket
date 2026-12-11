@@ -1,5 +1,5 @@
-import { AfterHoursFeatureEntry } from '@/features/after-hours/after-hours-feature-entry'
+import { MarketsFeatureEntry } from '@/features/markets/markets-feature-entry'
 
-export default function AfterHours() {
-  return <AfterHoursFeatureEntry />
+export default function Markets() {
+  return <MarketsFeatureEntry />
 }

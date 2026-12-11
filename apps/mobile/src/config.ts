@@ -92,6 +92,21 @@ export const AFTER_HOURS_QUERY_STALE_MS = 2 * 60 * 1000
 // The quote of a swap is signed within the seconds the backend gives it; the clock of the screen ticks this often.
 export const SWAP_CLOCK_MS = 1000
 
+// The countdown in the header of the Markets screen; the last minutes show the minute, so it ticks well inside one.
+export const MARKET_CLOCK_MS = 15 * 1000
+
+// A feed that still says closed after the next open is refetched this often until the backend cache catches up.
+export const MARKET_REFRESH_RETRY_MS = 30 * 1000
+
+export const marketClock = {
+  // US exchanges (NYSE, Nasdaq) keep New York time. The calendar gives the instants; this names the zone to show them in.
+  timeZone: 'America/New_York',
+  zoneLabel: 'ET',
+} as const
+
+// Stocks the empty Following list offers to follow, the most liquid first.
+export const FOLLOW_SUGGESTIONS = 5
+
 export const following = {
   storageKey: 'angler-pocket.following',
 } as const

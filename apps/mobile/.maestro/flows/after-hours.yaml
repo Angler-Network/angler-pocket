@@ -1,15 +1,26 @@
-# The headline: news while the market is closed, the market state and the as-of line, the story, and Follow both ways.
+# The headline: the Markets home with the market clock, the rows with price and move, the news since the close, the story,
+# and Follow both ways.
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
 - extendedWaitUntil:
-    visible: Market (open|closed).*
+    visible: Wall Street is (open|closed)
     timeout: 60000
 - assertVisible: Recorded data, as of.*
-- assertVisible: After hours
-# A clean start follows nothing: the list is the empty follow list.
-- assertNotVisible: Following
-- takeScreenshot: after-hours-list
+# Movers is the first segment: a row per stock with its price and its move.
+- extendedWaitUntil:
+    visible:
+      id: board-row
+    timeout: 60000
+- takeScreenshot: markets-movers
+# A clean start follows nothing: the Following segment offers stocks to follow.
+- tapOn:
+    id: segment-following
+- assertVisible: You follow no stock yet
+- takeScreenshot: markets-following-empty
+- tapOn:
+    id: segment-news
+- takeScreenshot: markets-news
 - tapOn:
     id: story-row
 # The list leaves the screen when the story opens; a story that does not open fails here, with its own screenshot.
@@ -36,9 +47,16 @@ appId: network.angler.pocket
     id: follow-button
 - assertVisible: Following
 - back
-- assertVisible: Following
-- takeScreenshot: after-hours-followed
+# The followed stock is on the Following segment, and the empty offer is gone.
+- tapOn:
+    id: segment-following
+- assertNotVisible: You follow no stock yet
+- assertVisible:
+    id: board-row
+- takeScreenshot: markets-followed
 # Unfollowing empties the list again.
+- tapOn:
+    id: segment-news
 - tapOn:
     id: story-row
 - extendedWaitUntil:
@@ -52,4 +70,6 @@ appId: network.angler.pocket
     id: follow-button
 - assertVisible: Follow .*
 - back
-- assertNotVisible: Following
+- tapOn:
+    id: segment-following
+- assertVisible: You follow no stock yet
