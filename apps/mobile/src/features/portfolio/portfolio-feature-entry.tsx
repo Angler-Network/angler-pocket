@@ -30,12 +30,12 @@ export function PortfolioFeatureEntry() {
       <CoingeckoAttribution className="items-start px-1 py-0" />
       <WalletFeatureGate>
         {address ? <PortfolioFeatureSeekerHeader address={address} /> : null}
+        {address ? <PortfolioUiNewsLink onPress={() => router.push('/news')} /> : null}
         <PortfolioUiContent
           error={portfolio.error?.error ?? null}
           onRetry={() => void portfolio.refetch()}
           portfolio={portfolio.data}
         />
-        {address ? <PortfolioUiNewsLink onPress={() => router.push('/news')} /> : null}
       </WalletFeatureGate>
     </ShellUiPage>
   )

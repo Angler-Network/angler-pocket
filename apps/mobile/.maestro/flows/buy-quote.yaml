@@ -4,6 +4,7 @@ appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
 - runFlow: ../subflows/connect-wallet.yaml
+- tapOn: Markets
 - tapOn:
     id: segment-news
 - tapOn:
