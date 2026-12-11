@@ -74,6 +74,8 @@ appId: network.angler.pocket
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 06-news
+# The news screen is pushed over the tabs: back to the Portfolio tab, which has the tab bar.
+- back
 
 - tapOn: Settings
 - extendedWaitUntil:
