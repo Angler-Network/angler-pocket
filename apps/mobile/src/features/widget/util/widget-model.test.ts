@@ -74,6 +74,7 @@ const story = (id: string, ticker: string, mint: string, publishedAt: string): A
     liquidityUsd: null,
   },
   closeBeforePublishAt: '2026-12-04T21:00:00.000Z',
+  priceAtLastCloseUsd: 100,
   moveSinceLastClosePct: 1.5,
   moveSinceClosePct: 0.5,
   moveSincePublishPct: null,

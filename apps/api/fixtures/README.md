@@ -13,7 +13,7 @@ directory and moves the result in at the end, so a failed run keeps the old reco
 
 - `after-hours.json`: what the After Hours feed read in the same run: the equity news, the SEC answer for each ticker it
   asked about, the ticker map rows of those tickers, the snapshots of their tokens and the hourly candles of the tokens
-  it chose. The feed replays it at `recordedAt`. The run needs `SEC_USER_AGENT` too. `pnpm --filter @angler-pocket/api
+  it chose. The feed replays it at `recordedAt`; everything the feed adds, such as `priceAtLastCloseUsd` (the candle at the last close), is derived from these candles when it is served, so a new field needs no new recording. The run needs `SEC_USER_AGENT` too. `pnpm --filter @angler-pocket/api
   record-after-hours` records only this file.
 - `earnings.json`: what the earnings events read in the same run: the companies and their 8-K item 2.02 filings, the map
   rows of their tokens, the snapshots (with the price of the candles at `asOf`) and the candles. The recorder looks at

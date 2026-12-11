@@ -113,7 +113,9 @@ The headline feature. Issues #30 to #35.
    the last close of the exchange at `asOf` (`market.lastCloseAt`, so "since Tue close" on Tuesday night), whatever came before
    the article; the card, the widget and the notification show it, with `moveSincePublishPct` ("since the article") as the
    second number. The story screen adds `moveSinceClosePct` as a third line, "since Mon close, before the article", only when
-   the close before the article is not the last one. The moves come from the hourly Coingecko
+   the close before the article is not the last one. `priceAtLastCloseUsd` is the token price on Solana at that last close (the hourly candle that `moveSinceLastClosePct` starts
+   from, after the multiplier of that moment; not the exchange close price). The headline move is `(now - priceAtLastCloseUsd) / priceAtLastCloseUsd`
+   with `now` the last candle, which can differ a little from `token.priceUsd`, a separate read of the pool. The moves come from the hourly Coingecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
    liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose

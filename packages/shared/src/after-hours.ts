@@ -47,6 +47,11 @@ export const afterHoursItemSchema = newsItemSchema
     token: tokenizedStockSchema,
     /** The last exchange close before publication: the reference of `moveSinceClosePct`. */
     closeBeforePublishAt: z.iso.datetime(),
+    /**
+     * The price of one token (after the multiplier of that moment) at `market.lastCloseAt`, in USD: the hourly candle that
+     * `moveSinceLastClosePct` starts from. It is the token price on Solana at the close, not the exchange close price.
+     */
+    priceAtLastCloseUsd: z.number().positive(),
     /** Moves of the token on Solana up to `asOf`, in percent; null when the price history does not cover the instant. */
     moveSinceLastClosePct: z.number().nullable(),
     moveSinceClosePct: z.number().nullable(),
