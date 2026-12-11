@@ -21,7 +21,7 @@ appId: network.angler.pocket
 - tapOn:
     id: swap-amount
 - inputText: '1'
-- hideKeyboard
+# One tap, with the keyboard still open: the quote must load, not only close the keyboard.
 - tapOn:
     id: get-quote-button
 - extendedWaitUntil:

@@ -47,7 +47,9 @@ export function SwapUiAmountForm({
           className="rounded-control border border-app-field-border bg-app-field px-4 py-3 font-sora-medium text-metric-lg text-app-ink"
           inputMode="decimal"
           onChangeText={onChangeAmount}
+          // Done on the keyboard asks for the quote, as the button does.
           onSubmitEditing={canQuote ? onQuote : undefined}
+          returnKeyType="done"
           placeholder="0.00"
           testID="swap-amount"
           placeholderTextColor={placeholderColor}

@@ -2,6 +2,7 @@ import { swapSideSchema, type AfterHoursItem, type SwapSide } from '@angler-pock
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useEffect, useState } from 'react'
+import { Keyboard } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
 import { Text } from '@/components/text'
@@ -10,6 +11,7 @@ import { AfterHoursUiThinWarning } from '@/features/after-hours/ui/after-hours-u
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
+import { useScrollToResult } from '@/features/shell/data-access/use-scroll-to-result'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { usePreparedQuote } from '@/features/swap/data-access/use-prepared-quote'
@@ -56,11 +58,7 @@ export function SwapFeatureEntry() {
       </ShellUiPage>
     )
   }
-  return (
-    <ShellUiPage>
-      <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
-    </ShellUiPage>
-  )
+  return <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
 }
 
 /** A swap is signed by the wallet, so it needs a connected wallet: a sample wallet is only an address and cannot sign. */
@@ -69,11 +67,13 @@ function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepar
   const { address, isSample } = useActiveWallet()
   if (address === null || isSample) {
     return (
-      <WalletFeatureConnectCard
-        connect={connect}
-        description="Buying or selling is signed in your wallet. Nothing is sent without your approval."
-        title="Connect a wallet to swap"
-      />
+      <ShellUiPage>
+        <WalletFeatureConnectCard
+          connect={connect}
+          description="Buying or selling is signed in your wallet. Nothing is sent without your approval."
+          title="Connect a wallet to swap"
+        />
+      </ShellUiPage>
     )
   }
   // Keyed by the wallet, so a quote for one wallet never reaches another.
@@ -94,11 +94,23 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
   // A prompt the user cancelled is not an error: the quote stays, ready to sign again.
   const walletMessage = flow.send.error === null ? null : walletErrorMessage(classifyWalletError(flow.send.error))
   const [spendSymbol, receiveSymbol] = side === 'buy' ? ['USDC', stock] : [stock, 'USDC']
+  const { onContentSizeChange, scrollRef } = useScrollToResult(flow.shownQuote)
+  // The keyboard covers the result and the button under it, and the quote is all the amount field was for.
+  const requestQuote = () => {
+    Keyboard.dismiss()
+    flow.requestQuote()
+  }
 
-  if (flow.send.isSuccess) return <SwapUiSent onDone={() => router.back()} signature={flow.send.data} />
+  if (flow.send.isSuccess) {
+    return (
+      <ShellUiPage>
+        <SwapUiSent onDone={() => router.back()} signature={flow.send.data} />
+      </ShellUiPage>
+    )
+  }
 
   return (
-    <>
+    <ShellUiPage onContentSizeChange={onContentSizeChange} scrollRef={scrollRef}>
       <Text className="px-1 text-sm text-app-muted">
         {side === 'buy' ? `Buy ${item.token.name}` : `Sell ${item.token.name}`} for USDC on Solana. Your wallet signs
         and sends the swap.
@@ -116,7 +128,7 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
         isQuoting={flow.quote.isPending}
         onChangeAmount={flow.changeAmount}
         onMax={flow.fillMax}
-        onQuote={flow.requestQuote}
+        onQuote={requestQuote}
         overBalance={flow.overBalance}
         placeholderColor={mutedColor}
         side={side}
@@ -149,6 +161,6 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
         />
       )}
       {walletMessage === null ? null : <SwapUiWalletError message={walletMessage} />}
-    </>
+    </ShellUiPage>
   )
 }
