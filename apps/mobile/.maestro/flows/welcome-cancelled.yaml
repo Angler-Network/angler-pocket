@@ -7,10 +7,15 @@ appId: network.angler.pocket
 - extendedWaitUntil:
     visible: Decline
     timeout: 30000
-- tapOn: Decline
-- extendedWaitUntil:
-    visible: Connection cancelled
-    timeout: 30000
+# The wallet sheet is drawn before its buttons answer; a tap that came too early is made again.
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd
+      - tapOn: Decline
+      - extendedWaitUntil:
+          visible: Connection cancelled
+          timeout: 15000
 - assertVisible: Look around first
 - takeScreenshot: connection-cancelled
 - tapOn: Look around first
