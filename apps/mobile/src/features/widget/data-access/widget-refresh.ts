@@ -1,4 +1,4 @@
-import type { AfterHoursFeed, Health, Portfolio } from '@angler-pocket/shared'
+import type { AfterHoursFeed, Board, Health, Portfolio } from '@angler-pocket/shared'
 
 import type { ApiResult } from '../../api/data-access/api-client'
 import { composeSnapshot, type WidgetSnapshot } from '../util/widget-model'
@@ -9,6 +9,7 @@ export type WidgetRefreshDeps = {
   save: (snapshot: WidgetSnapshot) => Promise<void>
   getPortfolio: (wallet: string) => Promise<ApiResult<Portfolio>>
   getAfterHours: () => Promise<ApiResult<AfterHoursFeed>>
+  getBoard: () => Promise<ApiResult<Board>>
   getHealth: () => Promise<ApiResult<Health>>
   /** Rejects when storage cannot be read: the saved list stays then, and is not replaced by an empty one. */
   loadFollowed: () => Promise<readonly string[]>
@@ -27,9 +28,10 @@ export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<Wi
   const saved = await deps.load()
   const wallet = saved?.wallet ?? null
 
-  const [portfolio, feed, health, followed] = await Promise.allSettled([
+  const [portfolio, feed, board, health, followed] = await Promise.allSettled([
     wallet === null ? Promise.reject(new Error('no wallet')) : deps.getPortfolio(wallet),
     deps.getAfterHours(),
+    deps.getBoard(),
     deps.getHealth(),
     deps.loadFollowed(),
   ])
@@ -39,6 +41,7 @@ export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<Wi
     now: deps.now(),
     portfolio: dataOf(portfolio),
     feed: dataOf(feed),
+    board: dataOf(board),
     followed: followed.status === 'fulfilled' ? followed.value : undefined,
     demo: dataOf(health)?.demo,
     afterHoursRows: deps.afterHoursRows,
