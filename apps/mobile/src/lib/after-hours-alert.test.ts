@@ -124,18 +124,6 @@ describe('toAfterHoursNotification', () => {
     expect(toAfterHoursNotification(item({ market }), { ...options, nowMs }).subtitle).toBe(subtitle)
   })
 
-  it('puts a headline in capitals in sentence case, keeping the ticker and the company', () => {
-    const wire = item({
-      title: 'TESLA ENDS TALKS TO BUY SPACEX',
-      ticker: 'TSLA',
-      company: 'Tesla',
-      summary: 'Tesla said it ended talks with SpaceX.',
-    })
-    expect(toAfterHoursNotification(wire, { marketName: 'US market', nowMs: closedNow, timeZone: 'UTC' }).body).toBe(
-      'Tesla ends talks to buy SpaceX',
-    )
-  })
-
   it('puts "Test alert" in the sub-text of a test and leaves the title as it is', () => {
     const real = toAfterHoursNotification(item(), options)
     const test = toAfterHoursNotification(item(), { ...options, isTest: true })

@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { formatNextOpen, weekdayOf } from '../features/after-hours/util/market-label'
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
-import { storyHeadline } from './sentence-case'
 import { isSinceClose } from './since-close'
 
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
@@ -69,7 +68,7 @@ export function toAfterHoursNotification(
   const { market } = item
   return {
     title: notificationTitle(item, timeZone),
-    body: storyHeadline(item),
+    body: item.title,
     subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, timeZone)]
       .filter(Boolean)
       .join(' · '),

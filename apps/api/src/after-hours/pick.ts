@@ -1,20 +1,27 @@
 import type { Config } from '../config'
+import { headlineAbout } from '../news/story-about'
 import type { TickerMapRow } from '../ticker-map/build'
 import type { AfterHoursDeps } from './deps'
 import type { EquityEntity, EquityNewsItem } from './equity-news'
-import { namesCompany } from './names-company'
 
 /** Angler names the company that the news is about `primary`; a company that is only mentioned or the source is not it. */
 const ABOUT_ROLE = 'primary'
 
-export type CompanyPick = { item: EquityNewsItem; entity: EquityEntity; tokens: readonly TickerMapRow[] }
+export type CompanyPick = {
+  item: EquityNewsItem
+  entity: EquityEntity
+  /** The headline of the item, cleaned for this company. */
+  title: string
+  tokens: readonly TickerMapRow[]
+}
 
 /**
  * The company that a news item is about, when it is a US listing that has a token on Solana. Of several such companies
  * the one that Angler is surest of wins; a company that Angler is less sure of than `minEntityConfidence` does not count.
  * An item tagged with more equities than `maxEquityTags` is a market roundup, about none of them. Items with no such
  * company, and the count of those that name a non-US company or a US company with no token, are left out and counted.
- * A company that Angler tags as the subject but that the headline and summary do not name is a passing mention.
+ * A company that Angler tags as the subject but that the headline and the first sentence of the summary do not name is a
+ * passing mention.
  */
 export async function pickCompanies(
   deps: Pick<AfterHoursDeps, 'isUsListed' | 'tokens'>,
@@ -43,12 +50,17 @@ export async function pickCompanies(
     const tagged = item.entities.filter(
       (entity) => entity.role === ABOUT_ROLE && entity.confidence >= limits.minEntityConfidence,
     )
-    const entities = tagged.filter((entity) => namesCompany(item, entity)).sort((a, b) => b.confidence - a.confidence)
+    const entities = tagged
+      .flatMap((entity) => {
+        const title = headlineAbout(item, { ticker: entity.canonical_id, name: entity.name })
+        return title === null ? [] : [{ entity, title }]
+      })
+      .sort((a, b) => b.entity.confidence - a.entity.confidence)
     if (tagged.length > 0 && entities.length === 0) passing += 1
     let found: CompanyPick | undefined
     let named = false
     let listed = false
-    for (const entity of entities) {
+    for (const { entity, title } of entities) {
       if (!(await isUs(entity.canonical_id))) {
         named = true
         continue
@@ -56,7 +68,7 @@ export async function pickCompanies(
       listed = true
       const tokens = await deps.tokens(entity.canonical_id)
       if (tokens.length > 0) {
-        found = { item, entity, tokens }
+        found = { item, entity, title, tokens }
         break
       }
     }

@@ -107,8 +107,12 @@ The headline feature. Issues #30 to #35.
 4. Feed (#32). `GET /after-hours` reads the Angler news of the last `AFTER_HOURS_WINDOW_HOURS` hours (at least
    `AFTER_HOURS_MIN_IMPORTANCE`, paged by cursor) and keeps the items that have an `equity` entity with the role
    `primary`; its `canonical_id` is the ticker. Angler tags a company as the subject of a story that only mentions it, so the
-   headline or the summary must also name it: the ticker in capitals, or the name without its legal suffix (`namesCompany`). `source` is
-   the publisher that Angler gives, else the site of the story link. A story counts for the "News" list, the alerts and the widget
+   headline or the first sentence of the summary must also name it: the ticker in capitals, or the name without its legal
+   suffix (`headlineAbout`). That function also cleans the headline (`cleanHeadline`): no wire mark `*`, no `SOURCE -` label,
+   no trailing hashtags or ellipsis, one item of a wire line that holds several, and sentence case for a headline in capitals
+   or in lower case. The wallet news (`/news`, `/tokens/:mint/news`, `/alerts`) cleans its headlines and names its sources the
+   same way; its relevance is the coin tag of Angler. `source` is the name that Angler gives, else the platform of a channel
+   link (`Telegram`, `X`), else the site of the story link (`publisherOf`). A story counts for the "News" list, the alerts and the widget
    only when it came out after the last close of the exchange; the older ones of the feed stay under "Earlier this week". A ticker counts when the SEC lists it as a US company and the ticker map
    has a Solana token for it. When a ticker has several tokens, the one with the deepest top pool wins. The item has the
    market state at publication and now, `closedAtPublish`, and the last close before publication

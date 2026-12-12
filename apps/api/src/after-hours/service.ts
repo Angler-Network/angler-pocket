@@ -16,13 +16,13 @@ import { TOKENIZED_STOCK_EXCHANGE } from '../market/exchange'
 import { MarketCalendarRangeError, type MarketState } from '../market/state'
 import { hourlySeries } from '../news/coingecko-market'
 import type { PriceSeries } from '../news/market'
+import { publisherOf } from '../news/publisher'
 import { computeReaction } from '../news/reaction'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { allVenuesOf, createStockGuard } from '../stock-guard/guard'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
 import { pickCompanies, type CompanyPick } from './pick'
-import { publisherOf } from './publisher'
 
 const MS_PER_HOUR = 3_600_000
 const MS_PER_SECOND = 1000
@@ -199,7 +199,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
 }
 
 function itemOf(
-  { item, entity }: CompanyPick,
+  { item, entity, title }: CompanyPick,
   token: TokenizedStock,
   atPublish: MarketState,
   market: AfterHoursItem['market'],
@@ -208,7 +208,7 @@ function itemOf(
 ): AfterHoursItem {
   return {
     id: String(item.id),
-    title: item.title,
+    title,
     summary: item.summary_short ?? null,
     url: item.url ?? null,
     source: publisherOf(item),
