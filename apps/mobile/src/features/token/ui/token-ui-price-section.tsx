@@ -9,9 +9,12 @@ import { TokenUiHeader } from '@/features/token/ui/token-ui-header'
 import type { ChartPoint } from '@/lib/chart-points'
 
 type TokenUiPriceSectionProps = {
-  /** 24 h move in percent, or null while it is unknown. */
-  change24hPct: number | null
-  name: string
+  /** What the move is measured over, for example "past week". */
+  caption: string
+  /** What the wallet holds of the token, as a line; null when it holds none. */
+  holding: string | null
+  /** Move over the selected timeframe in percent, or null while it is unknown. */
+  movePct: number | null
   /** A line under the price, for example the multiplier that the price was divided by. */
   note?: string | null
   onTimeframeChange: (timeframe: OhlcvTimeframe) => void
@@ -32,8 +35,9 @@ export function TokenUiPriceSection({ restingPriceUsd, ...props }: TokenUiPriceS
   return (
     <View className="gap-5">
       <TokenUiHeader
-        change24hPct={props.change24hPct}
-        name={props.name}
+        caption={props.caption}
+        holding={props.holding}
+        movePct={props.movePct}
         note={props.note}
         priceUsd={touched?.close ?? restingPriceUsd}
         symbol={props.symbol}

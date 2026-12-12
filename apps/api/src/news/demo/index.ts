@@ -11,6 +11,7 @@ export function createDemoDeps(stockImportance: number, dir = fixturesDir): News
   const data = loadDataset(dir)
   const stocks = loadDemoStocks(dir, stockImportance)
   return {
+    now: () => data.recordedAt,
     source: createDemoNewsSource(data, stocks),
     market: createDemoMarket(data, stocks.tokens, createDemoPortfolioMarket(data).candles),
   }

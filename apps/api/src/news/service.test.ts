@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { testConfig } from '../testing'
 import type { AnglerNewsItem } from './angler-schema'
+import { createAnglerClient } from './angler-client'
 import { mapNewsItem } from './map'
 import type { Market, PriceSeries, TokenInfo } from './market'
 import { newsForMint, newsForMints } from './service'
@@ -145,9 +147,52 @@ describe('newsForMint', () => {
     expect((await newsForMint(deps, 'solMint', 10))?.items).toHaveLength(1)
   })
 
+  it('leaves out the items published before `since`', async () => {
+    const stories = source([
+      item(1, ['SOL'], '2026-12-08T10:00:00Z'),
+      item(2, ['SOL'], '2026-11-12T00:00:00Z'),
+      item(3, ['SOL'], '2026-11-11T23:59:59Z'),
+    ])
+    const feed = await newsForMint({ ...deps, source: stories }, 'solMint', 10, new Date('2026-11-12T00:00:00Z'))
+    expect(feed?.items.map((i) => i.id)).toEqual(['1', '2'])
+  })
+
   it('returns null for an unknown mint and an empty feed for a stablecoin or a token without a symbol', async () => {
     expect(await newsForMint(deps, 'other', 10)).toBeNull()
     expect((await newsForMint(deps, 'usdcMint', 10))?.items).toEqual([])
     expect((await newsForMint(deps, 'noSymbolMint', 10))?.items).toEqual([])
+  })
+})
+
+describe('the news of a token from Angler', () => {
+  const tag = { type: 'coin', name: 'Solana', symbol: 'SOL', canonical_id: 'SOL', role: 'primary', confidence: 0.99 }
+  const story = (id: number, lang: string, publishedAt: string) => ({
+    ...item(id, ['SOL'], publishedAt),
+    lang,
+    source_id: 1,
+    late: false,
+    entities: [tag],
+  })
+
+  it('keeps only the English stories of the last 30 days', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const anglerConfig = { ...testConfig, angler: { baseUrl: 'https://angler.example', apiKey: 'test-key' } }
+    const fetchImpl: typeof fetch = () =>
+      Promise.resolve(
+        Response.json({
+          items: [
+            story(1, 'en', '2026-12-08T10:00:00Z'),
+            story(2, 'hu', '2026-12-08T11:00:00Z'),
+            story(3, 'en', '2026-10-01T10:00:00Z'),
+          ],
+        }),
+      )
+    const deps = {
+      source: createAnglerClient(anglerConfig, fetchImpl),
+      market: marketOf([SOL]),
+      now: () => Date.parse('2026-12-12T00:00:00Z'),
+    }
+    const since = new Date(deps.now() - testConfig.news.maxAgeMs)
+    expect((await newsForMint(deps, 'solMint', 10, since))?.items.map((i) => i.id)).toEqual(['1'])
   })
 })

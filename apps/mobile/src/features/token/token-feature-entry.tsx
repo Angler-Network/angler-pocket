@@ -1,5 +1,5 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
-import { useLocalSearchParams } from 'expo-router'
+import { Stack, useLocalSearchParams } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
 import { EmptyState } from '@/components/empty-state'
@@ -11,6 +11,7 @@ import { useTokenNews } from '@/features/token/data-access/use-token-news'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
 import { TokenUiNews } from '@/features/token/ui/token-ui-news'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
+import { holdingLine } from '@/features/token/util/holding-line'
 
 const MINT_PREFIX_LENGTH = 4
 
@@ -62,9 +63,10 @@ function TokenScreen({ mint }: { mint: string }) {
         />
       }
     >
+      {holding === undefined ? null : <Stack.Screen options={{ title: holding.name }} />}
       <TokenUiPriceSection
         {...price.section}
-        name={holding?.name ?? 'Token'}
+        holding={holding === undefined ? null : holdingLine(holding)}
         symbol={holding?.symbol ?? shortMint(mint)}
       />
       <TokenUiNews items={newsItems} now={now} status={newsStatus} />
