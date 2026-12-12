@@ -12,12 +12,14 @@ type ButtonProps = ComponentProps<typeof HeroButton>
 export function Button({ children, className, isDisabled = false, ...props }: ButtonProps) {
   return (
     <HeroButton
-      className={cn(isDisabled && 'border-app-hairline bg-app-chip opacity-100', className)}
+      className={cn(isDisabled && 'border-app-hairline bg-app-chip disabled:opacity-100', className)}
       isDisabled={isDisabled}
       {...props}
     >
-      {isDisabled && typeof children === 'string' ? (
-        <HeroButton.Label className="text-app-muted">{children}</HeroButton.Label>
+      {typeof children === 'string' ? (
+        <HeroButton.Label className={cn('font-sora-semibold', isDisabled && 'text-app-muted')}>
+          {children}
+        </HeroButton.Label>
       ) : (
         children
       )}

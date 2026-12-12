@@ -13,6 +13,7 @@
   interaction state: the primary button and focus.
   --color-app-night and --color-app-day start the gradient of the Markets header (exchange closed, open) and fade into the
   panel. The light theme uses pale blues so the ink text on the header keeps its contrast.
+  --color-app-brand-ink is the brand blue for text: darker on the light theme, where the fill blue has too little contrast.
   Every text color holds 4.5:1 on the surfaces it sits on, in both themes. The light up, down and faint are darker than the
   dark ones for that reason.
 */
@@ -67,6 +68,7 @@
       --color-app-up: rgb(10 118 108);
       --color-app-down: rgb(196 40 40);
       --color-app-brand: rgb(110 168 255);
+      --color-app-brand-ink: rgb(29 92 196);
       --color-app-on-brand: rgb(11 19 32);
       --color-app-night: rgb(200 214 240);
       --color-app-day: rgb(204 224 252);
@@ -89,6 +91,7 @@
       --color-app-up: rgb(38 166 154);
       --color-app-down: rgb(239 83 80);
       --color-app-brand: rgb(110 168 255);
+      --color-app-brand-ink: rgb(110 168 255);
       --color-app-on-brand: rgb(11 19 32);
       --color-app-night: rgb(16 28 52);
       --color-app-day: rgb(40 74 124);
