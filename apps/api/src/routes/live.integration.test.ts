@@ -115,7 +115,8 @@ describe('live mode on the recorded upstreams', () => {
   })
 
   it('alerts a wallet with the same news and price moves as the demo', async () => {
-    vi.setSystemTime(newsRecordedAt)
+    // A held stock takes its stories from the feed, which is built at the time of its own recording and then cached.
+    vi.setSystemTime(recordedAt)
     const path = `/alerts?wallet=${wallet}&since=${new Date(newsRecordedAt.getTime() - 30 * DAY_MS).toISOString()}`
     const fromLive = alertsSchema.parse(await get(live, path))
     expect(fromLive.items.length).toBeGreaterThan(0)
