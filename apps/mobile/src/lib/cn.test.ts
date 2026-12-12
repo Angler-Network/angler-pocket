@@ -4,12 +4,12 @@ import { cn } from './cn'
 
 describe('cn', () => {
   it('keeps the text color when a custom text size follows it', () => {
-    expect(cn('text-base text-app-ink', 'text-metric-lg')).toBe('text-app-ink text-metric-lg')
-    expect(cn('text-base text-app-ink', 'text-metric')).toBe('text-app-ink text-metric')
+    expect(cn('text-body text-app-ink', 'text-display')).toBe('text-app-ink text-display')
+    expect(cn('text-body text-app-ink', 'text-caption')).toBe('text-app-ink text-caption')
   })
 
   it('still lets a later color replace an earlier one', () => {
-    expect(cn('text-base text-app-ink', 'text-app-muted')).toBe('text-base text-app-muted')
+    expect(cn('text-body text-app-ink', 'text-app-muted')).toBe('text-body text-app-muted')
   })
 
   it('lets a later radius replace a custom one', () => {

@@ -19,7 +19,7 @@ function FilterChip({ label, onPress, selected }: { label: string; onPress: () =
       className={cn('rounded-control px-3 py-2', selected ? 'bg-app-ink' : 'bg-app-chip')}
       onPress={onPress}
     >
-      <Text className={cn('text-sm', selected ? 'text-app-card' : 'text-app-muted')} weight="semibold">
+      <Text className={cn('text-label', selected ? 'text-app-card' : 'text-app-muted')} weight="semibold">
         {label}
       </Text>
     </Pressable>

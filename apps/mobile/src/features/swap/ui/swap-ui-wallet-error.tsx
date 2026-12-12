@@ -3,7 +3,7 @@ import { Text } from '@/components/text'
 /** The wallet refused or failed to sign or send. The text is the message of the wallet. */
 export function SwapUiWalletError({ message }: { message: string }) {
   return (
-    <Text accessibilityRole="alert" className="px-1 text-sm text-app-danger">
+    <Text accessibilityRole="alert" className="px-1 text-label text-app-danger">
       {message}
     </Text>
   )

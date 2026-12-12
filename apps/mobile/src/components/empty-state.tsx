@@ -17,10 +17,10 @@ export function EmptyState({ action, description, icon, title }: EmptyStateProps
       <View className="size-14 items-center justify-center rounded-full bg-app-chip">
         <Icon colorClassName="accent-app-muted" name={icon} size={26} />
       </View>
-      <Text className="text-center text-lg" weight="semibold">
+      <Text className="text-center text-title" weight="semibold">
         {title}
       </Text>
-      <Text className="text-center text-sm leading-5 text-app-muted">{description}</Text>
+      <Text className="text-center text-body text-app-muted">{description}</Text>
       {action ? <View className="mt-2 self-stretch">{action}</View> : null}
     </View>
   )

@@ -119,12 +119,12 @@ function SwapScreen({ item, prepared, side, wallet }: SwapScreenProps) {
 
   return (
     <ShellUiPage onContentSizeChange={onContentSizeChange} scrollRef={scrollRef}>
-      <Text className="px-1 text-sm text-app-muted">
+      <Text className="px-1 text-label text-app-muted">
         {side === 'buy' ? `Buy ${item.token.name}` : `Sell ${item.token.name}`} for USDC on Solana. Your wallet signs
         and sends the swap.
       </Text>
       {health?.demo === true ? (
-        <Text className="px-1 text-xs text-app-faint">
+        <Text className="px-1 text-caption text-app-faint">
           The news, the prices and the quote of this app are recorded data. No swap is sent in demo mode.
         </Text>
       ) : null}

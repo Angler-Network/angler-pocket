@@ -25,7 +25,7 @@ export function WalletUiChip({ label, onPress, signedIn }: WalletUiChipProps) {
       testID="wallet-chip"
     >
       {label === null ? <Icon colorClassName="accent-app-muted" name="wallet-outline" size={16} /> : null}
-      <Text className="text-[13px] leading-[18px]" numberOfLines={1} weight="medium">
+      <Text className="text-label" numberOfLines={1} weight="medium">
         {label ?? 'Connect'}
       </Text>
       {signedIn ? <Icon colorClassName="accent-app-up" name="checkmark-circle" size={16} /> : null}

@@ -11,7 +11,7 @@ type ListRowProps = {
   onPress?: () => void
   subtitle?: string
   title: string
-  /** Trailing content, for example a value and a ChangeBadge. */
+  /** Trailing content, for example a value and a ChangeText. */
   trailing?: ReactNode
 }
 
@@ -29,7 +29,7 @@ export function ListRow({ leading, onPress, subtitle, title, trailing }: ListRow
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-sm text-app-muted" numberOfLines={1}>
+          <Text className="text-label text-app-muted" numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}

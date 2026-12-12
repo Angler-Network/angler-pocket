@@ -16,7 +16,7 @@ export function CoingeckoAttribution({ className, label = 'Powered by CoinGecko 
       hitSlop={8}
       onPress={() => void Linking.openURL(links.coingecko)}
     >
-      <Text className="text-xs text-app-faint" weight="medium">
+      <Text className="text-caption text-app-faint" weight="medium">
         {label}
       </Text>
     </Pressable>

@@ -15,13 +15,13 @@ type ChangeTextProps = {
 export function ChangeText({ className, percent }: ChangeTextProps) {
   if (percent === null) {
     return (
-      <Text className={cn('text-row text-app-muted', className)} tabular weight="semibold">
+      <Text className={cn('text-row text-app-muted', className)} weight="semibold">
         {UNPRICED}
       </Text>
     )
   }
   return (
-    <Text className={cn('text-row', toneClass[getChangeDirection(percent)], className)} tabular weight="semibold">
+    <Text className={cn('text-row', toneClass[getChangeDirection(percent)], className)} weight="semibold">
       {formatChange(percent)}
     </Text>
   )

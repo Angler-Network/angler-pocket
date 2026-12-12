@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/text'
-import type { Theme } from '@/features/shell/data-access/use-theme'
+import type { Theme } from '@/features/shell/data-access/theme-store'
 import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
 
 type ThemeIcon = ComponentProps<typeof Ionicons>['name']
@@ -35,7 +35,7 @@ export function ShellUiThemeSwitcher() {
             onPress={() => setTheme(theme.name)}
           >
             <Ionicons color={isSelected ? foregroundColor : mutedColor} name={themeIcons[theme.name]} size={22} />
-            <Text className={cn('text-sm', isSelected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
+            <Text className={cn('text-label', isSelected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
               {theme.label}
             </Text>
           </Pressable>

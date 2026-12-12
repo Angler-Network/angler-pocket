@@ -12,18 +12,17 @@ const weightClass: Record<TextWeight, string> = {
 
 type TextProps = RNTextProps & {
   className?: string
-  /** Equal-width digits, for prices and moves that sit in a column. */
-  tabular?: boolean
   weight?: TextWeight
 }
 
+// Digits of equal width everywhere, so a price or a percent in a column never changes the width of its row.
 const TABULAR_NUMERALS = { fontVariant: ['tabular-nums'] } as const
 
-export function Text({ className, style, tabular = false, weight = 'regular', ...props }: TextProps) {
+export function Text({ className, style, weight = 'regular', ...props }: TextProps) {
   return (
     <RNText
-      className={cn('text-base text-app-ink', weightClass[weight], className)}
-      style={tabular ? [TABULAR_NUMERALS, style] : style}
+      className={cn('text-body text-app-ink', weightClass[weight], className)}
+      style={[TABULAR_NUMERALS, style]}
       {...props}
     />
   )

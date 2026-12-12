@@ -27,7 +27,7 @@ export function TokenLogo({ logoUrl, size = 'md', symbol }: TokenLogoProps) {
           source={{ uri: logoUrl }}
         />
       ) : (
-        <Text className="text-sm text-app-muted" weight="semibold">
+        <Text className="text-label text-app-muted" weight="semibold">
           {symbol.slice(0, 1).toUpperCase()}
         </Text>
       )}

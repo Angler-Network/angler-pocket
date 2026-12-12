@@ -32,8 +32,8 @@ export function AfterHoursUiScaling({ priceUsd, token }: AfterHoursUiScalingProp
     <View className="gap-1">
       {rows.map(({ label, value }) => (
         <View className="flex-row items-center justify-between" key={label}>
-          <Text className="text-xs text-app-faint">{label}</Text>
-          <Text className="text-xs text-app-muted" weight="medium">
+          <Text className="text-caption text-app-faint">{label}</Text>
+          <Text className="text-caption text-app-muted" weight="medium">
             {value}
           </Text>
         </View>

@@ -35,11 +35,11 @@ export function MarketsUiHeader({ asOfLabel, clock, countLine, trailing }: Marke
               <Text className="text-title" weight="semibold">
                 {clock.title}
               </Text>
-              <Text className="text-label text-app-muted" weight="medium">
+              <Text className="text-label text-app-ink/85" weight="medium">
                 {clock.label}
               </Text>
               {countLine === null ? null : (
-                <Text className="text-label text-app-muted" weight="medium">
+                <Text className="text-label text-app-ink/85" weight="medium">
                   {countLine}
                 </Text>
               )}

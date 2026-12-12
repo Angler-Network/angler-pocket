@@ -45,13 +45,13 @@ function TokenUiChartView({
         ) : (
           <View className="h-[220px] items-center justify-center gap-3">
             {problem === 'loading' ? <ActivityIndicator /> : null}
-            <Text className="px-6 text-center text-sm text-app-muted">{problemText[problem ?? 'no_market']}</Text>
+            <Text className="px-6 text-center text-label text-app-muted">{problemText[problem ?? 'no_market']}</Text>
           </View>
         )}
         {range === null ? null : (
           <View className="flex-row justify-between px-4 pt-2">
-            <Text className="text-xs text-app-faint">Low {formatPrice(range.low)}</Text>
-            <Text className="text-xs text-app-faint">High {formatPrice(range.high)}</Text>
+            <Text className="text-caption text-app-faint">Low {formatPrice(range.low)}</Text>
+            <Text className="text-caption text-app-faint">High {formatPrice(range.high)}</Text>
           </View>
         )}
       </Card>

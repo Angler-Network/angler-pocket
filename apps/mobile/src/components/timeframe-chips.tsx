@@ -25,7 +25,7 @@ export function TimeframeChips({ onChange, value }: TimeframeChipsProps) {
             key={timeframe}
             onPress={() => onChange(timeframe)}
           >
-            <Text className={cn('text-sm', selected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
+            <Text className={cn('text-label', selected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
               {timeframe}
             </Text>
           </Pressable>

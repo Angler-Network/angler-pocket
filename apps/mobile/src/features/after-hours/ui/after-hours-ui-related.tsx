@@ -31,7 +31,7 @@ export function AfterHoursUiRelated({ items, now, onSelect, ticker }: AfterHours
             <Text numberOfLines={2} weight="medium">
               {item.title}
             </Text>
-            <Text className="text-xs text-app-faint">{formatTimeAgo(item.publishedAt, now)}</Text>
+            <Text className="text-caption text-app-faint">{formatTimeAgo(item.publishedAt, now)}</Text>
           </Pressable>
         ))}
       </Card>

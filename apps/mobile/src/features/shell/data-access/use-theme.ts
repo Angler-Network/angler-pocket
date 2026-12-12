@@ -3,8 +3,8 @@ import { useEffect } from 'react'
 import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 
 import { fonts } from '@/config'
+import { saveTheme, type Theme } from '@/features/shell/data-access/theme-store'
 
-export type Theme = 'dark' | 'light' | 'system'
 type ThemeOption = { label: string; name: Theme }
 
 const themes: ThemeOption[] = [
@@ -35,6 +35,7 @@ export interface UseThemeResult {
 
 export function setTheme(theme: Theme) {
   Uniwind.setTheme(theme)
+  void saveTheme(theme).catch(() => undefined)
 }
 
 function asColor(value: string | number | undefined): string {

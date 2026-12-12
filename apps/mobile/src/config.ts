@@ -91,6 +91,12 @@ export const signIn = {
   walletStorageKey: 'angler-pocket.signed-in-wallet',
 } as const
 
+export const themePreference = {
+  storageKey: 'angler-pocket.theme',
+  // The product is used at night: a first run opens dark whatever the phone is set to.
+  initial: 'dark',
+} as const
+
 export const welcome = {
   storageKey: 'angler-pocket.welcome-seen',
 } as const

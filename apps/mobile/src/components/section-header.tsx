@@ -11,12 +11,12 @@ type SectionHeaderProps = {
 export function SectionHeader({ actionLabel, onActionPress, title }: SectionHeaderProps) {
   return (
     <View className="flex-row items-center justify-between px-1">
-      <Text className="text-sm text-app-muted" weight="semibold">
+      <Text className="text-label text-app-muted" weight="semibold">
         {title}
       </Text>
       {actionLabel && onActionPress ? (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onActionPress}>
-          <Text className="text-sm text-app-muted" weight="medium">
+          <Text className="text-label text-app-muted" weight="medium">
             {actionLabel}
           </Text>
         </Pressable>

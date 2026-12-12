@@ -34,7 +34,7 @@ export function WalletUiConnectButton({
       {failure === null ? null : (
         <Text
           accessibilityRole="alert"
-          className={cn('text-center text-sm', failure.kind === 'failed' ? 'text-app-danger' : 'text-app-muted')}
+          className={cn('text-center text-label', failure.kind === 'failed' ? 'text-app-danger' : 'text-app-muted')}
           testID="connect-failure"
         >
           {failure.message}
