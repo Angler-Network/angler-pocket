@@ -56,8 +56,9 @@ const envSchema = z
     RATE_LIMIT_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
     SEC_BASE_URL: z.httpUrl().default('https://www.sec.gov'),
     SEC_USER_AGENT: optionalSecret,
-    // The address that the API is reached at: the curl examples of /llms.txt use it.
-    PUBLIC_API_URL: z.httpUrl().default('https://pocket-api.angler.network'),
+    // The address that the API is reached at, for the examples of /llms.txt and the servers of /openapi.json. Unset, they
+    // use the address of the request.
+    PUBLIC_API_URL: z.preprocess((value) => (value === '' ? undefined : value), z.httpUrl().optional()),
     // Set by the image build (the commit it was built from); /health reports it so a deploy can be checked.
     GIT_COMMIT: z.preprocess((value) => (value === '' ? undefined : value), z.string().trim().min(1).optional()),
     SEC_DATA_BASE_URL: z.httpUrl().default('https://data.sec.gov'),
@@ -251,8 +252,8 @@ export type Config = {
     maxPriorityLamports: number
   }
   demo: boolean
-  /** The address that clients reach the API at, without a trailing slash. */
-  publicUrl: string
+  /** The address that clients reach the API at, without a trailing slash; undefined when the request tells it. */
+  publicUrl: string | undefined
   /** The commit the running image was built from, or null outside an image. */
   commit: string | null
 }
@@ -341,7 +342,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxPriorityLamports: e.SWAP_MAX_PRIORITY_LAMPORTS,
     },
     demo: isDemo(e),
-    publicUrl: e.PUBLIC_API_URL.replace(/\/+$/, ''),
+    publicUrl: e.PUBLIC_API_URL?.replace(/\/+$/, ''),
     commit: e.GIT_COMMIT ?? null,
   }
 }

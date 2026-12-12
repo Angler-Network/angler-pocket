@@ -1,20 +1,16 @@
 import type { Config } from '../config'
 import { COINGECKO_ATTRIBUTION } from './attribution'
+import { openApiPath } from './openapi-path'
 import type { RouteDoc } from './route-table'
 
 const MS_PER_SECOND = 1000
 
-function curlOf(route: RouteDoc, baseUrl: string): string {
-  const body = route.exampleBody === undefined ? '' : ` -H 'content-type: application/json' -d '${route.exampleBody}'`
-  return `curl -s${route.method === 'POST' ? ' -X POST' : ''}${body} '${baseUrl}${route.example}'`
-}
-
-function limitsOf({ maxRequests, rpcMaxRequests, swapMaxRequests, windowMs }: Config['rateLimit']): string {
-  return `${maxRequests} requests per ${windowMs / MS_PER_SECOND} seconds per client, ${rpcMaxRequests} on /rpc and ${swapMaxRequests} on /swap; /health is not limited. A client over the limit gets 429 with a Retry-After header.`
+function limitsOf({ maxRequests, windowMs }: Config['rateLimit']): string {
+  return `${maxRequests} requests per ${windowMs / MS_PER_SECOND} seconds per client; /health is not limited. A client over the limit gets 429 with a Retry-After header.`
 }
 
 /** The guide for an agent that has only the host name: what the API is, the units, and one curl per route. */
-export function buildLlmsTxt(table: readonly RouteDoc[], config: Pick<Config, 'publicUrl' | 'rateLimit'>): string {
+export function buildLlmsTxt(table: readonly RouteDoc[], origin: string, rateLimit: Config['rateLimit']): string {
   const lines = [
     '# Angler Pocket API',
     '',
@@ -32,7 +28,10 @@ export function buildLlmsTxt(table: readonly RouteDoc[], config: Pick<Config, 'p
     '',
     ...table
       .filter((route) => route.plumbing !== true)
-      .map((route) => `- \`${route.method} ${route.path}\`: ${route.summary} \`${curlOf(route, config.publicUrl)}\``),
+      .map(
+        (route) =>
+          `- \`${route.method} ${openApiPath(route.path)}\`: ${route.summary} \`curl -s '${origin}${route.example}'\``,
+      ),
     '',
     '## Attribution',
     '',
@@ -40,7 +39,7 @@ export function buildLlmsTxt(table: readonly RouteDoc[], config: Pick<Config, 'p
     '',
     '## Limits',
     '',
-    limitsOf(config.rateLimit),
+    limitsOf(rateLimit),
     '',
   ]
   return lines.join('\n')

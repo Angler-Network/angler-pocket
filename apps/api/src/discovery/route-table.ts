@@ -16,6 +16,9 @@ import {
 } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { boardExample, stockExample } from './examples'
+import { indexSchema } from './index-doc'
+
 export type ParamDoc = {
   name: string
   in: 'path' | 'query'
@@ -33,16 +36,16 @@ export type RouteDoc = {
   /** One line: what the route returns. */
   summary: string
   params?: readonly ParamDoc[]
-  /** A route that the app and the wallet use, not a client of the data: the guide for agents leaves it out. */
+  /** A route that the app and the wallet use, not a client of the data: the index and the guide for agents leave it out. */
   plumbing?: true
   /** The JSON body of a POST. */
   request?: z.ZodType
-  /** The body of a 200 answer; a media type with no schema for what is not JSON. */
-  response: z.ZodType | { mediaType: string }
+  /** The body of a 200 answer: a zod schema for JSON, or a media type with the JSON schema of what is not a plain JSON shape. */
+  response: z.ZodType | { mediaType: string; schema: Record<string, unknown> }
+  /** A real answer, shown in the OpenAPI document; it must parse with the response schema (a test checks). */
+  responseExample?: unknown
   /** The path and query of the curl example in `/llms.txt`; the host comes from the config. */
   example: string
-  /** The JSON body that the curl example of a POST sends. */
-  exampleBody?: string
   /** The error codes of the route, with their status. */
   errors?: readonly { status: number; error: string }[]
 }
@@ -93,21 +96,21 @@ export const routeTable: readonly RouteDoc[] = [
     method: 'GET',
     path: '/',
     summary: 'This index: the routes of the API with a line each, and the links to the documents about them.',
-    response: { mediaType: 'application/json' },
+    response: indexSchema,
     example: '/',
   },
   {
     method: 'GET',
     path: '/llms.txt',
     summary: 'A short Markdown guide for people and agents: units, the market-state object, one curl per route.',
-    response: { mediaType: 'text/markdown' },
+    response: { mediaType: 'text/markdown', schema: { type: 'string' } },
     example: '/llms.txt',
   },
   {
     method: 'GET',
     path: '/openapi.json',
     summary: 'The OpenAPI 3.1 document of every route, generated from the schemas of the shared package.',
-    response: { mediaType: 'application/json' },
+    response: { mediaType: 'application/json', schema: { type: 'object' } },
     example: '/openapi.json',
   },
   {
@@ -123,6 +126,7 @@ export const routeTable: readonly RouteDoc[] = [
     summary:
       'Every tokenized stock with a reliable price: price now, price at the last close, move since, liquidity, a sparkline.',
     response: boardSchema,
+    responseExample: boardExample,
     example: '/after-hours/board',
     errors: [upstream],
   },
@@ -158,6 +162,7 @@ export const routeTable: readonly RouteDoc[] = [
     summary: 'One stock as on the board, with its stories since the last close and the market state.',
     params: [tickerParam('NVDA')],
     response: stockSchema,
+    responseExample: stockExample,
     example: '/stocks/NVDA',
     errors: [{ status: 400, error: 'invalid_ticker' }, { status: 404, error: 'unknown_ticker' }, upstream],
   },
@@ -271,8 +276,7 @@ export const routeTable: readonly RouteDoc[] = [
     request: swapRequestSchema,
     response: swapResponseSchema,
     example: '/swap',
-    exampleBody:
-      '{"taker":"11111111111111111111111111111111","mint":"So11111111111111111111111111111111111111112","side":"buy","amount":"25"}',
+    plumbing: true,
     errors: [
       { status: 400, error: 'invalid_swap' },
       { status: 422, error: 'no_route' },
@@ -287,13 +291,13 @@ export const routeTable: readonly RouteDoc[] = [
     request: jsonRpc.extend({ method: z.string(), params: z.array(z.unknown()).optional() }),
     response: jsonRpc.extend({ result: z.unknown().optional() }),
     example: '/rpc',
-    exampleBody: '{"jsonrpc":"2.0","id":1,"method":"getLatestBlockhash"}',
+    plumbing: true,
   },
   {
     method: 'GET',
     path: '/.well-known/assetlinks.json',
     summary: 'The Digital Asset Links file that lets a wallet verify the Android app against this origin.',
-    response: { mediaType: 'application/json' },
+    response: { mediaType: 'application/json', schema: { type: 'array', items: { type: 'object' } } },
     example: '/.well-known/assetlinks.json',
     plumbing: true,
   },
@@ -301,7 +305,7 @@ export const routeTable: readonly RouteDoc[] = [
     method: 'GET',
     path: '/app-icon.png',
     summary: 'The icon of the app, shown by the wallet when it asks to connect.',
-    response: { mediaType: 'image/png' },
+    response: { mediaType: 'image/png', schema: { type: 'string', format: 'binary' } },
     example: '/app-icon.png',
     plumbing: true,
   },
