@@ -2,7 +2,7 @@
 // assets/widget-preview (see docs/widget.md). Usage:
 //   tsx scripts/widget-demo-snapshot.ts <api url> <wallet> <rows> <ticker,ticker,...>
 // The API runs in demo mode. The entries are the saved snapshot and the followed tickers, built by the code the app uses.
-import { afterHoursFeedSchema, healthSchema, portfolioSchema } from '@angler-pocket/shared'
+import { afterHoursFeedSchema, boardSchema, healthSchema, portfolioSchema } from '@angler-pocket/shared'
 
 import { composeSnapshot } from '../src/features/widget/util/widget-model'
 
@@ -27,6 +27,7 @@ async function main([apiUrl, wallet, rows, tickers]: readonly (string | undefine
     now: new Date(),
     portfolio: portfolioSchema.parse(await read(`/portfolio/${wallet}`)),
     feed: afterHoursFeedSchema.parse(await read('/after-hours')),
+    board: boardSchema.parse(await read('/after-hours/board')),
     followed,
     demo: health.demo,
     afterHoursRows: Number(rows),

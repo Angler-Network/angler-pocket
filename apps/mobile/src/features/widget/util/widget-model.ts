@@ -1,8 +1,8 @@
-import type { AfterHoursFeed, MarketState, Portfolio } from '@angler-pocket/shared'
+import type { AfterHoursFeed, Board, Portfolio } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { isSinceClose } from '../../../lib/since-close'
 import { getPricingStatus } from '../../portfolio/util/pricing-status'
+import { toAfterHoursRows } from './after-hours-rows'
 
 const portfolioViewSchema = z.object({
   totalValueUsd: z.number(),
@@ -30,8 +30,8 @@ const marketSchema = z.object({
 })
 
 const afterHoursRowSchema = z.object({
-  /** The Angler news id, for the link into the app. */
-  id: z.string(),
+  /** The Angler news id of the newest story, for the link into the app; null for a stock with no story (a top mover). */
+  id: z.string().nullable(),
   ticker: z.string(),
   /** The move since the last close of the exchange (`closeAt`); a snapshot saved before this field has none until it refreshes. */
   moveSinceLastClosePct: z.number().nullable().default(null),
@@ -95,48 +95,6 @@ export function toPortfolioView(portfolio: Portfolio, holdingRows: number): Port
   }
 }
 
-/**
- * The rows of the After Hours widget: first one row per stock the user follows or holds, newest story first (a stock with
- * several stories shows its newest), then, while there is room, the stocks that moved the most since the close. Rows of an
- * open market stay; their market line says so. A stock the backend left out of the feed has no row.
- */
-export function toAfterHoursRows(
-  feed: AfterHoursFeed,
-  followed: ReadonlySet<string>,
-  heldMints: ReadonlySet<string>,
-  limit: number,
-): AfterHoursRow[] {
-  const toRow = (item: AfterHoursFeed['items'][number], isFollowed: boolean): AfterHoursRow => ({
-    id: item.id,
-    ticker: item.ticker,
-    moveSinceLastClosePct: item.moveSinceLastClosePct,
-    moveSessionPct: item.moveSessionPct,
-    priceUsd: item.token.priceUsd,
-    followed: isFollowed,
-    closeAt: item.market.lastCloseAt,
-    market: item.market satisfies MarketState,
-  })
-  const seen = new Set<string>()
-  const rows: AfterHoursRow[] = []
-  const newestFirst = [...feed.items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-  for (const item of newestFirst) {
-    if (rows.length === limit) return rows
-    if (!(followed.has(item.ticker) || heldMints.has(item.token.mint)) || seen.has(item.ticker)) continue
-    seen.add(item.ticker)
-    rows.push(toRow(item, true))
-  }
-  const biggestMoveFirst = feed.items
-    .filter((item) => isSinceClose(item) && item.moveSinceLastClosePct !== null)
-    .sort((a, b) => Math.abs(b.moveSinceLastClosePct ?? 0) - Math.abs(a.moveSinceLastClosePct ?? 0))
-  for (const item of biggestMoveFirst) {
-    if (rows.length === limit) break
-    if (seen.has(item.ticker)) continue
-    seen.add(item.ticker)
-    rows.push(toRow(item, false))
-  }
-  return rows
-}
-
 type SnapshotInput = {
   wallet: string | null
   sample: boolean
@@ -144,6 +102,7 @@ type SnapshotInput = {
   /** Absent when it could not be loaded; then the saved part of the same wallet stays. */
   portfolio: Portfolio | undefined
   feed: AfterHoursFeed | undefined
+  board: Board | undefined
   /** Absent when the list could not be read; then the saved list stays. */
   followed: readonly string[] | undefined
   demo: boolean | undefined
@@ -160,14 +119,24 @@ export function composeSnapshot(previous: WidgetSnapshot | null, input: Snapshot
     wallet: input.wallet,
     sample: input.sample,
     // It moves only when something loaded: a snapshot of failed requests is as old as the data in it.
-    savedAt: input.portfolio || input.feed ? input.now.toISOString() : (previous?.savedAt ?? input.now.toISOString()),
+    savedAt:
+      input.portfolio || input.feed || input.board
+        ? input.now.toISOString()
+        : (previous?.savedAt ?? input.now.toISOString()),
     followed: [...followed],
     demo: input.demo ?? previous?.demo ?? null,
-    asOf: input.feed?.asOf ?? kept?.asOf ?? null,
+    asOf: input.feed?.asOf ?? input.board?.asOf ?? kept?.asOf ?? null,
     portfolio: input.portfolio ? toPortfolioView(input.portfolio, input.portfolioRows) : (kept?.portfolio ?? null),
     heldMints,
-    afterHours: input.feed
-      ? toAfterHoursRows(input.feed, new Set(followed), new Set(heldMints), input.afterHoursRows)
-      : (kept?.afterHours ?? []),
+    afterHours:
+      input.feed || input.board
+        ? toAfterHoursRows({
+            feed: input.feed,
+            board: input.board,
+            followed: new Set(followed),
+            heldMints: new Set(heldMints),
+            limit: input.afterHoursRows,
+          })
+        : (kept?.afterHours ?? []),
   }
 }
