@@ -51,9 +51,9 @@ describe('market phase', () => {
 
   it('counts the stocks with news: last night while open, since the close otherwise', () => {
     const rows = [{ stories: 2 }, { stories: 0 }, { stories: 1 }]
-    expect(countLine('open', rows)).toBe('2 stocks with news last night')
-    expect(countLine('closed', rows)).toBe('2 stocks with news since the close')
-    expect(countLine('open', [{ stories: 0 }])).toBeNull()
-    expect(countLine('closed', [{ stories: 0 }])).toBeNull()
+    expect(countLine('open', rows)).toBe('3 stocks trading on Solana · 2 with news last night')
+    expect(countLine('closed', rows)).toBe('3 stocks trading on Solana · 2 with news since the close')
+    expect(countLine('closed', [{ stories: 0 }])).toBe('1 stock trading on Solana')
+    expect(countLine('closed', [])).toBeNull()
   })
 })

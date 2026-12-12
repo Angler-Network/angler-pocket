@@ -27,12 +27,21 @@ function ListLabel({ children }: { children: string }) {
 /** While the exchange is open the overnight stories come first, then the rest of the board by today's move. */
 export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: MarketsUiMoversProps) {
   if (phase !== 'open') {
+    const deep = rows.filter((row) => row.deepPool)
+    const smaller = rows.filter((row) => !row.deepPool)
+    const renderRow = (row: BoardRow) => (
+      <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
+    )
     return (
       <View>
         {label === null ? null : <ListLabel>{label}</ListLabel>}
-        {rows.map((row) => (
-          <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
-        ))}
+        {deep.map(renderRow)}
+        {deep.length === 0 || smaller.length === 0 ? null : (
+          <View className="pt-4">
+            <ListLabel>Smaller pools and price gaps</ListLabel>
+          </View>
+        )}
+        {smaller.map(renderRow)}
       </View>
     )
   }

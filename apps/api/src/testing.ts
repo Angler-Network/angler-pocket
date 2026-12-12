@@ -55,6 +55,7 @@ export const testConfig: Config = {
     maxReferenceGapPct: 5,
     noteReferenceGapPct: 1,
     boardSparklinePoints: 30,
+    boardDeepPoolUsd: 250_000,
     searchLimit: 20,
   },
   tickerMap: { ttlSeconds: 600 },

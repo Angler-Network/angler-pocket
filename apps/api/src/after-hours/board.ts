@@ -12,6 +12,7 @@ import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { companyOf, tickerKey } from '../ticker-map/rules'
 import type { TickerMapRow } from '../ticker-map/build'
 import { UpstreamError } from '../upstream'
+import { isDeepPool, rankBoard } from './board-order'
 import type { AfterHoursDeps } from './deps'
 import { marketOf } from './service'
 import { sinceCloseSeries } from './sparkline'
@@ -40,7 +41,7 @@ function storiesByTicker(feed: StoryFeed, since: Date): Map<string, number> {
 
 /**
  * Every tokenized stock of the ticker map that has a reliable price (the stock guard) and a move since the last close,
- * the largest move first, each with the prices since the close for a sparkline and the count of stories since the close.
+ * the deep pools first and each group by the largest move (`rankBoard`), each with the prices since the close for a sparkline and the count of stories since the close.
  * The candles are the hourly ones of the feed, so the two read them once. The board is built from the news of the feed,
  * is shared by every client and is served stale while it is built again.
  */
@@ -50,7 +51,7 @@ export function createBoardService(
   feed: () => Promise<StoryFeed>,
   marketState: MarketStateOf,
 ) {
-  const { degradedTtlSeconds, cacheTtlSeconds, boardSparklinePoints } = config.afterHours
+  const { degradedTtlSeconds, cacheTtlSeconds, boardSparklinePoints, boardDeepPoolUsd } = config.afterHours
   const guard = createStockGuard(deps, config.afterHours)
 
   async function build(): Promise<{ board: Board; degraded: boolean }> {
@@ -89,6 +90,7 @@ export function createBoardService(
         continue
       }
       const token = tokenOf(row, snapshots.get(row.mint))
+      const allVenues = allVenuesOf(token.priceUsd, assessment.references.get(row.mint), config.afterHours)
       items.push({
         ticker: row.ticker,
         company: companyOf(row.name),
@@ -98,16 +100,17 @@ export function createBoardService(
         moveSinceLastClosePct: reaction.changePct,
         series: sinceCloseSeries(candles, state.lastClose, reaction.priceAtPublishUsd, boardSparklinePoints),
         storiesSinceClose: stories.get(tickerKey(row.ticker)) ?? 0,
-        allVenues: allVenuesOf(token.priceUsd, assessment.references.get(row.mint), config.afterHours),
+        allVenues,
+        deepPool: isDeepPool({ token, allVenues }, boardDeepPoolUsd),
       })
     }
-    items.sort(
-      (a, b) =>
-        Math.abs(b.moveSinceLastClosePct) - Math.abs(a.moveSinceLastClosePct) ||
-        (b.token.liquidityUsd ?? 0) - (a.token.liquidityUsd ?? 0),
-    )
 
-    const parsed = boardSchema.safeParse({ items, market: marketOf(state), asOf: asOf.toISOString() })
+    const parsed = boardSchema.safeParse({
+      items: rankBoard(items),
+      market: marketOf(state),
+      asOf: asOf.toISOString(),
+      deepPoolUsd: boardDeepPoolUsd,
+    })
     if (!parsed.success) {
       const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
       throw new UpstreamError('board', `board failed validation: ${fields}`)

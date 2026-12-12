@@ -6,6 +6,7 @@ import { TokenLogo } from '@/components/token-logo'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
 import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
 import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
+import { poolSizeText, rowAccessibilityLabel } from '@/features/markets/util/row-notes'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -25,11 +26,21 @@ function formatStories(count: number): string {
   return `${count} ${count === 1 ? 'story' : 'stories'}`
 }
 
-/** A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. */
+/** The amber dot of a pool price that is away from the other venues; the stock screen shows the full line. */
+function GapDot() {
+  return <View className="size-1.5 rounded-full bg-app-warn" testID="gap-dot" />
+}
+
+/**
+ * A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. A smaller pool
+ * names its depth after the company, and the company name is the part that is cut when the line is too long.
+ */
 export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: MarketsUiRowProps) {
+  const poolSize = poolSizeText(row)
   return (
     <View className="h-17 flex-row items-center border-b border-app-hairline">
       <Pressable
+        accessibilityLabel={rowAccessibilityLabel(row, phase)}
         accessibilityRole="button"
         className="h-full min-w-0 flex-1 flex-row items-center gap-3 pl-4 active:bg-app-chip"
         onLongPress={onLongPress === undefined ? undefined : () => onLongPress(row.ticker)}
@@ -41,22 +52,36 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-row" weight="semibold">
             {row.ticker}
           </Text>
-          <Text className="text-label text-app-muted" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="medium">
-            {row.company}
+          <View className="flex-row">
+            <Text
+              className="shrink text-label text-app-muted"
+              numberOfLines={1}
+              style={TITLE_MEASURE_SLACK}
+              weight="medium"
+            >
+              {row.company}
+            </Text>
+            {poolSize === null ? null : (
+              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
+                {`· ${poolSize}`}
+              </Text>
+            )}
             {row.stories > 0 ? (
-              <Text className="text-label text-app-brand-ink" weight="medium">
-                {' · '}
-                {formatStories(row.stories)}
+              <Text className="pl-1 text-label text-app-brand-ink" numberOfLines={1} weight="medium">
+                {`· ${formatStories(row.stories)}`}
               </Text>
             ) : null}
-          </Text>
+          </View>
         </View>
         <MarketsUiSparkline movePct={phase === 'just-closed' ? null : rowMove(row, phase)} series={row.series} />
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
           <Text className="text-row" weight="semibold">
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
           </Text>
-          <MarketsUiRowMove phase={phase} row={row} />
+          <View className="flex-row items-center gap-1.5">
+            {row.notedGapPct === null ? null : <GapDot />}
+            <MarketsUiRowMove phase={phase} row={row} />
+          </View>
         </View>
       </Pressable>
       {star === undefined ? null : (
