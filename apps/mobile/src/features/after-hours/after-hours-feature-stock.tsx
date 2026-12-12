@@ -9,6 +9,7 @@ import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
+import { useStockVenues } from '@/features/after-hours/data-access/use-stock-venues'
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
 import { AfterHoursUiFollow } from '@/features/after-hours/ui/after-hours-ui-follow'
 import { AfterHoursUiInfoSheet } from '@/features/after-hours/ui/after-hours-ui-info-sheet'
@@ -18,7 +19,7 @@ import { AfterHoursUiPriceSection } from '@/features/after-hours/ui/after-hours-
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
 import { AfterHoursUiStory } from '@/features/after-hours/ui/after-hours-ui-story'
 import { AfterHoursUiTitle } from '@/features/after-hours/ui/after-hours-ui-title'
-import { AfterHoursUiVenues } from '@/features/after-hours/ui/after-hours-ui-venues'
+import { AfterHoursUiWhereItTrades } from '@/features/after-hours/ui/after-hours-ui-where-it-trades'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useNow } from '@/features/shell/data-access/use-now'
@@ -98,6 +99,7 @@ export function AfterHoursStock({
   const now = useNow(NEWS_CLOCK_MS)
   const asOfLabel = useAsOfLabel(asOf)
   const chart = useStockChart(subject)
+  const venues = useStockVenues(subject.ticker)
   const [infoOpen, setInfoOpen] = useState(false)
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
@@ -139,7 +141,11 @@ export function AfterHoursStock({
       />
       <AfterHoursUiPriceSection asOfLabel={asOfLabel} chart={chart} item={subject} onInfo={() => setInfoOpen(true)} />
       {story === null ? noNews ? <AfterHoursUiNoNews /> : null : <AfterHoursUiStory item={story} now={now} />}
-      <AfterHoursUiVenues venues={subject.allVenues} />
+      <AfterHoursUiWhereItTrades
+        allVenues={subject.allVenues}
+        venues={venues.venues}
+        venuesLoading={venues.isLoading}
+      />
       <AfterHoursUiRelated items={related} now={now} onSelect={onOpenStory} ticker={subject.ticker} />
       <CoingeckoLogoAttribution />
       {infoOpen ? (

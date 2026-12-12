@@ -104,6 +104,9 @@ export const welcome = {
 // Candles and news move on the order of minutes; the backend caches them for CACHE_TTL_SECONDS as well.
 export const TOKEN_QUERY_STALE_MS = 5 * 60 * 1000
 
+// The venues of a stock and their 24h volume change slowly; the backend caches the Coingecko read as well.
+export const STOCK_VENUES_QUERY_STALE_MS = 10 * 60 * 1000
+
 // News ages read "5m ago"; once a minute is fine enough.
 export const NEWS_CLOCK_MS = 60 * 1000
 
