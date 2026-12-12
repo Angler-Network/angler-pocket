@@ -9,11 +9,14 @@ import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-
  * live lookups are skipped; they also wait for /health to avoid one RPC call that demo mode would not have made.
  */
 export function useSeekerIdentity(address: Address) {
-  const { data: health } = useApiHealth()
+  const { data: health, isPending: healthPending } = useApiHealth()
   const isDemo = health?.demo === true
   const lookupsEnabled = health !== undefined && !isDemo
-  const { data: domain } = useGetPrimarySkrDomain(address, lookupsEnabled)
-  const { data: isSeekerVerified } = useHasSeekerGenesisToken(address, lookupsEnabled)
+  const { data: domain, isLoading: domainLoading } = useGetPrimarySkrDomain(address, lookupsEnabled)
+  const { data: isSeekerVerified, isLoading: genesisLoading } = useHasSeekerGenesisToken(address, lookupsEnabled)
 
-  return { domain, isDemo, isSeekerVerified }
+  // The lookups wait for /health, so the wait counts as checking too; a failed /health or lookup ends it.
+  const isChecking = healthPending || domainLoading || genesisLoading
+
+  return { domain, isChecking, isDemo, isSeekerVerified }
 }
