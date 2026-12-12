@@ -32,17 +32,6 @@ appId: network.angler.pocket
     timeout: 60000
 - assertVisible: You get, about.*
 - assertVisible: '1 .* = .* · at the pool price'
-- assertVisible:
-    id: details-toggle
-- tapOn:
-    id: details-toggle
-- assertVisible: Recorded price
-- assertVisible: Powered by Jupiter.*
-- assertVisible: 'Demo mode: nothing is sent'
-- assertVisible:
-    id: confirm-button
-    enabled: false
-- takeScreenshot: quote
 # A chip sets the amount and asks for the quote in the same tap.
 - tapOn:
     id: amount-chip-25
@@ -53,3 +42,14 @@ appId: network.angler.pocket
     visible:
       id: quote-summary
     timeout: 60000
+- tapOn:
+    id: details-toggle
+# The route is the last row of the opened details, under the pinned button on a short screen.
+- scrollUntilVisible:
+    element: Recorded price
+- assertVisible: Powered by Jupiter.*
+- assertVisible: 'Demo mode: nothing is sent'
+- assertVisible:
+    id: confirm-button
+    enabled: false
+- takeScreenshot: quote
