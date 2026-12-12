@@ -13,6 +13,7 @@ import { readCandles } from '../batch'
 import { TtlCache } from '../cache'
 import type { Config } from '../config'
 import { TOKENIZED_STOCK_EXCHANGE } from '../market/exchange'
+import { bellPrice } from '../gap/bell'
 import { MarketCalendarRangeError, type MarketState } from '../market/state'
 import { hourlySeries } from '../news/coingecko-market'
 import type { PriceSeries } from '../news/market'
@@ -46,7 +47,7 @@ function sessionMoves(
   bell: OhlcvCandle[] | null | undefined,
   state: MarketState,
 ): Pick<Moves, 'toOpenPct' | 'sessionPct'> {
-  const atOpen = bell?.find((candle) => candle.time === state.lastOpen.getTime() / MS_PER_SECOND)?.open ?? null
+  const atOpen = bellPrice(bell, state.lastOpen)
   if (series === null || atOpen === null) return { toOpenPct: null, sessionPct: null }
   const reaction = (from: number | null, to: number | null) => computeReaction(mint, from, to)?.changePct ?? null
   return state.open

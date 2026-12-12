@@ -10,7 +10,7 @@ early closes (for example 24 December, which closes at 18:00 UTC). The script
 `apps/api/scripts/generate-market-sessions.py` reads the package and writes the open and close time (UTC) of each
 session of XNYS. XNAS has the same sessions, so it is not in the file until something needs it.
 
-The window is rolling and depends only on the day of the run. It starts 30 days before that day, so news of the last
+The window is rolling and depends only on the day of the run. It starts 400 days before that day, so news of the last
 days still finds its last close, and it ends 365 days after it. Two runs on the same day write the same sessions.
 
 Regenerate the file from `apps/api`:

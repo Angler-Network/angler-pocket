@@ -57,7 +57,7 @@ describe('marketState', () => {
   })
 
   it('refuses a time outside the generated sessions instead of guessing', () => {
-    expect(() => marketState('XNYS', at('2026-11-01T15:00:00Z'))).toThrow(MarketCalendarRangeError)
+    expect(() => marketState('XNYS', at('2020-01-01T15:00:00Z'))).toThrow(MarketCalendarRangeError)
     expect(() => marketState('XNYS', at('2030-01-01T15:00:00Z'))).toThrow(MarketCalendarRangeError)
   })
 })

@@ -408,7 +408,7 @@ describe('after hours feed', () => {
 
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {
     const deps = fakeDeps({
-      news: () => Promise.resolve([news(1, '2026-09-01T14:00:00Z'), news(2, CLOSED_EVENING)]),
+      news: () => Promise.resolve([news(1, '2020-01-02T14:00:00Z'), news(2, CLOSED_EVENING)]),
     })
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     expect((await service(deps).feed()).items.map((item) => item.id)).toEqual(['2'])
