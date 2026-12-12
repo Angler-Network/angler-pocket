@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/button'
 import { Text } from '@/components/text'
+import { formatGapPct } from '@/features/after-hours/util/format-gap'
 import { formatLiquidity } from '@/features/after-hours/util/format-liquidity'
 import { formatAsOf } from '@/features/after-hours/util/market-label'
 import { formatPrice, UNPRICED } from '@/lib/format'
@@ -11,7 +12,6 @@ import { isScaled } from '@/lib/multiplier-label'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 const MULTIPLIER_DIGITS = 4
-const GAP_DIGITS = 2
 
 type AfterHoursUiInfoSheetProps = {
   item: AfterHoursItem
@@ -36,12 +36,8 @@ function priceRows({ item, lastPriceAt }: Pick<AfterHoursUiInfoSheetProps, 'item
     label: 'Latest price point',
     value: lastPriceAt === null ? UNPRICED : formatAsOf(new Date(lastPriceAt * 1000).toISOString()),
   })
-  if (allVenues !== undefined && token.priceUsd !== null) {
-    const gapPct = (token.priceUsd / allVenues.priceUsd - 1) * 100
-    rows.push({
-      label: 'Pool against all venues',
-      value: `${gapPct >= 0 ? '+' : ''}${gapPct.toFixed(GAP_DIGITS)}% (our calculation)`,
-    })
+  if (allVenues !== undefined && allVenues !== null) {
+    rows.push({ label: 'Pool against all venues', value: `${formatGapPct(allVenues.poolGapPct)} (our calculation)` })
   }
   return rows
 }
