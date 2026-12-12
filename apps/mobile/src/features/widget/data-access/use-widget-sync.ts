@@ -5,6 +5,7 @@ import { widget } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { useBoard } from '@/features/markets/data-access/use-board'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { widgetViews } from '@/features/widget/data-access/widget-task-handler'
 import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
@@ -21,6 +22,7 @@ export function useWidgetSync(): void {
   const { address, isSample } = useActiveWallet()
   const portfolio = usePortfolio(address).data
   const feed = useAfterHours().data
+  const board = useBoard().data
   const { followed, loaded } = useFollowing()
   const demo = useApiHealth().data?.demo
   const sawWallet = useRef(false)
@@ -31,7 +33,7 @@ export function useWidgetSync(): void {
     if (address !== null) sawWallet.current = true
     const disconnected = address === null && sawWallet.current
     // Without a saved list of followed stocks the After Hours rows would be empty for a moment and then jump.
-    if (!loaded || (portfolio === undefined && feed === undefined && !disconnected)) return
+    if (!loaded || (portfolio === undefined && feed === undefined && board === undefined && !disconnected)) return
     void (async () => {
       const next = composeSnapshot(await loadWidgetSnapshot(), {
         wallet: address,
@@ -39,6 +41,7 @@ export function useWidgetSync(): void {
         now: new Date(),
         portfolio,
         feed,
+        board,
         followed,
         demo,
         afterHoursRows: widget.afterHoursRows,
@@ -50,5 +53,5 @@ export function useWidgetSync(): void {
         if (view) await requestWidgetUpdate({ widgetName, renderWidget: (info) => view(next, info.height) })
       }
     })().catch(() => undefined)
-  }, [address, demo, feed, followed, isSample, loaded, portfolio])
+  }, [address, board, demo, feed, followed, isSample, loaded, portfolio])
 }
