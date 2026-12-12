@@ -10,6 +10,7 @@ const MAX_IMPORTANCE = 100
 const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
 const MS_PER_DAY = 86_400_000
+const MAX_NEWS_AGE_DAYS = 3650
 const MAX_BPS = 10_000
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
@@ -98,7 +99,7 @@ const envSchema = z
           .filter((language) => language !== ''),
       )
       .pipe(z.array(z.string()).min(1)),
-    NEWS_MAX_AGE_DAYS: z.coerce.number().positive().default(30),
+    NEWS_MAX_AGE_DAYS: z.coerce.number().positive().max(MAX_NEWS_AGE_DAYS).default(30),
     NEWS_MAX_COIN_TAGS: z.coerce.number().int().positive().default(5),
     NEWS_MAX_EQUITY_TAGS: z.coerce.number().int().positive().default(3),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),

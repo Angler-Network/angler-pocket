@@ -14,8 +14,6 @@ import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
 import { holdingLine } from '@/features/token/util/holding-line'
 
 const MINT_PREFIX_LENGTH = 4
-// The title while the token is not one of the holdings, which is where its name comes from.
-const DEFAULT_TITLE = 'Token'
 
 type TokenParams = { mint?: string }
 
@@ -65,7 +63,7 @@ function TokenScreen({ mint }: { mint: string }) {
         />
       }
     >
-      <Stack.Screen options={{ title: holding?.name ?? DEFAULT_TITLE }} />
+      {holding === undefined ? null : <Stack.Screen options={{ title: holding.name }} />}
       <TokenUiPriceSection
         {...price.section}
         holding={holding === undefined ? null : holdingLine(holding)}
