@@ -50,7 +50,10 @@ export const RECORDER = {
     maxTokenAccounts: 60,
     holdersPerToken: 20,
     maxCandidateOwners: 40,
-    minNewsTokens: 2,
+    // Wallets that hold tokenized stocks hold SOL and little other crypto with news (recording of 12 December 2026).
+    minNewsTokens: 1,
+    /** A wallet worth more than this (USD, the stocks and news tokens it holds) is a whale, not a believable sample. */
+    maxValueUsd: 250_000,
     rpcBatchSize: 100,
   },
 } as const

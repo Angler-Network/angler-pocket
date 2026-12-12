@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": 1304902,
+      "title": "ZETA is live on Solana and available on major Solana apps",
+      "url": "https://x.com/solana/status/2131094539184341476",
+      "summary_short": "ZetaChain has shut down its blockchain and migrated ZETA to Solana as a native token. ZETA powers ZetaLabs, a financial intelligence and private AI app, and is verified on major Solana DeFi protocols and apps via Sunrise.",
+      "published_at": "2026-12-10T18:31:46.62Z",
+      "lang": "en",
+      "importance_score": 30,
+      "coins": [
+        "ZETA",
+        "SOL"
+      ]
+    },
+    {
+      "id": 1234191,
+      "title": "Why is ZetaChain price up today? ZETA surges 139% ahead of Solana migration",
+      "url": "https://crypto.news/why-is-zetachain-price-up-today-solana-migration/",
+      "summary_short": "ZETA price rose more than 139% over 24 hours, traded at $0.089075, with a market cap of $156.15 million and daily volume of $158.59 million. ZetaChain stops producing blocks after block 20,755,000, expected between 9 p.m. and 10 p.m. PST on December 9, as it migrates to Solana. ZETA futures open interest rose 392.77% to $72.72 million; daily liquidations were $7.24 million, 67% of them shorts.",
+      "published_at": "2026-12-08T09:30:00Z",
+      "lang": "en",
+      "importance_score": 35,
+      "coins": [
+        "ZETA",
+        "SOL",
+        "BTC",
+        "ETH"
+      ]
+    }
+  ]
+}

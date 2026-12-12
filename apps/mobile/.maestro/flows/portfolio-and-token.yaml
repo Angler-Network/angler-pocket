@@ -5,8 +5,14 @@ appId: network.angler.pocket
 - tapOn: Portfolio
 - tapOn: Try a sample wallet
 - assertVisible: Sample wallet, not yours
-- assertVisible: Crypto
+# The sample wallet holds tokenized stocks, so their section comes first and the crypto is further down.
+- extendedWaitUntil:
+    visible: Your stocks, after hours
+    timeout: 60000
 - takeScreenshot: portfolio
+- scrollUntilVisible:
+    element: Crypto
+    timeout: 60000
 - scrollUntilVisible:
     element: News about your tokens
     timeout: 60000
