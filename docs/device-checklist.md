@@ -40,7 +40,7 @@ The release APK is built for the hosted API (`https://pocket-api.angler.network`
 
 ## 3. Notifications in the background
 
-Set up once: Settings tab, turn on **News alerts**, allow notifications when Android asks. No message appears under the
+Set up once: Settings tab, turn on **After-hours alerts**, allow notifications when Android asks. No message appears under the
 switch (a message says that the system blocks notifications or background work: fix it in the phone settings and retry).
 Connect the wallet. On an After Hours story, tap **Follow** for one stock.
 

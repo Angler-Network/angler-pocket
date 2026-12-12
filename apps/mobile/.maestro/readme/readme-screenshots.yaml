@@ -79,7 +79,7 @@ appId: network.angler.pocket
 
 - tapOn: Settings
 - extendedWaitUntil:
-    visible: News alerts
+    visible: After-hours alerts
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: 07-settings

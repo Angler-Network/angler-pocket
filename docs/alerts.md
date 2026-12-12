@@ -5,7 +5,9 @@ publication, and the news title: `SOL +3.20%`, then `since: <title>`. A tap open
 
 ## Flow
 
-1. In Settings the user turns alerts on. The app asks for the notification permission (Android 13 and later), checks
+1. The user turns alerts on in Settings, or with Allow on the sheet that the first Follow opens ("Get an alert when NVDA
+   news breaks after hours?", asked once). Settings shows "Following 2 stocks · last checked 21:05": the start of the
+   last background check. The app asks for the notification permission (Android 13 and later), checks
    that the phone allows background work, and registers a periodic task with `expo-background-task`. The app saves the
    active wallet, the time of this moment, and an empty list of alerted news ids.
 2. About every 15 minutes Android runs the task, also when the app is closed. The task calls
