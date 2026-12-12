@@ -22,6 +22,7 @@ import { allVenuesOf, createStockGuard } from '../stock-guard/guard'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
 import { pickCompanies, type CompanyPick } from './pick'
+import { publisherOf } from './publisher'
 
 const MS_PER_HOUR = 3_600_000
 const MS_PER_SECOND = 1000
@@ -89,7 +90,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
   async function build(): Promise<{ feed: AfterHoursFeed; degraded: boolean }> {
     const asOf = deps.now()
     const news = await deps.news(new Date(asOf.getTime() - windowHours * MS_PER_HOUR), newsLimit)
-    const { picks, notUs, noToken, roundups } = await pickCompanies(deps, news, config.news)
+    const { picks, notUs, noToken, roundups, passing } = await pickCompanies(deps, news, config.news)
 
     const mints = [...new Set(picks.flatMap((pick) => pick.tokens.map((token) => token.mint)))]
     const snapshots = await deps.snapshots(mints)
@@ -173,7 +174,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
       `after hours: ${news.length} news read, ${picks.length + noToken} about US companies, ${picks.length} with a token, ` +
         `${items.length} in the feed; left out: ${notUs} non-US, ` +
         `${noToken} no token, ${outOfCalendar} outside the calendar, ${openAtPublish} published while the market was open, ` +
-        `${noMove} with no move since the close, ${roundups} roundups, ` +
+        `${noMove} with no move since the close, ${roundups} roundups, ${passing} passing mentions, ` +
         `${unreliable.length} stories of ${unreliableMints.size} stocks with no reliable price; ${assessment.unreadable.size} stocks not read, reference prices ` +
         `${assessment.referenceFailed ? 'not read' : 'read'}; ${failed} candle reads failed`,
     )
@@ -210,7 +211,7 @@ function itemOf(
     title: item.title,
     summary: item.summary_short ?? null,
     url: item.url ?? null,
-    source: item.source_name ?? null,
+    source: publisherOf(item),
     publishedAt: new Date(item.published_at).toISOString(),
     ticker: entity.canonical_id,
     company: entity.name,

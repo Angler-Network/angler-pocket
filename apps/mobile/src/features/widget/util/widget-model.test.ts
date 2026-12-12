@@ -161,6 +161,15 @@ describe('toAfterHoursRows', () => {
       ])
     })
 
+    it('does not fill a row with a story from before the last close, which the exchange has traded on', () => {
+      const old = {
+        ...moved('z', 'ZZZ', 9),
+        publishedAt: '2026-12-01T10:00:00.000Z',
+      }
+      const rows = toAfterHoursRows({ ...wide, items: [...wide.items, old] }, new Set(), new Set(), 9)
+      expect(rows.map((row) => row.ticker)).not.toContain('ZZZ')
+    })
+
     it('shows the top movers alone for a user who follows nothing, and never a stock with no move', () => {
       const rows = toAfterHoursRows(wide, new Set(), new Set(), 5)
       expect(rows.map((row) => row.ticker)).toEqual(['BBB', 'CCC', 'EEE', 'AAA'])

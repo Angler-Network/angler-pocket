@@ -1,3 +1,5 @@
+import type { AfterHoursItem } from '@angler-pocket/shared'
+
 const MIN_LETTERS = 8
 const CAPITALS_SHARE = 0.8
 
@@ -42,4 +44,9 @@ export function sentenceCaseHeadline(title: string, reference: readonly string[]
     })
   const text = words.join('')
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** The headline of a story as the app shows it: a wire headline in capitals is put in sentence case. */
+export function storyHeadline(item: Pick<AfterHoursItem, 'title' | 'summary' | 'ticker' | 'company'>): string {
+  return sentenceCaseHeadline(item.title, [item.summary ?? '', item.ticker, item.company])
 }

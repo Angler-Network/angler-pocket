@@ -76,9 +76,11 @@ describe('story lines', () => {
   })
 
   it('says when an after hours story came out', () => {
-    expect(formatStoryWhen({ closedAtPublish: true, publishedAt: '2026-12-12T08:00:00.000Z' })).toBe(
-      'After hours · Sat',
+    const story = { closedAtPublish: true, source: null }
+    expect(formatStoryWhen({ ...story, publishedAt: '2026-12-12T08:00:00.000Z' })).toBe('After hours · Sat')
+    expect(formatStoryWhen({ ...story, publishedAt: FRIDAY_NIGHT_NY })).toBe('After hours · Fri')
+    expect(formatStoryWhen({ ...story, publishedAt: FRIDAY_NIGHT_NY, source: 'Reuters' })).toBe(
+      'After hours · Fri · Reuters',
     )
-    expect(formatStoryWhen({ closedAtPublish: true, publishedAt: FRIDAY_NIGHT_NY })).toBe('After hours · Fri')
   })
 })

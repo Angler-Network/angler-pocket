@@ -49,7 +49,7 @@ const row = (symbol: string, mint: string, ticker = 'NVDA', issuer = 'xstocks-ec
 
 const news = (id: number, publishedAt: string, ticker = 'NVDA', role = 'primary'): EquityNewsItem => ({
   id,
-  title: `News ${id}`,
+  title: `${ticker} news ${id}`,
   url: `https://news.test/${id}`,
   summary_short: 'Short',
   source_name: 'Source',
@@ -97,7 +97,7 @@ describe('after hours feed', () => {
     const feed = await service(fakeDeps()).feed()
     const item = feed.items.find((entry) => entry.id === '1')
     expect(item).toMatchObject({
-      title: 'News 1',
+      title: 'NVDA news 1',
       summary: 'Short',
       url: 'https://news.test/1',
       source: 'Source',
@@ -110,6 +110,20 @@ describe('after hours feed', () => {
     })
     expect(item?.moveSinceClosePct).toBeCloseTo(21)
     expect(item?.moveSincePublishPct).toBeCloseTo(10)
+  })
+
+  it('leaves out a story that only tags the company as its subject, and gives the publisher of one with no source name', async () => {
+    const inPassing = {
+      ...news(1, CLOSED_EVENING),
+      title: 'EU agrees new rules for AI models',
+      summary_short: 'Rules apply from 2027.',
+    }
+    const noSource = { ...news(2, CLOSED_EVENING), source_name: null, url: 'https://www.reuters.com/markets/a' }
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const feed = await service(fakeDeps({ news: () => Promise.resolve([inPassing, noSource]) })).feed()
+    expect(feed.items.map((item) => [item.id, item.source])).toEqual([['2', 'reuters.com']])
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('1 passing mentions'))
+    log.mockRestore()
   })
 
   it('leaves out news that came out while the exchange was open, and counts it', async () => {

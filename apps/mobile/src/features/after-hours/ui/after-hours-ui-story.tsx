@@ -7,7 +7,7 @@ import { Card } from '@/components/card'
 import { ChangeText } from '@/components/change-text'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
-import { sentenceCaseHeadline } from '@/lib/sentence-case'
+import { storyHeadline } from '@/lib/sentence-case'
 import { formatSourceAge } from '@/lib/time-ago'
 
 type AfterHoursUiStoryProps = {
@@ -19,7 +19,7 @@ type AfterHoursUiStoryProps = {
 /** The story the user came for: headline, who said it and when, the move since, and the way to the article. */
 export function AfterHoursUiStory({ item, now }: AfterHoursUiStoryProps) {
   const { url } = item
-  const headline = sentenceCaseHeadline(item.title, [item.summary ?? '', item.ticker, item.company])
+  const headline = storyHeadline(item)
 
   return (
     <View className="gap-2">

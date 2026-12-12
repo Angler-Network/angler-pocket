@@ -76,6 +76,16 @@ describe('matchAfterHoursAlerts', () => {
     expect(matchAfterHoursAlerts(items, watch, new Set(['seen']), SINCE).map((i) => i.id)).toEqual(['fresh'])
   })
 
+  it('skips news from before the last close, which the exchange has traded on, even if no alert saw it', () => {
+    const watch = { ...nobody, followed: new Set(['NVDA']) }
+    const items = [
+      item({ id: 'before', publishedAt: '2026-12-04T20:59:00.000Z' }),
+      item({ id: 'after', publishedAt: '2026-12-04T21:01:00.000Z' }),
+    ]
+    const longAgo = new Date('2026-12-03T00:00:00.000Z')
+    expect(matchAfterHoursAlerts(items, watch, none, longAgo).map((i) => i.id)).toEqual(['after'])
+  })
+
   it('lists the newest first', () => {
     const watch = { ...nobody, followed: new Set(['NVDA']) }
     const items = [
@@ -112,6 +122,18 @@ describe('toAfterHoursNotification', () => {
   ])('says the market state when %s', (_name, nowMs, isOpen, subtitle) => {
     const market = { ...item().market, isOpen }
     expect(toAfterHoursNotification(item({ market }), { ...options, nowMs }).subtitle).toBe(subtitle)
+  })
+
+  it('puts a headline in capitals in sentence case, keeping the ticker and the company', () => {
+    const wire = item({
+      title: 'TESLA ENDS TALKS TO BUY SPACEX',
+      ticker: 'TSLA',
+      company: 'Tesla',
+      summary: 'Tesla said it ended talks with SpaceX.',
+    })
+    expect(toAfterHoursNotification(wire, { marketName: 'US market', nowMs: closedNow, timeZone: 'UTC' }).body).toBe(
+      'Tesla ends talks to buy SpaceX',
+    )
   })
 
   it('puts "Test alert" in the sub-text of a test and leaves the title as it is', () => {

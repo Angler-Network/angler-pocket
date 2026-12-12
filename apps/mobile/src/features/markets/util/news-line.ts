@@ -10,10 +10,10 @@ export function formatSinceCloseLabel(lastCloseAt: string): string {
   return `Since ${exchangeWeekday(lastCloseAt)} close`
 }
 
-/** "After hours · Thu": when the story came out, on the clock of the exchange. */
-export function formatStoryWhen(item: Pick<AfterHoursItem, 'closedAtPublish' | 'publishedAt'>): string {
+/** "After hours · Thu · Reuters": when the story came out, on the clock of the exchange, and who published it. */
+export function formatStoryWhen(item: Pick<AfterHoursItem, 'closedAtPublish' | 'publishedAt' | 'source'>): string {
   const day = exchangeWeekday(item.publishedAt)
-  return item.closedAtPublish ? `After hours · ${day}` : `Market hours · ${day}`
+  return [item.closedAtPublish ? 'After hours' : 'Market hours', day, item.source].filter(Boolean).join(' · ')
 }
 
 type StoryMoves = Pick<

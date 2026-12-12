@@ -5,6 +5,7 @@ import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatStoryMoves, formatStoryWhen } from '@/features/markets/util/news-line'
+import { storyHeadline } from '@/lib/sentence-case'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 import { formatTimeAgo } from '@/lib/time-ago'
 
@@ -40,7 +41,7 @@ export function MarketsUiNewsRow({ item, now, onPress, phase }: MarketsUiNewsRow
         <Text className="text-caption text-app-faint">{formatTimeAgo(item.publishedAt, now)}</Text>
       </View>
       <Text className="text-body" numberOfLines={2} style={TITLE_MEASURE_SLACK}>
-        {item.title}
+        {storyHeadline(item)}
       </Text>
       <View>
         {moves.map((line) => (
