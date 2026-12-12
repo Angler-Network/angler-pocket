@@ -108,6 +108,31 @@ describe('swap service', () => {
     expect(response.quote.spendAmount).toBeCloseTo(1, 6)
   })
 
+  // Quotes of 11 December 2026 for 10 USDC: "You get" is the raw amount of the route times the multiplier of the stock, which
+  // is the amount the wallet shows. The price per share follows from it (AVGOx $352.11, NVDAx $127.88).
+  it.each([
+    { name: 'AVGOx', multiplier: '1.0062', outAmount: '2820018', receive: 0.0284, pricePerShare: 352.11 },
+    { name: 'NVDAx', multiplier: '1.0028', outAmount: '7795175', receive: 0.0782, pricePerShare: 127.88 },
+  ])(
+    'quotes $name in the amount the wallet shows, not the raw amount',
+    async ({ multiplier, outAmount, pricePerShare, receive }) => {
+      const swap = createSwapService({
+        chain: fakeChain().chain,
+        jupiter: { getOrder: vi.fn(() => Promise.resolve(orderOf({ outAmount, otherAmountThreshold: outAmount }))) },
+        readMint: (mint) =>
+          Promise.resolve(
+            mint === STOCK ? { decimals: 8, multiplier } : (mints[mint] ?? { decimals: 6, multiplier: '1' }),
+          ),
+        settings: testConfig.swap,
+        stockMints: { has: (mint) => Promise.resolve(mint === STOCK) },
+        guard: reliable,
+      })
+      const { quote } = await swap(buy)
+      expect(quote.receiveAmount).toBeCloseTo(receive, 3)
+      expect(quote.spendAmount / quote.receiveAmount).toBeCloseTo(pricePerShare, 0)
+    },
+  )
+
   it('refuses a token that is not a listed tokenized stock, before it reads or quotes anything', async () => {
     const getOrder = vi.fn(() => Promise.resolve(orderOf()))
     await expect(serviceWith({ getOrder })({ ...buy, mint: TAKER })).rejects.toMatchObject({ code: 'unsupported_mint' })

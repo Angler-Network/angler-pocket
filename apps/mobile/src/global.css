@@ -9,6 +9,8 @@
   theme, dark is the "midnight" theme. Only the tokens a phone UI needs came along; the web shell and frame tokens did not.
   The light field is the chip fill with a hairline border, not the News field blue: on a white card the News fill reads as
   a heavy block. The dark field is the News one.
+  Amber (--color-app-warn) is for a warning that is not an error: a price that costs more than the one shown, a high price
+  impact. Red text is for errors only.
   Green and red (--color-app-up, --color-app-down) are for price direction and PnL only. The brand blue is for the
   interaction state: the primary button and focus.
   --color-app-night and --color-app-day start the gradient of the Markets header (exchange closed, open) and fade into the
@@ -65,6 +67,7 @@
       --color-app-field: rgb(238 242 248);
       --color-app-field-border: rgb(210 218 231);
       --color-app-danger: rgb(180 55 47);
+      --color-app-warn: rgb(146 84 0);
       --color-app-up: rgb(10 118 108);
       --color-app-down: rgb(196 40 40);
       --color-app-brand: rgb(110 168 255);
@@ -88,6 +91,7 @@
       --color-app-field: rgb(21 29 40);
       --color-app-field-border: rgb(42 54 70);
       --color-app-danger: rgb(240 129 120);
+      --color-app-warn: rgb(244 187 80);
       --color-app-up: rgb(38 166 154);
       --color-app-down: rgb(239 83 80);
       --color-app-brand: rgb(110 168 255);

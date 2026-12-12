@@ -12,7 +12,7 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     description: 'Our data provider did not answer. Try again in a moment.',
   },
   invalid_response: { title: 'Unexpected answer', description: 'The server sent data the app does not understand.' },
-  invalid_swap: { title: 'Cannot swap this amount', description: 'Check the amount and try again.' },
+  invalid_swap: { title: 'Cannot trade this amount', description: 'Check the amount and try again.' },
   no_route: {
     title: 'No route for this swap',
     description: 'There is not enough liquidity to swap this amount right now. Try a smaller amount.',
