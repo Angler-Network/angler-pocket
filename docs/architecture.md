@@ -155,7 +155,8 @@ The headline feature. Issues #30 to #35.
    `GET /stocks/{ticker}/venues` gives the top three venues of a stock with their 24h volume (`/rwas/{id}/tickers`, Basic plan
    and above; with a Demo key `venues` is null and the stock screen leaves the list out).
    `GET /after-hours/board` (`after-hours/board.ts`) lists every stock of the ticker map that passes the same guard and has a
-   move since the last close, the largest first: price now, the price at the close, the series from the close to now
+   move since the last close: the deep pools first (`BOARD_DEEP_POOL_USD` and no gap note, `after-hours/board-order.ts`, flag
+   `deepPool`), then the smaller pools, each group by the largest move: price now, the price at the close, the series from the close to now
    (`BOARD_SPARKLINE_POINTS` at most, thinned from the hourly candles of the feed), the liquidity, the count of feed stories
    since the close, and `allVenues`. It is a `createRefreshing` value: shared by all clients, served stale while it builds,
    and kept for `AFTER_HOURS_CACHE_TTL_SECONDS` (`AFTER_HOURS_DEGRADED_TTL_SECONDS` when candles or snapshots failed).

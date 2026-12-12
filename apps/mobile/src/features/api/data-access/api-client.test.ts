@@ -356,6 +356,7 @@ describe('api client board and search', () => {
     series: [248, 249, 250],
     storiesSinceClose: 1,
     allVenues: null,
+    deepPool: true,
   }
   const market = {
     exchange: 'XNYS',
@@ -365,12 +366,19 @@ describe('api client board and search', () => {
     nextOpenAt: '2026-12-14T14:30:00.000Z',
     nextCloseAt: '2026-12-14T21:00:00.000Z',
   }
-  const board = { items: [entry], market, asOf: '2026-12-12T10:00:00.000Z' }
+  const board = { items: [entry], market, asOf: '2026-12-12T10:00:00.000Z', deepPoolUsd: 250_000 }
 
   it('reads the board from its own route', async () => {
     const { client, fetchImpl } = clientReplying(() => Response.json(board))
     expect(await client.getBoard()).toEqual({ ok: true, data: board })
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/after-hours/board')
+  })
+
+  it('reads a board of a backend from before the deep-pool groups as one group', async () => {
+    const { deepPool: _deepPool, ...olderEntry } = entry
+    const { deepPoolUsd: _level, ...older } = { ...board, items: [olderEntry] }
+    const result = await clientReplying(() => Response.json(older)).client.getBoard()
+    expect(result).toEqual({ ok: true, data: { ...board, deepPoolUsd: null } })
   })
 
   it('rejects a board with a broken entry', async () => {

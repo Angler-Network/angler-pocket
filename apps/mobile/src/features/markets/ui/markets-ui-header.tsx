@@ -10,7 +10,7 @@ import type { MarketHeaderText } from '@/features/markets/util/market-clock'
 type MarketsUiHeaderProps = {
   /** Null while the feed has not loaded: the header shows grey bars instead. */
   clock: MarketHeaderText | null
-  /** "41 stocks trading on Solana now"; null when there is nothing to count. */
+  /** "53 stocks trading on Solana · 2 with news since the close"; null when there is nothing to count. */
   countLine: string | null
   /** Recorded data names the time of the recording; live data is of now and has none. */
   asOfLabel: string | null
