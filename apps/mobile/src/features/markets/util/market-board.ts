@@ -1,5 +1,7 @@
 import type { AfterHoursItem, MarketState, TokenizedStock } from '@angler-pocket/shared'
 
+import { isSinceClose } from '../../../lib/since-close'
+import { storyHeadline } from '../../../lib/sentence-case'
 import type { MarketPhase } from './market-phase'
 
 export type BoardRow = {
@@ -21,10 +23,6 @@ export type BoardRow = {
 /** The market state of the feed; every item carries the one of `asOf`. Null for an empty feed. */
 export function feedMarket(items: readonly AfterHoursItem[]): MarketState | null {
   return items[0]?.market ?? null
-}
-
-function sinceClose(item: AfterHoursItem): boolean {
-  return Date.parse(item.publishedAt) >= Date.parse(item.market.lastCloseAt)
 }
 
 /** Largest move first, either way; a ticker with no move goes last. Ties keep the ticker order. */
@@ -75,11 +73,11 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         movePct: item.moveSinceLastClosePct,
         toOpenPct: item.moveToOpenPct,
         sessionPct: item.moveSessionPct,
-        stories: sinceClose(item) ? 1 : 0,
+        stories: isSinceClose(item) ? 1 : 0,
         leadId: item.id,
-        leadTitle: item.title,
+        leadTitle: storyHeadline(item),
       })
-    } else if (sinceClose(item)) {
+    } else if (isSinceClose(item)) {
       row.stories += 1
     }
   }
@@ -95,7 +93,7 @@ export type NewsSections = {
 
 export function buildNewsSections(items: readonly AfterHoursItem[]): NewsSections {
   const newestFirst = [...items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-  return { recent: newestFirst.filter(sinceClose), earlier: newestFirst.filter((item) => !sinceClose(item)) }
+  return { recent: newestFirst.filter(isSinceClose), earlier: newestFirst.filter((item) => !isSinceClose(item)) }
 }
 
 export type FollowingList = {

@@ -5,6 +5,8 @@ import { z } from 'zod'
 import { formatNextOpen, weekdayOf } from '../features/after-hours/util/market-label'
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
+import { storyHeadline } from './sentence-case'
+import { isSinceClose } from './since-close'
 
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
 const storyIdSchema = z.string().min(1)
@@ -17,7 +19,7 @@ export type AfterHoursWatch = {
 }
 
 /**
- * The news that came out while the exchange was closed, after `since`, about a stock the user follows or whose token the
+ * The news that came out while the exchange was closed and after its last close, and after `since`, about a stock the user follows or whose token the
  * wallet holds, and that has not alerted yet. Newest first.
  */
 export function matchAfterHoursAlerts(
@@ -30,6 +32,7 @@ export function matchAfterHoursAlerts(
     .filter(
       (item) =>
         item.closedAtPublish &&
+        isSinceClose(item) &&
         Date.parse(item.publishedAt) > since.getTime() &&
         !alerted.has(item.id) &&
         (watch.followed.has(item.ticker) || watch.heldMints.has(item.token.mint)),
@@ -66,7 +69,7 @@ export function toAfterHoursNotification(
   const { market } = item
   return {
     title: notificationTitle(item, timeZone),
-    body: item.title,
+    body: storyHeadline(item),
     subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, timeZone)]
       .filter(Boolean)
       .join(' · '),

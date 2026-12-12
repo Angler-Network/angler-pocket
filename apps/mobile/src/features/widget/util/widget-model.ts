@@ -1,6 +1,7 @@
 import type { AfterHoursFeed, MarketState, Portfolio } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { isSinceClose } from '../../../lib/since-close'
 import { getPricingStatus } from '../../portfolio/util/pricing-status'
 
 const portfolioViewSchema = z.object({
@@ -125,7 +126,7 @@ export function toAfterHoursRows(
     rows.push(toRow(item, true))
   }
   const biggestMoveFirst = feed.items
-    .filter((item) => item.moveSinceLastClosePct !== null)
+    .filter((item) => isSinceClose(item) && item.moveSinceLastClosePct !== null)
     .sort((a, b) => Math.abs(b.moveSinceLastClosePct ?? 0) - Math.abs(a.moveSinceLastClosePct ?? 0))
   for (const item of biggestMoveFirst) {
     if (rows.length === limit) break

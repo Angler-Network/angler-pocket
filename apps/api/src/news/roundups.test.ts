@@ -52,7 +52,7 @@ describe.each([
   it(`${related ? 'is' : 'is not'} picked for the company`, async () => {
     const item: EquityNewsItem = {
       id: 1,
-      title: 'Title',
+      title: 'NVDA in the news',
       url: null,
       published_at: '2026-12-08T10:00:00Z',
       entities: tickers.map(equityTag),
