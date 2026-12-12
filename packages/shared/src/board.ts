@@ -23,7 +23,7 @@ export const boardEntrySchema = z.object({
    * The top pool holds at least `BOARD_DEEP_POOL_USD` and the pool price has no gap note: a move a person can trust and
    * trade. The board lists these first; the others follow as "Smaller pools".
    */
-  deepPool: z.boolean(),
+  deepPool: z.boolean().default(true),
 })
 export type BoardEntry = z.infer<typeof boardEntrySchema>
 
@@ -33,6 +33,8 @@ export const boardSchema = z.object({
   market: marketStateSchema,
   /** The instant that the prices and moves are for: now, or the recording time in demo mode. */
   asOf: z.iso.datetime(),
+  /** The pool depth in USD from which a pool counts as deep; null from a backend that does not send it. */
+  deepPoolUsd: z.number().nonnegative().nullable().default(null),
 })
 export type Board = z.infer<typeof boardSchema>
 

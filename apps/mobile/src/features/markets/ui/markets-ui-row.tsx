@@ -6,7 +6,7 @@ import { TokenLogo } from '@/components/token-logo'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
 import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
 import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
-import { gapNoteLabel, poolSizeText } from '@/features/markets/util/row-notes'
+import { poolSizeText, rowAccessibilityLabel } from '@/features/markets/util/row-notes'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -27,15 +27,8 @@ function formatStories(count: number): string {
 }
 
 /** The amber dot of a pool price that is away from the other venues; the stock screen shows the full line. */
-function GapDot({ gapPct }: { gapPct: number }) {
-  return (
-    <View
-      accessibilityLabel={gapNoteLabel(gapPct)}
-      accessible
-      className="size-1.5 rounded-full bg-app-warn"
-      testID="gap-dot"
-    />
-  )
+function GapDot() {
+  return <View className="size-1.5 rounded-full bg-app-warn" testID="gap-dot" />
 }
 
 /**
@@ -47,6 +40,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
   return (
     <View className="h-17 flex-row items-center border-b border-app-hairline">
       <Pressable
+        accessibilityLabel={rowAccessibilityLabel(row, phase)}
         accessibilityRole="button"
         className="h-full min-w-0 flex-1 flex-row items-center gap-3 pl-4 active:bg-app-chip"
         onLongPress={onLongPress === undefined ? undefined : () => onLongPress(row.ticker)}
@@ -68,13 +62,13 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
               {row.company}
             </Text>
             {poolSize === null ? null : (
-              <Text className="text-label text-app-muted" numberOfLines={1} weight="medium">
-                {` · ${poolSize}`}
+              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
+                {`· ${poolSize}`}
               </Text>
             )}
             {row.stories > 0 ? (
-              <Text className="text-label text-app-brand-ink" numberOfLines={1} weight="medium">
-                {` · ${formatStories(row.stories)}`}
+              <Text className="pl-1 text-label text-app-brand-ink" numberOfLines={1} weight="medium">
+                {`· ${formatStories(row.stories)}`}
               </Text>
             ) : null}
           </View>
@@ -85,7 +79,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
           </Text>
           <View className="flex-row items-center gap-1.5">
-            {row.notedGapPct === null ? null : <GapDot gapPct={row.notedGapPct} />}
+            {row.notedGapPct === null ? null : <GapDot />}
             <MarketsUiRowMove phase={phase} row={row} />
           </View>
         </View>

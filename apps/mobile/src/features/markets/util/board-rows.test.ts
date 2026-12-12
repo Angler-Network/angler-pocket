@@ -68,10 +68,19 @@ describe('rowFromEntry', () => {
 
   it('keeps the pool group and the gap of a noted pool price, and no gap below the note level', () => {
     const noted = { priceUsd: 2.73, poolGapPct: 2.9, gapNoted: true }
-    expect(rowFromEntry(entry('FWDI', { deepPool: false, allVenues: noted }), undefined)).toMatchObject({
+    const fwdi = entry('FWDI', {
+      deepPool: false,
+      allVenues: noted,
+      token: { ...entry('FWDI').token, liquidityUsd: 41_000 },
+    })
+    expect(rowFromEntry(fwdi, undefined, 250_000)).toMatchObject({
       deepPool: false,
       notedGapPct: 2.9,
+      smallPoolUsd: 41_000,
     })
+    // A deep pool in the second group for its gap alone does not name its depth.
+    const mstr = entry('MSTR', { deepPool: false, allVenues: noted })
+    expect(rowFromEntry(mstr, undefined, 250_000).smallPoolUsd).toBeNull()
     const small = { ...noted, poolGapPct: 0.4, gapNoted: false }
     expect(rowFromEntry(entry('NVDA', { allVenues: small }), undefined).notedGapPct).toBeNull()
   })
@@ -90,6 +99,7 @@ describe('rowsFromBoard', () => {
     items: [entry('TSLA', { moveSinceLastClosePct: -4 }), entry('AAPL'), entry('KO', { moveSinceLastClosePct: 0 })],
     market: MARKET,
     asOf: '2026-12-12T10:00:00.000Z',
+    deepPoolUsd: 250_000,
   }
 
   it('keeps every stock of the board in the order of the backend, with or without a story', () => {

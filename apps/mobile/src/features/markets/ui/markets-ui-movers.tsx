@@ -38,7 +38,7 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
         {deep.map(renderRow)}
         {deep.length === 0 || smaller.length === 0 ? null : (
           <View className="pt-4">
-            <ListLabel>Smaller pools</ListLabel>
+            <ListLabel>Smaller pools and price gaps</ListLabel>
           </View>
         )}
         {smaller.map(renderRow)}

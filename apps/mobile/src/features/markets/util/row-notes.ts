@@ -1,17 +1,35 @@
-import { formatUsdCompact } from '../../../lib/format'
-import type { BoardRow } from './market-board'
+import { formatChange } from '../../../lib/change'
+import { formatPrice, formatUsdCompact } from '../../../lib/format'
+import { type BoardRow, rowMove } from './market-board'
+import type { MarketPhase } from './market-phase'
 
 const GAP_DECIMALS = 1
 
-/** "$41.0K pool" for a row under "Smaller pools", so the depth shows next to a move it may explain; null for a deep pool. */
-export function poolSizeText(
-  row: Pick<BoardRow, 'deepPool'> & { token: { liquidityUsd: number | null } },
-): string | null {
-  if (row.deepPool || row.token.liquidityUsd === null) return null
-  return `${formatUsdCompact(row.token.liquidityUsd)} pool`
+/** "$41.0K pool" for a pool under the deep-pool level, so the depth shows next to a move it may explain; else null. */
+export function poolSizeText({ smallPoolUsd }: Pick<BoardRow, 'smallPoolUsd'>): string | null {
+  return smallPoolUsd === null ? null : `${formatUsdCompact(smallPoolUsd)} pool`
 }
 
-/** What the amber dot next to a move means, for a screen reader: "Pool price 2.9% above all venues". */
+/** What the amber dot next to a move means: "Pool price 2.9% above all venues". */
 export function gapNoteLabel(gapPct: number): string {
   return `Pool price ${Math.abs(gapPct).toFixed(GAP_DECIMALS)}% ${gapPct > 0 ? 'above' : 'below'} all venues`
+}
+
+/**
+ * The whole row for a screen reader, the notes that the eye gets from the pool text and the amber dot included:
+ * "FWDI, Forward Industries, $2.81, +6.01%, $41.0K pool, Pool price 2.9% above all venues".
+ */
+export function rowAccessibilityLabel(row: BoardRow, phase: MarketPhase): string {
+  const move = rowMove(row, phase)
+  return [
+    row.ticker,
+    row.company,
+    row.token.priceUsd === null ? 'no price' : formatPrice(row.token.priceUsd),
+    move === null ? 'no move' : formatChange(move),
+    poolSizeText(row),
+    row.notedGapPct === null ? null : gapNoteLabel(row.notedGapPct),
+    row.stories > 0 ? `${row.stories} ${row.stories === 1 ? 'story' : 'stories'} since the close` : null,
+  ]
+    .filter((part) => part !== null)
+    .join(', ')
 }

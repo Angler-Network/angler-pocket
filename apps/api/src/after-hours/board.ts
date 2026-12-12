@@ -105,7 +105,12 @@ export function createBoardService(
       })
     }
 
-    const parsed = boardSchema.safeParse({ items: rankBoard(items), market: marketOf(state), asOf: asOf.toISOString() })
+    const parsed = boardSchema.safeParse({
+      items: rankBoard(items),
+      market: marketOf(state),
+      asOf: asOf.toISOString(),
+      deepPoolUsd: boardDeepPoolUsd,
+    })
     if (!parsed.success) {
       const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
       throw new UpstreamError('board', `board failed validation: ${fields}`)

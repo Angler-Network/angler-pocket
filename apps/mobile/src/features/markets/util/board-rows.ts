@@ -8,7 +8,12 @@ import type { MarketPhase } from './market-phase'
  * The row of a board entry. The board knows the move since the close and how many stories there are; the headline and the
  * moves of the session and to the bell come from the story that the feed ranks first for the ticker, when it has one.
  */
-export function rowFromEntry(entry: BoardEntry, lead: AfterHoursItem | undefined): BoardRow {
+export function rowFromEntry(
+  entry: BoardEntry,
+  lead: AfterHoursItem | undefined,
+  deepPoolUsd: number | null = null,
+): BoardRow {
+  const liquidityUsd = entry.token.liquidityUsd
   return {
     ticker: entry.ticker,
     company: entry.company,
@@ -20,6 +25,7 @@ export function rowFromEntry(entry: BoardEntry, lead: AfterHoursItem | undefined
     leadTitle: lead?.title ?? null,
     series: entry.series,
     deepPool: entry.deepPool,
+    smallPoolUsd: liquidityUsd !== null && deepPoolUsd !== null && liquidityUsd < deepPoolUsd ? liquidityUsd : null,
     notedGapPct: entry.allVenues?.gapNoted === true ? entry.allVenues.poolGapPct : null,
   }
 }
@@ -30,6 +36,7 @@ export function rowsFromBoard(board: Board, feed: readonly AfterHoursItem[]): Bo
     rowFromEntry(
       entry,
       feed.find((item) => item.ticker === entry.ticker),
+      board.deepPoolUsd,
     ),
   )
 }

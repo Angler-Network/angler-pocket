@@ -19,8 +19,10 @@ export type BoardRow = {
   leadTitle: string | null
   /** The prices from the last close to now for the sparkline, oldest first; empty when the backend sends no board. */
   series: readonly number[]
-  /** A deep pool priced next to the other venues; false lists the row under "Smaller pools". */
+  /** A deep pool priced next to the other venues; false lists the row in the second group of Movers. */
   deepPool: boolean
+  /** The depth of a pool under the deep-pool level, which the row names; null for a deep pool or an unknown level. */
+  smallPoolUsd: number | null
   /** The gap of the pool price to the all-venue price, in percent, when it is big enough to note; otherwise null. */
   notedGapPct: number | null
 }
@@ -86,6 +88,7 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         series: [],
         // The feed has no pool depth limit to compare with, so its rows are not split into groups.
         deepPool: true,
+        smallPoolUsd: null,
         notedGapPct: item.allVenues?.gapNoted === true ? item.allVenues.poolGapPct : null,
       })
     } else if (isSinceClose(item)) {
