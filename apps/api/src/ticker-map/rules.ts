@@ -4,6 +4,8 @@ const ALL_ISSUERS_CATEGORY = 'tokenized-stock'
 type IssuerRule = {
   /** Names the issuer in the map row: its Coingecko category, or a name of ours when the issuer has none. */
   issuer: string
+  /** The name that the issuer goes by, as the app shows it. */
+  label: string
   /** The Coingecko category of the issuer. It lists coins that `ALL_ISSUERS_CATEGORY` misses. */
   category: string | null
   /** The shape that the Coingecko name of a token of this issuer has; the group `company` is the name of the company. */
@@ -14,22 +16,37 @@ type IssuerRule = {
 
 /** One rule per issuer structure that was read from the Coingecko data. A token that fits none of them is ambiguous. */
 export const ISSUER_RULES: readonly IssuerRule[] = [
-  { issuer: 'xstocks-ecosystem', category: 'xstocks-ecosystem', name: /^(?<company>.+) xStocks?$/, symbolSuffix: 'x' },
+  {
+    issuer: 'xstocks-ecosystem',
+    label: 'xStocks',
+    category: 'xstocks-ecosystem',
+    name: /^(?<company>.+) xStocks?$/,
+    symbolSuffix: 'x',
+  },
   {
     issuer: 'ondo-tokenized-assets',
+    label: 'Ondo',
     category: 'ondo-tokenized-assets',
     name: /^(?<company>.+) \(Ondo Tokenized(?: Stock| ETF)?\)$/,
     symbolSuffix: 'on',
   },
   {
     issuer: 'remora-markets-tokenized-rstocks',
+    label: 'Remora',
     category: 'remora-markets-tokenized-rstocks',
     name: /^(?<company>.+) rStock$/,
     symbolSuffix: 'r',
   },
-  { issuer: 'backpack-securities', category: null, name: /^(?<company>.+) \(Backpack Securities\)$/, symbolSuffix: '' },
+  {
+    issuer: 'backpack-securities',
+    label: 'Backpack',
+    category: null,
+    name: /^(?<company>.+) \(Backpack Securities\)$/,
+    symbolSuffix: '',
+  },
   {
     issuer: 'securitize',
+    label: 'Securitize',
     category: null,
     name: /^(?<company>.+) \(Securitize Tokenized Stock\)$/,
     symbolSuffix: '',
@@ -77,4 +94,9 @@ export function companyOf(tokenName: string): string {
     if (company) return company
   }
   return tokenName
+}
+
+/** The name that an issuer goes by; the id of the issuer when the rules do not know it. */
+export function issuerLabel(issuer: string): string {
+  return ISSUER_RULES.find((rule) => rule.issuer === issuer)?.label ?? issuer
 }

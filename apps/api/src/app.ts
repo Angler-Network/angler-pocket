@@ -7,6 +7,7 @@ import { createBoardService } from './after-hours/board'
 import { createAfterHoursService } from './after-hours/service'
 import { createStockDetail } from './after-hours/stock-detail'
 import { createStockSearch } from './after-hours/stock-search'
+import { createStockVersions } from './after-hours/stock-versions'
 import { createCoingeckoData } from './coingecko'
 import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
@@ -78,6 +79,7 @@ export function createApp(config: Config) {
         () => board.board(),
         () => afterHours.feed(),
       ),
+      createStockVersions(afterHoursDeps),
     ),
   )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))

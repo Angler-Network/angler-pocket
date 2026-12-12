@@ -25,6 +25,7 @@ export const tokensMultiResponseSchema = z.object({
         name: z.string().nullish(),
         symbol: z.string().nullish(),
         image_url: z.url().nullish().catch(null),
+        volume_usd: z.object({ h24: optionalDecimal.optional() }).nullish().catch(null),
       }),
       relationships: z.object({ top_pools: z.object({ data: z.array(z.object({ id: z.string() })) }) }).optional(),
     }),

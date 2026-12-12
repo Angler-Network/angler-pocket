@@ -11,6 +11,7 @@ import {
   stockSchema,
   stockSearchSchema,
   stockVenuesResponseSchema,
+  stockVersionsSchema,
   swapRequestSchema,
   swapResponseSchema,
 } from '@angler-pocket/shared'
@@ -174,6 +175,16 @@ export const routeTable: readonly RouteDoc[] = [
     response: stockVenuesResponseSchema,
     example: '/stocks/NVDA/venues',
     errors: [{ status: 400, error: 'invalid_ticker' }, upstream],
+  },
+  {
+    method: 'GET',
+    path: '/stocks/:ticker/versions',
+    summary:
+      'Every tokenized version of the stock on Solana: issuer, pool price, gap to the all-venue price, 24h volume, and whether the stock guard trusts the price.',
+    params: [tickerParam('NVDA')],
+    response: stockVersionsSchema,
+    example: '/stocks/NVDA/versions',
+    errors: [{ status: 400, error: 'invalid_ticker' }, { status: 404, error: 'unknown_ticker' }, upstream],
   },
   {
     method: 'GET',

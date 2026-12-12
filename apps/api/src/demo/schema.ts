@@ -49,6 +49,7 @@ export const snapshotRowSchema = z.object({
   reserveUsd: z.number().nullable(),
   topPoolAddress: z.string().nullable(),
   topPoolReserveUsd: z.number().nullable(),
+  volume24hUsd: z.number().nullish(),
 })
 export type SnapshotRow = z.infer<typeof snapshotRowSchema>
 

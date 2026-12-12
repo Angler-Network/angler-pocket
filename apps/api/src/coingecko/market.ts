@@ -66,6 +66,7 @@ async function fetchSnapshots(
       reserveUsd: prices.total_reserve_in_usd?.[mint] ?? null,
       topPoolAddress: topPool === undefined ? null : poolAddress(topPool.id),
       topPoolReserveUsd: topPool === undefined ? null : (reserveOfPool.get(topPool.id) ?? null),
+      volume24hUsd: info?.attributes.volume_usd?.h24 ?? null,
     })
   }
   return result

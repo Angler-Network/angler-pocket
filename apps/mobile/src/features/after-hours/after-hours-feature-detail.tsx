@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 
 import { EmptyState } from '@/components/empty-state'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { buyVersionRoute } from '@/features/after-hours/util/version-route'
 import { AfterHoursStock } from '@/features/after-hours/after-hours-feature-stock'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
@@ -61,6 +62,7 @@ function AfterHoursStoryStock({ feed, item, related }: AfterHoursStoryStockProps
       isRefetching={feed.isRefetching}
       noNews={false}
       onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
+      onOpenVersion={(mint) => router.push(buyVersionRoute(item.ticker, mint))}
       onRefresh={() => void feed.refetch()}
       onTrade={(side) => router.push({ pathname: '/swap/[id]', params: { id: item.id, side } })}
       related={related}

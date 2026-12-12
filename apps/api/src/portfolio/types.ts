@@ -20,6 +20,8 @@ export type TokenSnapshot = {
   topPoolAddress: string | null
   /** The reserve of `topPoolAddress` alone: the pool that the price and the moves come from. */
   topPoolReserveUsd: number | null
+  /** The 24 hour volume of the token over all its pools; absent in a recording that is older than this field. */
+  volume24hUsd?: number | null | undefined
 }
 
 // A mint is absent when pricing it failed, and null when Coingecko does not know it.
