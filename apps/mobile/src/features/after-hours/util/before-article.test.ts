@@ -6,7 +6,9 @@ const market = {
   exchange: 'XNYS',
   isOpen: false,
   lastCloseAt: '2026-12-08T21:00:00.000Z',
+  lastOpenAt: '2026-12-08T14:30:00.000Z',
   nextOpenAt: '2026-12-09T14:30:00.000Z',
+  nextCloseAt: '2026-12-09T21:00:00.000Z',
 }
 
 // Tuesday night: an article of Monday afternoon has the Monday close before it, an article of Tuesday morning the one of Monday too,

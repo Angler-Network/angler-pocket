@@ -200,7 +200,43 @@ describe('after hours feed', () => {
       exchange: 'XNYS',
       isOpen: true,
       lastCloseAt: '2026-12-07T21:00:00.000Z',
+      lastOpenAt: '2026-12-08T14:30:00.000Z',
       nextOpenAt: '2026-12-09T14:30:00.000Z',
+      nextCloseAt: '2026-12-08T21:00:00.000Z',
+    })
+  })
+
+  describe('the moves around the opening bell', () => {
+    // 100 until Tuesday 14:00, 106 until 16:00, then 95.4; after the close 111.3 and then 120. Hourly candles end before asOf.
+    const sessionPrice = (time: number) => {
+      if (time < at('2026-12-08T14:00:00Z')) return 100
+      if (time < at('2026-12-08T16:00:00Z')) return 106
+      if (time < at('2026-12-08T21:00:00Z')) return 95.4
+      return time < at('2026-12-08T22:00:00Z') ? 111.3 : 120
+    }
+    const candlesUntil = (asOf: Date): OhlcvCandle[] => {
+      const candles: OhlcvCandle[] = []
+      for (let time = at('2026-12-07T12:00:00Z'); time < asOf.getTime() / 1000; time += HOUR_S) {
+        const price = sessionPrice(time)
+        candles.push({ time, open: price, high: price, low: price, close: price, volume: 1 })
+      }
+      return candles
+    }
+    const feedAt = async (asOf: string) => {
+      const now = new Date(asOf)
+      const deps = fakeDeps({ now: () => now, candles: () => Promise.resolve(candlesUntil(now)) })
+      return (await service(deps).feed()).items.find((item) => item.id === '2')
+    }
+
+    it.each([
+      // Open at 18:00: closed Monday at 100, rose to 106 by the bell, and fell to 95.4 since.
+      { state: 'open', asOf: '2026-12-08T18:00:00Z', toOpen: 6, session: -10 },
+      // Closed at 23:00: the session went from 106 at the bell to 111.3 at the close. No overnight move yet.
+      { state: 'closed', asOf: '2026-12-08T23:00:00Z', toOpen: null, session: 5 },
+    ])('gives the session move and the move to the bell when the exchange is $state', async (row) => {
+      const item = await feedAt(row.asOf)
+      expect(item?.moveToOpenPct ?? null).toEqual(row.toOpen === null ? null : expect.closeTo(row.toOpen, 6))
+      expect(item?.moveSessionPct).toBeCloseTo(row.session, 6)
     })
   })
 

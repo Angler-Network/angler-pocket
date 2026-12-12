@@ -22,7 +22,9 @@ function item(overrides: Partial<AfterHoursItem> = {}): AfterHoursItem {
       exchange: 'XNAS',
       isOpen: false,
       lastCloseAt: '2026-12-04T21:00:00.000Z',
+      lastOpenAt: '2026-12-04T14:30:00.000Z',
       nextOpenAt: '2026-12-07T14:30:00.000Z',
+      nextCloseAt: '2026-12-07T21:00:00.000Z',
     },
     token: {
       mint: MINT,
@@ -41,6 +43,8 @@ function item(overrides: Partial<AfterHoursItem> = {}): AfterHoursItem {
     moveSinceLastClosePct: 1.2,
     moveSinceClosePct: 0.9,
     moveSincePublishPct: 0.4,
+    moveToOpenPct: null,
+    moveSessionPct: null,
     thinLiquidity: false,
     ...overrides,
   }

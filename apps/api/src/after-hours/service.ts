@@ -31,15 +31,37 @@ function moveSince(mint: string, series: PriceSeries | null, at: Date): number |
   return series === null ? null : (computeReaction(mint, series.priceAt(at), series.priceNow)?.changePct ?? null)
 }
 
+/** The moves around the latest opening bell: the overnight one (open exchange only) and the session's own. */
+function sessionMoves(
+  mint: string,
+  series: PriceSeries | null,
+  state: MarketState,
+): Pick<Moves, 'toOpenPct' | 'sessionPct'> {
+  if (series === null) return { toOpenPct: null, sessionPct: null }
+  const atOpen = series.priceAt(state.lastOpen)
+  const reaction = (from: number | null, to: number | null) => computeReaction(mint, from, to)?.changePct ?? null
+  return state.open
+    ? { toOpenPct: reaction(series.priceAt(state.lastClose), atOpen), sessionPct: reaction(atOpen, series.priceNow) }
+    : { toOpenPct: null, sessionPct: reaction(atOpen, series.priceAt(state.lastClose)) }
+}
+
 /** The reaction since the last close always exists for an item: a story without it is not in the feed. */
-type Moves = { sinceLastClose: PriceReaction; sinceClosePct: number | null; sincePublishPct: number | null }
+type Moves = {
+  sinceLastClose: PriceReaction
+  sinceClosePct: number | null
+  sincePublishPct: number | null
+  toOpenPct: number | null
+  sessionPct: number | null
+}
 
 function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market'] {
   return {
     exchange: TOKENIZED_STOCK_EXCHANGE,
     isOpen: state.open,
     lastCloseAt: state.lastClose.toISOString(),
+    lastOpenAt: state.lastOpen.toISOString(),
     nextOpenAt: state.nextOpen.toISOString(),
+    nextCloseAt: state.nextClose.toISOString(),
   }
 }
 
@@ -119,6 +141,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         sinceLastClose,
         sinceClosePct: moveSince(token.mint, prices, atPublish.lastClose),
         sincePublishPct: moveSince(token.mint, prices, published),
+        ...sessionMoves(token.mint, prices, nowState),
       }
       items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves))
     }
@@ -161,7 +184,7 @@ function itemOf(
   token: TokenizedStock,
   atPublish: MarketState,
   market: AfterHoursItem['market'],
-  { sinceLastClose, sinceClosePct, sincePublishPct }: Moves,
+  { sinceLastClose, sinceClosePct, sincePublishPct, toOpenPct, sessionPct }: Moves,
 ): AfterHoursItem {
   return {
     id: String(item.id),
@@ -180,6 +203,8 @@ function itemOf(
     moveSinceLastClosePct: sinceLastClose.changePct,
     moveSinceClosePct: sinceClosePct,
     moveSincePublishPct: sincePublishPct,
+    moveToOpenPct: toOpenPct,
+    moveSessionPct: sessionPct,
     thinLiquidity: false,
   }
 }

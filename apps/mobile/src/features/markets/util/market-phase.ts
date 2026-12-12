@@ -1,0 +1,45 @@
+import type { MarketState } from '@angler-pocket/shared'
+
+import { formatSinceCloseLabel } from './news-line'
+
+const MINUTE_MS = 60_000
+
+/** What the exchange is doing: its session, the minutes after the bell with no moves yet, or its closed hours. */
+export type MarketPhase = 'open' | 'just-closed' | 'closed'
+
+export function marketPhase(market: MarketState, nowMs: number, justClosedMs: number): MarketPhase {
+  if (market.isOpen) return 'open'
+  return nowMs - Date.parse(market.lastCloseAt) < justClosedMs ? 'just-closed' : 'closed'
+}
+
+function formatMinutes(ms: number): string {
+  const minutes = Math.floor(ms / MINUTE_MS)
+  if (minutes < 1) return 'less than a minute'
+  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`
+}
+
+/** The one line under the header that says why the list looks as it does; null when the list needs no excuse. */
+export function phaseNote(phase: MarketPhase, market: MarketState, nowMs: number): string | null {
+  if (phase === 'open') {
+    return 'At the close this screen switches to live after-hours prices. Follow a stock to get the alert.'
+  }
+  if (phase === 'just-closed') {
+    return `The bell rang ${formatMinutes(nowMs - Date.parse(market.lastCloseAt))} ago. Moves show here as they happen.`
+  }
+  return null
+}
+
+/** What the order of the Movers list is, above it; the open state names its own sections. */
+export function moversLabel(phase: MarketPhase, market: MarketState): string | null {
+  if (phase === 'open') return null
+  if (phase === 'just-closed') return 'Most traded first'
+  return formatSinceCloseLabel(market.lastCloseAt)
+}
+
+/** "3 stocks with news this week", or last night while the exchange is open; null when there is nothing to count. */
+export function countLine(phase: MarketPhase, rows: readonly { stories: number }[]): string | null {
+  const count = phase === 'open' ? rows.filter((row) => row.stories > 0).length : rows.length
+  if (count === 0) return null
+  const stocks = `${count} ${count === 1 ? 'stock' : 'stocks'}`
+  return phase === 'open' ? `${stocks} with news last night` : `${stocks} with news this week`
+}

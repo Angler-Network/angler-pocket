@@ -5,8 +5,10 @@ import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
 import type { NewsSections } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiNewsProps = NewsSections & {
+  phase: MarketPhase
   /** Epoch ms for the ages. */
   now: number
   onOpen: (id: string) => void
@@ -17,7 +19,7 @@ function formatEarlier(count: number): string {
 }
 
 /** The stories since the last close, and the older ones of the feed folded away under them. */
-export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsProps) {
+export function MarketsUiNews({ earlier, now, onOpen, phase, recent }: MarketsUiNewsProps) {
   // With nothing new since the close, the older stories are the list, so they start open.
   const [chosen, setChosen] = useState<boolean | null>(null)
   const showEarlier = chosen ?? recent.length === 0
@@ -27,7 +29,7 @@ export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsPro
       {recent.length === 0 ? (
         <Text className="px-4 py-6 text-center text-label text-app-muted">No stories since the last close.</Text>
       ) : (
-        recent.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} />)
+        recent.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />)
       )}
       {earlier.length === 0 ? null : (
         <>
@@ -44,7 +46,9 @@ export function MarketsUiNews({ earlier, now, onOpen, recent }: MarketsUiNewsPro
             <Icon colorClassName="accent-app-muted" name={showEarlier ? 'chevron-up' : 'chevron-down'} size={18} />
           </Pressable>
           {showEarlier
-            ? earlier.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} />)
+            ? earlier.map((item) => (
+                <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
+              ))
             : null}
         </>
       )}

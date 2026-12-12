@@ -1,14 +1,16 @@
 import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/change-text'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
+import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
 import type { BoardRow } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
 type MarketsUiRowProps = {
   row: BoardRow
+  phase: MarketPhase
   onPress: (leadId: string) => void
   /** Follow or unfollow with a long press, a shortcut for the star. */
   onLongPress?: (ticker: string) => void
@@ -20,8 +22,8 @@ function formatStories(count: number): string {
   return `${count} ${count === 1 ? 'story' : 'stories'}`
 }
 
-/** A stock of the board: ticker over company, price over the move since the last close. 68 dp high. */
-export function MarketsUiRow({ onLongPress, onPress, row, star }: MarketsUiRowProps) {
+/** A stock of the board: ticker over company, price over its move. 68 dp high. */
+export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: MarketsUiRowProps) {
   return (
     <View className="h-17 flex-row items-center border-b border-app-hairline">
       <Pressable
@@ -50,7 +52,7 @@ export function MarketsUiRow({ onLongPress, onPress, row, star }: MarketsUiRowPr
           <Text className="text-row" tabular weight="semibold">
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
           </Text>
-          <ChangeText percent={row.movePct} />
+          <MarketsUiRowMove phase={phase} row={row} />
         </View>
       </Pressable>
       {star === undefined ? null : (

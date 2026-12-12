@@ -53,12 +53,11 @@ export function exchangeWeekday(iso: string): string {
 }
 
 /**
- * How long until the feed of a closed exchange is stale: the milliseconds to its next open, or `retryMs` once that
- * instant has passed and the payload still says closed. Null for an open exchange, whose close the payload does not give.
+ * How long until the feed is stale: the milliseconds to the next bell (the close of an open exchange, the open of a closed
+ * one), or `retryMs` once that instant has passed and the payload still shows the old state.
  */
-export function refreshDelayMs(market: MarketState, nowMs: number, retryMs: number): number | null {
-  if (market.isOpen) return null
-  const left = Date.parse(market.nextOpenAt) - nowMs
+export function refreshDelayMs(market: MarketState, nowMs: number, retryMs: number): number {
+  const left = Date.parse(market.isOpen ? market.nextCloseAt : market.nextOpenAt) - nowMs
   return left > 0 ? left : retryMs
 }
 
@@ -69,17 +68,28 @@ export type MarketHeaderText = {
   label: string
 }
 
-/**
- * The words of the header of the Markets screen for the state of the exchange at `nowMs`. The calendar of the backend gives
- * the instants; only the next open is known, so an open market says what the moves measure instead of when it closes.
- */
+/** The next bell with a countdown: "Closes 4:00 PM ET · in 3h 12m", or "Opens Mon 9:30 AM ET (3:30 PM GMT+3) · in 2d 17h". */
+function nextBellLabel(verb: 'Opens' | 'Closes', iso: string, nowMs: number, localZone?: string): string {
+  // A close is today's: its weekday would only be noise.
+  const exchangeTime =
+    verb === 'Closes' ? `${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}` : formatExchangeTime(iso)
+  const local = formatLocalTime(iso, localZone)
+  const left = Date.parse(iso) - nowMs
+  return `${verb} ${exchangeTime}${local === null ? '' : ` (${local})`}${left > 0 ? ` · in ${formatCountdown(left)}` : ''}`
+}
+
+/** The words of the header of the Markets screen for the state of the exchange at `nowMs`. */
 export function marketHeaderText(market: MarketState, nowMs: number, localZone?: string): MarketHeaderText {
   if (market.isOpen) {
-    return { isOpen: true, title: 'Wall Street is open', label: 'Moves since the last close' }
+    return {
+      isOpen: true,
+      title: 'Wall Street is open',
+      label: nextBellLabel('Closes', market.nextCloseAt, nowMs, localZone),
+    }
   }
-  const local = formatLocalTime(market.nextOpenAt, localZone)
-  const when = `${formatExchangeTime(market.nextOpenAt)}${local === null ? '' : ` (${local})`}`
-  const left = Date.parse(market.nextOpenAt) - nowMs
-  const countdown = left > 0 ? ` · in ${formatCountdown(left)}` : ''
-  return { isOpen: false, title: 'Wall Street is closed', label: `Opens ${when}${countdown}` }
+  return {
+    isOpen: false,
+    title: 'Wall Street is closed',
+    label: nextBellLabel('Opens', market.nextOpenAt, nowMs, localZone),
+  }
 }

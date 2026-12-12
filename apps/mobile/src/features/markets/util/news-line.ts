@@ -3,6 +3,7 @@ import type { AfterHoursItem } from '@angler-pocket/shared'
 import { formatChange } from '../../../lib/change'
 import { formatPrice } from '../../../lib/format'
 import { exchangeWeekday } from './market-clock'
+import type { MarketPhase } from './market-phase'
 
 /** "Since Fri close": the reference of the move on the board. */
 export function formatSinceCloseLabel(lastCloseAt: string): string {
@@ -15,23 +16,42 @@ export function formatStoryWhen(item: Pick<AfterHoursItem, 'closedAtPublish' | '
   return item.closedAtPublish ? `After hours · ${day}` : `Market hours · ${day}`
 }
 
+type StoryMoves = Pick<
+  AfterHoursItem,
+  | 'market'
+  | 'moveSessionPct'
+  | 'moveSinceLastClosePct'
+  | 'moveSincePublishPct'
+  | 'moveToOpenPct'
+  | 'priceAtLastCloseUsd'
+  | 'token'
+>
+
 /**
- * The lines under a headline. The first gives the price at the last close, the price now and the move between them:
- * "Closed Fri at $131.87 · now $127.82 · -3.07%". The second, when the feed has the number, the move since the story:
+ * The lines under a headline. Once the exchange has been closed a while, the first gives the price at the last close,
+ * the price now and the move between them: "Closed Fri at $131.87 · now $127.82 · -3.07%". Just after the bell that move
+ * has nothing in it yet, so the move of the session that ended stands in its place: "... · Today +1.20%". While the exchange is open the first line gives the move to the bell and
+ * today's: "By the open +6.80% · Today -1.20%". The second, when the feed has the number, the move since the story:
  * "-1.40% since this story". A part the feed has no number for is left out.
  */
-export function formatStoryMoves(
-  item: Pick<
-    AfterHoursItem,
-    'market' | 'moveSinceLastClosePct' | 'moveSincePublishPct' | 'priceAtLastCloseUsd' | 'token'
-  >,
-): string[] {
+export function formatStoryMoves(item: StoryMoves, phase: MarketPhase): string[] {
   const { moveSinceLastClosePct: sinceClose, moveSincePublishPct: sincePublish, token } = item
-  const day = exchangeWeekday(item.market.lastCloseAt)
-  const parts: string[] = [`Closed ${day} at ${formatPrice(item.priceAtLastCloseUsd)}`]
-  if (token.priceUsd !== null) parts.push(`now ${formatPrice(token.priceUsd)}`)
-  if (sinceClose !== null) parts.push(formatChange(sinceClose))
-  const lines = [parts.join(' · ')]
+  const lines: string[] = []
+  if (phase === 'open') {
+    const parts: string[] = []
+    if (item.moveToOpenPct !== null) parts.push(`By the open ${formatChange(item.moveToOpenPct)}`)
+    if (item.moveSessionPct !== null) parts.push(`Today ${formatChange(item.moveSessionPct)}`)
+    if (parts.length > 0) lines.push(parts.join(' · '))
+  } else {
+    const parts: string[] = [
+      `Closed ${exchangeWeekday(item.market.lastCloseAt)} at ${formatPrice(item.priceAtLastCloseUsd)}`,
+    ]
+    if (token.priceUsd !== null) parts.push(`now ${formatPrice(token.priceUsd)}`)
+    if (phase === 'closed' && sinceClose !== null) parts.push(formatChange(sinceClose))
+    if (phase === 'just-closed' && item.moveSessionPct !== null)
+      parts.push(`Today ${formatChange(item.moveSessionPct)}`)
+    lines.push(parts.join(' · '))
+  }
   if (sincePublish !== null) lines.push(`${formatChange(sincePublish)} since this story`)
   return lines
 }

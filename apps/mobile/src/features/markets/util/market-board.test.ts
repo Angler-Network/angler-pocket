@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { buildBoard, buildNewsSections, followingList, mostLiquid } from './market-board'
+import { buildBoard, buildNewsSections, followingList, mostLiquid, orderBoard, rowMove } from './market-board'
 
 const CLOSE = '2026-12-11T21:00:00.000Z'
 
@@ -15,7 +15,14 @@ function item(overrides: Partial<AfterHoursItem> & { ticker: string }): AfterHou
     publishedAt: '2026-12-12T08:00:00.000Z',
     company: overrides.ticker,
     closedAtPublish: true,
-    market: { exchange: 'XNYS', isOpen: false, lastCloseAt: CLOSE, nextOpenAt: '2026-12-14T14:30:00.000Z' },
+    market: {
+      exchange: 'XNYS',
+      isOpen: false,
+      lastCloseAt: CLOSE,
+      lastOpenAt: '2026-12-11T14:30:00.000Z',
+      nextOpenAt: '2026-12-14T14:30:00.000Z',
+      nextCloseAt: '2026-12-14T21:00:00.000Z',
+    },
     token: {
       mint: `${overrides.ticker}Mint`,
       symbol: `${overrides.ticker}x`,
@@ -32,22 +39,51 @@ function item(overrides: Partial<AfterHoursItem> & { ticker: string }): AfterHou
     moveSinceLastClosePct: 0,
     moveSinceClosePct: 0,
     moveSincePublishPct: 0,
+    moveToOpenPct: null,
+    moveSessionPct: null,
     thinLiquidity: false,
     ...overrides,
   } as AfterHoursItem
 }
 
-describe('buildBoard', () => {
-  it('sorts by the size of the move, either way, and puts an unknown move last', () => {
-    const board = buildBoard([
-      item({ ticker: 'AAPL', moveSinceLastClosePct: 0.4 }),
-      item({ ticker: 'NVDA', moveSinceLastClosePct: -3.07 }),
-      item({ ticker: 'TSLA', moveSinceLastClosePct: null }),
-      item({ ticker: 'AVGO', moveSinceLastClosePct: 1.12 }),
-    ])
-    expect(board.map((row) => row.ticker)).toEqual(['NVDA', 'AVGO', 'AAPL', 'TSLA'])
+describe('orderBoard', () => {
+  const liquid = (liquidityUsd: number) => ({ liquidityUsd }) as Partial<AfterHoursItem['token']>
+  const feed = [
+    item({
+      ticker: 'AAPL',
+      moveSinceLastClosePct: 0.4,
+      moveSessionPct: -5,
+      token: { ...item({ ticker: 'AAPL' }).token, ...liquid(3_000_000) },
+    }),
+    item({ ticker: 'NVDA', moveSinceLastClosePct: -3.07, moveSessionPct: 0.2 }),
+    item({ ticker: 'TSLA', moveSinceLastClosePct: null, moveSessionPct: null }),
+    item({
+      ticker: 'AVGO',
+      moveSinceLastClosePct: 1.12,
+      moveSessionPct: 2,
+      token: { ...item({ ticker: 'AVGO' }).token, ...liquid(500_000) },
+    }),
+  ]
+
+  it.each([
+    // Closed: the size of the move since the close, either way, an unknown move last.
+    { phase: 'closed', order: ['NVDA', 'AVGO', 'AAPL', 'TSLA'] },
+    // Just closed: no move to sort by yet, so the most traded stock leads.
+    { phase: 'just-closed', order: ['AAPL', 'NVDA', 'TSLA', 'AVGO'] },
+    // Open: the size of today's move.
+    { phase: 'open', order: ['AAPL', 'AVGO', 'NVDA', 'TSLA'] },
+  ] as const)('orders the board for the $phase state', ({ order, phase }) => {
+    expect(orderBoard(buildBoard(feed), phase).map((row) => row.ticker)).toEqual(order)
   })
 
+  it("shows today's move while the exchange is open and the move since the close otherwise", () => {
+    const [row] = buildBoard([item({ ticker: 'NVDA', moveSinceLastClosePct: -3, moveSessionPct: 1.5 })])
+    expect(row && rowMove(row, 'open')).toBe(1.5)
+    expect(row && rowMove(row, 'closed')).toBe(-3)
+  })
+})
+
+describe('buildBoard', () => {
   it('makes one row per ticker, counts the stories since the close and opens the first story', () => {
     const board = buildBoard([
       item({ ticker: 'NVDA', id: 'a', moveSinceLastClosePct: -3 }),
@@ -79,11 +115,14 @@ describe('buildNewsSections', () => {
 })
 
 describe('following', () => {
-  const rows = buildBoard([
-    item({ ticker: 'NVDA', moveSinceLastClosePct: -3 }),
-    item({ ticker: 'TSLA', moveSinceLastClosePct: 2 }),
-    item({ ticker: 'KO', moveSinceLastClosePct: 1 }),
-  ])
+  const rows = orderBoard(
+    buildBoard([
+      item({ ticker: 'NVDA', moveSinceLastClosePct: -3 }),
+      item({ ticker: 'TSLA', moveSinceLastClosePct: 2 }),
+      item({ ticker: 'KO', moveSinceLastClosePct: 1 }),
+    ]),
+    'closed',
+  )
 
   it('takes followed tickers and held mints, in board order', () => {
     expect(followingList(rows, ['KO'], new Set(['NVDAMint'])).rows.map((row) => row.ticker)).toEqual(['NVDA', 'KO'])

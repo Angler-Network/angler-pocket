@@ -1,15 +1,21 @@
 import type { AfterHoursItem, MarketState, TokenizedStock } from '@angler-pocket/shared'
 
+import type { MarketPhase } from './market-phase'
+
 export type BoardRow = {
   ticker: string
   company: string
   token: TokenizedStock
   /** Move of the token on Solana since the last exchange close, in percent; null when unknown. */
   movePct: number | null
+  /** The move from the last close to today's opening bell (open exchange only), and the move of the latest session. */
+  toOpenPct: number | null
+  sessionPct: number | null
   /** Stories that came out since that close. */
   stories: number
   /** The story the row opens: the first one the backend ranks for the ticker. */
   leadId: string
+  leadTitle: string
 }
 
 /** The market state of the feed; every item carries the one of `asOf`. Null for an empty feed. */
@@ -22,15 +28,41 @@ function sinceClose(item: AfterHoursItem): boolean {
 }
 
 /** Largest move first, either way; a ticker with no move goes last. Ties keep the ticker order. */
-function byAbsoluteMove(a: BoardRow, b: BoardRow): number {
-  if (a.movePct === null || b.movePct === null) {
-    if (a.movePct === b.movePct) return a.ticker.localeCompare(b.ticker)
-    return a.movePct === null ? 1 : -1
+function byAbsolute(move: (row: BoardRow) => number | null) {
+  return (a: BoardRow, b: BoardRow): number => {
+    const left = move(a)
+    const right = move(b)
+    if (left === null || right === null) {
+      if (left === right) return a.ticker.localeCompare(b.ticker)
+      return left === null ? 1 : -1
+    }
+    return Math.abs(right) - Math.abs(left) || a.ticker.localeCompare(b.ticker)
   }
-  return Math.abs(b.movePct) - Math.abs(a.movePct) || a.ticker.localeCompare(b.ticker)
 }
 
-/** One row per ticker with a price, the biggest movers first. A ticker the feed cannot price is not on the board. */
+function byLiquidity(a: BoardRow, b: BoardRow): number {
+  return (b.token.liquidityUsd ?? 0) - (a.token.liquidityUsd ?? 0) || a.ticker.localeCompare(b.ticker)
+}
+
+/**
+ * The order of the board for the state of the exchange: by the move since the close while it is closed, by liquidity in
+ * the first minutes after the bell (no move to sort by yet), by today's move while it is open.
+ */
+export function orderBoard(rows: readonly BoardRow[], phase: MarketPhase): BoardRow[] {
+  const order = {
+    closed: byAbsolute((row) => row.movePct),
+    'just-closed': byLiquidity,
+    open: byAbsolute((row) => row.sessionPct),
+  }[phase]
+  return [...rows].sort(order)
+}
+
+/** The move a row shows while the exchange is in `phase`: today's move in the session, else the move since the close. */
+export function rowMove(row: BoardRow, phase: MarketPhase): number | null {
+  return phase === 'open' ? row.sessionPct : row.movePct
+}
+
+/** One row per ticker with a price, in the order of the feed. A ticker the feed cannot price is not on the board. */
 export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
   const rows = new Map<string, BoardRow>()
   for (const item of items) {
@@ -41,14 +73,17 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         company: item.company,
         token: item.token,
         movePct: item.moveSinceLastClosePct,
+        toOpenPct: item.moveToOpenPct,
+        sessionPct: item.moveSessionPct,
         stories: sinceClose(item) ? 1 : 0,
         leadId: item.id,
+        leadTitle: item.title,
       })
     } else if (sinceClose(item)) {
       row.stories += 1
     }
   }
-  return [...rows.values()].filter((row) => row.token.priceUsd !== null).sort(byAbsoluteMove)
+  return [...rows.values()].filter((row) => row.token.priceUsd !== null)
 }
 
 export type NewsSections = {
@@ -82,7 +117,5 @@ export function followingList(
 
 /** The most liquid stocks, for the empty Following list to offer. */
 export function mostLiquid(rows: readonly BoardRow[], count: number): BoardRow[] {
-  return [...rows]
-    .sort((a, b) => (b.token.liquidityUsd ?? 0) - (a.token.liquidityUsd ?? 0) || a.ticker.localeCompare(b.ticker))
-    .slice(0, count)
+  return [...rows].sort(byLiquidity).slice(0, count)
 }

@@ -7,7 +7,11 @@ export const marketStateSchema = z.object({
   exchange: z.string(),
   isOpen: z.boolean(),
   lastCloseAt: z.iso.datetime(),
+  /** The opening bell of the latest session: today's while the exchange is open, else the one that just ended. */
+  lastOpenAt: z.iso.datetime(),
   nextOpenAt: z.iso.datetime(),
+  /** The close of today's session while the exchange is open, else of the next session. */
+  nextCloseAt: z.iso.datetime(),
 })
 export type MarketState = z.infer<typeof marketStateSchema>
 
@@ -56,6 +60,17 @@ export const afterHoursItemSchema = newsItemSchema
     moveSinceLastClosePct: z.number().nullable(),
     moveSinceClosePct: z.number().nullable(),
     moveSincePublishPct: z.number().nullable(),
+    /**
+     * Open exchange only: the token's move on Solana from the last close to today's opening bell, in percent. The price
+     * at the bell is read from the hourly candle that holds it, so it can be up to half an hour off. Null while the
+     * exchange is closed or when the price history does not cover the bell.
+     */
+    moveToOpenPct: z.number().nullable(),
+    /**
+     * The token's move during the latest session: from its opening bell to now while the exchange is open, to its close
+     * once it has closed. Null when the price history does not cover the bell.
+     */
+    moveSessionPct: z.number().nullable(),
     /**
      * Always false: a stock under the liquidity floor is not in the feed. Kept so that the apps built before that rule
      * (release v0.1.0) still read the feed; remove it with the next app release.
