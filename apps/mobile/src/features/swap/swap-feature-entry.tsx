@@ -70,6 +70,15 @@ function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepar
       </ShellUiPage>
     )
   }
-  // Keyed by the wallet, so a quote for one wallet never reaches another.
-  return <SwapFeatureTrade item={item} key={address} prepared={prepared} side={side} wallet={address} />
+  // Keyed by the wallet, the story and the side, so a quote never reaches another wallet, and a link to the same story with the
+  // other side (the Sell button of an alert while the Buy screen is open) starts a new trade.
+  return (
+    <SwapFeatureTrade
+      item={item}
+      key={`${address}:${item.id}:${side}`}
+      prepared={prepared}
+      side={side}
+      wallet={address}
+    />
+  )
 }
