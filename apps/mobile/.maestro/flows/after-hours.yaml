@@ -34,12 +34,15 @@ appId: network.angler.pocket
 - takeScreenshot: story-opened
 - waitForAnimationToEnd
 - takeScreenshot: story-settled
-# The story comes first under the chart; Follow is in the app bar and Buy and Sell are pinned at the bottom.
-- assertVisible:
-    id: story-card
+# Follow is in the app bar and Buy and Sell are pinned at the bottom. The story follows the chart and, for a stock with an
+# estimate of its next open, the card of that estimate, so it can be below the first screen: scroll to it.
 - assertVisible:
     id: follow-button
 - takeScreenshot: story-chart
+- scrollUntilVisible:
+    element:
+      id: story-card
+    timeout: 60000
 # A story with many related stories is six swipes long, about 20 s on a runner: the default timeout is too tight.
 - scrollUntilVisible:
     element: 'Data by.*'
