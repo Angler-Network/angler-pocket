@@ -1,10 +1,12 @@
-import { swapSideSchema, type AfterHoursItem, type SwapSide } from '@angler-pocket/shared'
+import { swapSideSchema, type SwapSide } from '@angler-pocket/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@/components/empty-state'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
+import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
+import type { TradeStock } from '@/features/after-hours/util/stock-subject'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
@@ -12,10 +14,43 @@ import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wall
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 import { SwapFeatureTrade } from '@/features/swap/swap-feature-trade'
 
-type SwapParams = { id?: string; side?: string; prepared?: string }
+type SwapParams = { id?: string; side?: string; prepared?: string; by?: string }
 
-/** Buy or sell the token of one After Hours story. The story comes from the cached feed, by id. */
+/** Buy or sell a stock: `by=ticker` names it by its ticker (a stock with no story), otherwise `id` is the id of a story. */
 export function SwapFeatureEntry() {
+  const { by } = useLocalSearchParams<SwapParams>()
+  return by === 'ticker' ? <SwapByTicker /> : <SwapByStory />
+}
+
+/** The stock comes from the board, so a stock with no story in the feed can be traded. */
+function SwapByTicker() {
+  const { id: ticker, prepared, side: sideParam } = useLocalSearchParams<SwapParams>()
+  const side = swapSideSchema.safeParse(sideParam)
+  const lookup = useStockSubject(ticker)
+
+  if (!side.success || lookup.status === 'unpriced') {
+    return (
+      <ShellUiPage>
+        <EmptyState description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
+      </ShellUiPage>
+    )
+  }
+  if (lookup.status !== 'ready') {
+    return (
+      <ShellUiPage>
+        <ApiUiPending
+          error={lookup.status === 'failed' ? lookup.error : null}
+          label="Loading the trade"
+          onRetry={lookup.refetch}
+        />
+      </ShellUiPage>
+    )
+  }
+  return <SwapWithWallet item={lookup.subject} prepared={prepared === '1'} side={side.data} />
+}
+
+/** The story comes from the cached feed, by id. */
+function SwapByStory() {
   const { id, prepared, side: sideParam } = useLocalSearchParams<SwapParams>()
   const side = swapSideSchema.safeParse(sideParam)
   const feed = useAfterHours()
@@ -34,7 +69,7 @@ export function SwapFeatureEntry() {
   if (side.success && unreliable !== undefined) {
     return (
       <ShellUiPage>
-        <AfterHoursUiNoReliablePrice story={unreliable} />
+        <AfterHoursUiNoReliablePrice company={unreliable.company} />
       </ShellUiPage>
     )
   }
@@ -56,7 +91,7 @@ export function SwapFeatureEntry() {
 }
 
 /** A trade is signed by the connected wallet. A sample wallet is only an address, and it does not replace the connected wallet. */
-function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepared: boolean; side: SwapSide }) {
+function SwapWithWallet({ item, prepared, side }: { item: TradeStock; prepared: boolean; side: SwapSide }) {
   const connect = useConnectWallet()
   const { connectedAddress: address } = useActiveWallet()
   if (address === null) {
@@ -70,12 +105,12 @@ function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepar
       </ShellUiPage>
     )
   }
-  // Keyed by the wallet, the story and the side, so a quote never reaches another wallet, and a link to the same story with the
+  // Keyed by the wallet, the stock and the side, so a quote never reaches another wallet, and a link to the same stock with the
   // other side (the Sell button of an alert while the Buy screen is open) starts a new trade.
   return (
     <SwapFeatureTrade
       item={item}
-      key={`${address}:${item.id}:${side}`}
+      key={`${address}:${item.ticker}:${side}`}
       prepared={prepared}
       side={side}
       wallet={address}

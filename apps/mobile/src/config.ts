@@ -135,6 +135,27 @@ export const marketClock = {
 // Stocks the empty Following list offers to follow, the most liquid first.
 export const FOLLOW_SUGGESTIONS = 5
 
+export const board = {
+  // The last board is kept here, so the screen shows it at once on the next start.
+  storageKey: 'angler-pocket.board',
+  skeletonRows: 8,
+} as const
+
+// The limits of the backend search (`/stocks/search`): a query outside them is refused with a 400.
+export const stockSearch = {
+  minLength: 1,
+  maxLength: 40,
+  debounceMs: 300,
+  staleMs: 60 * 1000,
+} as const
+
+// The line in a row of the board, in dp.
+export const sparkline = {
+  width: 64,
+  height: 28,
+  strokeWidth: 1.5,
+} as const
+
 export const following = {
   storageKey: 'angler-pocket.following',
   // Set when the first Follow has asked for alerts, so the question comes once.

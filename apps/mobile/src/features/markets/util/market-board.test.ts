@@ -81,17 +81,22 @@ describe('orderBoard', () => {
     expect(row && rowMove(row, 'open')).toBe(1.5)
     expect(row && rowMove(row, 'closed')).toBe(-3)
   })
+
+  it('falls back to the move since the close for a stock with no session move, such as one with no story', () => {
+    const [row] = buildBoard([item({ ticker: 'KO', moveSinceLastClosePct: 0.7, moveSessionPct: null })])
+    expect(row && rowMove(row, 'open')).toBe(0.7)
+  })
 })
 
 describe('buildBoard', () => {
-  it('makes one row per ticker, counts the stories since the close and opens the first story', () => {
+  it('makes one row per ticker, counts the stories since the close and heads it with the first story', () => {
     const board = buildBoard([
-      item({ ticker: 'NVDA', id: 'a', moveSinceLastClosePct: -3 }),
+      item({ ticker: 'NVDA', id: 'a', title: 'First', moveSinceLastClosePct: -3 }),
       item({ ticker: 'NVDA', id: 'b', publishedAt: '2026-12-10T10:00:00.000Z' }),
       item({ ticker: 'NVDA', id: 'c', publishedAt: '2026-12-12T09:00:00.000Z' }),
     ])
     expect(board).toHaveLength(1)
-    expect(board[0]).toMatchObject({ ticker: 'NVDA', stories: 2, leadId: 'a', movePct: -3 })
+    expect(board[0]).toMatchObject({ ticker: 'NVDA', stories: 2, leadTitle: 'First', movePct: -3 })
   })
 
   it('leaves out a ticker with no price', () => {

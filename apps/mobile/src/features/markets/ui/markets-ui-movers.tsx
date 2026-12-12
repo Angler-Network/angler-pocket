@@ -12,7 +12,7 @@ type MarketsUiMoversProps = {
   rows: readonly BoardRow[]
   /** What the order or the move is measured from, above the list; null while the exchange is open. */
   label: string | null
-  onOpen: (leadId: string) => void
+  onOpen: (ticker: string) => void
   onToggleFollow: (ticker: string) => void
 }
 

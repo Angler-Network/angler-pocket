@@ -1,5 +1,5 @@
 # The headline: the Markets home with the market clock, the rows with price and move, the news since the close, the story,
-# and Follow both ways.
+# and Follow both ways, and the search.
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
@@ -12,6 +12,9 @@ appId: network.angler.pocket
     visible:
       id: board-row
     timeout: 60000
+# Every stock of the board has its line since the close.
+- assertVisible:
+    id: sparkline
 - takeScreenshot: markets-movers
 # A clean start follows nothing: the Following segment offers stocks to follow.
 - tapOn:
@@ -79,3 +82,30 @@ appId: network.angler.pocket
 - tapOn:
     id: segment-following
 - assertVisible: You follow no stock yet
+# Search finds a stock of the board by its ticker; its result opens the stock screen and offers the Follow star.
+- tapOn:
+    id: search-button
+- tapOn:
+    id: search-input
+- inputText: TSLA
+- extendedWaitUntil:
+    visible:
+      id: search-results
+    timeout: 30000
+- assertVisible:
+    id: follow-TSLA
+- takeScreenshot: markets-search
+- tapOn:
+    id: board-row
+- extendedWaitUntil:
+    visible:
+      id: buy-button
+    timeout: 30000
+- assertVisible:
+    id: follow-button
+- takeScreenshot: stock-from-search
+- back
+- tapOn:
+    id: search-close
+- assertVisible:
+    id: segment-movers

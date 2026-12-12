@@ -1,4 +1,4 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
+import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
@@ -7,7 +7,7 @@ import { formatPrice } from '@/lib/format'
 
 type AfterHoursUiVenuesProps = {
   /** CoinGecko's price across every tokenized venue; null or absent when there is none. */
-  venues: AfterHoursItem['allVenues']
+  venues: StockSubject['allVenues']
 }
 
 /** The price on all tokenized venues, as a plain line under the story. It shows only when the data is there. */

@@ -1,15 +1,15 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/button'
 import { Text } from '@/components/text'
 import { explainPrice } from '@/features/after-hours/util/price-explainer'
+import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { isScaled } from '@/lib/multiplier-label'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type AfterHoursUiInfoSheetProps = {
-  item: AfterHoursItem
+  item: StockSubject
   /** The price in the header and the time of its point: the sheet explains this price. */
   price: { priceUsd: number | null; time: number | null }
   /** The moment of the feed that the liquidity and the all-venue gap come from. */

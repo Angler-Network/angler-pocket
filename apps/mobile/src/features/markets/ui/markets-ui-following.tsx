@@ -13,7 +13,7 @@ type MarketsUiFollowingProps = {
   /** What the empty list offers instead. */
   suggestions: readonly BoardRow[]
   followed: readonly string[]
-  onOpen: (leadId: string) => void
+  onOpen: (ticker: string) => void
   onToggleFollow: (ticker: string) => void
 }
 
@@ -38,7 +38,7 @@ export function MarketsUiFollowing({
           />
         ))}
         {list.missing.map((ticker) => (
-          <MarketsUiMissingRow key={ticker} onUnfollow={onToggleFollow} ticker={ticker} />
+          <MarketsUiMissingRow isFollowed key={ticker} onToggle={onToggleFollow} ticker={ticker} />
         ))}
       </View>
     )

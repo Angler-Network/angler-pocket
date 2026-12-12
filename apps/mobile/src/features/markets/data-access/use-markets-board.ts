@@ -5,13 +5,14 @@ import { FOLLOW_SUGGESTIONS, JUST_CLOSED_MS, MARKET_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { useBoard } from '@/features/markets/data-access/use-board'
+import { orderMovers, rowsFromBoard } from '@/features/markets/util/board-rows'
 import {
   buildBoard,
   buildNewsSections,
   feedMarket,
   followingList,
   mostLiquid,
-  orderBoard,
 } from '@/features/markets/util/market-board'
 import { useRefreshAtBell } from '@/features/markets/data-access/use-refresh-at-bell'
 import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
@@ -19,6 +20,7 @@ import { countLine, marketPhase, moversLabel, phaseNote } from '@/features/marke
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
+import { formatTimeAgo } from '@/lib/time-ago'
 
 const NO_STATE: MarketHeaderText = { isOpen: false, title: 'Markets', label: 'No stock news right now' }
 const NO_ANSWER: MarketHeaderText = { isOpen: false, title: 'Markets', label: 'Could not load the market' }
@@ -31,46 +33,61 @@ function headerClock(market: MarketState | null, loaded: boolean, failed: boolea
 }
 
 /**
- * Everything the Markets screen shows, from the After Hours feed grouped by ticker. Recorded data (demo mode) is of the
+ * Everything the Markets screen shows: the rows from the board of every tokenized stock, the stories from the After Hours
+ * feed. A backend with no board gives the rows from the feed, grouped by ticker. Recorded data (demo mode) is of the
  * time of the recording, so its clock stands at that time: the header then says what the recording said, not that the
  * exchange has opened since.
  */
 export function useMarketsBoard() {
   const feed = useAfterHours()
+  const board = useBoard()
   const { followed, toggle } = useFollowing()
   const { address } = useActiveWallet()
   const holdings = usePortfolio(address).data?.holdings
   const now = useNow(MARKET_CLOCK_MS)
 
-  const asOf = feed.data?.asOf
+  const items = feed.data?.items
+  const boardData = board.data
+  const market = boardData?.market ?? (board.unsupported && items !== undefined ? feedMarket(items) : null)
+  const asOf = boardData?.asOf ?? feed.data?.asOf
   const asOfLabel = useAsOfLabel(asOf)
   const clockMs = asOfLabel !== null && asOf !== undefined ? Date.parse(asOf) : now
 
-  const items = feed.data?.items
-  const market = items === undefined ? null : feedMarket(items)
   // An empty feed names no market state; nothing is listed then, so the phase only picks an order.
   const phase = market === null ? 'closed' : marketPhase(market, clockMs, JUST_CLOSED_MS)
-  const board = useMemo(() => orderBoard(buildBoard(items ?? []), phase), [items, phase])
+  const rows = useMemo(() => {
+    if (boardData !== undefined) return orderMovers(rowsFromBoard(boardData, items ?? []), phase, true)
+    return board.unsupported ? orderMovers(buildBoard(items ?? []), phase, false) : []
+  }, [board.unsupported, boardData, items, phase])
   const news = useMemo(() => buildNewsSections(items ?? []), [items])
   const heldMints = useMemo(() => new Set((holdings ?? []).map((holding) => holding.mint)), [holdings])
-  const following = useMemo(() => followingList(board, followed, heldMints), [board, followed, heldMints])
-  const suggestions = useMemo(() => mostLiquid(board, FOLLOW_SUGGESTIONS), [board])
+  const following = useMemo(() => followingList(rows, followed, heldMints), [rows, followed, heldMints])
+  const suggestions = useMemo(() => mostLiquid(rows, FOLLOW_SUGGESTIONS), [rows])
 
+  const loaded = boardData !== undefined || (board.unsupported && items !== undefined)
   useRefreshAtBell(market, asOfLabel === null, feed.dataUpdatedAt)
-  const clock = headerClock(market, items !== undefined, feed.error !== null, clockMs)
+  const clock = headerClock(market, loaded, !loaded && (board.unsupported ? feed.error : board.error) !== null, clockMs)
 
   return {
-    loaded: items !== undefined,
-    error: feed.error?.error ?? null,
-    isRefreshing: feed.isRefetching,
-    refresh: () => void feed.refetch(),
+    loaded,
+    error: (board.unsupported ? feed.error : board.error)?.error ?? null,
+    isRefreshing: feed.isRefetching || board.isRefreshing,
+    refresh: () => {
+      board.refetch()
+      void feed.refetch()
+    },
     asOfLabel,
+    // The saved board shows at once while the new one is on its way; recorded data names its own time instead.
+    updatedLine:
+      board.fromCache && asOfLabel === null && boardData !== undefined
+        ? `Updated ${formatTimeAgo(boardData.asOf, now)}`
+        : null,
     clock,
     phase,
     phaseNote: market === null ? null : phaseNote(phase, market, clockMs),
     moversLabel: market === null ? null : moversLabel(phase, market),
-    countLine: countLine(phase, board),
-    board,
+    countLine: countLine(phase, rows),
+    board: rows,
     news,
     following,
     suggestions,

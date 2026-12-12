@@ -36,10 +36,10 @@ export function moversLabel(phase: MarketPhase, market: MarketState): string | n
   return formatSinceCloseLabel(market.lastCloseAt)
 }
 
-/** "3 stocks with news this week", or last night while the exchange is open; null when there is nothing to count. */
+/** "3 stocks with news since the close", or last night while the exchange is open; null when there is nothing to count. */
 export function countLine(phase: MarketPhase, rows: readonly { stories: number }[]): string | null {
-  const count = phase === 'open' ? rows.filter((row) => row.stories > 0).length : rows.length
+  const count = rows.filter((row) => row.stories > 0).length
   if (count === 0) return null
   const stocks = `${count} ${count === 1 ? 'stock' : 'stocks'}`
-  return phase === 'open' ? `${stocks} with news last night` : `${stocks} with news this week`
+  return phase === 'open' ? `${stocks} with news last night` : `${stocks} with news since the close`
 }

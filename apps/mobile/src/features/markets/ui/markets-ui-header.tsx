@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { GradientBackdrop } from '@/components/gradient-backdrop'
@@ -14,19 +14,40 @@ type MarketsUiHeaderProps = {
   countLine: string | null
   /** Recorded data names the time of the recording; live data is of now and has none. */
   asOfLabel: string | null
+  /** "Updated 2m ago", while the board on the screen is the saved one and the new one is on its way; otherwise null. */
+  updatedLine: string | null
   /** The wallet chip: on its own line above the title, so the title has the full width. */
   trailing?: ReactNode
+  onSearch: () => void
 }
 
 /** The market clock: night when the exchange is closed, day when it is open. */
-export function MarketsUiHeader({ asOfLabel, clock, countLine, trailing }: MarketsUiHeaderProps) {
+export function MarketsUiHeader({
+  asOfLabel,
+  clock,
+  countLine,
+  onSearch,
+  trailing,
+  updatedLine,
+}: MarketsUiHeaderProps) {
   const { top } = useSafeAreaInsets()
 
   return (
     <View className="overflow-hidden" testID="markets-header">
       <GradientBackdrop from={clock?.isOpen === true ? '--color-app-day' : '--color-app-night'} />
       <View className="gap-2 px-4 pb-4" style={{ paddingTop: top + 8 }}>
-        {trailing === undefined ? null : <View className="items-end">{trailing}</View>}
+        <View className="flex-row items-center justify-end gap-2">
+          <Pressable
+            accessibilityLabel="Search stocks"
+            accessibilityRole="button"
+            className="size-12 items-center justify-center rounded-full active:bg-app-chip"
+            onPress={onSearch}
+            testID="search-button"
+          >
+            <Icon colorClassName="accent-app-ink" name="search" size={22} />
+          </Pressable>
+          {trailing}
+        </View>
         <View className="flex-row items-start gap-3">
           {clock === null ? (
             <HeaderSkeleton />
@@ -47,6 +68,11 @@ export function MarketsUiHeader({ asOfLabel, clock, countLine, trailing }: Marke
                 )}
                 {asOfLabel === null ? null : (
                   <Text className="text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
+                )}
+                {updatedLine === null ? null : (
+                  <Text className="text-caption text-app-faint" testID="board-updated">
+                    {updatedLine}
+                  </Text>
                 )}
               </View>
             </>

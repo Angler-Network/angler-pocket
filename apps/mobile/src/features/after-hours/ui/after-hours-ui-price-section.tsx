@@ -1,4 +1,3 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -11,10 +10,11 @@ import { formatChartTime } from '@/features/after-hours/util/chart-time'
 import { weekdayOf } from '@/features/after-hours/util/market-label'
 import { rangeCaption } from '@/features/after-hours/util/stock-range'
 import type { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
+import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 
 type AfterHoursUiPriceSectionProps = {
   chart: ReturnType<typeof useStockChart>
-  item: AfterHoursItem
+  item: StockSubject
   /** Names the time of the recording, for recorded data; null for live data. */
   asOfLabel: string | null
   onInfo: () => void

@@ -333,3 +333,60 @@ describe('api client getEarningsEvents', () => {
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/earnings-events?tickers=NVDA,BRK%2FB')
   })
 })
+
+describe('api client board and search', () => {
+  const entry = {
+    ticker: 'AAPL',
+    company: 'Apple',
+    logoUrl: null,
+    token: {
+      mint: MINT,
+      symbol: 'AAPLx',
+      name: 'Apple xStock',
+      issuer: 'xstocks-ecosystem',
+      logoUrl: null,
+      priceUsd: 250,
+      rawPriceUsd: 250,
+      multiplier: 1,
+      multiplierSource: 'none',
+      liquidityUsd: 1_000_000,
+    },
+    priceAtLastCloseUsd: 248,
+    moveSinceLastClosePct: 0.8,
+    series: [248, 249, 250],
+    storiesSinceClose: 1,
+    allVenues: null,
+  }
+  const market = {
+    exchange: 'XNYS',
+    isOpen: false,
+    lastCloseAt: '2026-12-11T21:00:00.000Z',
+    lastOpenAt: '2026-12-11T14:30:00.000Z',
+    nextOpenAt: '2026-12-14T14:30:00.000Z',
+    nextCloseAt: '2026-12-14T21:00:00.000Z',
+  }
+  const board = { items: [entry], market, asOf: '2026-12-12T10:00:00.000Z' }
+
+  it('reads the board from its own route', async () => {
+    const { client, fetchImpl } = clientReplying(() => Response.json(board))
+    expect(await client.getBoard()).toEqual({ ok: true, data: board })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/after-hours/board')
+  })
+
+  it('rejects a board with a broken entry', async () => {
+    const { client } = clientReplying(() => Response.json({ ...board, items: [{ ...entry, series: ['up'] }] }))
+    expect(await client.getBoard()).toEqual({ ok: false, error: { kind: 'invalid_response' } })
+  })
+
+  it('keeps the 404 of a backend with no board route, for the app to fall back on', async () => {
+    const { client } = clientReplying(() => new Response('not found', { status: 404 }))
+    expect(await client.getBoard()).toEqual({ ok: false, error: { kind: 'http', status: 404 } })
+  })
+
+  it('searches with the query encoded, and reads a hit with no price', async () => {
+    const results = { results: [{ ticker: 'BRK.B', company: 'Berkshire & Co', logoUrl: null, onBoard: false }] }
+    const { client, fetchImpl } = clientReplying(() => Response.json(results))
+    expect(await client.searchStocks('brk b&')).toEqual({ ok: true, data: results })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('http://api.test/stocks/search?q=brk%20b%26')
+  })
+})

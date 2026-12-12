@@ -1,6 +1,6 @@
-import type { AfterHoursItem } from '@angler-pocket/shared'
 import { useMemo, useState } from 'react'
 
+import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { type StockRange, sinceClosePoints, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
@@ -11,7 +11,7 @@ import { periodChangePct } from '@/lib/chart-points'
  * one day while it is open. "Since close" is cut from the hourly week; when the close is older than that week, or nothing
  * has traded since it, the chip is not offered and the day is shown.
  */
-export function useStockChart(item: AfterHoursItem) {
+export function useStockChart(item: StockSubject) {
   const [chosen, setChosen] = useState<StockRange>(item.market.isOpen ? 'day' : 'close')
   const chart = useTokenChart(item.token.mint, stockRange(chosen).timeframe)
 
