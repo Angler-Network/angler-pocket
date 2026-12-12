@@ -1,0 +1,173 @@
+{
+  "version": "2026-12-11-29cebd3",
+  "fittedAt": "2026-12-12T19:58:08.284Z",
+  "codeVersion": "29cebd3",
+  "data": {
+    "from": "2025-12-15T14:30:00.000Z",
+    "to": "2026-12-11T14:30:00.000Z",
+    "tokens": 18,
+    "sessions": 250,
+    "trainSessions": 187,
+    "testSessions": 63,
+    "leftOut": 1
+  },
+  "settings": {
+    "bucketEdgesHours": [
+      2,
+      8,
+      24,
+      48
+    ],
+    "minSamples": 200,
+    "testShare": 0.25,
+    "rangeLowPct": 10,
+    "maxAbsMovePct": 25
+  },
+  "buckets": [
+    {
+      "fromHours": 0,
+      "toHours": 2,
+      "trainSamples": 3430,
+      "trainSessions": 187,
+      "testSamples": 2136,
+      "testSessions": 63,
+      "line": {
+        "intercept": -0.07844467198357948,
+        "slope": 1.0220043082285633
+      },
+      "residualLowPct": -1.0688052935178176,
+      "residualHighPct": 1.2928386425624836,
+      "hasEstimate": true,
+      "scores": {
+        "model": {
+          "mae": 0.7945631116015224,
+          "hitRate": 0.8459737827715356
+        },
+        "noGap": {
+          "mae": 1.861126155165666,
+          "hitRate": null
+        },
+        "moveSoFar": {
+          "mae": 0.783230496314892,
+          "hitRate": 0.852996254681648
+        }
+      }
+    },
+    {
+      "fromHours": 2,
+      "toHours": 8,
+      "trainSamples": 10285,
+      "trainSessions": 187,
+      "testSamples": 6409,
+      "testSessions": 63,
+      "line": {
+        "intercept": -0.04542799152204535,
+        "slope": 0.9666526749463428
+      },
+      "residualLowPct": -1.7385452342004715,
+      "residualHighPct": 1.642299698683029,
+      "hasEstimate": true,
+      "scores": {
+        "model": {
+          "mae": 1.086296738723959,
+          "hitRate": 0.7734435949446091
+        },
+        "noGap": {
+          "mae": 1.863985294875358,
+          "hitRate": null
+        },
+        "moveSoFar": {
+          "mae": 1.0832437198591638,
+          "hitRate": 0.7764081760024965
+        }
+      }
+    },
+    {
+      "fromHours": 8,
+      "toHours": 24,
+      "trainSamples": 18002,
+      "trainSessions": 187,
+      "testSamples": 11168,
+      "testSessions": 63,
+      "line": {
+        "intercept": -0.0012153564602317007,
+        "slope": 0.8761803213113049
+      },
+      "residualLowPct": -2.345045087808874,
+      "residualHighPct": 2.5244894532924866,
+      "hasEstimate": true,
+      "scores": {
+        "model": {
+          "mae": 1.5660809119212424,
+          "hitRate": 0.6660100286532952
+        },
+        "noGap": {
+          "mae": 1.9463104072813768,
+          "hitRate": null
+        },
+        "moveSoFar": {
+          "mae": 1.5525007675915496,
+          "hitRate": 0.6608166189111748
+        }
+      }
+    },
+    {
+      "fromHours": 24,
+      "toHours": 48,
+      "trainSamples": 8847,
+      "trainSessions": 42,
+      "testSamples": 5157,
+      "testSessions": 13,
+      "line": {
+        "intercept": 0.1385051402532,
+        "slope": 0.46021231512060073
+      },
+      "residualLowPct": -2.4220057150300938,
+      "residualHighPct": 4.297792268320105,
+      "hasEstimate": true,
+      "scores": {
+        "model": {
+          "mae": 2.18486743843967,
+          "hitRate": 0.682955206515416
+        },
+        "noGap": {
+          "mae": 2.4430138871807445,
+          "hitRate": null
+        },
+        "moveSoFar": {
+          "mae": 2.1085800341130496,
+          "hitRate": 0.6234244715920109
+        }
+      }
+    },
+    {
+      "fromHours": 48,
+      "toHours": null,
+      "trainSamples": 7881,
+      "trainSessions": 40,
+      "testSamples": 3522,
+      "testSessions": 12,
+      "line": {
+        "intercept": 0.1663127744335667,
+        "slope": 0.4465912286666537
+      },
+      "residualLowPct": -2.832446162839944,
+      "residualHighPct": 4.287441903097175,
+      "hasEstimate": true,
+      "scores": {
+        "model": {
+          "mae": 2.2561524883321415,
+          "hitRate": 0.6635434412265758
+        },
+        "noGap": {
+          "mae": 2.380479696124785,
+          "hitRate": null
+        },
+        "moveSoFar": {
+          "mae": 2.2461227291921055,
+          "hitRate": 0.6220897217490062
+        }
+      }
+    }
+  ]
+}
