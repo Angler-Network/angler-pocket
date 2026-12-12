@@ -131,6 +131,8 @@ export const FOLLOW_SUGGESTIONS = 5
 
 export const following = {
   storageKey: 'angler-pocket.following',
+  // Set when the first Follow has asked for alerts, so the question comes once.
+  alertsPromptKey: 'angler-pocket.follow-alerts-asked',
 } as const
 
 export const widget = {

@@ -1,0 +1,34 @@
+# The first Follow asks for alerts. Allow turns them on (the system permission is granted by the runner, so no dialog
+# shows up), the sheet offers a sample alert, and Settings counts the followed stocks and names the last check.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn:
+    id: segment-following
+- tapOn:
+    id: follow-.*
+- assertVisible: Get an alert when .* news breaks after hours\?
+- takeScreenshot: follow-alerts-question
+- tapOn:
+    id: follow-alerts-allow
+# On a phone that has not granted the permission yet, Android asks now.
+- runFlow:
+    when:
+      visible: Allow
+    commands:
+      - tapOn: Allow
+- extendedWaitUntil:
+    visible: Alerts are on
+    timeout: 30000
+- takeScreenshot: follow-alerts-on
+- tapOn:
+    id: send-sample-alert
+- assertVisible: Sample alert sent.*
+- tapOn:
+    id: follow-sheet-done
+- tapOn: Settings
+- assertVisible:
+    id: alerts-switch
+    checked: true
+- assertVisible: Following 1 stock · last checked .*
+- takeScreenshot: settings-following

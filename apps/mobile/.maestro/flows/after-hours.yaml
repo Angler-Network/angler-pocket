@@ -45,6 +45,9 @@ appId: network.angler.pocket
 - takeScreenshot: after-hours-story
 - tapOn:
     id: follow-button
+# The first Follow asks for alerts; this flow does not turn them on (first-follow.yaml does).
+- tapOn:
+    id: follow-alerts-not-now
 - assertVisible: Following
 - back
 # The followed stock is on the Following segment, and the empty offer is gone.

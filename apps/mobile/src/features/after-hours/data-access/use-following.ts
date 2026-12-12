@@ -1,7 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
+import { askForAlertsOnFirstFollow } from '@/features/alerts/data-access/follow-alerts-prompt'
 import { loadFollowedTickers, toggleFollowedTicker } from '@/features/after-hours/data-access/following-store'
+import { lightHaptic } from '@/lib/haptics'
 
 const followingKey = ['followed-tickers'] as const
 
@@ -13,7 +15,11 @@ export function useFollowing() {
   const toggle = useCallback(
     async (ticker: string) => {
       try {
-        queryClient.setQueryData(followingKey, await toggleFollowedTicker(ticker))
+        const next = await toggleFollowedTicker(ticker)
+        queryClient.setQueryData(followingKey, next)
+        if (!next.includes(ticker)) return
+        lightHaptic()
+        if (next.length === 1) void askForAlertsOnFirstFollow(ticker)
       } catch {
         // Storage refused the write: the button keeps showing what is saved.
       }

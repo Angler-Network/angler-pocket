@@ -15,6 +15,8 @@ const noticeText: Record<AlertsNotice, string> = {
 }
 
 type AlertsUiSettingsProps = {
+  /** "Following 2 stocks · last checked 21:05". */
+  status: string
   busy: boolean
   enabled: boolean
   notice: AlertsNotice | null
@@ -24,6 +26,7 @@ type AlertsUiSettingsProps = {
 }
 
 export function AlertsUiSettings({
+  status,
   busy,
   enabled,
   notice,
@@ -35,10 +38,10 @@ export function AlertsUiSettings({
     <Card className="gap-4 p-4">
       <View className="flex-row items-center gap-3">
         <View className="flex-1 gap-0.5">
-          <Text weight="medium">News alerts</Text>
-          <Text className="text-sm text-app-muted">
-            Get a notification when news breaks about a token you hold, with its price move. Also for a stock you follow
-            or hold, when its market is closed. Following a stock needs no wallet.
+          <Text weight="medium">After-hours alerts</Text>
+          <Text className="text-sm text-app-muted">News on stocks you follow or hold, with the move on Solana.</Text>
+          <Text className="text-sm text-app-muted" tabular testID="following-status">
+            {status}
           </Text>
         </View>
         <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />

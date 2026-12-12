@@ -12,7 +12,7 @@ live API on 9 December 2026 at 09:02 UTC; on the day of recording they are diffe
 - Phone: the release APK from the [latest release](https://github.com/Angler-Network/angler-pocket/releases/latest),
   Seeker's wallet (or Phantom) with a little USDC for the buy and a little SOL for the network fee, notifications allowed
   for Angler Pocket.
-- In the app, before recording: Portfolio → **Connect Wallet** with that wallet; Settings → turn on **News alerts**; on
+- In the app, before recording: Portfolio → **Connect Wallet** with that wallet; Settings → turn on **After-hours alerts**; on
   After Hours, **Follow** NVDA (so the widget and the alerts have a stock); add both widgets (Portfolio and After Hours)
   to the home screen. The story button then reads **Following**, with a check mark, instead of Follow NVDA.
 - Earnings row (optional): the app can follow a company only from one of its After Hours stories, so the earnings

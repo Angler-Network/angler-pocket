@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useFocusEffect } from 'expo-router'
 import { useCallback } from 'react'
 
 import type { AlertsState } from './alerts-state'
@@ -25,5 +26,15 @@ export function usePatchAlertsState() {
       queryClient.setQueryData(alertsStateKey, next)
     },
     [queryClient],
+  )
+}
+
+/** The background task writes the last check while the app is away: read it again each time the screen gets focus. */
+export function useRefreshAlertsStateOnFocus() {
+  const queryClient = useQueryClient()
+  useFocusEffect(
+    useCallback(() => {
+      void queryClient.invalidateQueries({ queryKey: alertsStateKey })
+    }, [queryClient]),
   )
 }
