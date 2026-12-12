@@ -1,7 +1,8 @@
-import type { AfterHoursFeed, Board, Health, Portfolio } from '@angler-pocket/shared'
+import type { AfterHoursFeed, Board, Health, NextOpen, Portfolio } from '@angler-pocket/shared'
 
 import type { ApiResult } from '../../api/data-access/api-client'
 import { composeSnapshot, type WidgetSnapshot } from '../util/widget-model'
+import { withNextOpen } from './widget-next-open'
 
 export type WidgetRefreshDeps = {
   now: () => Date
@@ -11,6 +12,7 @@ export type WidgetRefreshDeps = {
   getAfterHours: () => Promise<ApiResult<AfterHoursFeed>>
   getBoard: () => Promise<ApiResult<Board>>
   getHealth: () => Promise<ApiResult<Health>>
+  getNextOpen: (ticker: string) => Promise<ApiResult<NextOpen>>
   /** Rejects when storage cannot be read: the saved list stays then, and is not replaced by an empty one. */
   loadFollowed: () => Promise<readonly string[]>
   afterHoursRows: number
@@ -47,6 +49,7 @@ export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<Wi
     afterHoursRows: deps.afterHoursRows,
     portfolioRows: deps.portfolioRows,
   })
-  await deps.save(next)
-  return next
+  const withEstimates = await withNextOpen(next, deps.getNextOpen)
+  await deps.save(withEstimates)
+  return withEstimates
 }

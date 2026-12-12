@@ -4,6 +4,7 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
+import { formatEstimatePct } from '@/features/after-hours/util/next-open-copy'
 import { formatCountdown, formatExchangeTime } from '@/features/markets/util/market-clock'
 import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
 import { afterHoursRowsLabel } from '@/features/widget/util/after-hours-rows'
@@ -19,6 +20,11 @@ type AfterHoursWidgetProps = {
   heightDp: number
   nowMs: number
   snapshot: WidgetSnapshot | null
+}
+
+/** "open +1.8%": the estimate of the next open, while the exchange is closed and the backend has one. */
+function nextOpenNote(row: AfterHoursRow): string | null {
+  return row.nextOpenGapPct === null || row.market.isOpen ? null : `open ${formatEstimatePct(row.nextOpenGapPct)}`
 }
 
 /** A row opens its newest story, or the stock screen for a stock with no story. */
@@ -65,6 +71,7 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
           <WidgetQuoteRow
             key={row.ticker}
             label={row.ticker}
+            note={nextOpenNote(row)}
             percent={row.market.isOpen && row.moveSessionPct !== null ? row.moveSessionPct : row.moveSinceLastClosePct}
             uri={rowUri(row)}
             value={row.priceUsd === null ? UNPRICED : formatPrice(row.priceUsd)}

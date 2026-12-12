@@ -4,9 +4,11 @@ import { useEffect, useRef } from 'react'
 import { widget } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { apiClient } from '@/features/api/data-access/api'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { useBoard } from '@/features/markets/data-access/use-board'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
+import { withNextOpen } from '@/features/widget/data-access/widget-next-open'
 import { widgetViews } from '@/features/widget/data-access/widget-task-handler'
 import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
 import { composeSnapshot } from '@/features/widget/util/widget-model'
@@ -35,7 +37,7 @@ export function useWidgetSync(): void {
     // Without a saved list of followed stocks the After Hours rows would be empty for a moment and then jump.
     if (!loaded || (portfolio === undefined && feed === undefined && board === undefined && !disconnected)) return
     void (async () => {
-      const next = composeSnapshot(await loadWidgetSnapshot(), {
+      const composed = composeSnapshot(await loadWidgetSnapshot(), {
         wallet: address,
         sample: isSample,
         now: new Date(),
@@ -47,6 +49,7 @@ export function useWidgetSync(): void {
         afterHoursRows: widget.afterHoursRows,
         portfolioRows: widget.portfolioRows,
       })
+      const next = await withNextOpen(composed, (ticker) => apiClient.getNextOpen(ticker))
       await saveWidgetSnapshot(next)
       for (const widgetName of WIDGET_NAMES) {
         const view = widgetViews[widgetName]

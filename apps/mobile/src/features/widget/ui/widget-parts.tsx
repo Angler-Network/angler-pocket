@@ -78,6 +78,7 @@ export function WidgetLabel({
 }
 
 const ROW_FONT = 16
+const NOTE_FONT = 11
 const PRICE_WIDTH = 92
 const CHANGE_WIDTH = 72
 
@@ -88,17 +89,22 @@ type WidgetQuoteRowProps = {
   percent: number | null
   /** A deep link that opens the app on this row. */
   uri?: string
+  /** A short muted note after the name, for example "open +1.8%". */
+  note?: string | null
 }
 
 /** One line of a widget: a name on the left, a value and a move on the right, in columns of one width so the rows line up. */
-export function WidgetQuoteRow({ label, percent, uri, value }: WidgetQuoteRowProps) {
+export function WidgetQuoteRow({ label, note, percent, uri, value }: WidgetQuoteRowProps) {
   return (
     <FlexWidget
       clickAction={uri === undefined ? 'OPEN_APP' : 'OPEN_URI'}
       clickActionData={uri === undefined ? undefined : { uri }}
       style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
     >
-      <TextWidget style={{ color: widgetTheme.ink, fontSize: ROW_FONT, fontWeight: '700' }} text={label} />
+      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
+        <TextWidget style={{ color: widgetTheme.ink, fontSize: ROW_FONT, fontWeight: '700' }} text={label} />
+        {note ? <TextWidget style={{ color: widgetTheme.muted, fontSize: NOTE_FONT }} text={note} /> : null}
+      </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' }}>
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: ROW_FONT, width: PRICE_WIDTH, textAlign: 'right' }}

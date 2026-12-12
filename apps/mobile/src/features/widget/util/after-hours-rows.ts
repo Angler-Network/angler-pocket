@@ -28,6 +28,7 @@ function rowOfStory(item: AfterHoursItem, followed: boolean): AfterHoursRow {
     moveSessionPct: item.moveSessionPct,
     priceUsd: item.token.priceUsd,
     followed,
+    nextOpenGapPct: null,
     closeAt: item.market.lastCloseAt,
     market: item.market satisfies MarketState,
   }
@@ -41,6 +42,7 @@ function rowOfEntry(entry: BoardEntry, market: MarketState, story: AfterHoursIte
     moveSessionPct: story?.moveSessionPct ?? null,
     priceUsd: entry.token.priceUsd,
     followed,
+    nextOpenGapPct: null,
     closeAt: market.lastCloseAt,
     market,
   } satisfies AfterHoursRow

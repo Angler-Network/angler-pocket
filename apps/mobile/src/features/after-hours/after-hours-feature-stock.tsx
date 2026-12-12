@@ -7,6 +7,7 @@ import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attributio
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { useNextOpen } from '@/features/after-hours/data-access/use-next-open'
 import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
 import { useStockVenues } from '@/features/after-hours/data-access/use-stock-venues'
@@ -14,6 +15,7 @@ import { useStockVersions } from '@/features/after-hours/data-access/use-stock-v
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
 import { AfterHoursUiFollow } from '@/features/after-hours/ui/after-hours-ui-follow'
 import { AfterHoursUiInfoSheet } from '@/features/after-hours/ui/after-hours-ui-info-sheet'
+import { AfterHoursUiNextOpen } from '@/features/after-hours/ui/after-hours-ui-next-open'
 import { AfterHoursUiNoNews } from '@/features/after-hours/ui/after-hours-ui-no-news'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
 import { AfterHoursUiPriceSection } from '@/features/after-hours/ui/after-hours-ui-price-section'
@@ -107,6 +109,7 @@ export function AfterHoursStock({
   const chart = useStockChart(subject)
   const venues = useStockVenues(subject.ticker)
   const versions = useStockVersions(subject.ticker)
+  const nextOpen = useNextOpen(subject.ticker)
   const [infoOpen, setInfoOpen] = useState(false)
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
@@ -147,6 +150,7 @@ export function AfterHoursStock({
         }}
       />
       <AfterHoursUiPriceSection asOfLabel={asOfLabel} chart={chart} item={subject} onInfo={() => setInfoOpen(true)} />
+      {nextOpen === null ? null : <AfterHoursUiNextOpen nextOpen={nextOpen} />}
       {story === null ? noNews ? <AfterHoursUiNoNews /> : null : <AfterHoursUiStory item={story} now={now} />}
       <AfterHoursUiWhereItTrades
         allVenues={subject.allVenues}
