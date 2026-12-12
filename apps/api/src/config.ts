@@ -70,6 +70,7 @@ const envSchema = z
     AFTER_HOURS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
     AFTER_HOURS_LIQUIDITY_FLOOR_USD: z.coerce.number().nonnegative().default(10_000),
     AFTER_HOURS_MAX_REFERENCE_GAP_PCT: z.coerce.number().positive().default(5),
+    AFTER_HOURS_NOTE_REFERENCE_GAP_PCT: z.coerce.number().positive().default(1),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -138,6 +139,10 @@ const envSchema = z
     path: ['COINGECKO_API_KEY'],
     error: 'live mode needs COINGECKO_API_KEY',
   })
+  .refine((env) => env.AFTER_HOURS_NOTE_REFERENCE_GAP_PCT <= env.AFTER_HOURS_MAX_REFERENCE_GAP_PCT, {
+    path: ['AFTER_HOURS_NOTE_REFERENCE_GAP_PCT'],
+    error: 'AFTER_HOURS_NOTE_REFERENCE_GAP_PCT must not be above AFTER_HOURS_MAX_REFERENCE_GAP_PCT',
+  })
   // The pro key header is refused by the demo host and the reverse, so every call would answer 401.
   .refine(
     (env) => new URL(env.COINGECKO_BASE_URL).hostname.startsWith(PRO_HOST_PREFIX) === (env.COINGECKO_PLAN === 'pro'),
@@ -184,8 +189,10 @@ export type Config = {
     sessionMoveMinutes: number
     /** A stock whose top pool holds less than this has no reliable price: it is left out of the feed and the swap route. */
     liquidityFloorUsd: number
-    /** A stock whose pool price is more than this percent from the Coingecko reference price is left out the same way. */
+    /** A stock whose pool price is more than this percent from the Coingecko all-venue price is left out the same way. */
     maxReferenceGapPct: number
+    /** A stock that is kept but whose pool price is more than this percent from the reference carries the all-venue price and a note. */
+    noteReferenceGapPct: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -275,6 +282,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       cacheTtlSeconds: e.AFTER_HOURS_CACHE_TTL_SECONDS,
       liquidityFloorUsd: e.AFTER_HOURS_LIQUIDITY_FLOOR_USD,
       maxReferenceGapPct: e.AFTER_HOURS_MAX_REFERENCE_GAP_PCT,
+      noteReferenceGapPct: e.AFTER_HOURS_NOTE_REFERENCE_GAP_PCT,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

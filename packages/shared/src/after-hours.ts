@@ -38,6 +38,19 @@ export const tokenizedStockSchema = z.object({
 })
 export type TokenizedStock = z.infer<typeof tokenizedStockSchema>
 
+/**
+ * The price of the same stock across all tokenized venues (Coingecko RWA data), next to the price of the largest pool on
+ * Solana. It is not the share price: a token can differ from the share, most of all while the exchange is closed.
+ */
+export const allVenuesSchema = z.object({
+  priceUsd: z.number().positive(),
+  /** Our calculation, not a Coingecko field: the pool price per share against `priceUsd`, in percent; positive when the pool is above. */
+  poolGapPct: z.number(),
+  /** The gap is above the note level: show `priceUsd` next to the pool price, and do not headline the move without it. */
+  gapNoted: z.boolean(),
+})
+export type AllVenues = z.infer<typeof allVenuesSchema>
+
 export const afterHoursItemSchema = newsItemSchema
   .pick({ id: true, title: true, summary: true, url: true, source: true, publishedAt: true })
   .extend({
@@ -73,6 +86,11 @@ export const afterHoursItemSchema = newsItemSchema
      */
     moveSessionPct: z.number().nullable(),
     /**
+     * The all-venue price of the stock; null when Coingecko has none (the depth of the pool decided alone) and in demo mode.
+     * Absent from a backend older than this field.
+     */
+    allVenues: allVenuesSchema.nullable().optional(),
+    /**
      * Always false: a stock under the liquidity floor is not in the feed. Kept so that the apps built before that rule
      * (release v0.1.0) still read the feed; remove it with the next app release.
      */
@@ -82,7 +100,7 @@ export type AfterHoursItem = z.infer<typeof afterHoursItemSchema>
 
 /**
  * Why the backend does not trust the price of a tokenized stock on Solana: its top pool holds less than the floor (or its
- * reserve is unknown), or the pool price is too far from the Coingecko reference price of the same stock.
+ * reserve is unknown), or the pool price is too far from the Coingecko all-venue price of the same stock.
  */
 export const unreliableReasonSchema = z.enum(['thin_pool', 'price_gap'])
 export type UnreliableReason = z.infer<typeof unreliableReasonSchema>
@@ -104,3 +122,19 @@ export const afterHoursFeedSchema = z.object({
   asOf: z.iso.datetime(),
 })
 export type AfterHoursFeed = z.infer<typeof afterHoursFeedSchema>
+
+export const venueSchema = z.object({ name: z.string(), volumeUsd: z.number().nonnegative() })
+
+/** Where a stock trades on tokenized venues now, from the Coingecko RWA tickers: stale and anomalous quotes are left out. */
+export const stockVenuesSchema = z.object({
+  venueCount: z.number().int().nonnegative(),
+  /** The 24h volume of all venues together, in USD. */
+  volume24hUsd: z.number().nonnegative(),
+  /** The venues with the most 24h volume, the largest first. */
+  top: z.array(venueSchema),
+})
+export type StockVenues = z.infer<typeof stockVenuesSchema>
+
+/** `venues` is null when the read is not possible (the plan of the key, or Coingecko is down) or the stock is not listed. */
+export const stockVenuesResponseSchema = z.object({ ticker: z.string(), venues: stockVenuesSchema.nullable() })
+export type StockVenuesResponse = z.infer<typeof stockVenuesResponseSchema>

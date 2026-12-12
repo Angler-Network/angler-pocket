@@ -54,7 +54,7 @@ export function createSwapService({ chain, guard, jupiter, readMint, settings, s
     if (request.mint === quoteMint) throw new SwapRefused('invalid_swap')
     // Only the tokenized stocks the app lists: this route is not a swap of any token for anyone.
     if (!(await stockMints.has(request.mint))) throw new SwapRefused('unsupported_mint')
-    // A stock whose pool is thin or far from the Coingecko price is not traded: the quote would be built on a wrong price.
+    // A stock whose pool is thin or far from the all-venue price is not traded: the quote would be built on a wrong price.
     const { referenceFailed, unreadable, unreliable } = await guard.assess([request.mint])
     const reason = unreliable.get(request.mint)
     if (reason !== undefined) throw new SwapRefused('unsupported_mint', undefined, `no reliable price: ${reason}`)

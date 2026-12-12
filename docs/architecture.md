@@ -134,15 +134,19 @@ The headline feature. Issues #30 to #35.
    A stock without a reliable price is not flagged, it is gone: the stock guard (`apps/api/src/stock-guard`) removes it
    from the feed (so from the alerts and the widget, which read the feed) and the swap route refuses its mint. Two rules,
    independent of each other: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD` (or its reserve is unknown),
-   or the pool price per share is more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` percent from the Coingecko coin price of
-   the same mint (`/simple/token_price/solana`, behind `createReferencePrices`, one function to replace with the all-venue
-   RWA price). A read that fails is not a verdict. A mint that has no Coingecko price is decided by the pool depth alone. When the
+   or the pool price per share is more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` percent from the all-venue price of the
+   same stock (Coingecko RWA data, `/rwas/markets`, found by ticker in `/rwas/list` at run time; behind
+   `createRwaReference`). A gap above `AFTER_HOURS_NOTE_REFERENCE_GAP_PCT` that is under that limit keeps the stock and puts the
+   all-venue price, the gap (our calculation) and a `gapNoted` flag in the item as `allVenues`. A read that fails is not a
+   verdict. A stock that has no all-venue price, or a ticker that two stocks share in the RWA list, is decided by the pool depth alone. When the
    snapshots or the reference prices cannot be read (rate limit, outage), no stock is listed as unreliable: the feed leaves
    out the stocks it could not read, applies the depth rule to the others, and is kept for `AFTER_HOURS_DEGRADED_TTL_SECONDS`
    only; the swap route answers `502 upstream_unavailable`, which the app words as a retry, and builds no quote. Each stock removed is logged with its prices and counted in the
    summary line of the feed. The feed lists the stories of removed stocks in `unreliable` (`id`, `ticker`, `company`,
    `reason`: `thin_pool` or `price_gap`), so a link to one of them shows "No reliable price on Solana right now" instead of
-   a price, a chart and Buy. Demo mode has no reference price in its recording, so it applies the depth rule only.
+   a price, a chart and Buy. Demo mode has no all-venue price in its recording, so it applies the depth rule only and `allVenues` is null.
+   `GET /stocks/{ticker}/venues` gives the top three venues of a stock with their 24h volume (`/rwas/{id}/tickers`, Basic plan
+   and above; with a Demo key `venues` is null and the stock screen leaves the list out).
    The same guard stands in front of the other places that put a move next to a stock price. `/news` and `/alerts` of a held
    tokenized stock give the news without a reaction when the stock has no reliable price or the check could not be
    made (`createPriceCheck`; a token that is not a stock is not checked). `/earnings-events` starts no event for such a

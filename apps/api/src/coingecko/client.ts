@@ -8,8 +8,10 @@ import {
   candleFromRow,
   categoryCoinsSchema,
   coinPlatformsSchema,
-  coinPricesResponseSchema,
   ohlcvResponseSchema,
+  rwaListSchema,
+  rwaMarketsSchema,
+  rwaTickersSchema,
   tokenPriceResponseSchema,
   tokensMultiResponseSchema,
 } from './schemas'
@@ -18,6 +20,8 @@ const SERVICE = 'coingecko'
 export const NETWORK = 'solana'
 // Documented per-request limit of the free plans.
 export const MAX_ADDRESSES_PER_REQUEST = 30
+// The largest page of /rwas/markets: up to this many RWA ids in one request.
+export const MAX_RWA_IDS_PER_REQUEST = 250
 // The largest page of /coins/markets; a category is read page by page until a short one.
 const MARKETS_PAGE_SIZE = 250
 const MAX_CATEGORY_PAGES = 20
@@ -74,18 +78,29 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
       return response.data.attributes
     },
 
-    /** The Coingecko coin price (all venues) by Solana mint; a mint with no price is not in the map. */
-    async coinPrices(mints: readonly string[]): Promise<Map<string, number>> {
-      assertBatch(mints)
-      const response = await get(`/simple/token_price/${NETWORK}`, coinPricesResponseSchema, {
-        contract_addresses: mints.join(','),
-        vs_currencies: 'usd',
+    /** Every real world asset with its id, symbol and type. One request. */
+    async rwaList() {
+      return get('/rwas/list', rwaListSchema)
+    },
+
+    /** The price of each RWA over all its tokenized venues, by RWA id; an id with no price is not in the map. */
+    async rwaPrices(ids: readonly string[]): Promise<Map<string, number>> {
+      if (ids.length > MAX_RWA_IDS_PER_REQUEST) throw new Error('too many ids for one Coingecko request')
+      const rows = await get('/rwas/markets', rwaMarketsSchema, {
+        ids: ids.join(','),
+        per_page: MAX_RWA_IDS_PER_REQUEST,
       })
       const prices = new Map<string, number>()
-      for (const [mint, { usd }] of Object.entries(response)) {
-        if (typeof usd === 'number' && usd > 0) prices.set(mint, usd)
+      for (const { id, tokenized_market_data } of rows) {
+        const price = tokenized_market_data.current_price
+        if (price !== null && price > 0) prices.set(id, price)
       }
       return prices
+    },
+
+    /** The tickers of an RWA on every venue. Needs the Basic plan or above: the Demo plan answers 401. */
+    async rwaTickers(id: string) {
+      return (await get(`/rwas/${encodeURIComponent(id)}/tickers`, rwaTickersSchema)).tickers
     },
 
     async tokenInfos(mints: readonly string[]) {

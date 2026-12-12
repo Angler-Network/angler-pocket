@@ -52,6 +52,7 @@ export const testConfig: Config = {
     sessionMoveMinutes: 60,
     liquidityFloorUsd: 10_000,
     maxReferenceGapPct: 5,
+    noteReferenceGapPct: 1,
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },

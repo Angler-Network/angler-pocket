@@ -22,13 +22,16 @@ describe('the Coingecko call counter', () => {
       return Promise.resolve()
     })
     counter.record('/coins/markets')
+    counter.record('/rwas/nvidia/tickers')
+    counter.record('/rwas/broadcom/tickers')
 
     const taken = counter.take()
-    expect(taken.total).toBe(4)
-    expect(Object.fromEntries(taken.byOrigin)).toEqual({ 'GET /news': 1, 'ticker-map': 2, other: 1 })
+    expect(taken.total).toBe(6)
+    expect(Object.fromEntries(taken.byOrigin)).toEqual({ 'GET /news': 1, 'ticker-map': 2, other: 3 })
     expect(Object.fromEntries(taken.byEndpoint)).toMatchObject({
       '/onchain/networks/solana/tokens/multi/:address': 1,
       '/coins/list': 2,
+      '/rwas/:id/tickers': 2,
     })
     expect(counter.take().total).toBe(0)
   })

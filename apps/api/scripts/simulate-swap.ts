@@ -27,10 +27,11 @@ type Holder = { address: string; amount: number }
 
 const config = loadConfig(process.env)
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required')
+const sources = createLiveSources(config)
 const swap = createSwapDeps(
   config,
-  createLiveSources(config),
-  createLiveStockGuard(config, createCoingeckoData(config)),
+  sources,
+  createLiveStockGuard(config, createCoingeckoData(config), sources.reference.prices),
 )
 
 async function coingecko<T>(path: string, schema: z.ZodType<T>): Promise<T> {

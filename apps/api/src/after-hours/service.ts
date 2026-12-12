@@ -1,6 +1,7 @@
 import {
   afterHoursFeedSchema,
   type AfterHoursFeed,
+  type AllVenues,
   type AfterHoursItem,
   type OhlcvCandle,
   type PriceReaction,
@@ -17,7 +18,7 @@ import { hourlySeries } from '../news/coingecko-market'
 import type { PriceSeries } from '../news/market'
 import { computeReaction } from '../news/reaction'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
-import { createStockGuard } from '../stock-guard/guard'
+import { allVenuesOf, createStockGuard } from '../stock-guard/guard'
 import { UpstreamError } from '../upstream'
 import type { AfterHoursDeps } from './deps'
 import { pickCompanies, type CompanyPick } from './pick'
@@ -158,7 +159,9 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         sincePublishPct: moveSince(token.mint, prices, published),
         ...sessionMoves(token.mint, prices, bells?.candles.get(token.mint), nowState),
       }
-      items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves))
+      const stock = tokenOf(token, snapshots.get(token.mint))
+      const allVenues = allVenuesOf(stock.priceUsd, assessment.references.get(token.mint), config.afterHours)
+      items.push(itemOf(pick, stock, atPublish, now, moves, allVenues))
     }
 
     const parsed = afterHoursFeedSchema.safeParse({ items: newestFirst(items), unreliable, asOf: asOf.toISOString() })
@@ -200,6 +203,7 @@ function itemOf(
   atPublish: MarketState,
   market: AfterHoursItem['market'],
   { sinceLastClose, sinceClosePct, sincePublishPct, toOpenPct, sessionPct }: Moves,
+  allVenues: AllVenues | null,
 ): AfterHoursItem {
   return {
     id: String(item.id),
@@ -220,6 +224,7 @@ function itemOf(
     moveSincePublishPct: sincePublishPct,
     moveToOpenPct: toOpenPct,
     moveSessionPct: sessionPct,
+    allVenues,
     thinLiquidity: false,
   }
 }

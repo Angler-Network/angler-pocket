@@ -17,9 +17,6 @@ export const tokenPriceResponseSchema = z.object({
   }),
 })
 
-/** `/simple/token_price/solana`: the coin price by contract address; a coin that Coingecko cannot price has no entry or a null price. */
-export const coinPricesResponseSchema = z.record(z.string(), z.object({ usd: z.number().nullish() }))
-
 export const tokensMultiResponseSchema = z.object({
   data: z.array(
     z.object({
@@ -65,3 +62,26 @@ export const categoryCoinsSchema = z.array(
 export const coinPlatformsSchema = z.array(
   z.object({ id: z.string(), platforms: z.record(z.string(), z.string().nullable()).optional() }),
 )
+
+/** `/rwas/list`: every real world asset with its id. A symbol is not unique: `bz` is a stock and a commodity. */
+export const rwaListSchema = z.array(z.object({ id: z.string(), symbol: z.string(), asset_type: z.string() }))
+
+/** `/rwas/markets`: the aggregated price over all tokenized venues. An asset with no tokenized market has a null price. */
+export const rwaMarketsSchema = z.array(
+  z.object({
+    id: z.string(),
+    tokenized_market_data: z.object({ current_price: z.number().nullable() }),
+  }),
+)
+
+/** `/rwas/{id}/tickers` (Basic plan and above): one row for each pair on each venue, with its USD volume. */
+export const rwaTickersSchema = z.object({
+  tickers: z.array(
+    z.object({
+      market: z.object({ name: z.string(), identifier: z.string() }),
+      converted_volume: z.object({ usd: z.number().nullable() }),
+      is_stale: z.boolean(),
+      is_anomaly: z.boolean(),
+    }),
+  ),
+})

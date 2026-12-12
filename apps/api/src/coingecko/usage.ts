@@ -3,11 +3,13 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 const MS_PER_SECOND = 1000
 // A Solana address (or a comma separated list of them) inside a path; the route and the endpoint are counted without it.
 const ADDRESS_SEGMENT = /\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:,[1-9A-HJ-NP-Za-km-z]{32,44})*/g
+// The id of a real world asset inside a path: `/rwas/nvidia/tickers` is counted as `/rwas/:id/tickers`.
+const RWA_ID_SEGMENT = /^\/rwas\/[^/]+\//
 const NO_ORIGIN = 'other'
 
 /** A path with its addresses replaced, so `/tokens/<mint>/news` and `/tokens/<other>/news` are one route. */
 function normalizePath(path: string): string {
-  return path.replace(ADDRESS_SEGMENT, '/:address')
+  return path.replace(RWA_ID_SEGMENT, '/rwas/:id/').replace(ADDRESS_SEGMENT, '/:address')
 }
 
 const origin = new AsyncLocalStorage<string>()
