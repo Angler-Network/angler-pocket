@@ -14,6 +14,7 @@ import {
   ohlcvCandleSchema,
   portfolioSchema,
   stockSearchSchema,
+  stockSchema,
   stockVenuesResponseSchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
@@ -56,6 +57,10 @@ async function post(path: string, body: unknown): Promise<Response> {
 // Every route of the app and the test below that asks it. A route that is not here fails `every route has a probe`.
 const PROBED_ROUTES = new Set([
   'GET /health',
+  'GET /',
+  'GET /openapi.json',
+  'GET /llms.txt',
+  'GET /stocks/:ticker',
   'GET /.well-known/assetlinks.json',
   'GET /app-icon.png',
   'GET /after-hours',
@@ -132,6 +137,26 @@ describe('the API in demo mode, with no keys', () => {
     expect(first?.series.length).toBeGreaterThan(1)
     const found = stockSearchSchema.parse(await get(`/stocks/search?q=${encodeURIComponent(first?.company ?? '')}`))
     expect(found.results.find((hit) => hit.ticker === first?.ticker)).toMatchObject({ onBoard: true })
+  })
+
+  it('describes itself to a program: a JSON index, an OpenAPI document, a guide, and JSON for an unknown route', async () => {
+    const index = (await get('/')) as { routes: { path: string }[] }
+    expect(index.routes.map((route) => route.path)).toContain('/after-hours/board')
+    const openapi = (await get('/openapi.json')) as { openapi: string; paths: Record<string, unknown> }
+    expect(openapi.openapi).toMatch(/^3\./)
+    expect(Object.keys(openapi.paths)).toContain('/stocks/{ticker}')
+    const guide = await fetch(`${API_URL}/llms.txt`)
+    expect(guide.status).toBe(200)
+    expect(await guide.text()).toContain('/after-hours/board')
+    const missing = await fetch(`${API_URL}/no-such-route`)
+    expect(missing.status).toBe(404)
+    expect(await missing.json()).toMatchObject({ error: 'not_found' })
+  })
+
+  it('serves one stock of the board by its ticker, in any case', async () => {
+    const board = boardSchema.parse(await get('/after-hours/board'))
+    const ticker = board.items[0]?.ticker ?? ''
+    expect(stockSchema.parse(await get(`/stocks/${ticker.toLowerCase()}`)).stock.ticker).toBe(ticker)
   })
 
   it('has no venues in demo mode: the recording has none, and the answer says so', async () => {
