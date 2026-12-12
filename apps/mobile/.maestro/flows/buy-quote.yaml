@@ -1,5 +1,5 @@
 # Buy from the story: a quote at the recorded price. The API is in demo mode, which hands no transaction to the wallet, so
-# Confirm is disabled and the screen says that no swap is sent. The wallet is connected first, as a user would.
+# Confirm is off and its label says that nothing is sent. The wallet is connected first, as a user would.
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
@@ -31,9 +31,24 @@ appId: network.angler.pocket
       id: quote-summary
     timeout: 60000
 - assertVisible: You get, about.*
-- assertVisible: Recorded price
-- assertVisible: 'Demo mode: no swap is sent.'
+- assertVisible: '1 .* = .* · at the pool price'
+# A chip sets the amount and asks for the quote in the same tap.
+- tapOn:
+    id: amount-chip-25
+- assertVisible:
+    id: swap-amount
+    text: '25'
+- extendedWaitUntil:
+    visible:
+      id: quote-summary
+    timeout: 60000
+- tapOn:
+    id: details-toggle
+# The route is the last row of the opened details, under the pinned button on a short screen.
+- scrollUntilVisible:
+    element: Recorded price
 - assertVisible: Powered by Jupiter.*
+- assertVisible: 'Demo mode: nothing is sent'
 - assertVisible:
     id: confirm-button
     enabled: false

@@ -12,16 +12,16 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
     description: 'Our data provider did not answer. Try again in a moment.',
   },
   invalid_response: { title: 'Unexpected answer', description: 'The server sent data the app does not understand.' },
-  invalid_swap: { title: 'Cannot swap this amount', description: 'Check the amount and try again.' },
+  invalid_swap: { title: 'Cannot trade this amount', description: 'Check the amount and try again.' },
   no_route: {
-    title: 'No route for this swap',
-    description: 'There is not enough liquidity to swap this amount right now. Try a smaller amount.',
+    title: 'No route for this trade',
+    description: 'There is not enough liquidity to trade this amount right now. Try a smaller amount.',
   },
   unsupported_token: {
-    title: 'This token cannot be swapped here',
+    title: 'This token cannot be traded here',
     description: 'It is not a tokenized stock this app lists, or its transfers take a fee or run extra code.',
   },
-  busy: { title: 'Swaps are busy', description: 'Too many swap requests right now. Try again in a minute.' },
+  busy: { title: 'Trades are busy', description: 'Too many trade requests right now. Try again in a minute.' },
   rate_limited: { title: 'Too many requests', description: 'Slow down a little. Try again in a minute.' },
   price_impact_too_high: {
     title: 'Price impact is too high',
@@ -33,10 +33,10 @@ const messages: Record<ApiError['kind'], { title: string; description: string }>
   },
   insufficient_sol: {
     title: 'Not enough SOL for the fee',
-    description: 'Your wallet needs a little SOL for the network fee of this swap. Add some and try again.',
+    description: 'Your wallet needs a little SOL for the network fee of this trade. Add some and try again.',
   },
   route_refused: {
-    title: 'This swap would fail right now',
+    title: 'This trade would fail right now',
     description:
       'The route for this amount cannot be sent at the moment. Try again in a moment, or try a smaller amount.',
   },
