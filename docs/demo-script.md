@@ -1,53 +1,46 @@
 # Demo script (3 minutes)
 
-The exact click path for the demo video, on the live product: the release APK `v0.1.0` from the latest release (arm64 on a Seeker or an Android
-phone) against the hosted backend `https://pocket-api.angler.network` (live mode). The numbers below were read from the
-live API on 9 December 2026 at 09:02 UTC; on the day of recording they are different, so read them from the screen.
+The click path to show the app on the live product. Use the release APK from the latest release (arm64 on a Seeker or an
+Android phone) with the hosted backend `https://pocket-api.angler.network`. The numbers on screen change every day: read
+them from the screen, not from this page.
 
-## Before you record
+The story in one sentence: Wall Street closes at 4. Solana does not. News breaks at night or at the weekend, and the
+tokenized stock is the only live price. The app shows that price, the move since the close and the news, and you trade from
+the notification.
 
-- Record while the US exchange is **closed**: before 14:30 UTC or after 21:00 UTC on a weekday, or at the weekend. Then
-  every card says "Market closed" and the move on Solana since the close is the headline. Check it:
+## Before you start
+
+- The US exchange must be **closed**: before 14:30 UTC or after 21:00 UTC on a weekday, or at the weekend. The move since
+  the close is then the headline. Check it:
   `curl -s https://pocket-api.angler.network/after-hours | jq '.items[0].market.isOpen'` must print `false`.
-- Phone: the release APK from the [latest release](https://github.com/Angler-Network/angler-pocket/releases/latest),
-  Seeker's wallet (or Phantom) with a little USDC for the buy and a little SOL for the network fee, notifications allowed
-  for Angler Pocket.
-- In the app, before recording: Portfolio → **Connect Wallet** with that wallet; Settings → turn on **After-hours alerts**; on
-  After Hours, **Follow** NVDA (so the widget and the alerts have a stock); add both widgets (Portfolio and After Hours)
-  to the home screen. The story button then reads **Following**, with a check mark, instead of Follow NVDA.
-- Earnings row (optional): the app can follow a company only from one of its After Hours stories, so the earnings
-  notification needs a company that reported after the close that night **and** has a story in the feed. Check it:
-
-  ```bash
-  B=https://pocket-api.angler.network
-  for T in $(curl -s $B/after-hours | jq -r '[.items[].ticker]|unique|range(0; length; 50) as $i|.[$i:$i+50]|join(",")'); do
-    curl -s "$B/earnings-events?tickers=$T" | jq -r '.events[].ticker'
-  done
-  ```
-
-  If it prints a ticker, open one of its stories and tap **Follow**. If it prints nothing, skip the earnings row (on
-  9 December at 04:40 UTC it printed nothing: GME reported on 8 December, but had no After Hours story).
-
+- Phone: the release APK, a wallet with about 20 USDC for the buy and a little SOL for the network fee, notifications
+  allowed for Angler Pocket.
+- Use a stock whose quote agrees with the price on screen. NVDA is the usual choice. Open its Buy screen first: the gap
+  line under the quote must be under 0.5%. If it is not, use another stock.
+- In the app, before you start: Connect wallet and sign in (one wallet sheet). Follow NVDA and allow alerts when the sheet
+  asks. Add both widgets (Portfolio and After Hours) to the home screen.
 - Screen recording on, Do Not Disturb off, a clean home screen.
 
 ## Click path
 
-| Time         | Screen and action                                                                                                          | What is on screen (live on 9 Dec, 09:02 UTC)                                                                                                                                                                                                                                                                                                                                                                                                               | Say                                                                                                                                                                                                                                      |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00 to 0:15 | Home screen with the **After Hours widget**                                                                                | "Market closed · opens Wed, 2:30 PM UTC · what the chain says", NVDA and the move since the last close                                                                                                                                                                                                                                                                                                                                                     | "When the stock market is closed, the chain is not."                                                                                                                                                                                     |
-| 0:15 to 0:35 | Open the app: the **After Hours** tab                                                                                      | The newest stories first (on 9 Dec 09:02 UTC: MSFT, then NVDA, ANT, TSLA; 33 stories, 8 tickers). The NVDA card: "Market closed · opens Wed, 2:30 PM UTC" (the time zone of the phone), headline "HOUSE NDAA TO BLOCK NVIDIA BLACKWELL CHINA SALES FOR 18 MONTHS", "On Solana since Tue close -0.78%", "Since the article -1.25%", liquidity about $2.33M (the reserve of its top pool), "N more stories about NVDA" (the count of the other NVDA stories) | "News about listed companies that broke while their exchange was closed, and what the tokenized stock did on Solana since the close and since the article. Data by CoinGecko."                                                           |
-| 0:35 to 1:05 | Tap the **NVDA** card (scroll to it if it is not first): the **story** screen                                              | NVIDIA xStock, the price (about $128.8), "Top pool price on Solana · liquidity …", "x1.0028 adjusted, Token-2022", the 24h chart, Follow NVDA on its own row and Buy and Sell side by side at the bottom                                                                                                                                                                                                                                                   | "The tokenized stocks are Token-2022 mints with a multiplier for splits and dividends. We read it from the chain and divide, candle by candle, so a split is never a fake move." Tap **7d** once to show the range.                      |
-| 1:05 to 1:35 | Tap **Buy**, type 10 (USDC), tap **Get quote**                                                                             | Amount, the quote (NVDAx out), price impact, route, "Powered by Jupiter · Swap API v2", **Confirm in wallet**                                                                                                                                                                                                                                                                                                                                              | "The backend asks Jupiter for the route, simulates the exact transaction, sizes its compute and priority fee, and the wallet signs it through Mobile Wallet Adapter." Tap **Confirm in wallet**, show the wallet prompt, tap **Cancel**. |
-| 1:35 to 2:05 | Settings → **Send test alert**, press Home, pull the shade                                                                 | "NVDA … since Fri close", the headline, and "Test alert · US market closed · opens …" as sub-text, with a **Buy** button                                                                                                                                                                                                                                                                                                                                   | "Followed and held stocks get a notification when news breaks after hours, with a Buy button that opens the prepared swap." Tap **Buy**: the swap screen opens with the amount and the quote. Go back.                                   |
-| 2:05 to 2:20 | Shade: the **earnings night** notification, only if the check under "Before you record" printed a ticker that you followed | One ongoing notification "<ticker> reported after the close" with the price on Solana and the move since the release                                                                                                                                                                                                                                                                                                                                       | "Earnings from SEC EDGAR: one notification for the night, updated in place, until the open." If the check printed nothing, skip this row and give its 15 seconds to the story screen.                                                    |
-| 2:20 to 2:40 | **Portfolio** tab with the connected Seeker wallet                                                                         | The `.skr` name and the Seeker badge, SKR in the list when the wallet holds it, total value and 24h change, "Powered by CoinGecko API"                                                                                                                                                                                                                                                                                                                     | "And the wallet side: what your tokens are worth, what moved them, the news about them." Tap one holding: token screen with chart and news.                                                                                              |
-| 2:40 to 3:00 | Home screen: the **Portfolio widget** next to the After Hours widget; end on the app icon                                  | Value, 24h change, the biggest mover                                                                                                                                                                                                                                                                                                                                                                                                                       | "Angler Pocket: After Hours for tokenized stocks on Solana. Built on the CoinGecko API, for Solana Seeker."                                                                                                                              |
+| Time         | Screen and action                                                              | What is on screen                                                                                                                                                  | Say                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00 to 0:15 | A locked phone. Open Settings, tap **Send test alert**, press Home, lock, wake | The notification "NVDA -x.x% since Fri close", the headline, "Nasdaq closed · opens Mon 9:30 AM ET" and the Buy button. The sub-text says "Test alert"             | "It is the weekend. Nasdaq is closed. Nvidia just moved. Wall Street closes at 4. Solana does not."                                    |
+| 0:15 to 0:45 | Tap **Buy** on the notification                                                | The trade screen "Buy NVIDIA": the price, the balance, the amount with the quote already asked, "You get about ..." and "1 NVDAx = $... · x% above the pool price" | "The button opens the prepared trade. It stops one tap before the wallet: nothing is signed from a notification."                      |
+| 0:45 to 1:05 | Tap **Confirm in wallet**, approve in the wallet                               | The wallet sheet with the transaction, then "Confirmed" with the amounts and the transaction link                                                                  | "The backend asks Jupiter for the route and simulates the exact transaction. The wallet signs it through Mobile Wallet Adapter."       |
+| 1:05 to 1:35 | Go back to **Markets**                                                         | "Wall Street is closed", the next open with a countdown, the movers with price and move since the close, the News and Following segments, "Data by CoinGecko"      | "Every tokenized stock with real liquidity, its price on Solana and the move since the close. Prices and candles come from CoinGecko." |
+| 1:35 to 2:10 | Tap **NVDA**                                                                   | The price, the move, "$... at the Fri close", the chart from the close to now with the dashed close line, the story card, the all-venue row, Sell and Buy          | "The story that moved it comes first. The multiplier of the Token-2022 mint is read from the chain and divided out candle by candle."  |
+| 2:10 to 2:30 | Tap **i**                                                                      | "What is NVDAx" and "How this price is made": the pool price, the multiplier, the liquidity                                                                        | "No hidden maths: the pool price divided by the multiplier."                                                                           |
+| 2:30 to 2:50 | **Portfolio** tab                                                              | Total value, "Your stocks, after hours" when the wallet holds tokenized stocks, "Crypto", and the news about the tokens                                            | "And your own holdings, with the news about them."                                                                                     |
+| 2:50 to 3:00 | Home screen with both widgets, then the app icon                               | The After Hours widget with price and move per stock, the Portfolio widget with value and 24h change                                                               | "Angler Pocket: After Hours for tokenized stocks on Solana. Built on the CoinGecko API, for Solana Seeker."                            |
 
 ## If something differs on the day
 
-- The market is open: the cards say "Market open" and the headline is not an after-hours move; record when it is closed
-  (see "Before you record").
-- The wallet holds too little USDC: the quote shows "Your wallet holds …; this buy needs …" and the Confirm button is off.
-  That is by design (a transaction that would fail is never offered); fund the wallet or say so in the voice-over.
-- No company in the feed reported after the close that night: skip the earnings row.
-- The widget shows an older time: Android refreshes it at most every 30 minutes; open the app once before recording.
+- The market is open: the header says "Wall Street is open" and the list shows what happened last night and today. Run the
+  script when the exchange is closed.
+- The wallet holds too little USDC: the button reads "Needs 10 USDC" and nothing is offered. That is by design. Fund the
+  wallet.
+- The quote is more than 0.5% from the price on screen: use another stock.
+- The widget shows an older time: Android refreshes it at most every 30 minutes. Open the app once first.
+- On an emulator with the Fake Wallet the Confirm step stops at the quote, because the Fake Wallet holds no funds. Use a
+  funded wallet for the signed trade.
