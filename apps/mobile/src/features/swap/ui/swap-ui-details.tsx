@@ -35,7 +35,7 @@ export function SwapUiDetails({ quote, receiveSymbol }: SwapUiDetailsProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        className="min-h-6 flex-row items-center justify-between"
+        className="min-h-12 flex-row items-center justify-between"
         onPress={() => setOpen((value) => !value)}
         testID="details-toggle"
       >

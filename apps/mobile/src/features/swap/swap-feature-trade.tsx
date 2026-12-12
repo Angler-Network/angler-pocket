@@ -61,12 +61,16 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
           warnGapPct: swap.warnPriceGapPct,
         })
   const quoteData = flow.quote.data
+  // A refusal with enough in the wallet is not a shortfall: the balance line and the button must not say the wallet is short.
+  const heldCoversSpend = flow.balance !== null && flow.spendAmount !== null && flow.balance >= flow.spendAmount
+  const walletShort = flow.short && !heldCoversSpend
   const button = tradeButton({
     expired: !flow.isRefused && quoteData !== undefined && flow.secondsLeft === 0,
     hasQuote: shownQuote !== null,
     isDemo: quoteData?.transaction === null,
     isSigning: flow.send.isPending,
-    needs: flow.short && flow.spendAmount !== null ? { amount: flow.spendAmount, symbol: spendSymbol } : null,
+    needs: walletShort && flow.spendAmount !== null ? { amount: flow.spendAmount, symbol: spendSymbol } : null,
+    unfilled: flow.short && heldCoversSpend,
   })
   const chips = amountChips({
     balance: flow.balance,
@@ -112,7 +116,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
           chips={chips}
           chipsDisabled={!flow.chipsReady}
           isQuoting={flow.quote.isPending}
-          note={balanceNote({ held: flow.balance, short: flow.short, side, symbol: spendSymbol })}
+          note={balanceNote({ held: flow.balance, short: walletShort, side, symbol: spendSymbol })}
           onChangeAmount={flow.changeAmount}
           onQuote={requestQuote}
           placeholderColor={mutedColor}

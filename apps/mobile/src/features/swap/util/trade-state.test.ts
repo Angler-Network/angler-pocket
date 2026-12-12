@@ -22,7 +22,7 @@ describe('balanceNote', () => {
 })
 
 describe('tradeButton', () => {
-  const ready = { expired: false, hasQuote: true, isDemo: false, isSigning: false, needs: null }
+  const ready = { expired: false, hasQuote: true, isDemo: false, isSigning: false, needs: null, unfilled: false }
 
   it.each([
     { name: 'nothing to confirm yet', input: { ...ready, hasQuote: false }, button: null },
@@ -41,6 +41,11 @@ describe('tradeButton', () => {
       name: 'a demo quote',
       input: { ...ready, isDemo: true },
       button: { label: 'Demo mode: nothing is sent', kind: 'off' },
+    },
+    {
+      name: 'a refusal although the wallet holds enough',
+      input: { ...ready, unfilled: true },
+      button: { label: 'Could not fill this, try again', kind: 'refresh' },
     },
     {
       name: 'an empty wallet, before any quote',

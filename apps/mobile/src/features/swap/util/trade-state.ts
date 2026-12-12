@@ -35,13 +35,23 @@ type TradeButtonInput = {
   /** What the wallet lacks to pay: the amount that is spent, and its symbol. Null when the wallet can pay, or when that is not known. */
   needs: { amount: number; symbol: string } | null
   expired: boolean
+  /** The router refused a trade that the wallet can pay for: asking again is the only thing left to do. */
+  unfilled: boolean
   isDemo: boolean
   isSigning: boolean
 }
 
 /** The button under the quote, or null while there is nothing to confirm. The label of an off button says why it is off. */
-export function tradeButton({ expired, hasQuote, isDemo, isSigning, needs }: TradeButtonInput): TradeButton | null {
+export function tradeButton({
+  expired,
+  hasQuote,
+  isDemo,
+  isSigning,
+  needs,
+  unfilled,
+}: TradeButtonInput): TradeButton | null {
   if (needs !== null) return { label: `Needs ${formatAmount(needs.amount)} ${needs.symbol}`, kind: 'off' }
+  if (unfilled) return { label: 'Could not fill this, try again', kind: 'refresh' }
   if (!hasQuote) return null
   if (isDemo) return { label: 'Demo mode: nothing is sent', kind: 'off' }
   if (expired) return { label: 'Quote expired, get a new one', kind: 'refresh' }
