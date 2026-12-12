@@ -1,4 +1,5 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
 import type { ApiError } from '@/features/api/data-access/api-client'
@@ -21,6 +22,8 @@ type PortfolioUiContentProps = {
   /** Offered by an empty wallet; null when there is no sample wallet to look at. */
   onSeeSample: (() => void) | null
   onBrowseStocks: () => void
+  /** The Seeker row, shown under the total of a wallet that has holdings. */
+  seekerCard: ReactNode
 }
 
 export function PortfolioUiContent({
@@ -30,6 +33,7 @@ export function PortfolioUiContent({
   onRetry,
   onSeeSample,
   portfolio,
+  seekerCard,
   stocks,
 }: PortfolioUiContentProps) {
   if (portfolio === undefined) {
@@ -43,6 +47,7 @@ export function PortfolioUiContent({
     <View className="gap-5">
       {error === null ? null : <ApiUiStaleNote />}
       <PortfolioUiSummary portfolio={portfolio} />
+      {seekerCard}
       <PortfolioUiHoldingsList crypto={crypto} stocks={stocks} />
     </View>
   )
