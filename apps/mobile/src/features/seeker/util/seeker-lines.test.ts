@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { seekerLines, type SeekerCardState } from './seeker-lines'
+import { seekerView, type SeekerCardState } from './seeker-lines'
 
 const none: SeekerCardState = {
   identity: 'ready',
@@ -10,50 +10,44 @@ const none: SeekerCardState = {
   skr: { amount: 0, valueUsd: null },
 }
 
-const texts = (state: SeekerCardState) => seekerLines(state).map((line) => line.text)
+const texts = (state: SeekerCardState) => {
+  const view = seekerView(state)
+  return view.kind === 'items' ? view.lines.map((line) => line.text) : view.kind
+}
 
-describe('seekerLines', () => {
-  it('says plainly that a wallet has none of the three', () => {
-    expect(texts(none)).toEqual(['.skr name: none on this wallet', 'Seeker Genesis Token: not found', 'SKR: 0'])
-    expect(seekerLines(none).some((line) => line.found)).toBe(false)
+describe('seekerView', () => {
+  it('is one quiet "empty" row for a wallet with no Seeker items, with no "none" or "not found" text', () => {
+    expect(seekerView(none)).toEqual({ kind: 'empty' })
   })
 
-  it('says it could not check, and not "none", when a lookup failed', () => {
-    expect(texts({ ...none, identity: 'unknown', balance: 'unknown' })).toEqual([
-      '.skr name: could not check',
-      'Seeker Genesis Token: could not check',
-      'SKR: could not check',
-    ])
-    expect(seekerLines({ ...none, identity: 'unknown', balance: 'unknown' }).some((line) => line.found)).toBe(false)
+  it('lists only the items the wallet has: a wallet with SKR only shows the SKR line only', () => {
+    expect(texts({ ...none, skr: { amount: 1234.5, valueUsd: 10.94 } })).toEqual(['SKR 1,235 · $10.94'])
+    expect(texts({ ...none, skr: { amount: 25, valueUsd: null } })).toEqual(['SKR 25'])
   })
 
   it('shows the name, the badge and the SKR balance with its value', () => {
-    const lines = seekerLines({
-      identity: 'ready',
-      balance: 'ready',
-      domain: 'angler.skr',
-      isSeekerVerified: true,
-      skr: { amount: 1234.5, valueUsd: 10.94 },
-    })
-
-    expect(lines.map((line) => line.text)).toEqual([
-      '.skr name: angler.skr',
-      'Seeker Genesis Token: Seeker verified',
-      'SKR: 1,235 ($10.94)',
-    ])
-    expect(lines.every((line) => line.found)).toBe(true)
+    expect(
+      texts({
+        identity: 'ready',
+        balance: 'ready',
+        domain: 'angler.skr',
+        isSeekerVerified: true,
+        skr: { amount: 1234.5, valueUsd: 10.94 },
+      }),
+    ).toEqual(['.skr name: angler.skr', 'Seeker verified', 'SKR 1,235 · $10.94'])
   })
 
-  it('shows an SKR balance without a price as the amount alone', () => {
-    expect(texts({ ...none, skr: { amount: 25, valueUsd: null } })[2]).toBe('SKR: 25')
+  it('does not claim the wallet has none while it is still checking', () => {
+    expect(seekerView({ ...none, identity: 'checking', balance: 'checking' })).toEqual({ kind: 'checking' })
+    expect(seekerView({ ...none, balance: 'checking' })).toEqual({ kind: 'checking' })
   })
 
-  it('does not claim "none" while it is still checking', () => {
-    const lines = seekerLines({ ...none, identity: 'checking', balance: 'checking' })
+  it('says it could not check, and not "empty", when a lookup failed', () => {
+    expect(seekerView({ ...none, identity: 'unknown' })).toEqual({ kind: 'unreadable' })
+    expect(seekerView({ ...none, balance: 'unknown' })).toEqual({ kind: 'unreadable' })
+  })
 
-    expect(lines[0]?.text).toBe('.skr name: checking...')
-    expect(lines[1]?.text).toBe('Seeker Genesis Token: checking...')
-    expect(lines[2]?.text).toBe('SKR: checking...')
-    expect(lines[0]?.found).toBe(false)
+  it('keeps the items that were read when the other lookup failed', () => {
+    expect(texts({ ...none, identity: 'unknown', skr: { amount: 25, valueUsd: null } })).toEqual(['SKR 25'])
   })
 })

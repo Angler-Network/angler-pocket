@@ -1,4 +1,4 @@
-# Connect the Fake Wallet, see the Seeker card with its three "none" states in Settings, send a test alert, see it in the
+# Connect the Fake Wallet, see the one quiet Seeker row in Settings, send a test alert, see it in the
 # notifications with "Test alert" and the market state in the sub-text (and no "Test:" in the title), tap its Buy
 # button (a prepared quote, no wallet prompt), then disconnect.
 appId: network.angler.pocket
@@ -7,13 +7,13 @@ appId: network.angler.pocket
 - runFlow: ../subflows/connect-wallet.yaml
 - takeScreenshot: wallet-connected
 - tapOn: Settings
-# The Fake Wallet has no .skr name, no Genesis Token and no SKR: the card says so, on every device. SKR waits for the
-# portfolio, so it is the line to wait for.
+# The Fake Wallet has no .skr name, no Genesis Token and no SKR: the card is one quiet row, on every device. The SKR
+# balance waits for the portfolio, so the row reads "Checking" until then.
 - extendedWaitUntil:
-    visible: 'SKR: 0'
+    visible: 'On a Seeker: your .skr name.*'
     timeout: 60000
-- assertVisible: '.skr name: none on this wallet'
-- assertVisible: 'Seeker Genesis Token: not found'
+- assertNotVisible:
+    id: seeker-skr
 - takeScreenshot: seeker-card
 - scrollUntilVisible:
     element:
@@ -53,7 +53,7 @@ appId: network.angler.pocket
 # The swap is on a stack over the tabs: back returns to the screen under it.
 - back
 - tapOn: Settings
-# The tab keeps its scroll position and the Seeker card makes the page long: go to the top first, then down to the button.
+# The tab keeps its scroll position: go to the top first, then down to the button.
 - repeat:
     times: 2
     commands:

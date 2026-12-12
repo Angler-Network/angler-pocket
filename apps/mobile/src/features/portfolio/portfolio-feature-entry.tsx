@@ -37,7 +37,6 @@ export function PortfolioFeatureEntry() {
       <CoingeckoAttribution className="items-start px-1 py-0" />
       <WalletFeatureGate>
         {address ? <PortfolioFeatureSeekerHeader address={address} /> : null}
-        {address ? <SeekerFeatureCard address={address} variant="compact" /> : null}
         <PortfolioUiContent
           crypto={split.crypto}
           error={portfolio.error?.error ?? null}
@@ -45,6 +44,7 @@ export function PortfolioFeatureEntry() {
           onRetry={() => void portfolio.refetch()}
           onSeeSample={canTrySample && !isSample ? trySample : null}
           portfolio={portfolio.data}
+          seekerCard={address ? <SeekerFeatureCard address={address} variant="compact" /> : null}
           stocks={split.stocks}
         />
         {address && holdings !== undefined ? (

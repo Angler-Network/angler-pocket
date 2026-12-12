@@ -16,15 +16,19 @@ export type SeekerCardState = {
   skr: SkrBalance
 }
 
-export type SeekerLine = {
+type SeekerLine = {
   id: 'name' | 'genesis' | 'skr'
   text: string
   /** One short line on what the feature does in the app. */
   hint: string
-  found: boolean
 }
 
-const NOT_READY = { checking: 'checking...', unknown: 'could not check' } as const
+/**
+ * What the card shows. A wallet without Seeker items is the normal case, so `empty` is one quiet row that says what the
+ * app does on a Seeker; the lines of a wallet that has items are only the items it has, never a list of what is missing.
+ */
+export type SeekerView =
+  { kind: 'items'; lines: SeekerLine[] } | { kind: 'empty' } | { kind: 'checking' } | { kind: 'unreadable' }
 
 const HINTS = {
   name: 'Your name replaces the address across the app.',
@@ -33,34 +37,25 @@ const HINTS = {
 } as const
 
 function skrText({ amount, valueUsd }: SkrBalance): string {
-  const value = valueUsd === null ? '' : ` (${formatUsd(valueUsd)})`
-  return `SKR: ${formatAmount(amount)}${value}`
+  return valueUsd === null ? `SKR ${formatAmount(amount)}` : `SKR ${formatAmount(amount)} · ${formatUsd(valueUsd)}`
 }
 
-/** A wallet without any of the three is a normal state, so every line has a plain "none" text. */
-export function seekerLines({ balance, domain, identity, isSeekerVerified, skr }: SeekerCardState): SeekerLine[] {
-  const hasName = typeof domain === 'string' && domain !== ''
-  const hasSkr = skr.amount > 0
-  const identityReady = identity === 'ready'
+function heldLines({ balance, domain, identity, isSeekerVerified, skr }: SeekerCardState): SeekerLine[] {
+  const lines: SeekerLine[] = []
+  if (identity === 'ready' && typeof domain === 'string' && domain !== '') {
+    lines.push({ id: 'name', text: `.skr name: ${domain}`, hint: HINTS.name })
+  }
+  if (identity === 'ready' && isSeekerVerified === true) {
+    lines.push({ id: 'genesis', text: 'Seeker verified', hint: HINTS.genesis })
+  }
+  if (balance === 'ready' && skr.amount > 0) lines.push({ id: 'skr', text: skrText(skr), hint: HINTS.skr })
+  return lines
+}
 
-  return [
-    {
-      id: 'name',
-      text: `.skr name: ${identityReady ? (hasName ? domain : 'none on this wallet') : NOT_READY[identity]}`,
-      hint: HINTS.name,
-      found: identityReady && hasName,
-    },
-    {
-      id: 'genesis',
-      text: `Seeker Genesis Token: ${identityReady ? (isSeekerVerified ? 'Seeker verified' : 'not found') : NOT_READY[identity]}`,
-      hint: HINTS.genesis,
-      found: identityReady && isSeekerVerified === true,
-    },
-    {
-      id: 'skr',
-      text: balance === 'ready' ? skrText(skr) : `SKR: ${NOT_READY[balance]}`,
-      hint: HINTS.skr,
-      found: balance === 'ready' && hasSkr,
-    },
-  ]
+export function seekerView(state: SeekerCardState): SeekerView {
+  const lines = heldLines(state)
+  if (lines.length > 0) return { kind: 'items', lines }
+  if (state.identity === 'checking' || state.balance === 'checking') return { kind: 'checking' }
+  if (state.identity === 'unknown' || state.balance === 'unknown') return { kind: 'unreadable' }
+  return { kind: 'empty' }
 }

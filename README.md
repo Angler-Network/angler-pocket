@@ -109,8 +109,9 @@ The app was scaffolded with `npx solana-mobile@latest create` from the official 
   with Seeker's wallet, Phantom and the Solana Mobile Fake Wallet.
 - **Seeker**: the wallet's primary `.skr` name and the Seeker Genesis Token badge on the portfolio, and SKR never hidden as dust
   in the portfolio when the wallet holds it.
-  A "Seeker" card in Settings and at the top of the portfolio shows the `.skr` name, the Genesis Token and the SKR balance
-  on every device and wallet (the Fake Wallet and the sample wallet too), and says "none" when the wallet has none of them.
+  A "Seeker" card in Settings and under the portfolio total shows the `.skr` name, the Genesis Token and the SKR balance
+  that the wallet has. A wallet with none of them (the Fake Wallet and the sample wallet too) gets one quiet row that says
+  what shows there on a Seeker.
 - **Android native**: two home-screen widgets (Portfolio, and After Hours: "market closed: what the chain says"), and
   notifications with Buy and Sell actions that open the prepared swap.
 - **Solana**: wallet balances (SPL and Token-2022) through our backend's RPC proxy, so no RPC key is in the app.
