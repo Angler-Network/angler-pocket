@@ -10,8 +10,11 @@ appId: network.angler.pocket
 - scrollUntilVisible:
     element: News about your tokens
     timeout: 60000
+# The heading shows before the stories do: wait for them.
+- extendedWaitUntil:
+    visible: .*[mhd] ago.*
+    timeout: 60000
 - assertNotVisible: No recent news about your tokens.
-- assertVisible: .*[mhd] ago.*
 - takeScreenshot: news
 # Wrapped SOL has a pool and candles in the recording.
 - openLink: anglerpocket://token/So11111111111111111111111111111111111111112
