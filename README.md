@@ -79,12 +79,25 @@ screen that shows Coingecko data says "Powered by CoinGecko API" and links to co
 | The price, 24h change and liquidity of a token, and of each wallet holding                              | `/onchain/networks/solana/tokens/multi/{mints}` and `/onchain/simple/networks/solana/token_price/{mints}`                                                                                                     |
 | The move on Solana since the exchange closed, since an article and since an earnings release; the chart | `/onchain/networks/solana/pools/{top pool}/ohlcv/{minute,hour,day}`                                                                                                                                           |
 | The sample wallet of demo mode, picked from data                                                        | `/onchain/networks/solana/tokens/{mint}/top_holders`                                                                                                                                                          |
+| Which RWA is the stock behind a ticker (read at run time, never a list of ours)                         | `/rwas/list`                                                                                                                                                                                                  |
+| The price of a stock over all tokenized venues, next to the pool price, and the price check behind it   | `/rwas/markets?ids=…` (the aggregated tokenized price, 250 stocks in one request)                                                                                                                             |
+| Where a stock trades now: the top three venues with their 24h volume, the venue count and the total     | `/rwas/{id}/tickers`, all pages (Basic plan or above; with a Demo key the screen shows no venues)                                                                                                             |
 
 The price of a tokenized stock in the app is the price of its **top pool** on Solana (the pool with the deepest reserve),
 divided by the Token-2022 multiplier of that moment (see [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md)). It is not the
 token price that Coingecko publishes for the mint, which blends all pools and can differ for a thin token with a small second
 pool. The price, the chart and every move come from the same pool, so they agree with each other. The story screen says "Top
 pool price on Solana", with the reserve of that pool next to it.
+
+The pool price is checked against the **all-venue price** of the same stock: the Coingecko RWA price over all tokenized
+venues (`/rwas/markets`), found by ticker. It is the reference of the stock guard and it is not the share price, so the app
+says "all tokenized venues". Two levels apply, each with a percent limit from the environment. A pool under the liquidity
+floor, or a pool price more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` (5 by default) from the all-venue price, takes the
+stock out of the feed, the board, the alerts, the widget and the swap. A gap above `AFTER_HOURS_NOTE_REFERENCE_GAP_PCT`
+(1 by default) keeps the stock and carries the all-venue price and a flag in the feed (`allVenues`), so the app shows both
+prices and does not headline the move without them. The gap is our calculation, not a Coingecko field. A stock that
+Coingecko has no tokenized price for is judged by the depth of its pool alone, and a failed read is not a verdict. The venues
+come from `GET /stocks/{ticker}/venues`. Demo mode has neither the all-venue price nor the venues.
 
 The ticker map is built from these categories at run time and kept in memory for minutes, never written down: on
 8 December 2026 the four tokenized-stock categories had 2,042 coins, of which 614 have a Solana mint and map to 490

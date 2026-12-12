@@ -44,7 +44,7 @@ describe('the price check of the news and the alerts of a wallet', () => {
         snapshots: () => Promise.resolve(snapshots),
         referencePrices: () => Promise.resolve(new Map(reference === undefined ? [] : [[STOCK, reference]])),
       },
-      { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5 },
+      { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5, noteReferenceGapPct: 1 },
     )
     const check = createPriceCheck({ has: (candidate) => Promise.resolve(candidate === STOCK) }, guard)
     expect(await check(mint)).toBe(expected)
@@ -58,7 +58,7 @@ describe('the price check of the news and the alerts of a wallet', () => {
         snapshots: () => Promise.resolve(new Map([[STOCK, snapshot(259.4, 2_000_000)]])),
         referencePrices: () => Promise.reject(new Error('coingecko answered 429')),
       },
-      { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5 },
+      { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5, noteReferenceGapPct: 1 },
     )
     expect(await createPriceCheck({ has: () => Promise.resolve(true) }, guard)(STOCK)).toBe(false)
     warn.mockRestore()

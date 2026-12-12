@@ -39,6 +39,7 @@ function orderOf(overrides: Partial<JupiterOrder> = {}): JupiterOrder {
 const assessmentOf = (unreliable: [string, UnreliableReason][] = [], unreadable: string[] = []): Assessment => ({
   unreliable: new Map(unreliable),
   unreadable: new Set(unreadable),
+  references: new Map(),
   referenceFailed: false,
 })
 const reliable = { assess: () => Promise.resolve(assessmentOf()) }

@@ -355,6 +355,23 @@ describe('after hours feed', () => {
     },
   )
 
+  // The second guard level: a small gap keeps the stock and carries the all-venue price, so the apps can show both.
+  it.each([
+    ['a gap of 2.8% above the all-venue price', 120, { priceUsd: 120, gapNoted: true }],
+    ['a gap of 0.3%', 123, { priceUsd: 123, gapNoted: false }],
+    ['no all-venue price', undefined, null],
+  ] as const)('keeps a stock with %s, with its all-venue price', async (_name, reference, expected) => {
+    const deps = fakeDeps({
+      referencePrices: (mints) =>
+        Promise.resolve(new Map(reference === undefined ? [] : mints.map((mint) => [mint, reference]))),
+    })
+    const feed = await service(deps).feed()
+    expect(feed.items).toHaveLength(2)
+    expect(feed.unreliable).toEqual([])
+    for (const item of feed.items)
+      expect(item.allVenues).toEqual(expected === null ? null : expect.objectContaining(expected))
+  })
+
   it('drops a news item that is outside the calendar instead of failing the feed', async () => {
     const deps = fakeDeps({
       news: () => Promise.resolve([news(1, '2026-09-01T14:00:00Z'), news(2, CLOSED_EVENING)]),

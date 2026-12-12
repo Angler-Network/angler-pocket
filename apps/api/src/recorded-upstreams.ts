@@ -99,6 +99,17 @@ export function recordedUpstreams(dir: string = fixturesDir): Fetch {
             : []
       return jsonResponse(rows)
     }
+    // The recording has no all-venue price: every stock is listed and none has a tokenized market.
+    if (path === '/rwas/list') {
+      return jsonResponse(
+        [...new Set(afterHours.tokens.map((row) => row.ticker))].map((ticker) => ({
+          id: `rwa-${ticker.toLowerCase()}`,
+          symbol: ticker.toLowerCase(),
+          asset_type: 'stock',
+        })),
+      )
+    }
+    if (path === '/rwas/markets') return jsonResponse([])
     if (path === '/coins/list') {
       const listed = [...afterHours.tokens, ...recordedStablecoins]
       return jsonResponse(listed.map((row) => ({ id: row.mint, platforms: { solana: row.mint } })))

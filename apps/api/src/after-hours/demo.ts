@@ -1,6 +1,7 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
+import { noReferencePrices } from '../coingecko/reference-prices'
 import { ohlcvRowSchema } from '../coingecko/schemas'
 import { readFixture, recordedMarketReads } from '../demo/recorded-reads'
 import { fixturesDir, snapshotRowSchema } from '../demo/schema'
@@ -44,7 +45,7 @@ export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursD
     // The recording holds hourly candles only: the moves around the bell are left out, not guessed from them.
     bellCandle: () => Promise.resolve(null),
     // The recording has no reference price: the depth of the pools decides alone.
-    referencePrices: () => Promise.resolve(new Map()),
+    referencePrices: noReferencePrices,
     news: (from, limit) =>
       Promise.resolve(
         fixture.news

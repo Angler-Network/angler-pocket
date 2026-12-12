@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
-import { createStockGuard, unreliableReason, type GuardSettings } from './guard'
+import { allVenuesOf, createStockGuard, unreliableReason, type GuardSettings } from './guard'
 
-const settings: GuardSettings = { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5 }
+const settings: GuardSettings = { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5, noteReferenceGapPct: 1 }
 
 function snapshot(
   priceUsd: number | null,
@@ -29,6 +29,9 @@ function snapshot(
 // The numbers of the live smoke failure of 11 December 2026: JNJ shown at $1,918.86 from a $1.78 pool, Coingecko $259.17.
 const JNJ_SHOWN = 1918.86
 const JNJ_COINGECKO = 259.17
+// AVGO on 11 December: the pool price $345.82, the all-venue price $347.26 (CoinGecko RWA data).
+const AVGO_SHOWN = 345.82
+const AVGO_ALL_VENUES = 347.26
 
 describe('the price of a tokenized stock that cannot be trusted', () => {
   it.each([
@@ -45,7 +48,7 @@ describe('the price of a tokenized stock that cannot be trusted', () => {
     ],
     ['a stock with no multiplier, 40% above Coingecko', snapshot(140, 50_000), 100, 'price_gap'],
     ['a pool 6% below Coingecko, over the limit', snapshot(94, 50_000), 100, 'price_gap'],
-    ['a pool 2% above Coingecko (AVGO on 11 December)', snapshot(102, 50_000), 100, null],
+    ['a pool 2% above the all-venue price (AVGO is kept with a note)', snapshot(102, 50_000), 100, null],
     ['a pool exactly at the floor', snapshot(100, 10_000), 100, null],
     // The per-share price is compared, not the raw pool price: 110 raw is 100 after the multiplier of 1.1.
     [
@@ -57,6 +60,24 @@ describe('the price of a tokenized stock that cannot be trusted', () => {
     ['a deep pool with the Coingecko price unknown', snapshot(JNJ_SHOWN, 50_000), undefined, null],
   ] as const)('%s', (_name, token, reference, expected) => {
     expect(unreliableReason(token, reference, settings)).toBe(expected)
+  })
+})
+
+describe('the all-venue price next to a pool price that stays', () => {
+  it.each([
+    ['AVGO on 11 December: 0.41% under, under the note level', AVGO_SHOWN, AVGO_ALL_VENUES, false],
+    ['a pool 2% above: noted', 102, 100, true],
+    ['a pool 2% under: noted', 98, 100, true],
+    ['a pool exactly at the note level: not noted', 101, 100, false],
+  ])('%s', (_name, pool, reference, gapNoted) => {
+    const found = allVenuesOf(pool, reference, settings)
+    expect(found).toMatchObject({ priceUsd: reference, gapNoted })
+    expect(found?.poolGapPct).toBeCloseTo(((pool - reference) / reference) * 100)
+  })
+
+  it('is null with no pool price or no all-venue price', () => {
+    expect(allVenuesOf(null, 100, settings)).toBeNull()
+    expect(allVenuesOf(100, undefined, settings)).toBeNull()
   })
 })
 
@@ -84,6 +105,13 @@ describe('the stock guard', () => {
       ]),
     )
     expect(assessment).toMatchObject({ unreadable: new Set(), referenceFailed: false })
+    // The all-venue price is kept for a stock that stays, and for the one that went by its gap.
+    expect(assessment.references).toEqual(
+      new Map([
+        ['gap', JNJ_COINGECKO],
+        ['nvda', 129.4],
+      ]),
+    )
     expect(referencePrices).toHaveBeenCalledWith(['gap', 'nvda'])
     expect(warn).toHaveBeenCalledTimes(3)
     warn.mockRestore()

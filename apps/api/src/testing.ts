@@ -21,6 +21,7 @@ export const testConfig: Config = {
   port: 0,
   coingecko: {
     baseUrl: 'https://coingecko.test/api/v3',
+    plan: 'demo',
     apiKey: 'test-key',
     keyHeader: 'x-cg-demo-api-key',
     usageLogSeconds: 0,
@@ -52,6 +53,7 @@ export const testConfig: Config = {
     sessionMoveMinutes: 60,
     liquidityFloorUsd: 10_000,
     maxReferenceGapPct: 5,
+    noteReferenceGapPct: 1,
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },

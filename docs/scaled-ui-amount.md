@@ -71,12 +71,12 @@ corporate action is announced.
 ## Guard on the public URL
 
 The hourly live smoke (`apps/api/scripts/live-smoke.ts`, workflow `live-smoke`) reads `/after-hours`, picks the tokenized
-stocks of the response whose multiplier is not 1, and compares the price shown with the Coingecko coin price of the
-same mint (`/simple/token_price/solana`, which is per share). A price off by more than `LIVE_SMOKE_PRICE_TOLERANCE_PCT`
+stocks of the response whose multiplier is not 1, and compares the price shown with the Coingecko all-venue price of the
+same stock (`/rwas/markets` by ticker, which is per share). A price off by more than `LIVE_SMOKE_PRICE_TOLERANCE_PCT`
 (default 5) fails the check, and the issue that the workflow opens names the token, both prices and the multiplier.
 At most `LIVE_SMOKE_MAX_STOCKS` (default 5) tokens are read, the largest multiplier first. A repository secret
-`COINGECKO_API_KEY` lets the check read them in batches; without it the check reads one token per request (the keyless
-plan allows one address) and is skipped for the rest of the run when Coingecko answers 429 or a 5xx. The tolerance
+`COINGECKO_API_KEY` is optional (`/rwas/markets` is open on every plan); the check is skipped for the rest of the run when
+Coingecko answers 429 or a 5xx. The tolerance
 catches a split or a large step. It does not catch a dividend step (about 0.1 to 3 percent), and the coin price of
 Coingecko is itself not adjusted for those steps (MCDx on 8 December: 2 percent above the adjusted price).
 

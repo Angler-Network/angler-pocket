@@ -5,6 +5,7 @@ import { matchedRoutes } from 'hono/route'
 import { createAfterHoursDeps } from './after-hours/create-deps'
 import { createAfterHoursService } from './after-hours/service'
 import { createCoingeckoData } from './coingecko'
+import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
 import { createEarningsService } from './earnings/service'
@@ -23,6 +24,7 @@ import { identityRoutes } from './routes/identity'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
 import { rpcRoutes } from './routes/rpc'
+import { stocksRoutes } from './routes/stocks'
 import { createSwapDeps, swapRoutes } from './routes/swap'
 import { createLiveSources } from './sources'
 
@@ -39,8 +41,8 @@ export function createApp(config: Config) {
   app.get('/health', (c) => c.json<Health>({ status: 'ok', demo: config.demo, commit: config.commit }))
 
   const coingecko = createCoingeckoData(config)
-  // The news and portfolio services (and their caches) are shared by the routes that need them.
   const sources = config.demo ? null : createLiveSources(config)
+  // The news and portfolio services (and their caches) are shared by the routes that need them.
   const news = createNewsDeps(config, coingecko, sources)
   const portfolioDeps = createPortfolioDeps(config, coingecko, fetch)
   const portfolios = createPortfolioService(config, portfolioDeps.balances, portfolioDeps.market)
@@ -56,11 +58,25 @@ export function createApp(config: Config) {
   )
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', identityRoutes(loadIdentityFiles()))
+  app.route(
+    '/',
+    stocksRoutes((ticker) => (sources === null ? Promise.resolve(null) : sources.reference.venues(ticker))),
+  )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))
   app.route('/', alertsRoutes({ config, news, portfolios }))
-  app.route('/', swapRoutes(config, createSwapDeps(config, sources, createLiveStockGuard(config, coingecko))))
+  app.route(
+    '/',
+    swapRoutes(
+      config,
+      createSwapDeps(
+        config,
+        sources,
+        createLiveStockGuard(config, coingecko, sources?.reference.prices ?? noReferencePrices),
+      ),
+    ),
+  )
 
   return app
 }

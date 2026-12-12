@@ -18,7 +18,7 @@ export function createNewsDeps(config: Config, coingecko: CoingeckoData, sources
     market: createCoingeckoNewsMarket(
       coingecko,
       sources.stablecoins,
-      createPriceCheck(createStockMints(sources), createLiveStockGuard(config, coingecko)),
+      createPriceCheck(createStockMints(sources), createLiveStockGuard(config, coingecko, sources.reference.prices)),
     ),
   }
 }

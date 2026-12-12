@@ -8,8 +8,11 @@ import {
   candleFromRow,
   categoryCoinsSchema,
   coinPlatformsSchema,
-  coinPricesResponseSchema,
   ohlcvResponseSchema,
+  rwaListSchema,
+  rwaMarketRowSchema,
+  rwaMarketsSchema,
+  rwaTickersSchema,
   tokenPriceResponseSchema,
   tokensMultiResponseSchema,
 } from './schemas'
@@ -18,6 +21,11 @@ const SERVICE = 'coingecko'
 export const NETWORK = 'solana'
 // Documented per-request limit of the free plans.
 export const MAX_ADDRESSES_PER_REQUEST = 30
+// The largest page of /rwas/markets: up to this many RWA ids in one request.
+export const MAX_RWA_IDS_PER_REQUEST = 250
+// /rwas/{id}/tickers pages hold this many tickers; a stock is read page by page until a short one.
+const RWA_TICKERS_PAGE_SIZE = 100
+const MAX_RWA_TICKER_PAGES = 10
 // The largest page of /coins/markets; a category is read page by page until a short one.
 const MARKETS_PAGE_SIZE = 250
 const MAX_CATEGORY_PAGES = 20
@@ -74,18 +82,41 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
       return response.data.attributes
     },
 
-    /** The Coingecko coin price (all venues) by Solana mint; a mint with no price is not in the map. */
-    async coinPrices(mints: readonly string[]): Promise<Map<string, number>> {
-      assertBatch(mints)
-      const response = await get(`/simple/token_price/${NETWORK}`, coinPricesResponseSchema, {
-        contract_addresses: mints.join(','),
-        vs_currencies: 'usd',
+    /** Every real world asset with its id, symbol and type. One request. */
+    async rwaList() {
+      return get('/rwas/list', rwaListSchema)
+    },
+
+    /** The price of each RWA over all its tokenized venues, by RWA id; an id with no price is not in the map. */
+    async rwaPrices(ids: readonly string[]): Promise<Map<string, number>> {
+      if (ids.length > MAX_RWA_IDS_PER_REQUEST) throw new Error('too many ids for one Coingecko request')
+      const rows = await get('/rwas/markets', rwaMarketsSchema, {
+        ids: ids.join(','),
+        per_page: MAX_RWA_IDS_PER_REQUEST,
       })
       const prices = new Map<string, number>()
-      for (const [mint, { usd }] of Object.entries(response)) {
-        if (typeof usd === 'number' && usd > 0) prices.set(mint, usd)
+      for (const raw of rows) {
+        const row = rwaMarketRowSchema.safeParse(raw)
+        if (!row.success) {
+          console.warn('Coingecko sent an RWA market row that breaks its contract, it is left out')
+          continue
+        }
+        const price = row.data.tokenized_market_data?.current_price
+        if (typeof price === 'number' && price > 0) prices.set(row.data.id, price)
       }
       return prices
+    },
+
+    /** Every ticker of an RWA on every venue, page by page. Needs the Basic plan or above: the Demo plan answers 401. */
+    async rwaTickers(id: string) {
+      const tickers = []
+      for (let page = 1; page <= MAX_RWA_TICKER_PAGES; page++) {
+        const read = await get(`/rwas/${encodeURIComponent(id)}/tickers`, rwaTickersSchema, { page })
+        tickers.push(...read.tickers)
+        if (read.tickers.length < RWA_TICKERS_PAGE_SIZE) return tickers
+      }
+      console.warn(`the RWA ${id} has more than ${MAX_RWA_TICKER_PAGES} pages of tickers, the rest is not read`)
+      return tickers
     },
 
     async tokenInfos(mints: readonly string[]) {

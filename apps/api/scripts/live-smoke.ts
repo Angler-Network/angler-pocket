@@ -9,7 +9,7 @@ import { checkStockPrices } from './smoke/stock-prices'
 /**
  * Asks the public API (LIVE_API_URL) what a user needs: it is live and not the demo, the After Hours feed has news, and a
  * public wallet from the recorded fixtures is valued, and the price of each tokenized stock with a multiplier is near its
- * Coingecko coin price (the guard of the multiplier division). Prints one line for each check that failed and exits 1.
+ * Coingecko all-venue price (the guard of the multiplier division). Prints one line for each check that failed and exits 1.
  */
 const REQUEST_TIMEOUT_MS = 30_000
 
@@ -41,7 +41,7 @@ const checks: [name: string, run: () => Promise<void>][] = [
     },
   ],
   [
-    'the price of a stock with a multiplier is near its Coingecko coin price',
+    'the price of a stock with a multiplier is near its Coingecko all-venue price',
     async () => {
       console.log(`     ${await checkStockPrices(await get('/after-hours', afterHoursFeedSchema))}`)
     },

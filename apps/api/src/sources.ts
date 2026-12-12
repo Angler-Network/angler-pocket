@@ -1,4 +1,5 @@
 import { createCoingeckoClient } from './coingecko/client'
+import { createRwaReference } from './coingecko/reference-prices'
 import { createStablecoinMints } from './coingecko/stablecoins'
 import { withOrigin } from './coingecko/usage'
 import type { Config } from './config'
@@ -11,8 +12,8 @@ const MS_PER_SECOND = 1000
 
 /**
  * The live sources that more than one feature reads. They are made once, so the features share the SEC pacing, the SEC
- * and Coingecko caches, the ticker map and the one read of the Solana mints (a large list) that the ticker map and the
- * stablecoin set both need. That list is kept for the time of the ticker map (`TICKER_MAP_TTL_SECONDS`), served stale
+ * and Coingecko caches, the ticker map, the all-venue reference prices that read it, and the one read of the Solana mints
+ * (a large list) that the ticker map and the stablecoin set both need. That list is kept for the time of the ticker map (`TICKER_MAP_TTL_SECONDS`), served stale
  * while it is read again and when the read fails.
  */
 export function createLiveSources(config: Config, fetchImpl: Fetch = fetch) {
@@ -23,9 +24,11 @@ export function createLiveSources(config: Config, fetchImpl: Fetch = fetch) {
     build: () => withOrigin('solana-mints', () => client.solanaMints()),
   })
   const shared = { ...client, solanaMints: () => mints.get() }
+  const tickerMap = createTickerMap(config, shared)
   return {
     sec: createSecClient(config, fetchImpl),
-    tickerMap: createTickerMap(config, shared),
+    tickerMap,
+    reference: createRwaReference(config, client, tickerMap),
     stablecoins: createStablecoinMints(config, shared),
   }
 }

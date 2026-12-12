@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { tokenRowSchema } from '../after-hours/demo'
+import { noReferencePrices } from '../coingecko/reference-prices'
 import { ohlcvRowSchema } from '../coingecko/schemas'
 import { readFixture, recordedMarketReads } from '../demo/recorded-reads'
 import { fixturesDir, snapshotRowSchema } from '../demo/schema'
@@ -35,7 +36,7 @@ export function createDemoEarningsDeps(dir: string = fixturesDir): EarningsDeps 
     ...recordedMarketReads(fixture),
     now: () => asOf,
     // The recording has no reference price: the depth of the pools decides alone.
-    referencePrices: () => Promise.resolve(new Map()),
+    referencePrices: noReferencePrices,
     company: (ticker) => {
       const found = fixture.companies.find((company) => secSpelling(company.ticker) === secSpelling(ticker))
       return Promise.resolve(found ? { cik: found.cik, title: found.title } : null)
