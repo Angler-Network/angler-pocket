@@ -59,15 +59,19 @@ export function AfterHoursUiWhereItTrades({ allVenues, venues, venuesLoading }: 
         </Text>
       ) : null}
       {venues === null ? null : <Text className="text-label text-app-muted">{venueSummary(venues)}</Text>}
-      <View>
-        {venues === null
-          ? venuesLoading
-            ? Array.from({ length: SKELETON_ROWS }, (_, index) => <SkeletonRow key={index} />)
-            : null
-          : venues.top.map((venue) => (
-              <VenueRow key={venue.name} name={venue.name} volume={formatUsdCompact(venue.volumeUsd)} />
-            ))}
-      </View>
+      {venues !== null ? (
+        <View>
+          {venues.top.map((venue, index) => (
+            <VenueRow key={`${index}-${venue.name}`} name={venue.name} volume={formatUsdCompact(venue.volumeUsd)} />
+          ))}
+        </View>
+      ) : venuesLoading ? (
+        <View>
+          {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+            <SkeletonRow key={index} />
+          ))}
+        </View>
+      ) : null}
       <Text className="pb-2 text-caption text-app-faint">
         Data by CoinGecko. The Solana pool gap is our calculation.
       </Text>
