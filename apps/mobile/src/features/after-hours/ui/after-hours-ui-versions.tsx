@@ -16,6 +16,7 @@ type AfterHoursUiVersionsProps = {
 }
 
 const NO_VALUE = '–'
+const UNRELIABLE_NOTE = { thin_pool: 'Thin pool, no reliable price', price_gap: 'Price far from other venues' } as const
 const PRICE_COLUMN = 'w-20 text-right'
 const GAP_COLUMN = 'w-16 text-right'
 const VOLUME_COLUMN = 'w-14 text-right'
@@ -35,8 +36,9 @@ type RowProps = { version: StockVersion; ticker: string; isCheapest: boolean; on
 
 function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
   const { token } = version
-  // A version with no price cannot be quoted.
-  const tappable = token.priceUsd !== null
+  // A version with no reliable price is listed for completeness, but it shows no price and cannot be quoted.
+  const reliable = version.unreliable === null && token.priceUsd !== null
+  const tappable = reliable
   return (
     <Pressable
       accessibilityLabel={`${version.issuerName} ${token.symbol}`}
@@ -52,6 +54,7 @@ function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
         </Text>
         <Text className="text-caption text-app-faint" numberOfLines={1}>
           {formatStockSymbol(token.symbol, ticker)}
+          {version.unreliable === null ? null : ` · ${UNRELIABLE_NOTE[version.unreliable]}`}
           {isCheapest ? (
             <Text className="text-caption text-app-brand-ink" weight="medium">
               {' · Cheapest'}
@@ -60,10 +63,10 @@ function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
         </Text>
       </View>
       <Text className={PRICE_COLUMN} weight="medium">
-        {token.priceUsd === null ? NO_VALUE : formatPrice(token.priceUsd)}
+        {!reliable || token.priceUsd === null ? NO_VALUE : formatPrice(token.priceUsd)}
       </Text>
       <Text className={`${GAP_COLUMN} text-label text-app-muted`}>
-        {version.gapPct === null ? NO_VALUE : formatGapPct(version.gapPct)}
+        {!reliable || version.gapPct === null ? NO_VALUE : formatGapPct(version.gapPct)}
       </Text>
       <Text className={`${VOLUME_COLUMN} text-label text-app-muted`}>
         {version.volume24hUsd === null ? NO_VALUE : formatUsdCompact(version.volume24hUsd)}

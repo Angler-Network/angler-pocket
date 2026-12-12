@@ -79,7 +79,7 @@ export function createApp(config: Config) {
         () => board.board(),
         () => afterHours.feed(),
       ),
-      createStockVersions(afterHoursDeps),
+      createStockVersions(afterHoursDeps, config.afterHours),
     ),
   )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))

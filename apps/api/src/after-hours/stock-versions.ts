@@ -1,6 +1,6 @@
 import type { StockVersion, StockVersions } from '@angler-pocket/shared'
 
-import { poolGapPct } from '../stock-guard/guard'
+import { type GuardSettings, poolGapPct, unreliableReason } from '../stock-guard/guard'
 import { tokenOf } from '../ticker-map/choose'
 import { issuerLabel } from '../ticker-map/rules'
 import type { AfterHoursDeps } from './deps'
@@ -19,11 +19,11 @@ async function referenceOf(deps: VersionDeps, mints: readonly string[]): Promise
 
 /**
  * Every tokenized version of a ticker that the ticker map holds, with the pool price, the gap to the all-venue price, the
- * 24 hour volume and the liquidity of each, the deepest pool first. It reads what the board and the stock guard already
+ * 24 hour volume and the liquidity of each, the deepest pool first, and the verdict of the stock guard on each pool price. It reads what the board and the stock guard already
  * read (the map, the snapshots, the reference price), so it asks Coingecko for nothing new. Null for a ticker that has no
  * token on Solana.
  */
-export function createStockVersions(deps: VersionDeps) {
+export function createStockVersions(deps: VersionDeps, settings: GuardSettings) {
   return async (ticker: string): Promise<StockVersions | null> => {
     const rows = await deps.tokens(ticker)
     const [first] = rows
@@ -41,6 +41,7 @@ export function createStockVersions(deps: VersionDeps) {
         gapPct:
           token.priceUsd === null || referencePriceUsd === null ? null : poolGapPct(token.priceUsd, referencePriceUsd),
         volume24hUsd: snapshot?.volume24hUsd ?? null,
+        unreliable: unreliableReason(snapshot ?? null, referencePriceUsd ?? undefined, settings),
       }
     })
     versions.sort(
