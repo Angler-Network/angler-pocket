@@ -1,6 +1,5 @@
 import type { SwapQuote, SwapSide } from '@angler-pocket/shared'
 
-import { formatPercent } from '../../../lib/change'
 import { formatPrice } from '../../../lib/format'
 
 const PERCENT = 100
@@ -22,10 +21,8 @@ type QuotePriceInput = {
 export type QuotePrice = {
   /** "1 NVDAx = $127.88 · 0.05% above the pool price". */
   priceLine: string
-  /** The trade costs more than the price shown, by more than the threshold. */
+  /** The trade costs more than the price shown, by more than the threshold. The only warning: it is the cost the user pays. */
   gapWarning: string | null
-  /** The size of the trade moves the price against the user. */
-  impactWarning: string | null
 }
 
 /**
@@ -49,10 +46,10 @@ function gapText(gapPct: number): string {
 }
 
 /**
- * What the user pays per share, and how far that is from the price on the stock screen. Two warnings, kept apart because they
- * have different causes: the gap is a spread that does not depend on the amount, the impact is the size of the trade against
- * the depth of the route. "A smaller amount costs less" is advice only for the second, and only when the impact explains the
- * whole gap: a router can report an impact for a trade whose cost is the same at every size.
+ * What the user pays per share, and how far that is from the price on the stock screen. One warning, built from that gap only:
+ * the router's price impact is not the cost against the price the user sees (a $10 trade can report 1.7% on a pool that it
+ * cannot move). "A smaller amount costs less" is added only when the impact explains the whole gap, because a spread costs the
+ * same at every size.
  */
 export function describeQuotePrice({
   marketOpen,
@@ -69,18 +66,14 @@ export function describeQuotePrice({
   // Above the shown price costs a buyer and pays a seller: what matters is the direction against the user.
   const costPct = gapPct === null ? 0 : side === 'buy' ? gapPct : -gapPct
 
-  const gapWarning =
-    costPct >= warnGapPct
-      ? `${side === 'buy' ? `You pay ${formatGap(costPct)} more` : `You get ${formatGap(costPct)} less`} than the price shown.${marketOpen ? '' : ' Spreads are wider while the market is closed.'}`
-      : null
-  const impactWarning =
-    quote.highPriceImpact && quote.priceImpactPct !== null
-      ? `This trade moves the price by ${formatPercent(quote.priceImpactPct)}, so you get less than the market price.${quote.priceImpactPct >= costPct ? ' A smaller amount costs less.' : ''}`
-      : null
+  const costText = side === 'buy' ? `You pay ${formatGap(costPct)} more` : `You get ${formatGap(costPct)} less`
+  const sizeAdvice =
+    quote.highPriceImpact && (quote.priceImpactPct ?? 0) >= costPct ? ' A smaller amount costs less.' : ''
+  const closedAdvice = marketOpen ? '' : ' Spreads are wider while the market is closed.'
+  const gapWarning = costPct >= warnGapPct ? `${costText} than the price shown.${sizeAdvice}${closedAdvice}` : null
 
   return {
     priceLine: gapPct === null ? priceText : `${priceText} · ${gapText(gapPct)}`,
     gapWarning,
-    impactWarning,
   }
 }
