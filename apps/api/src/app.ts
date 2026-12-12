@@ -5,6 +5,7 @@ import { matchedRoutes } from 'hono/route'
 import { createAfterHoursDeps } from './after-hours/create-deps'
 import { createBoardService } from './after-hours/board'
 import { createAfterHoursService } from './after-hours/service'
+import { createStockDetail } from './after-hours/stock-detail'
 import { createStockSearch } from './after-hours/stock-search'
 import { createCoingeckoData } from './coingecko'
 import { noReferencePrices } from './coingecko/reference-prices'
@@ -22,6 +23,8 @@ import { createLiveStockGuard } from './stock-guard/guard'
 import { afterHoursRoutes } from './routes/after-hours'
 import { alertsRoutes } from './routes/alerts'
 import { earningsRoutes } from './routes/earnings'
+import { discoveryRoutes } from './routes/discovery'
+import { routeNotFound, unhandledError } from './routes/errors'
 import { identityRoutes } from './routes/identity'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
@@ -33,6 +36,8 @@ import { createLiveSources } from './sources'
 export function createApp(config: Config) {
   const app = new Hono()
 
+  app.notFound(routeNotFound)
+  app.onError(unhandledError)
   app.use('*', rateLimit(config.rateLimit))
   // Every Coingecko call of a request is counted for the route pattern that serves it.
   app.use('*', (c, next) => {
@@ -53,6 +58,7 @@ export function createApp(config: Config) {
   const afterHoursDeps = createAfterHoursDeps(config, coingecko, sources)
   const afterHours = createAfterHoursService(config, afterHoursDeps, marketState)
   const board = createBoardService(config, afterHoursDeps, () => afterHours.feed(), marketState)
+  app.route('/', discoveryRoutes(config))
   app.route('/', afterHoursRoutes(afterHours, board))
   const earnings = createEarningsService(
     EARNINGS_TICKERS_MAX,
@@ -63,7 +69,17 @@ export function createApp(config: Config) {
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', identityRoutes(loadIdentityFiles()))
   const venues = (ticker: string) => (sources === null ? Promise.resolve(null) : sources.reference.venues(ticker))
-  app.route('/', stocksRoutes(createStockSearch(afterHoursDeps, board, config.afterHours.searchLimit), venues))
+  app.route(
+    '/',
+    stocksRoutes(
+      createStockSearch(afterHoursDeps, board, config.afterHours.searchLimit),
+      venues,
+      createStockDetail(
+        () => board.board(),
+        () => afterHours.feed(),
+      ),
+    ),
+  )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))

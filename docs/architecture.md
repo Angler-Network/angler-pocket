@@ -27,6 +27,14 @@
   contract in `packages/shared`, and caches it in memory for `CACHE_TTL_SECONDS` (minutes, not days, per the
   Coingecko terms).
 - `packages/shared` holds the zod schemas of the app-to-backend contract. Both sides parse with the same schema.
+- The API describes itself (#298). `apps/api/src/discovery/route-table.ts` lists every route once: its summary, parameters,
+  request and response schema (from `packages/shared`) and one curl example. `GET /` (JSON index), `GET /openapi.json`
+  (OpenAPI 3.1, the schemas converted with `z.toJSONSchema`) and `GET /llms.txt` (a Markdown guide of about 40 lines) are
+  all built from that table, so they cannot drift. A test walks the routes of the app against the table: a route that is
+  not in it fails the build. The curl examples use `PUBLIC_API_URL`. `GET /stocks/:ticker` is one board entry with its stories
+  since the last close, built from the board and the feed with no read of its own; a ticker that is not on the board is a 404.
+  An unknown route is a JSON 404 `{error, message, docs}`, and an error that no route handled is a JSON 500. The other
+  errors keep their short `{error}` body, which the app parses.
 
 ## Data flow
 
