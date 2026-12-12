@@ -1,31 +1,27 @@
-# Angler Pocket
+# Angler Pocket: After Hours for tokenized stocks
 
-When the stock market is closed, the chain is not. Angler Pocket is a native Android app for Solana Seeker. It shows what tokenized stocks do on Solana while their exchange is shut, and the news behind it.
+Wall Street closes at 4. Solana does not. News breaks on a Saturday, your broker shows Friday's close, and the only live price of Nvidia is on chain. Angler Pocket puts that price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
 
-> Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Seeker Mobile Apps track. Market data: [Powered by CoinGecko API](https://www.coingecko.com/en/api).
+[Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Try it in 60 seconds](#try-it-in-60-seconds) · [Honest limits](docs/limits.md) · [Project description](docs/project-description.md)
 
-**After Hours.** News about Nvidia breaks on a Saturday. Nasdaq is closed, so there is no regular-session price. The tokenized Nvidia stock trades on Solana all weekend. The app shows the news, that the market is closed, what the token did since the last close and since the article, and how deep its liquidity is. You can buy or sell it from your wallet. You get a notification for the stocks you follow or hold, and a home-screen widget shows "market closed: what the chain says".
+Powered by [CoinGecko API](https://www.coingecko.com/en/api) · Built for Solana Seeker, for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam, Seeker Mobile Apps track).
 
-**Your wallet.** Connect your Solana wallet once. See what your tokens are worth and what moved them, and read the news about them. Get a notification when news about a token you hold breaks, with the price reaction next to it.
+| Markets, closed                                                                                                                                  | A stock                                                                                                                                  | Buy quote                                                                                                                            | Portfolio                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/screenshots/01-after-hours.png" alt="Markets: Wall Street is closed, the movers with price and move since the close" width="200"> | <img src="docs/screenshots/02-story.png" alt="A stock: price, move since the close, chart and the story, with Sell and Buy" width="200"> | <img src="docs/screenshots/03-buy-quote.png" alt="Buy NVIDIA: balance, amount chips, the quote and the price per share" width="200"> | <img src="docs/screenshots/04-portfolio.png" alt="Portfolio: value, your stocks after hours, crypto and the news about your tokens" width="200"> |
 
-## Try it
+Taken on an Android emulator (Pixel 8) in demo mode by the `readme-screenshots` step of the E2E run (see [docs/e2e.md](docs/e2e.md)).
+
+## Try it in 60 seconds
 
 1. Install the APK from the [latest release](https://github.com/Angler-Network/angler-pocket/releases/latest): the `arm64-v8a` file on a Seeker or an Android phone, the `x86_64` file on an emulator. It needs no key and talks to our hosted backend.
-2. To connect a wallet and sign on an emulator, install the Fake Wallet (see Setup).
-3. To run the backend yourself on recorded data, with no key, see Setup. Every screen works in demo mode.
+2. On an emulator, install the Fake Wallet first (see [Setup](#setup)) so that you can connect and sign.
+3. Open the app and tap **Connect wallet**. One wallet sheet connects and signs you in. Or tap **Look around first**.
+4. Open a stock on **Markets**. Tap **Follow** and allow alerts.
+5. Tap **Buy**, tap a chip, and read the quote: the price per share and the gap to the price shown.
+6. In **Settings**, tap **Send test alert**, pull down the notification and tap **Buy**: the trade opens one tap before the wallet.
 
-## Screenshots
-
-Taken on an Android emulator (Pixel 8) in demo mode, on the recording of 9 December 2026, by the `readme-screenshots` step of the E2E run (see [docs/e2e.md](docs/e2e.md)).
-
-| After Hours                                                                                                                                                                                | A story                                                                                                                                                     | Buy quote                                                                                                                         | Portfolio                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/01-after-hours.png" alt="After Hours: stocks whose exchange is closed, with the move of the token on Solana since the close and since the article" width="200"> | <img src="docs/screenshots/02-story.png" alt="A story: the price chart of the NVIDIA token, its move since the close, the story, Buy and Sell" width="200"> | <img src="docs/screenshots/03-buy-quote.png" alt="The quote of a buy at the recorded price; demo mode sends no swap" width="200"> | <img src="docs/screenshots/04-portfolio.png" alt="The portfolio of a wallet: value, 24h change and holdings" width="200"> |
-
-1. **After Hours**: news about a listed stock that came out while its exchange was closed, the market state, and what the tokenized stock did on Solana since the last close and since the article.
-2. **A story**: the chart of the token (Coingecko data), the multiplier that the price was divided by, and Follow, Buy and Sell.
-3. **Buy quote**: the amount, the quote and the route. In demo mode the quote is at the recorded price and no swap is sent.
-4. **Portfolio**: the holdings of the wallet with their value and 24h change.
+A wallet with no funds stops at the quote: the Fake Wallet holds none, so a signed trade needs a funded wallet. To run the backend on recorded data with no key, see [Setup](#setup). The full list of what an emulator cannot show is in [docs/limits.md](docs/limits.md).
 
 ## Features
 
@@ -39,7 +35,6 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
 - The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the info sheet of the stock screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the info sheet of the stock screen shows the onchain price, the multiplier and the division. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
 - The stock screen has the company and its price with one move, the chart from the last close, the story, related stories, Follow in the app bar, and Buy and Sell.
-- There is no exchange close price. No source with terms that allow showing it was found, so the moves start from the price of the token on Solana at the close.
 
 **Buy and sell.** Buy or sell a tokenized stock from your wallet. The backend asks Jupiter for the quote and the transaction; the app shows the amount, the quote and the price impact (a warning when it is high); you tap "Confirm in wallet" and Mobile Wallet Adapter signs and sends. The app checks that the fee payer is your wallet first. Only tokenized stocks, paid for or sold into USDC. In demo mode the backend gives a quote at the recorded price and no transaction.
 
@@ -57,17 +52,9 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **News about your tokens.** A section under the holdings on the Portfolio tab: news about the tokens you hold, each with the price at the article and now. A wallet with no holdings reads the news about the stocks it follows there, and offers "See a sample wallet" and "Browse stocks".
 
-**Demo mode.** Without an Angler key the backend serves the recording of 9 December 2026 (news, prices, charts, a sample wallet, an earnings release), so trying it needs no key. Prices do not move, every article and candle keeps the time it was recorded at (the same on every screen), and each market state is marked "Recorded data, as of ...". Because nothing is newer than the recording, the background alerts of demo mode find nothing new; "Send test alert" in Settings shows one. Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed. The price impact is "Not measured in demo mode" (there is no pool to measure it against), so the high-impact warning and the refusal need live mode.
+**Demo mode.** Without an Angler key the backend serves a recording (news, prices, charts, a sample wallet, an earnings release), so trying it needs no key. The details are in [docs/limits.md](docs/limits.md).
 
-**What an emulator cannot show**
-
-The steps to check these on a real phone are in [docs/device-checklist.md](docs/device-checklist.md).
-
-- The `.skr` name and the Seeker badge: they need a Seeker wallet. The Fake Wallet has neither.
-- A swap prompt of the wallet: the backend simulates the transaction and refuses one that would fail on chain, so a swap needs a funded wallet (USDC for a buy, the stock for a sell). The Fake Wallet holds no funds: on an emulator Buy and Sell stop at the quote, with the neutral line "Balance 0 USDC. Add USDC to buy." and a grey button that reads "Needs 10 USDC". A swap that is signed and confirmed needs a real wallet on mainnet with USDC or the stock.
-- Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
-- Widget refresh timing: both widgets draw on an emulator (checked on the release APK, acceptance passes 2 and 3), but Android decides when they refresh in the background (every 30 minutes at best); check it on a phone.
-- The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see Setup).
+**Limits.** What an emulator cannot show, what demo mode does not do and why there is no exchange close price: [docs/limits.md](docs/limits.md).
 
 ## How Coingecko API is used
 
@@ -184,7 +171,7 @@ pnpm --filter @angler-pocket/mobile android # build, install and start the app; 
 
 The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/android-dev.md](docs/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator takes the `-x86_64` release asset when one is attached (the `release-apk` workflow builds it with `abi: x86_64`), or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
 
-Checks: `pnpm check` runs format, lint, typecheck and tests (under a minute with warm caches). The pre-commit hook runs gitleaks.
+Checks: `pnpm check` runs format, lint, typecheck and tests (about six minutes from a clean clone, under a minute with warm caches). The pre-commit hook runs gitleaks.
 
 Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md). Deploy: [docs/deploy.md](docs/deploy.md).
 
