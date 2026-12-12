@@ -212,3 +212,6 @@ export const alerts = {
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',
 } as const
+
+// Fewer stories than this since the close and the News segment says it is quiet and opens the earlier stories.
+export const QUIET_NEWS_BELOW = 3

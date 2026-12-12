@@ -53,12 +53,24 @@ describe('mapNewsItem', () => {
       title: '原文',
       summary: '要約。',
       url: 'https://example.com/a',
-      source: null,
+      source: 'example.com',
       coins: ['SOL'],
       importance: 50,
       publishedAt: '2026-12-08T07:00:00.000Z',
       reaction: null,
     })
+  })
+
+  it('cleans a wire headline and names the platform of a channel as the source', () => {
+    const mapped = mapNewsItem(
+      {
+        ...base,
+        title: '*META EMPLOYEES ARE TESTING PREDICTION-MARKET APP: WSJ $META',
+        url: 'https://t.me/marketfeed/1',
+      },
+      null,
+    )
+    expect(mapped).toMatchObject({ title: 'Meta employees are testing prediction-market app: WSJ', source: 'Telegram' })
   })
 
   it('takes the English title and then leaves out the summary, which is in the original language', () => {

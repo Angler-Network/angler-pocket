@@ -7,7 +7,6 @@ import { Card } from '@/components/card'
 import { ChangeText } from '@/components/change-text'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
-import { storyHeadline } from '@/lib/sentence-case'
 import { formatSourceAge } from '@/lib/time-ago'
 
 type AfterHoursUiStoryProps = {
@@ -19,14 +18,13 @@ type AfterHoursUiStoryProps = {
 /** The story the user came for: headline, who said it and when, the move since, and the way to the article. */
 export function AfterHoursUiStory({ item, now }: AfterHoursUiStoryProps) {
   const { url } = item
-  const headline = storyHeadline(item)
 
   return (
     <View className="gap-2">
       <SectionHeader title="What happened" />
       <Card className="gap-2 p-4" testID="story-card">
         <Text className="text-row" weight="semibold">
-          {headline}
+          {item.title}
         </Text>
         <View className="flex-row flex-wrap items-baseline gap-x-1.5">
           <Text className="text-label text-app-muted">{formatSourceAge(item.source, item.publishedAt, now)}</Text>

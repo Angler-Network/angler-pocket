@@ -1,7 +1,6 @@
 import type { AfterHoursItem, MarketState, TokenizedStock } from '@angler-pocket/shared'
 
 import { isSinceClose } from '../../../lib/since-close'
-import { storyHeadline } from '../../../lib/sentence-case'
 import type { MarketPhase } from './market-phase'
 
 export type BoardRow = {
@@ -78,7 +77,7 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         toOpenPct: item.moveToOpenPct,
         sessionPct: item.moveSessionPct,
         stories: isSinceClose(item) ? 1 : 0,
-        leadTitle: storyHeadline(item),
+        leadTitle: item.title,
         series: [],
       })
     } else if (isSinceClose(item)) {

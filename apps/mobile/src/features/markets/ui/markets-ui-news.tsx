@@ -3,9 +3,11 @@ import { Pressable, View } from 'react-native'
 
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { QUIET_NEWS_BELOW } from '@/config'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
 import type { NewsSections } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
+import { cn } from '@/lib/cn'
 
 type MarketsUiNewsProps = NewsSections & {
   phase: MarketPhase
@@ -20,17 +22,21 @@ function formatEarlier(count: number): string {
 
 /** The stories since the last close, and the older ones of the feed folded away under them. */
 export function MarketsUiNews({ earlier, now, onOpen, phase, recent }: MarketsUiNewsProps) {
-  // With nothing new since the close, the older stories are the list, so they start open.
+  // With little new since the close, the older stories fill the list, so they start open.
+  const quiet = recent.length < QUIET_NEWS_BELOW
   const [chosen, setChosen] = useState<boolean | null>(null)
-  const showEarlier = chosen ?? recent.length === 0
+  const showEarlier = chosen ?? quiet
 
   return (
     <View>
-      {recent.length === 0 ? (
-        <Text className="px-4 py-6 text-center text-label text-app-muted">No stories since the last close.</Text>
-      ) : (
-        recent.map((item) => <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />)
-      )}
+      {recent.map((item) => (
+        <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
+      ))}
+      {quiet ? (
+        <Text className={cn('px-4 text-center text-label text-app-muted', recent.length === 0 ? 'py-6' : 'pb-3 pt-4')}>
+          Quiet since the close.
+        </Text>
+      ) : null}
       {earlier.length === 0 ? null : (
         <>
           <Pressable

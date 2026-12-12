@@ -127,6 +127,25 @@ describe('after hours feed', () => {
     log.mockRestore()
   })
 
+  it('leaves out a story that names the company only after its first sentence, and shows a wire line as a headline', async () => {
+    const serbia = {
+      ...news(1, CLOSED_EVENING),
+      title: 'Blasts Rip Through Major Serbian Explosives Factory',
+      summary_short: 'Blasts ripped through a factory in Serbia. NVDA shares fell after the news.',
+    }
+    const wire = {
+      ...news(2, CLOSED_EVENING),
+      title: '*NASDAQ - NVDA JOINS NASDAQ-100 INDEX *NASDAQ - ACME LEAVES INDEX #NVDA • #ACME ...',
+      summary_short: 'Nasdaq said Nvidia joins the Nasdaq-100 index.',
+      source_name: null,
+      url: 'https://t.me/marketfeed/2',
+    }
+    const feed = await service(fakeDeps({ news: () => Promise.resolve([serbia, wire]) })).feed()
+    expect(feed.items.map((item) => [item.id, item.title, item.source])).toEqual([
+      ['2', 'NVDA joins Nasdaq-100 index', 'Telegram'],
+    ])
+  })
+
   it('leaves out news that came out while the exchange was open, and counts it', async () => {
     const deps = fakeDeps({ news: () => Promise.resolve([news(1, CLOSED_EVENING), news(2, OPEN_AFTERNOON)]) })
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
