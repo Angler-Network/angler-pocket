@@ -10,13 +10,17 @@ const FINE_TIMEFRAME = '24h'
 const MS_PER_DAY = 86_400_000
 
 /** The SEC for the companies and their filings, Coingecko for the tokens and their prices. */
-export function createLiveEarningsDeps({ market }: CoingeckoData, { sec, tickerMap }: LiveSources): EarningsDeps {
+export function createLiveEarningsDeps(
+  { market, referencePrices }: CoingeckoData,
+  { sec, tickerMap }: LiveSources,
+): EarningsDeps {
   return {
     now: () => new Date(),
     company: (ticker) => sec.company(ticker),
     earningsFilings: (cik) => sec.earningsFilings(cik),
     tokens: async (ticker) => findTokens(await tickerMap.get(), ticker),
     snapshots: (mints) => market.snapshots(mints),
+    referencePrices,
     candles: (mint, since) =>
       market.candles(mint, Date.now() - since.getTime() < MS_PER_DAY ? FINE_TIMEFRAME : HOURLY_TIMEFRAME),
   }

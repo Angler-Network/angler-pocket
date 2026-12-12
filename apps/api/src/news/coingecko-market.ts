@@ -3,6 +3,7 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 import type { CoingeckoData } from '../coingecko'
 import type { StablecoinMints } from '../coingecko/stablecoins'
 import { priceFromCandles } from '../coingecko/price-history'
+import type { PriceCheck } from '../stock-guard/price-check'
 import type { SnapshotMap } from '../portfolio/types'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../upstream'
@@ -43,11 +44,17 @@ function inOneRead(read: (mints: string[]) => Promise<SnapshotMap>): (mint: stri
 }
 
 /** Live tokens and prices from the Coingecko module. Prices are one hourly series per token, shared by all its items. */
-export function createCoingeckoNewsMarket({ market }: CoingeckoData, stablecoins: StablecoinMints): Market {
+export function createCoingeckoNewsMarket(
+  { market }: CoingeckoData,
+  stablecoins: StablecoinMints,
+  priceMayShow: PriceCheck,
+): Market {
   const snapshotOf = inOneRead((mints) => market.snapshots(mints))
   return {
     prices: {
       async series({ mint }) {
+        // A tokenized stock with no reliable price has its news without a reaction.
+        if (!(await priceMayShow(mint))) return null
         return hourlySeries(await market.candles(mint, HOURLY_TIMEFRAME))
       },
     },

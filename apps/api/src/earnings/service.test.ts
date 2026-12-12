@@ -5,7 +5,7 @@ import { loadMarketState, MarketCalendarRangeError } from '../market/state'
 import type { TokenSnapshot } from '../portfolio/types'
 import { SecBusyError, type EarningsFiling } from '../sec/client'
 import type { TickerMapRow } from '../ticker-map/build'
-import { address } from '../testing'
+import { address, testConfig } from '../testing'
 import type { EarningsDeps } from './deps'
 import { UpstreamError } from '../upstream'
 import { createEarningsService, priceAtNow, priceAtRelease } from './service'
@@ -68,14 +68,15 @@ function fakeDeps(overrides: Partial<EarningsDeps> = {}, asOf = '2026-11-17T22:3
     company: (ticker) => Promise.resolve(ticker === 'NVDA' ? { cik: '0001045810', title: 'NVIDIA CORP' } : null),
     earningsFilings: () => Promise.resolve([RELEASE]),
     tokens: () => Promise.resolve([row('NVDAx')]),
-    snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 5000)]))),
+    snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 50_000)]))),
+    referencePrices: () => Promise.resolve(new Map()),
     candles: () => Promise.resolve(candles()),
     ...overrides,
   }
 }
 
 const events = (deps: EarningsDeps, tickers: string[] = ['NVDA']) =>
-  createEarningsService(5, deps, marketState).events(tickers)
+  createEarningsService(5, deps, marketState, testConfig.afterHours).events(tickers)
 
 const SEC_DOWN = new UpstreamError('sec', 'sec responded 503', 503)
 
@@ -90,11 +91,33 @@ describe('earnings events', () => {
       releasedAt: RELEASE.acceptedAt,
       endsAt: '2026-11-18T14:30:00.000Z',
       filingUrl: RELEASE.url,
-      token: { mint: MINT, symbol: 'NVDAx', liquidityUsd: 5000 },
+      token: { mint: MINT, symbol: 'NVDAx', liquidityUsd: 50_000 },
       priceAtReleaseUsd: 100,
     })
     expect(result.events[0]?.moveSinceReleasePct).toBeCloseTo(5)
     expect(earningsEventsSchema.safeParse(result).success).toBe(true)
+  })
+
+  // JNJ on 11 December: a $1.78 pool priced the stock at $1,918 against $259, and the event would say +715% since the release.
+  it.each([
+    ['a pool under the floor', 1.78, undefined],
+    ['a deep pool far from Coingecko', 50_000, 20.5],
+  ] as const)('starts no event for a stock with %s', async (_name, reserve, reference) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const deps = fakeDeps({
+      snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, reserve)]))),
+      referencePrices: (mints) =>
+        Promise.resolve(new Map(reference === undefined ? [] : mints.map((mint) => [mint, reference]))),
+    })
+    expect((await events(deps)).events).toEqual([])
+    warn.mockRestore()
+  })
+
+  it('starts no event while the reference prices cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const deps = fakeDeps({ referencePrices: () => Promise.reject(new Error('coingecko answered 429')) })
+    expect((await events(deps)).events).toEqual([])
+    warn.mockRestore()
   })
 
   it('shows the move in the first hour after the release, when the candle of the release is the last one', async () => {

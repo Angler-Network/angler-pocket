@@ -90,7 +90,7 @@ describe('the stock guard', () => {
   })
 
   // A read that failed is not a verdict: a Coingecko outage must not list every stock as one with no reliable price.
-  it('does not judge a stock whose snapshot was not read, and says so', async () => {
+  it('does not rate a stock whose snapshot was not read, and says so', async () => {
     const outage = new Map<string, TokenSnapshot | null>([['nvda', snapshot(129, 2_000_000)]])
     const guard = createStockGuard(
       { snapshots: () => Promise.resolve(outage), referencePrices: referencesOf },

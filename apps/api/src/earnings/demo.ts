@@ -34,6 +34,8 @@ export function createDemoEarningsDeps(dir: string = fixturesDir): EarningsDeps 
   return {
     ...recordedMarketReads(fixture),
     now: () => asOf,
+    // The recording has no reference price: the depth of the pools decides alone.
+    referencePrices: () => Promise.resolve(new Map()),
     company: (ticker) => {
       const found = fixture.companies.find((company) => secSpelling(company.ticker) === secSpelling(ticker))
       return Promise.resolve(found ? { cik: found.cik, title: found.title } : null)

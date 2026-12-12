@@ -10,6 +10,7 @@ import { SecBusyError } from '../sec/client'
 import type { TickerMapRow } from '../ticker-map/build'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { tickerKey } from '../ticker-map/rules'
+import { createStockGuard, type GuardSettings } from '../stock-guard/guard'
 import { UpstreamError } from '../upstream'
 import type { EarningsDeps } from './deps'
 
@@ -72,7 +73,14 @@ function activeRelease(filings: readonly EarningsFiling[], asOf: Date, marketSta
  * Earnings events for the tickers of a user: a company that reported while the exchange is closed, with the move of
  * its tokenized stock on Solana since the release, until the next open.
  */
-export function createEarningsService(maxTickers: number, deps: EarningsDeps, marketState: MarketStateOf) {
+export function createEarningsService(
+  maxTickers: number,
+  deps: EarningsDeps,
+  marketState: MarketStateOf,
+  guardSettings: GuardSettings,
+) {
+  const guard = createStockGuard(deps, guardSettings)
+
   /** Only a ticker that has a token on Solana costs a request to the SEC. */
   async function releaseOf(ticker: string, asOf: Date): Promise<Release | null> {
     const tokens = await deps.tokens(ticker)
@@ -105,10 +113,16 @@ export function createEarningsService(maxTickers: number, deps: EarningsDeps, ma
 
   async function eventsOf(releases: readonly Release[], asOf: Date): Promise<EarningsEvent[]> {
     const snapshots = await deps.snapshots([...new Set(releases.flatMap((r) => r.tokens.map((t) => t.mint)))])
-    const chosen = releases.flatMap((release) => {
+    const picked = releases.flatMap((release) => {
       const token = mostLiquid(release.tokens, snapshots)
       return token === undefined ? [] : [{ release, token }]
     })
+    // A stock with no reliable price has no event: its move since the release would come from a wrong price. A read
+    // that failed is no verdict either, and the events wait for the next read: a missing event is safe, a wrong one is not.
+    const assessment = await guard.assess(picked.map(({ token }) => token.mint))
+    const chosen = assessment.referenceFailed
+      ? []
+      : picked.filter(({ token }) => !assessment.unreliable.has(token.mint) && !assessment.unreadable.has(token.mint))
     const since = new Map(chosen.map(({ release, token }) => [token.mint, new Date(release.filing.acceptedAt)]))
     const { candles } = await readCandles('earnings', [...since.keys()], (mint) =>
       deps.candles(mint, since.get(mint) ?? asOf),
