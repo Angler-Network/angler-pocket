@@ -10,7 +10,12 @@ import type { NewsSource } from './source'
 export const DEFAULT_NEWS_LIMIT = 20
 export const MAX_NEWS_LIMIT = 50
 
-export type NewsDeps = { source: NewsSource; market: Market }
+export type NewsDeps = {
+  source: NewsSource
+  market: Market
+  /** The clock that the age of a story is measured by. Demo mode reads the time of the recording, as the other routes do. */
+  now?: () => number
+}
 
 type Subject = TokenInfo & { symbol: string }
 
@@ -33,13 +38,16 @@ async function seriesOf(deps: NewsDeps, subject: Subject): Promise<PriceSeries |
 }
 
 /** The reaction of an item is the move of the first requested token that the item mentions. */
-async function feedFor(deps: NewsDeps, subjects: Subject[], limit: number): Promise<NewsFeed> {
+async function feedFor(deps: NewsDeps, subjects: Subject[], limit: number, since?: Date): Promise<NewsFeed> {
   const pages = await settleAll(
     subjects.map((subject) => deps.source.latest(subject.symbol, limit)),
     'news fetch',
   )
   const unique = new Map(pages.flatMap((page) => page ?? []).map((item) => [item.id, item]))
-  const newest = [...unique.values()].sort(newestFirst).slice(0, limit)
+  const recent = [...unique.values()].filter(
+    (item) => since === undefined || Date.parse(item.published_at) >= since.getTime(),
+  )
+  const newest = recent.sort(newestFirst).slice(0, limit)
 
   const subjectOf = (item: AnglerNewsItem) => subjects.find((subject) => item.coins?.includes(subject.symbol))
   const used = [...new Set(newest.map(subjectOf))].filter((subject) => subject !== undefined)
@@ -74,9 +82,12 @@ export async function newsForMints(
   return feedFor(deps, tokens.filter(hasNews).slice(0, maxTokens), limit)
 }
 
-/** Null when the mint is unknown. A stablecoin, or a token without a symbol, has an empty feed. */
-export async function newsForMint(deps: NewsDeps, mint: string, limit: number): Promise<NewsFeed | null> {
+/**
+ * Null when the mint is unknown. A stablecoin, or a token without a symbol, has an empty feed. Items published before
+ * `since` are left out.
+ */
+export async function newsForMint(deps: NewsDeps, mint: string, limit: number, since?: Date): Promise<NewsFeed | null> {
   const token = await deps.market.tokens.byMint(mint)
   if (token === null) return null
-  return feedFor(deps, hasNews(token) ? [token] : [], limit)
+  return feedFor(deps, hasNews(token) ? [token] : [], limit, since)
 }

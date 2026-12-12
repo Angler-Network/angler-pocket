@@ -63,6 +63,13 @@ export function formatPrice(value: number): string {
   return usd.format(value)
 }
 
+const usdWhole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
+/** What a holding is worth: whole dollars from one thousand up, where cents are noise; below it, cents. */
+export function formatUsdWhole(value: number): string {
+  return value >= WHOLE_FROM ? usdWhole.format(value) : formatUsd(value)
+}
+
 /** Signed dollar move, for example +$12.30. A move that rounds to zero carries no sign. */
 export function formatUsdChange(value: number): string {
   const rounded = Number(value.toFixed(2))

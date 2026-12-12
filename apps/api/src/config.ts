@@ -9,6 +9,7 @@ const MAX_IMPORTANCE = 100
 // The moves of the After Hours feed come from 7 days of hourly candles.
 const MAX_WINDOW_HOURS = 168
 const MS_PER_SECOND = 1000
+const MS_PER_DAY = 86_400_000
 const MAX_BPS = 10_000
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
@@ -97,6 +98,7 @@ const envSchema = z
           .filter((language) => language !== ''),
       )
       .pipe(z.array(z.string()).min(1)),
+    NEWS_MAX_AGE_DAYS: z.coerce.number().positive().default(30),
     NEWS_MAX_COIN_TAGS: z.coerce.number().int().positive().default(5),
     NEWS_MAX_EQUITY_TAGS: z.coerce.number().int().positive().default(3),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
@@ -214,6 +216,8 @@ export type Config = {
     minEntityConfidence: number
     /** ISO 639-1 codes of the languages of the news that is shown; an item in another language is left out unless it has an English title. */
     languages: string[]
+    /** The news of a token goes back this far; an older story is no news about it now. */
+    maxAgeMs: number
     /** An item that Angler tags with more coins than this is a roundup or a promotion: it is kept for none of them. */
     maxCoinTags: number
     /** The same for the equities (companies with a ticker) that an item is tagged with. */
@@ -305,6 +309,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxMints: e.NEWS_MAX_MINTS,
       minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE,
       languages: e.NEWS_LANGUAGES,
+      maxAgeMs: e.NEWS_MAX_AGE_DAYS * MS_PER_DAY,
       maxCoinTags: e.NEWS_MAX_COIN_TAGS,
       maxEquityTags: e.NEWS_MAX_EQUITY_TAGS,
     },

@@ -29,7 +29,12 @@ export function newsRoutes(config: Config, deps: NewsDeps) {
     const limit = limitSchema.safeParse(c.req.query('limit'))
     if (!mint.success) return c.json({ error: 'invalid_mint' }, 400)
     if (!limit.success) return c.json({ error: 'invalid_query' }, 400)
-    const feed = await newsForMint(deps, mint.data, limit.data)
+    const feed = await newsForMint(
+      deps,
+      mint.data,
+      limit.data,
+      new Date((deps.now ?? Date.now)() - config.news.maxAgeMs),
+    )
     if (feed === null) return c.json({ error: 'unknown_token' }, 404)
     return c.json<NewsFeed>(feed)
   })

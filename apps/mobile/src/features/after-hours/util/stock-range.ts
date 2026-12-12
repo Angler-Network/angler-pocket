@@ -2,6 +2,7 @@ import type { OhlcvTimeframe } from '@angler-pocket/shared'
 
 import { weekdayOf } from './market-label'
 import type { ChartPoint } from '../../../lib/chart-points'
+import { timeframePhrase } from '../../../lib/timeframe-phrase'
 
 export type StockRange = 'close' | 'day' | 'week' | 'month' | 'quarter'
 
@@ -17,10 +18,10 @@ type StockRangeOption = {
 
 export const stockRanges: readonly StockRangeOption[] = [
   { id: 'close', label: 'Since close', timeframe: '7d', phrase: null },
-  { id: 'day', label: '1D', timeframe: '24h', phrase: 'past day' },
-  { id: 'week', label: '1W', timeframe: '7d', phrase: 'past week' },
-  { id: 'month', label: '1M', timeframe: '30d', phrase: 'past month' },
-  { id: 'quarter', label: '3M', timeframe: '90d', phrase: 'past 3 months' },
+  { id: 'day', label: '1D', timeframe: '24h', phrase: timeframePhrase['24h'] },
+  { id: 'week', label: '1W', timeframe: '7d', phrase: timeframePhrase['7d'] },
+  { id: 'month', label: '1M', timeframe: '30d', phrase: timeframePhrase['30d'] },
+  { id: 'quarter', label: '3M', timeframe: '90d', phrase: timeframePhrase['90d'] },
 ]
 
 export function stockRange(id: StockRange): StockRangeOption {

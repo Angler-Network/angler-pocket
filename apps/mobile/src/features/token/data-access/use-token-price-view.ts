@@ -1,12 +1,18 @@
+import { ohlcvTimeframeSchema } from '@angler-pocket/shared'
+
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
 import { change24hOf, periodChangePct } from '@/lib/chart-points'
+import { timeframePhrase } from '@/lib/timeframe-phrase'
+
+const DAY_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 
 type Fallback = { priceUsd: number | null; change24hPct: number | null }
 
 /**
- * What the price section of a token screen needs, from the chart. `fallback` is the holding the screen was opened from: its
- * price is shown while the chart has no data, and its 24 h change is the one shown, so the screen agrees with the Portfolio row.
+ * What the price section of a token screen needs, from the chart. The move is that of the selected timeframe, as on the
+ * stock screen. `fallback` is the holding the screen was opened from: its price is shown while the chart has no data, and
+ * its 24 h change is the one shown for the day, so the screen agrees with the Portfolio row.
  */
 export function useTokenPriceView(mint: string, fallback: Fallback) {
   const chart = useTokenChart(mint)
@@ -15,13 +21,14 @@ export function useTokenPriceView(mint: string, fallback: Fallback) {
 
   // The price: the 24 h series, else the chart that is on screen, else the value the screen was opened with.
   const restingPriceUsd = chart.dayPoints.at(-1)?.close ?? chart.points.at(-1)?.close ?? fallback.priceUsd
-  const change24hPct = change24hOf(fallback.change24hPct, chart.dayPoints)
+  const movePct = chart.timeframe === DAY_TIMEFRAME ? change24hOf(fallback.change24hPct, chart.dayPoints) : change
 
   return {
     isRefetching: chart.isRefetching,
     refetch: chart.refetch,
     section: {
-      change24hPct,
+      caption: timeframePhrase[chart.timeframe],
+      movePct,
       onTimeframeChange: chart.setTimeframe,
       points: chart.points,
       problem: chart.problem,
