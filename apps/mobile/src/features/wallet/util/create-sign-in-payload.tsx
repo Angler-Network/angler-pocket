@@ -12,7 +12,8 @@ export function createSignInPayload({
   session,
   statement,
 }: {
-  account: Account
+  /** The wallet to sign in, when it is known; without it the wallet asks which account signs. */
+  account?: Account | undefined
   cluster: SolanaClusterId
   session: WalletSignInSession
   statement: string
@@ -21,7 +22,7 @@ export function createSignInPayload({
   const uri = APP_URI
 
   return {
-    address: account.address.toString(),
+    ...(account ? { address: account.address.toString() } : {}),
     chainId: cluster,
     domain: signIn.domain,
     expirationTime: new Date(session.issuedAt.getTime() + signIn.expirySeconds * 1000).toISOString(),

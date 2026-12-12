@@ -7,6 +7,7 @@ import { MarketsUiContent } from '@/features/markets/ui/markets-ui-content'
 import { MarketsUiFooter } from '@/features/markets/ui/markets-ui-footer'
 import { MarketsUiHeader } from '@/features/markets/ui/markets-ui-header'
 import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-ui-segments'
+import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 
 const REFRESH_KEYS = [['after-hours']] as const
@@ -28,8 +29,12 @@ export function MarketsFeatureEntry() {
         className="flex-1"
         refreshControl={<RefreshControl onRefresh={board.refresh} refreshing={board.isRefreshing} />}
       >
-        {/* The wallet chip (#243) goes in `trailing`. */}
-        <MarketsUiHeader asOfLabel={board.asOfLabel} clock={board.clock} countLine={countLine(board.board.length)} />
+        <MarketsUiHeader
+          asOfLabel={board.asOfLabel}
+          clock={board.clock}
+          countLine={countLine(board.board.length)}
+          trailing={<WalletFeatureChip />}
+        />
         <View className="w-full max-w-content self-center">
           <MarketsUiSegments onSelect={setSegment} selected={segment} />
           <MarketsUiContent

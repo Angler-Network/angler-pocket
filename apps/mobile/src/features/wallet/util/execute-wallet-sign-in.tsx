@@ -6,6 +6,14 @@ import { createSignInPayload } from '@/features/wallet/util/create-sign-in-paylo
 import type { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 import { verifySignInOutput } from '@/features/wallet/util/verify-sign-in'
 
+/** The answer of the wallet, decoded, once it is proven to be a signature of ours: domain, account, nonce and signature. */
+export async function verifyWalletSignIn(output: SignInOutput, session: WalletSignInSession) {
+  const decoded = decodeSignInOutput(output)
+  await verifySignInOutput({ domain: signInConfig.domain, output: decoded, session })
+
+  return decoded
+}
+
 export async function executeWalletSignIn({
   account,
   cluster,
@@ -13,14 +21,11 @@ export async function executeWalletSignIn({
   signIn,
   statement,
 }: {
-  account: Account
+  account?: Account | undefined
   cluster: SolanaClusterId
   session: WalletSignInSession
   signIn: (signInPayload: SignInPayload) => Promise<SignInOutput>
   statement: string
 }) {
-  const output = decodeSignInOutput(await signIn(createSignInPayload({ account, cluster, session, statement })))
-  await verifySignInOutput({ domain: signInConfig.domain, output, session })
-
-  return output
+  return verifyWalletSignIn(await signIn(createSignInPayload({ account, cluster, session, statement })), session)
 }

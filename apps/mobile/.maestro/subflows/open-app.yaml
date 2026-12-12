@@ -1,20 +1,12 @@
-# A fresh start: the app is a development build. It starts on the launcher of the dev client, and only then is it given the
-# link of the Metro server of the runner; a link that arrives while the app is still starting is lost.
+# A fresh start that goes past the welcome screen, to the home. Flows of the welcome screen use launch-app.yaml.
 appId: network.angler.pocket
 ---
-- launchApp:
-    clearState: true
-    stopApp: true
-- extendedWaitUntil:
-    visible: Fetch development servers
-    timeout: 60000
-- openLink: exp+angler-pocket://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081
-# The first start of a development build shows the introduction of its developer menu.
+- runFlow: launch-app.yaml
 - runFlow:
     when:
-      visible: Continue
+      visible: Look around first
     commands:
-      - tapOn: Continue
+      - tapOn: Look around first
 - extendedWaitUntil:
     visible: Markets
-    timeout: 300000
+    timeout: 60000

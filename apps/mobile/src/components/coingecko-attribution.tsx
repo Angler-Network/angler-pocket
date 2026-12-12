@@ -4,8 +4,10 @@ import { Text } from '@/components/text'
 import { links } from '@/config'
 import { cn } from '@/lib/cn'
 
+type CoingeckoAttributionProps = { className?: string; label?: string }
+
 /** Centered with room around it by default; pass a class to place it under a header instead. */
-export function CoingeckoAttribution({ className }: { className?: string }) {
+export function CoingeckoAttribution({ className, label = 'Powered by CoinGecko API' }: CoingeckoAttributionProps) {
   return (
     <Pressable
       accessibilityLabel="Powered by CoinGecko API, opens coingecko.com"
@@ -15,7 +17,7 @@ export function CoingeckoAttribution({ className }: { className?: string }) {
       onPress={() => void Linking.openURL(links.coingecko)}
     >
       <Text className="text-xs text-app-faint" weight="medium">
-        Powered by CoinGecko API
+        {label}
       </Text>
     </Pressable>
   )

@@ -50,7 +50,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **Widgets.** Two home-screen widgets: Portfolio (value, 24h change, the biggest mover) and After Hours ("market closed: what the chain says" for up to three followed or held stocks). Android refreshes them at most every 30 minutes.
 
-**Portfolio.** Connect a wallet (Mobile Wallet Adapter) or load a sample wallet without one. In demo mode every address gets the recorded sample wallet, so a connected wallet shows the sample holdings; to see a wallet as it is (an empty one too), use live mode. SPL and Token-2022 tokens with value and 24h change; dust and illiquid tokens are hidden. On a Seeker: the primary `.skr` name and the Seeker Genesis Token badge, and SKR is never hidden as dust when you hold it. Settings has Sign-In With Solana.
+**Portfolio.** Connect a wallet (Mobile Wallet Adapter) or load a sample wallet without one. In demo mode every address gets the recorded sample wallet, so a connected wallet shows the sample holdings; to see a wallet as it is (an empty one too), use live mode. SPL and Token-2022 tokens with value and 24h change; dust and illiquid tokens are hidden. On a Seeker: the primary `.skr` name and the Seeker Genesis Token badge, and SKR is never hidden as dust when you hold it. Connect signs you in with Sign-In With Solana in the same wallet sheet. The home screen has a wallet chip: Connect, or the address (or `.skr` name) with a check once you are signed in. On the first run a welcome screen offers Connect wallet or Look around first.
 
 **Token screen.** Price chart (1 hour to 90 days), liquidity, and the news about the token with the price reaction after each article.
 

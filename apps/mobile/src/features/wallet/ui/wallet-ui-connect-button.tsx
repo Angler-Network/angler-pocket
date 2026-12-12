@@ -3,32 +3,41 @@ import { type PropsWithChildren, useState } from 'react'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
-import { connectFailureMessage } from '@/features/wallet/util/connect-failure'
+import { describeConnectFailure, type ConnectFailure } from '@/features/wallet/util/connect-failure'
+import { cn } from '@/lib/cn'
 
 export function WalletUiConnectButton({
   children = 'Connect Wallet',
   connect,
   size,
 }: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ButtonRootProps['size'] }>) {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState<ConnectFailure | null>(null)
+  const [isPending, setPending] = useState(false)
 
   async function handleConnect() {
     setFailure(null)
+    setPending(true)
     try {
       await connect()
     } catch (error) {
-      setFailure(connectFailureMessage(error))
+      setFailure(describeConnectFailure(error))
+    } finally {
+      setPending(false)
     }
   }
 
   return (
     <View className="gap-2">
-      <Button size={size} onPress={() => void handleConnect()}>
+      <Button isDisabled={isPending} size={size} onPress={() => void handleConnect()}>
         {children}
       </Button>
       {failure === null ? null : (
-        <Text accessibilityRole="alert" className="text-center text-sm text-app-danger" testID="connect-failure">
-          {failure}
+        <Text
+          accessibilityRole="alert"
+          className={cn('text-center text-sm', failure.kind === 'failed' ? 'text-app-danger' : 'text-app-muted')}
+          testID="connect-failure"
+        >
+          {failure.message}
         </Text>
       )}
     </View>

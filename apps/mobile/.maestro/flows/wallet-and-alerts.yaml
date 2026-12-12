@@ -39,6 +39,7 @@ appId: network.angler.pocket
     timeout: 60000
 - assertVisible:
     id: confirm-button
+- assertNotVisible: Fake Wallet app
 - assertNotVisible: Authorize
 - takeScreenshot: alert-buy-quote
 # The swap is on a stack over the tabs: back returns to the screen under it.

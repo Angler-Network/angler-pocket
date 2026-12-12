@@ -11,12 +11,14 @@ import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
+import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wallet'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
 
 export function SettingsFeatureEntry() {
-  const { account, connect, signIn } = useMobileWallet()
+  const { account, signIn } = useMobileWallet()
+  const connect = useConnectWallet()
   const { address } = useActiveWallet()
   const alerts = useAlertsSetting(address)
 
