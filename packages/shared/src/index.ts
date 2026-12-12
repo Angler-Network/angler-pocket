@@ -1,4 +1,5 @@
 export * from './after-hours'
+export * from './board'
 export * from './earnings'
 export * from './identity'
 export * from './schemas'

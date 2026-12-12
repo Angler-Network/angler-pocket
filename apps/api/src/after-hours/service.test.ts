@@ -82,6 +82,7 @@ function fakeDeps(overrides: Partial<AfterHoursDeps> = {}): AfterHoursDeps {
     news: () => Promise.resolve([news(1, '2026-12-05T15:00:00Z'), news(2, CLOSED_EVENING)]),
     isUsListed: (ticker) => Promise.resolve(ticker === 'NVDA' || ticker === 'BF.B'),
     tokens: (ticker) => Promise.resolve(ticker === 'NVDA' ? [row('NVDAx', MINT_X)] : []),
+    mappedTokens: () => Promise.resolve([row('NVDAx', MINT_X)]),
     snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 50_000)]))),
     referencePrices: () => Promise.resolve(new Map()),
     candles: () => Promise.resolve(weekendCandles()),

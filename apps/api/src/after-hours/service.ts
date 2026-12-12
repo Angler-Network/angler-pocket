@@ -63,7 +63,7 @@ type Moves = {
   sessionPct: number | null
 }
 
-function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market'] {
+export function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market'] {
   return {
     exchange: TOKENIZED_STOCK_EXCHANGE,
     isOpen: state.open,

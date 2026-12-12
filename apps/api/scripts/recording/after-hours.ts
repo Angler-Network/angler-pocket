@@ -22,6 +22,7 @@ function recordDeps(live: AfterHoursDeps) {
     ...reads.deps,
     referencePrices: live.referencePrices,
     bellCandle: (mint, startsAt) => live.bellCandle(mint, startsAt),
+    mappedTokens: () => live.mappedTokens(),
     now() {
       recordedAt = live.now()
       return recordedAt

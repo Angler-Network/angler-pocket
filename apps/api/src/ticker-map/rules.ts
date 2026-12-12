@@ -6,7 +6,7 @@ type IssuerRule = {
   issuer: string
   /** The Coingecko category of the issuer. It lists coins that `ALL_ISSUERS_CATEGORY` misses. */
   category: string | null
-  /** The shape that the Coingecko name of a token of this issuer has. */
+  /** The shape that the Coingecko name of a token of this issuer has; the group `company` is the name of the company. */
   name: RegExp
   /** What the issuer adds to the ticker in the Coingecko symbol; the Coingecko symbol is lower case. */
   symbolSuffix: string
@@ -14,24 +14,24 @@ type IssuerRule = {
 
 /** One rule per issuer structure that was read from the Coingecko data. A token that fits none of them is ambiguous. */
 export const ISSUER_RULES: readonly IssuerRule[] = [
-  { issuer: 'xstocks-ecosystem', category: 'xstocks-ecosystem', name: /^.+ xStocks?$/, symbolSuffix: 'x' },
+  { issuer: 'xstocks-ecosystem', category: 'xstocks-ecosystem', name: /^(?<company>.+) xStocks?$/, symbolSuffix: 'x' },
   {
     issuer: 'ondo-tokenized-assets',
     category: 'ondo-tokenized-assets',
-    name: /^.+ \(Ondo Tokenized(?: Stock| ETF)?\)$/,
+    name: /^(?<company>.+) \(Ondo Tokenized(?: Stock| ETF)?\)$/,
     symbolSuffix: 'on',
   },
   {
     issuer: 'remora-markets-tokenized-rstocks',
     category: 'remora-markets-tokenized-rstocks',
-    name: /^.+ rStock$/,
+    name: /^(?<company>.+) rStock$/,
     symbolSuffix: 'r',
   },
-  { issuer: 'backpack-securities', category: null, name: /^.+ \(Backpack Securities\)$/, symbolSuffix: '' },
+  { issuer: 'backpack-securities', category: null, name: /^(?<company>.+) \(Backpack Securities\)$/, symbolSuffix: '' },
   {
     issuer: 'securitize',
     category: null,
-    name: /^.+ \(Securitize Tokenized Stock\)$/,
+    name: /^(?<company>.+) \(Securitize Tokenized Stock\)$/,
     symbolSuffix: '',
   },
 ]
@@ -68,4 +68,13 @@ export function deriveTicker(coin: { name: string; symbol: string }): Derivation
   }
   const ticker = symbol.slice(0, symbol.length - rule.symbolSuffix.length).toUpperCase()
   return TICKER_SHAPE.test(ticker) ? { ok: true, ticker, issuer: rule.issuer } : { ok: false, reason: 'ticker-shape' }
+}
+
+/** The company behind a token, from its Coingecko name (`NVIDIA xStock` is NVIDIA); a name of no known shape stays as it is. */
+export function companyOf(tokenName: string): string {
+  for (const { name } of ISSUER_RULES) {
+    const company = name.exec(tokenName)?.groups?.company?.trim()
+    if (company) return company
+  }
+  return tokenName
 }

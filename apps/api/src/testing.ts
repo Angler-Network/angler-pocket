@@ -54,6 +54,8 @@ export const testConfig: Config = {
     liquidityFloorUsd: 10_000,
     maxReferenceGapPct: 5,
     noteReferenceGapPct: 1,
+    boardSparklinePoints: 30,
+    searchLimit: 20,
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
