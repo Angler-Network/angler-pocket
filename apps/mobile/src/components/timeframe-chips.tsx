@@ -1,32 +1,35 @@
-import { ohlcvTimeframeSchema, type OhlcvTimeframe } from '@angler-pocket/shared'
-import { cn } from '@/lib/cn'
 import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { cn } from '@/lib/cn'
 
-type TimeframeChipsProps = {
-  onChange: (timeframe: OhlcvTimeframe) => void
-  value: OhlcvTimeframe
+type TimeframeOption<Id extends string> = { id: Id; label: string }
+
+type TimeframeChipsProps<Id extends string> = {
+  onChange: (id: Id) => void
+  options: readonly TimeframeOption<Id>[]
+  value: Id
 }
 
-export function TimeframeChips({ onChange, value }: TimeframeChipsProps) {
+/** One chip per range, as wide as its label, so a long label such as "Since close" does not wrap. */
+export function TimeframeChips<Id extends string>({ onChange, options, value }: TimeframeChipsProps<Id>) {
   return (
     <View className="flex-row gap-2">
-      {ohlcvTimeframeSchema.options.map((timeframe) => {
-        const selected = timeframe === value
+      {options.map(({ id, label }) => {
+        const selected = id === value
         return (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected }}
             className={cn(
-              'min-h-9 flex-1 items-center justify-center rounded-control',
+              'min-h-9 grow items-center justify-center rounded-control px-3',
               selected ? 'bg-app-selected' : 'bg-app-chip',
             )}
-            key={timeframe}
-            onPress={() => onChange(timeframe)}
+            key={id}
+            onPress={() => onChange(id)}
           >
             <Text className={cn('text-label', selected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
-              {timeframe}
+              {label}
             </Text>
           </Pressable>
         )

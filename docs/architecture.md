@@ -112,8 +112,8 @@ The headline feature. Issues #30 to #35.
    (`closeBeforePublishAt`), which is the reference of `moveSinceClosePct`. The headline move is `moveSinceLastClosePct`: from
    the last close of the exchange at `asOf` (`market.lastCloseAt`, so "since Tue close" on Tuesday night), whatever came before
    the article; the card, the widget and the notification show it, with `moveSincePublishPct` ("since the article") as the
-   second number. The story screen adds `moveSinceClosePct` as a third line, "since Mon close, before the article", only when
-   the close before the article is not the last one. `priceAtLastCloseUsd` is the token price on Solana at that last close (the hourly candle that `moveSinceLastClosePct` starts
+   second number. The stock screen shows these two moves only: the headline one next to the price and `moveSincePublishPct` in the story card.
+   `moveSinceClosePct` is no longer shown. `priceAtLastCloseUsd` is the token price on Solana at that last close (the hourly candle that `moveSinceLastClosePct` starts
    from, after the multiplier of that moment; not the exchange close price). The headline move is `(now - priceAtLastCloseUsd) / priceAtLastCloseUsd`
    with `now` the last candle, which can differ a little from `token.priceUsd`, a separate read of the pool. The market state also
    gives the opening bell of the latest session (`market.lastOpenAt`) and the close of the current or next one
