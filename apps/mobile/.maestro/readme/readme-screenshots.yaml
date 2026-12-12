@@ -23,12 +23,12 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 04-portfolio
 
-# A story of a stock whose token has a multiplier: the chart, and the line that says the price was divided by it.
+# The stock screen of a story: the price and its move, the chart from the close, and the story under it.
 - openLink: anglerpocket://after-hours/${STORY_ID}
 - extendedWaitUntil:
-    visible: Low .*
+    visible:
+      id: story-card
     timeout: 60000
-- assertVisible: .*adjusted, Token-2022.*
 - waitForAnimationToEnd
 - takeScreenshot: 02-story
 

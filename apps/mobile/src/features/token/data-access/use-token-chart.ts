@@ -19,17 +19,24 @@ function useSeries(mint: string, timeframe: OhlcvTimeframe) {
     if (error === null) return { points: [], problem: 'loading' }
     return { points: [], problem: isNotFound(error) ? 'no_market' : 'unavailable' }
   }, [data, error])
-  return { ...series, refetch: query.refetch, isRefetching: query.isRefetching }
+  return {
+    ...series,
+    isPlaceholder: query.isPlaceholderData,
+    isRefetching: query.isRefetching,
+    refetch: query.refetch,
+  }
 }
 
 /** The chart for the chosen timeframe, plus the 24 h series the header always shows its price and change from. */
-export function useTokenChart(mint: string) {
-  const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME)
+export function useTokenChart(mint: string, initialTimeframe: OhlcvTimeframe = DEFAULT_TIMEFRAME) {
+  const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(initialTimeframe)
   const selected = useSeries(mint, timeframe)
   const day = useSeries(mint, DEFAULT_TIMEFRAME)
 
   return {
     dayPoints: day.points,
+    /** True while the points on screen are those of the range before, until the new range arrives. */
+    isSwitching: selected.isPlaceholder,
     isRefetching: selected.isRefetching,
     points: selected.points,
     problem: selected.problem,

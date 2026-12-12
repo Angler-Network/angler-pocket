@@ -1,4 +1,4 @@
-import { Circle, Line as SkiaLine, LinearGradient, vec } from '@shopify/react-native-skia'
+import { Circle, DashPathEffect, Line as SkiaLine, LinearGradient, vec } from '@shopify/react-native-skia'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { runOnJS, type SharedValue, useAnimatedReaction, useDerivedValue } from 'react-native-reanimated'
@@ -7,7 +7,8 @@ import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import type { ChartPoint } from '@/lib/chart-points'
 
-const CHART_HEIGHT = 220
+export const PRICE_CHART_HEIGHT = 200
+const DASH_INTERVALS = [4, 4]
 const LINE_WIDTH = 2
 const GRID_WIDTH = 1
 const GRID_TICKS = { x: 4, y: 4 }
@@ -21,6 +22,8 @@ type PriceChartProps = {
   theme: PriceChartTheme
   /** The time of the point under the finger, or null when the finger lifts. */
   onActiveTimeChange: (time: number | null) => void
+  /** A price to mark with a dashed line across the chart, for example the close of the exchange. */
+  referencePriceUsd?: number
 }
 
 type CrosshairProps = {
@@ -44,12 +47,19 @@ function Crosshair({ bottom, theme, top, x, y }: CrosshairProps) {
   )
 }
 
-function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) {
+function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }: PriceChartProps) {
   const { isActive, state } = useChartPressState({ x: 0, y: { close: 0 } })
   const [width, setWidth] = useState(0)
   // The chart is drawn at the width this view has now, not at the width its first layout had: a card that is capped
   // after the first pass (large screens) would otherwise keep a stale canvas.
-  const size = useMemo(() => ({ width, height: CHART_HEIGHT }), [width])
+  const size = useMemo(() => ({ width, height: PRICE_CHART_HEIGHT }), [width])
+
+  // The dashed line must stay inside the chart, so the scale takes its price in with the line.
+  const domain = useMemo(() => {
+    if (referencePriceUsd === undefined) return undefined
+    const closes = [...points.map((point) => point.close), referencePriceUsd]
+    return { y: [Math.min(...closes), Math.max(...closes)] as [number, number] }
+  }, [points, referencePriceUsd])
 
   const report = useCallback((time: number | null) => onActiveTimeChange(time), [onActiveTimeChange])
   useAnimatedReaction(
@@ -61,7 +71,7 @@ function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) 
   )
 
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ height: CHART_HEIGHT }}>
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ height: PRICE_CHART_HEIGHT }}>
       {width > 0 ? (
         <CartesianChart
           explicitSize={size}
@@ -73,12 +83,23 @@ function PriceChartView({ onActiveTimeChange, points, theme }: PriceChartProps) 
           }}
           chartPressState={state}
           data={points}
+          domain={domain}
           domainPadding={DOMAIN_PADDING}
           xKey="time"
           yKeys={['close']}
         >
-          {({ chartBounds, points: series }) => (
+          {({ chartBounds, points: series, yScale }) => (
             <>
+              {referencePriceUsd === undefined ? null : (
+                <SkiaLine
+                  color={theme.crosshair}
+                  p1={vec(chartBounds.left, yScale(referencePriceUsd))}
+                  p2={vec(chartBounds.right, yScale(referencePriceUsd))}
+                  strokeWidth={GRID_WIDTH}
+                >
+                  <DashPathEffect intervals={DASH_INTERVALS} />
+                </SkiaLine>
+              )}
               <Area points={series.close} y0={chartBounds.bottom}>
                 <LinearGradient
                   colors={[theme.lineFadeFrom, theme.lineFadeTo]}

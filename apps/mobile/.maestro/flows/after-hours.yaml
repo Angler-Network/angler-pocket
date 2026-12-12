@@ -31,13 +31,14 @@ appId: network.angler.pocket
 - takeScreenshot: story-opened
 - waitForAnimationToEnd
 - takeScreenshot: story-settled
-- extendedWaitUntil:
-    visible: Powered by CoinGecko API
-    timeout: 30000
+# The story comes first under the chart; Follow is in the app bar and Buy and Sell are pinned at the bottom.
+- assertVisible:
+    id: story-card
+- assertVisible:
+    id: follow-button
 - takeScreenshot: story-chart
 - scrollUntilVisible:
-    element:
-      id: follow-button
+    element: Data by
 - assertVisible:
     id: buy-button
 - assertVisible:
@@ -66,12 +67,9 @@ appId: network.angler.pocket
     notVisible:
       id: story-row
     timeout: 30000
-- scrollUntilVisible:
-    element:
-      id: follow-button
 - tapOn:
     id: follow-button
-- assertVisible: Follow .*
+- assertVisible: Follow
 - back
 - tapOn:
     id: segment-following

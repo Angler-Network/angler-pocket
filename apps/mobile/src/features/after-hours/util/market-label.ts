@@ -47,11 +47,6 @@ export function formatSinceClose(closeAt: string, timeZone?: string): string {
   return `On Solana since ${weekdayOf(closeAt, timeZone)} close`
 }
 
-/** The label of the move since the close that came before the article, when that is not the last close. */
-export function formatSinceCloseBeforeArticle(closeAt: string, timeZone?: string): string {
-  return `On Solana since ${weekdayOf(closeAt, timeZone)} close, before the article`
-}
-
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
 export function formatMarketState(market: MarketSummary, timeZone?: string): string {
   if (market.isOpen) return 'Market open'

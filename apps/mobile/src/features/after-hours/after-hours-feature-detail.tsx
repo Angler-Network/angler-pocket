@@ -1,23 +1,29 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { useState } from 'react'
 import { RefreshControl } from 'react-native'
 
+import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
-import { AfterHoursUiArticle } from '@/features/after-hours/ui/after-hours-ui-article'
+import { AfterHoursUiFollow } from '@/features/after-hours/ui/after-hours-ui-follow'
+import { AfterHoursUiInfoSheet } from '@/features/after-hours/ui/after-hours-ui-info-sheet'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
+import { AfterHoursUiPriceSection } from '@/features/after-hours/ui/after-hours-ui-price-section'
 import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-related'
-import { AfterHoursUiSummary } from '@/features/after-hours/ui/after-hours-ui-summary'
+import { AfterHoursUiStory } from '@/features/after-hours/ui/after-hours-ui-story'
+import { AfterHoursUiTitle } from '@/features/after-hours/ui/after-hours-ui-title'
+import { AfterHoursUiVenues } from '@/features/after-hours/ui/after-hours-ui-venues'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { formatPriceNote } from '@/features/after-hours/util/price-note'
-import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
-import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
+import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
+import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type DetailParams = { id?: string }
@@ -69,45 +75,63 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
   const { followed, loaded, toggle } = useFollowing()
   const now = useNow(NEWS_CLOCK_MS)
   const asOfLabel = useAsOfLabel(feed.data?.asOf)
-  const price = useTokenPriceView(item.token.mint, { priceUsd: item.token.priceUsd, change24hPct: null })
+  const chart = useStockChart(item)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const { address } = useActiveWallet()
+  // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
+  const holding = useHoldingBalance(address ?? '', address === null ? null : item.token.mint)
+  const symbol = formatStockSymbol(item.token.symbol, item.ticker)
 
   return (
     <ShellUiPage
       footer={
         <AfterHoursUiActions
-          followLoaded={loaded}
-          isFollowed={followed.includes(item.ticker)}
+          holdsNone={holding.balance === 0}
           onBuy={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'buy' } })}
           onSell={() => router.push({ pathname: '/swap/[id]', params: { id: item.id, side: 'sell' } })}
-          onToggleFollow={() => void toggle(item.ticker)}
-          ticker={item.ticker}
         />
       }
       refreshControl={
         <RefreshControl
           onRefresh={() => {
-            price.refetch()
+            chart.refetch()
             void feed.refetch()
           }}
-          refreshing={price.isRefetching || feed.isRefetching}
+          refreshing={chart.isRefetching || feed.isRefetching}
         />
       }
     >
-      <Stack.Screen options={{ title: item.ticker }} />
-      <TokenUiPriceSection
-        {...price.section}
-        name={item.token.name}
-        note={formatPriceNote(item.token)}
-        symbol={formatStockSymbol(item.token.symbol, item.ticker)}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <AfterHoursUiFollow
+              isFollowed={followed.includes(item.ticker)}
+              loaded={loaded}
+              onToggle={() => void toggle(item.ticker)}
+              ticker={item.ticker}
+            />
+          ),
+          headerTitle: () => <AfterHoursUiTitle company={item.company} symbol={symbol} />,
+          title: item.company,
+        }}
       />
-      <AfterHoursUiSummary asOfLabel={asOfLabel} item={item} priceUsd={price.section.restingPriceUsd} />
-      <AfterHoursUiArticle item={item} now={now} />
+      <AfterHoursUiPriceSection asOfLabel={asOfLabel} chart={chart} item={item} onInfo={() => setInfoOpen(true)} />
+      <AfterHoursUiStory item={item} now={now} />
+      <AfterHoursUiVenues venues={item.allVenues} />
       <AfterHoursUiRelated
         items={related}
         now={now}
         onSelect={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
         ticker={item.ticker}
       />
+      <CoingeckoLogoAttribution />
+      {infoOpen ? (
+        <AfterHoursUiInfoSheet
+          item={item}
+          lastPriceAt={chart.points.at(-1)?.time ?? null}
+          onClose={() => setInfoOpen(false)}
+        />
+      ) : null}
     </ShellUiPage>
   )
 }

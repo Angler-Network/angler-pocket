@@ -1,0 +1,50 @@
+import type { OhlcvTimeframe } from '@angler-pocket/shared'
+
+import { weekdayOf } from './market-label'
+import type { ChartPoint } from '../../../lib/chart-points'
+
+export type StockRange = 'close' | 'day' | 'week' | 'month' | 'quarter'
+
+type StockRangeOption = {
+  id: StockRange
+  /** On the chip. */
+  label: string
+  /** The candles that draw the range. "Since close" is cut from the hourly week. */
+  timeframe: OhlcvTimeframe
+  /** After the move, for example "-3.07% past week"; null for "Since close", which names the close itself. */
+  phrase: string | null
+}
+
+export const stockRanges: readonly StockRangeOption[] = [
+  { id: 'close', label: 'Since close', timeframe: '7d', phrase: null },
+  { id: 'day', label: '1D', timeframe: '24h', phrase: 'past day' },
+  { id: 'week', label: '1W', timeframe: '7d', phrase: 'past week' },
+  { id: 'month', label: '1M', timeframe: '30d', phrase: 'past month' },
+  { id: 'quarter', label: '3M', timeframe: '90d', phrase: 'past 3 months' },
+]
+
+export function stockRange(id: StockRange): StockRangeOption {
+  return stockRanges.find((option) => option.id === id) ?? stockRanges[0]!
+}
+
+/** What the move next to the price is measured over: "since Fri close", or the range, for example "past week". */
+export function rangeCaption(range: StockRange, lastCloseAt: string, timeZone?: string): string {
+  return stockRange(range).phrase ?? `since ${weekdayOf(lastCloseAt, timeZone)} close`
+}
+
+/**
+ * The line from the last exchange close to now, cut from hourly candles. It starts at the token price of the close, so the
+ * line, the dashed close line and the move in the header all start from one number. Null when the close is older than
+ * the candles (a long holiday) or nothing has traded since it.
+ */
+export function sinceClosePoints(
+  hourly: readonly ChartPoint[],
+  lastCloseAt: string,
+  priceAtCloseUsd: number,
+): ChartPoint[] | null {
+  const closeSeconds = Math.floor(Date.parse(lastCloseAt) / 1000)
+  const first = hourly[0]
+  if (first === undefined || first.time > closeSeconds) return null
+  const after = hourly.filter((point) => point.time > closeSeconds)
+  return after.length === 0 ? null : [{ time: closeSeconds, close: priceAtCloseUsd }, ...after]
+}
