@@ -78,8 +78,9 @@ appId: network.angler.pocket
 - takeScreenshot: 06-news
 
 - tapOn: Settings
-- extendedWaitUntil:
-    visible: After-hours alerts
+# The Seeker card sits above the alerts, so the alerts are a short scroll away.
+- scrollUntilVisible:
+    element: After-hours alerts
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: 07-settings
