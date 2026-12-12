@@ -28,25 +28,23 @@ describe('the recorded news', () => {
     expect(publishers).toContain('Telegram')
   })
 
-  it('keeps every story that the earlier rule kept, except four that name the company after the first sentence only', () => {
+  // Rules that hold for any recording: the first-sentence rule only takes stories away, and only those whose headline does
+  // not name the company (the recording of 12 December 2026 drops the AMZN story about a factory blast in Serbia).
+  it('drops only stories whose headline does not name the company, and adds none', () => {
     const verdicts = news.flatMap((item) =>
       item.entities
         .filter((entity) => entity.role === 'primary')
         .map((entity) => {
           const company = { ticker: entity.canonical_id, name: entity.name }
           return {
-            story: `${item.id} ${entity.canonical_id}`,
             before: namesCompany(`${item.title}. ${item.summary_short ?? ''}`, company),
             now: headlineAbout(item, company) !== null,
+            inHeadline: namesCompany(item.title, company),
           }
         }),
     )
     expect(verdicts.filter(({ before, now }) => !before && now)).toEqual([])
-    expect(verdicts.filter(({ before, now }) => before && !now).map(({ story }) => story)).toEqual([
-      '1210741 NVDA',
-      '1181522 BLK',
-      '1178727 GOLD',
-      '1175303 RGTI',
-    ])
+    const dropped = verdicts.filter(({ before, now }) => before && !now)
+    expect(dropped.every(({ inHeadline }) => !inHeadline)).toBe(true)
   })
 })
