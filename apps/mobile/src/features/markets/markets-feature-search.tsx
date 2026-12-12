@@ -14,6 +14,8 @@ type MarketsFeatureSearchProps = {
   phase: MarketPhase
   rows: readonly BoardRow[]
   followed: readonly string[]
+  /** The text that the box starts with, for a text that was shared into the app. */
+  initialText?: string | undefined
   onOpen: (ticker: string) => void
   onToggleFollow: (ticker: string) => void
   onClose: () => void
@@ -22,13 +24,14 @@ type MarketsFeatureSearchProps = {
 /** Search over every tokenized stock, listed or not: a stock with no reliable price can still be found and followed. */
 export function MarketsFeatureSearch({
   followed,
+  initialText,
   onClose,
   onOpen,
   onToggleFollow,
   phase,
   rows,
 }: MarketsFeatureSearchProps) {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText ?? '')
   const search = useStockSearch(text)
   const { mutedColor } = useTheme()
 

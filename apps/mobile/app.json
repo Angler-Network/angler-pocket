@@ -39,6 +39,13 @@
       ],
       "expo-router",
       [
+        "expo-share-intent",
+        {
+          "disableIOS": true,
+          "androidIntentFilters": ["text/plain"]
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "android": {

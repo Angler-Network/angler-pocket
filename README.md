@@ -36,6 +36,8 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 - The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the info sheet of the stock screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the info sheet of the stock screen shows the onchain price, the multiplier and the division. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
 - The stock screen has the company and its price with one move, the chart from the last close, the story, related stories, Follow in the app bar, and Buy and Sell.
 
+**Share to Pocket.** Share text from any app into Angler Pocket. A `$TICKER`, a ticker, a company name or a Solana address in it opens the stock or the token; two stocks open a short list; no match opens the search with the text. See [docs/share-target.md](docs/share-target.md).
+
 **Buy and sell.** Buy or sell a tokenized stock from your wallet. The backend asks Jupiter for the quote and the transaction; the app shows the amount, the price per share against the price on the stock screen (a warning when you pay more than the screen price) and, under Details, the route price impact; you tap "Confirm in wallet" and Mobile Wallet Adapter signs and sends. The app checks that the fee payer is your wallet first. Only tokenized stocks, paid for or sold into USDC. In demo mode the backend gives a quote at the recorded price and no transaction.
 
 **Notifications.** Local notifications from a background task that Android runs about every 15 minutes. You turn them on in Settings.

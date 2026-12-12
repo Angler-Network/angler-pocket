@@ -219,3 +219,10 @@ export const alerts = {
 
 // Fewer stories than this since the close and the News segment says it is quiet and opens the earlier stories.
 export const QUIET_NEWS_BELOW = 3
+
+// Text shared into the app: how much of it is read and how many searches it may cost (see features/share).
+export const shareTarget = {
+  maxTextLength: 600,
+  maxLookups: 8,
+  minNameLength: 4,
+} as const

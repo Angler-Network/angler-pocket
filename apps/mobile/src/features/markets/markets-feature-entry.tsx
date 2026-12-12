@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
 
@@ -18,7 +18,10 @@ export function MarketsFeatureEntry() {
   const router = useRouter()
   const board = useMarketsBoard()
   const [segment, setSegment] = useState<Segment>('movers')
-  const [searching, setSearching] = useState(false)
+  // Text shared into the app that names no stock opens the search with the text in it.
+  const { search: sharedSearch } = useLocalSearchParams<{ search?: string }>()
+  const [searchOpened, setSearchOpened] = useState(false)
+  const searching = searchOpened || sharedSearch !== undefined
   useRefreshOnFocus(REFRESH_KEYS)
   const openStock = (ticker: string) => router.push({ pathname: '/stock/[ticker]', params: { ticker } })
 
@@ -33,7 +36,7 @@ export function MarketsFeatureEntry() {
           asOfLabel={board.asOfLabel}
           clock={board.clock}
           countLine={board.countLine}
-          onSearch={() => setSearching(true)}
+          onSearch={() => setSearchOpened(true)}
           trailing={<WalletFeatureChip />}
           updatedLine={board.updatedLine}
         />
@@ -42,7 +45,12 @@ export function MarketsFeatureEntry() {
           {searching ? (
             <MarketsFeatureSearch
               followed={board.followed}
-              onClose={() => setSearching(false)}
+              initialText={sharedSearch}
+              key={sharedSearch ?? ''}
+              onClose={() => {
+                setSearchOpened(false)
+                router.setParams({ search: undefined })
+              }}
               onOpen={openStock}
               onToggleFollow={board.toggleFollow}
               phase={board.phase}
