@@ -32,12 +32,13 @@ const entry: BoardEntry = {
   series: [134.5, 133.1, 132.4, 131.2],
   storiesSinceClose: 0,
   allVenues: null,
+  deepPool: true,
 }
 
 const asOf = '2026-12-12T18:00:00.000Z'
 
 /** A shortened answer, in the shape of the schema: a test parses both examples with their schemas. */
-export const boardExample: Board = { items: [entry], market, asOf }
+export const boardExample: Board = { items: [entry], market, asOf, deepPoolUsd: 250_000 }
 
 export const stockExample: Stock = {
   stock: entry,

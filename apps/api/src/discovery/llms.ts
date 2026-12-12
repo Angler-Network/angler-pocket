@@ -21,6 +21,7 @@ export function buildLlmsTxt(table: readonly RouteDoc[], origin: string, rateLim
     '- Prices are in USD per share-equivalent (`priceUsd`); `priceAtLastCloseUsd` is the token price on Solana at the last close, not the exchange price.',
     '- Moves (`moveSinceLastClosePct`, `moveSincePublishPct`) are in percent: 3.2 means +3.2%.',
     '- Times are ISO 8601 UTC. `asOf` is the instant that prices and moves are for.',
+    '- `deepPool` on a board entry: its top pool holds at least `deepPoolUsd` (USD, on the board) and its price is next to the all-venue price. The board lists these first, each group by the size of the move.',
     '- The market-state object: `exchange` (XNYS), `isOpen`, `lastCloseAt`, `lastOpenAt`, `nextOpenAt`, `nextCloseAt`.',
     '- Every error is JSON with an `error` code. An unknown route answers `{ "error": "not_found", "message": "...", "docs": "/llms.txt" }`.',
     '',
