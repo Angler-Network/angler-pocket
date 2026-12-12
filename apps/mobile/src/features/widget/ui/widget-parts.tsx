@@ -6,20 +6,30 @@ import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
 import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/change'
 import { UNPRICED } from '@/lib/format'
 
-import { widgetGap, widgetPadding, widgetRadius, widgetTheme } from './widget-theme'
+import {
+  widgetCompactGap,
+  widgetCompactPadding,
+  widgetGap,
+  widgetPadding,
+  widgetRadius,
+  widgetTheme,
+} from './widget-theme'
 
 type ThemeColor = (typeof widgetTheme)[keyof typeof widgetTheme]
 
-export const widgetFrame = {
-  width: 'match_parent',
-  height: 'match_parent',
-  backgroundColor: widgetTheme.card,
-  borderRadius: widgetRadius,
-  padding: widgetPadding,
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  flexGap: widgetGap,
-} as const
+/** The box of a widget: `compact` for a 4x1 strip, which has no room for the padding of a 4x2. */
+export function widgetFrame(compact = false) {
+  return {
+    width: 'match_parent',
+    height: 'match_parent',
+    backgroundColor: widgetTheme.card,
+    borderRadius: widgetRadius,
+    padding: compact ? widgetCompactPadding : widgetPadding,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    flexGap: compact ? widgetCompactGap : widgetGap,
+  } as const
+}
 
 const toneColor: Record<ChangeDirection, ThemeColor> = {
   up: widgetTheme.up,

@@ -5,7 +5,7 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
 import { formatExchangeTime } from '@/features/markets/util/market-clock'
-import { visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
+import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
@@ -22,6 +22,7 @@ type AfterHoursWidgetProps = {
 
 /** The stocks the user follows or holds, filled up with the top movers: price and move since the close of the exchange. */
 export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidgetProps) {
+  const compact = isCompact(heightDp)
   const rows = snapshot?.afterHours ?? []
   const [first] = rows
   // The state was computed when the data loaded. Recorded data stands at its recording, live data at this moment.
@@ -29,7 +30,7 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
 
   if (snapshot === null || first === undefined) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
         <WidgetLabel text="After Hours" />
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: 15 }}
@@ -46,7 +47,7 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
     snapshot.demo === true && snapshot.asOf !== null ? formatRecorded(snapshot.asOf) : formatClock(snapshot.savedAt)
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
         <WidgetIcon name={first.market.isOpen ? 'sun' : 'moon'} />
         <WidgetLabel size={12} text={widgetMarketLine(first.market, stateMs, formatExchangeTime)} />

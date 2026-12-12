@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { visibleRows, widgetMarketLine } from './widget-layout'
+import { isCompact, visibleRows, widgetMarketLine } from './widget-layout'
 
 describe('visibleRows', () => {
   it.each([
@@ -11,6 +11,16 @@ describe('visibleRows', () => {
     ['fewer rows than room', 224, 2, 2],
   ])('%s shows %i dp as %i rows', (_name, height, available, expected) => {
     expect(visibleRows(height, available)).toBe(expected)
+  })
+})
+
+describe('isCompact', () => {
+  it.each([
+    [88, true],
+    [130, false],
+    [0, false],
+  ])('%i dp is compact: %s', (height, expected) => {
+    expect(isCompact(height)).toBe(expected)
   })
 })
 

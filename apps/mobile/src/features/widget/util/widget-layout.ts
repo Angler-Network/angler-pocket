@@ -1,8 +1,10 @@
 import type { MarketState } from '@angler-pocket/shared'
 
 // What a widget spends on its padding, its title line, its footer line and the gaps between them, and what a row costs, in dp.
-const FRAME_DP = 66
+const FRAME_DP = 72
 const ROW_DP = 24
+// Below this a widget is a 4x1 strip: it drops its padding and gaps to keep the state line, one row and the attribution.
+const COMPACT_BELOW_DP = 120
 
 /**
  * How many of `available` rows fit a widget of this height. A launcher gives a 4x2 widget anything from a hand's breadth
@@ -26,4 +28,9 @@ export function widgetMarketLine(
   if (market.isOpen) return 'Wall St open'
   const opens = formatExchangeTime(market.nextOpenAt)
   return nowMs >= Date.parse(market.nextOpenAt) ? `Wall St opened ${opens}` : `Wall St closed · opens ${opens}`
+}
+
+/** A widget as low as a 4x1 strip, which needs a tighter frame than a 4x2. An unknown height (0) is not compact. */
+export function isCompact(heightDp: number): boolean {
+  return heightDp > 0 && heightDp < COMPACT_BELOW_DP
 }

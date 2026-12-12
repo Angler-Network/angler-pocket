@@ -3,7 +3,7 @@
 
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
-import { visibleRows } from '@/features/widget/util/widget-layout'
+import { isCompact, visibleRows } from '@/features/widget/util/widget-layout'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
 
@@ -19,11 +19,12 @@ type PortfolioWidgetProps = {
 
 /** The portfolio total, its 24 h change and the largest holdings, from the last snapshot of the app. */
 export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
+  const compact = isCompact(heightDp)
   const portfolio = snapshot?.portfolio ?? null
 
   if (snapshot === null || snapshot.wallet === null || portfolio === null) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
         <WidgetLabel text="Portfolio" />
         <TextWidget
           style={{ color: widgetTheme.ink, fontSize: 18, fontWeight: '600' }}
@@ -39,7 +40,7 @@ export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
   const holdings = portfolio.holdings.slice(0, visibleRows(heightDp, portfolio.holdings.length))
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
       <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
       <FlexWidget style={{ flexDirection: 'column', flexGap: 2, width: 'match_parent' }}>
         <TextWidget
