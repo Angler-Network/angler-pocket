@@ -24,6 +24,8 @@ const marketSchema = z.object({
   isOpen: z.boolean(),
   lastCloseAt: z.string(),
   nextOpenAt: z.string(),
+  /** The close of today's session while the exchange is open: "closes in 3h". A snapshot saved before this has none. */
+  nextCloseAt: z.string().optional(),
 })
 
 const afterHoursRowSchema = z.object({
@@ -32,6 +34,8 @@ const afterHoursRowSchema = z.object({
   ticker: z.string(),
   /** The move since the last close of the exchange (`closeAt`); a snapshot saved before this field has none until it refreshes. */
   moveSinceLastClosePct: z.number().nullable().default(null),
+  /** The move during today's session, shown while the exchange is open; null when it cannot be measured. A snapshot saved before this has none. */
+  moveSessionPct: z.number().nullable().default(null),
   /** The price of one share-equivalent of the token now; a snapshot saved before this field has none until it refreshes. */
   priceUsd: z.number().nullable().default(null),
   /** False for a stock that only fills the widget (a top mover), true for one the user follows or holds. */
@@ -105,6 +109,7 @@ export function toAfterHoursRows(
     id: item.id,
     ticker: item.ticker,
     moveSinceLastClosePct: item.moveSinceLastClosePct,
+    moveSessionPct: item.moveSessionPct,
     priceUsd: item.token.priceUsd,
     followed: isFollowed,
     closeAt: item.market.lastCloseAt,

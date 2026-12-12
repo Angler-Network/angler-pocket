@@ -26,6 +26,7 @@ describe('isCompact', () => {
 
 describe('widgetMarketLine', () => {
   const at = (iso: string) => `at ${iso}`
+  const left = (ms: number) => `${ms / 3_600_000}h`
   const next = '2026-12-14T14:30:00.000Z'
 
   it.each([
@@ -41,8 +42,14 @@ describe('widgetMarketLine', () => {
       '2026-12-14T15:00:00Z',
       'Wall St opened at ' + next,
     ],
-    ['open', { isOpen: true, nextOpenAt: next }, '2026-12-14T15:00:00Z', 'Wall St open'],
+    [
+      'open, with its close',
+      { isOpen: true, nextOpenAt: next, nextCloseAt: '2026-12-14T21:00:00Z' },
+      '2026-12-14T18:00:00Z',
+      'Wall St open · closes in 3h',
+    ],
+    ['open, with no close known', { isOpen: true, nextOpenAt: next }, '2026-12-14T15:00:00Z', 'Wall St open'],
   ])('%s', (_name, market, now, expected) => {
-    expect(widgetMarketLine(market, Date.parse(now), at)).toBe(expected)
+    expect(widgetMarketLine(market, Date.parse(now), at, left)).toBe(expected)
   })
 })

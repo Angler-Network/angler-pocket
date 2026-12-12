@@ -17,15 +17,20 @@ export function visibleRows(heightDp: number, available: number): number {
 }
 
 /**
- * The state line of the After Hours widget, on the clock of the exchange: "Wall St closed · opens Mon 9:30 AM ET". A market
+ * The state line of the After Hours widget, on the clock of the exchange: "Wall St closed · opens Mon 9:30 AM ET", or "Wall St
+ * open · closes in 3h 12m" while it trades. A market
  * past its next open has not been read since; the line says it opened rather than that it is closed.
  */
 export function widgetMarketLine(
-  market: Pick<MarketState, 'isOpen' | 'nextOpenAt'>,
+  market: Pick<MarketState, 'isOpen' | 'nextOpenAt'> & { nextCloseAt?: string },
   nowMs: number,
   formatExchangeTime: (iso: string) => string,
+  formatCountdown: (ms: number) => string,
 ): string {
-  if (market.isOpen) return 'Wall St open'
+  if (market.isOpen) {
+    const left = market.nextCloseAt === undefined ? 0 : Date.parse(market.nextCloseAt) - nowMs
+    return left > 0 ? `Wall St open · closes in ${formatCountdown(left)}` : 'Wall St open'
+  }
   const opens = formatExchangeTime(market.nextOpenAt)
   return nowMs >= Date.parse(market.nextOpenAt) ? `Wall St opened ${opens}` : `Wall St closed · opens ${opens}`
 }

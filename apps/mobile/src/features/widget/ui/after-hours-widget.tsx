@@ -4,7 +4,7 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
-import { formatExchangeTime } from '@/features/markets/util/market-clock'
+import { formatCountdown, formatExchangeTime } from '@/features/markets/util/market-clock'
 import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatPrice, UNPRICED } from '@/lib/format'
@@ -50,14 +50,14 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
     <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
         <WidgetIcon name={first.market.isOpen ? 'sun' : 'moon'} />
-        <WidgetLabel size={12} text={widgetMarketLine(first.market, stateMs, formatExchangeTime)} />
+        <WidgetLabel size={12} text={widgetMarketLine(first.market, stateMs, formatExchangeTime, formatCountdown)} />
       </FlexWidget>
       <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', width: 'match_parent' }}>
         {rows.slice(0, visibleRows(heightDp, rows.length)).map((row) => (
           <WidgetQuoteRow
             key={row.id}
             label={row.ticker}
-            percent={row.moveSinceLastClosePct}
+            percent={row.market.isOpen && row.moveSessionPct !== null ? row.moveSessionPct : row.moveSinceLastClosePct}
             uri={`${links.appUrl}after-hours/${encodeURIComponent(row.id)}`}
             value={row.priceUsd === null ? UNPRICED : formatPrice(row.priceUsd)}
           />
