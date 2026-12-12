@@ -12,6 +12,7 @@ import {
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  stockVenuesResponseSchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
@@ -58,6 +59,7 @@ const PROBED_ROUTES = new Set([
   'GET /after-hours',
   'GET /alerts',
   'GET /earnings-events',
+  'GET /stocks/:ticker/venues',
   'GET /news',
   'GET /tokens/:mint/news',
   'GET /tokens/:mint/ohlcv',
@@ -117,6 +119,10 @@ describe('the API in demo mode, with no keys', () => {
     expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && item.token.liquidityUsd !== null)).toBe(
       true,
     )
+  })
+
+  it('has no venues in demo mode: the recording has none, and the answer says so', async () => {
+    expect(stockVenuesResponseSchema.parse(await get('/stocks/NVDA/venues'))).toEqual({ ticker: 'NVDA', venues: null })
   })
 
   it('refuses an RPC method outside the allowlist, without calling a Solana node', async () => {
