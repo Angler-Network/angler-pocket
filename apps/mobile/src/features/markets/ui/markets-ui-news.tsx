@@ -7,6 +7,7 @@ import { QUIET_NEWS_BELOW } from '@/config'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
 import type { NewsSections } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
+import { cn } from '@/lib/cn'
 
 type MarketsUiNewsProps = NewsSections & {
   phase: MarketPhase
@@ -32,7 +33,7 @@ export function MarketsUiNews({ earlier, now, onOpen, phase, recent }: MarketsUi
         <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
       ))}
       {quiet ? (
-        <Text className={`px-4 text-center text-label text-app-muted ${recent.length === 0 ? 'py-6' : 'pb-3 pt-4'}`}>
+        <Text className={cn('px-4 text-center text-label text-app-muted', recent.length === 0 ? 'py-6' : 'pb-3 pt-4')}>
           Quiet since the close.
         </Text>
       ) : null}

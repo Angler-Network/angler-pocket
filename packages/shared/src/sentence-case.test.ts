@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { sentenceCaseHeadline } from './sentence-case'
+import { learnWordCasing, sentenceCaseHeadline } from './sentence-case'
 
 describe('sentenceCaseHeadline', () => {
   it.each([
@@ -46,5 +46,44 @@ describe('sentenceCaseHeadline', () => {
     ],
   ])('%s', (_name, title, evidence, expected) => {
     expect(sentenceCaseHeadline(title, evidence)).toBe(expected)
+  })
+})
+
+describe('without evidence', () => {
+  it.each([
+    ['dotted initials', 'THE U.S. AND J.P. MORGAN CUT TARGETS', 'The U.S. and J.P. morgan cut targets'],
+    [
+      'codes with a digit or an ampersand',
+      'J&J SEES FY27 EPS OF $10.90 AND Q3 SALES UP',
+      'J&J sees FY27 eps of $10.90 and Q3 sales up',
+    ],
+    ['a short word with no vowel', 'WSJ SAYS CNBC AND TSMC AGREE ON TERMS', 'WSJ says CNBC and TSMC agree on terms'],
+    [
+      'a short word with a vowel, which may be plain',
+      'NVIDIA CEO SAYS AI DEMAND IS STRONG',
+      'Nvidia ceo says ai demand is strong',
+    ],
+  ])('%s', (_name, title, expected) => {
+    expect(sentenceCaseHeadline(title)).toBe(expected)
+  })
+})
+
+describe('learnWordCasing', () => {
+  const learned = learnWordCasing({
+    headlines: ['Nvidia CEO Says Demand Holds', 'SHOUTING HEADLINE ABOUT SALES', 'Falls Short On Sales'],
+    names: ['NVIDIA Corporation', 'NVDA'],
+    prose: ['The House NDAA would block sales. Shares fell as sales slowed.'],
+  })
+
+  it('gives acronyms of normal-case headlines, names and words of summaries back to a headline in capitals', () => {
+    expect(sentenceCaseHeadline('NVIDIA CEO SAYS HOUSE NDAA HURTS SALES', { learned })).toBe(
+      'NVIDIA CEO says House NDAA hurts sales',
+    )
+  })
+
+  it('learns nothing from a text in capitals or from a word that also appears in lower case', () => {
+    expect(learned.get('shouting')).toBeUndefined()
+    expect(learned.get('sales')).toBeUndefined()
+    expect(learned.get('falls')).toBeUndefined()
   })
 })

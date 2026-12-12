@@ -1,3 +1,5 @@
+import { learnWordCasing } from '@angler-pocket/shared'
+
 import type { Config } from '../config'
 import { headlineAbout } from '../news/story-about'
 import type { TickerMapRow } from '../ticker-map/build'
@@ -37,6 +39,12 @@ export async function pickCompanies(
     return asked
   }
 
+  // The acronyms and names that the stories of the feed spell give a headline in capitals its casing back.
+  const learned = learnWordCasing({
+    headlines: news.map((item) => item.title),
+    names: news.flatMap((item) => item.entities.flatMap((entity) => [entity.name, entity.canonical_id])),
+    prose: news.map((item) => item.summary_short ?? ''),
+  })
   const picks: CompanyPick[] = []
   let notUs = 0
   let noToken = 0
@@ -52,7 +60,7 @@ export async function pickCompanies(
     )
     const entities = tagged
       .flatMap((entity) => {
-        const title = headlineAbout(item, { ticker: entity.canonical_id, name: entity.name })
+        const title = headlineAbout(item, { ticker: entity.canonical_id, name: entity.name }, learned)
         return title === null ? [] : [{ entity, title }]
       })
       .sort((a, b) => b.entity.confidence - a.entity.confidence)

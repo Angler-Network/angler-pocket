@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { cleanHeadline } from '../news/headline'
+import { namesCompany } from '../news/names-company'
+import { headlineAbout } from '../news/story-about'
 import { publisherOf } from '../news/publisher'
 import { readFixture } from '../demo/recorded-reads'
 import { fixturesDir } from '../demo/schema'
@@ -24,5 +26,27 @@ describe('the recorded news', () => {
     expect(publishers).not.toContain('t.me')
     expect(publishers).not.toContain('x.com')
     expect(publishers).toContain('Telegram')
+  })
+
+  it('keeps every story that the earlier rule kept, except four that name the company after the first sentence only', () => {
+    const verdicts = news.flatMap((item) =>
+      item.entities
+        .filter((entity) => entity.role === 'primary')
+        .map((entity) => {
+          const company = { ticker: entity.canonical_id, name: entity.name }
+          return {
+            story: `${item.id} ${entity.canonical_id}`,
+            before: namesCompany(`${item.title}. ${item.summary_short ?? ''}`, company),
+            now: headlineAbout(item, company) !== null,
+          }
+        }),
+    )
+    expect(verdicts.filter(({ before, now }) => !before && now)).toEqual([])
+    expect(verdicts.filter(({ before, now }) => before && !now).map(({ story }) => story)).toEqual([
+      '1210741 NVDA',
+      '1181522 BLK',
+      '1178727 GOLD',
+      '1175303 RGTI',
+    ])
   })
 })

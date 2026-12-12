@@ -1,3 +1,4 @@
+import { learnWordCasing } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
 import { cleanHeadline } from './headline'
@@ -31,6 +32,31 @@ describe('cleanHeadline', () => {
         company: { ticker: 'AAPL', name: 'Apple Inc.' },
       }),
     ).toBe('Apple unveils new vision headset in cupertino')
+  })
+
+  it('keeps the evidence words of a headline in capitals: the acronyms of the feed, dotted initials and codes', () => {
+    const learned = learnWordCasing({ headlines: ['Huang Says CEO Pay Is Fair', 'AI chip demand holds'] })
+    expect(cleanHeadline('NVIDIA CEO SAYS AI DEMAND IS STRONG IN THE U.S. AND Q3 GUIDANCE', { learned })).toBe(
+      'Nvidia CEO says AI demand is strong in the U.S. and Q3 guidance',
+    )
+  })
+
+  it('strips a link at the end', () => {
+    expect(cleanHeadline('TESLA STOCK RISES ON DELIVERY BEAT https://t.co/abc123')).toBe(
+      'Tesla stock rises on delivery beat',
+    )
+  })
+
+  it('strips the source label of a wire line in lower case, and keeps a name in front of a dash', () => {
+    expect(cleanHeadline('*nasdaq - Anthropic included in Nasdaq-100 index')).toBe(
+      'Anthropic included in Nasdaq-100 index',
+    )
+    expect(cleanHeadline('*Tesla - what the delivery numbers say')).toBe('Tesla - what the delivery numbers say')
+  })
+
+  it('keeps the ellipsis of a line that Angler cut in the middle of a word, and drops a spaced one', () => {
+    expect(cleanHeadline('Chip sales face a ban for 18 MONTH…')).toBe('Chip sales face a ban for 18 MONTH…')
+    expect(cleanHeadline('Chip sales face a ban for 18 months ...')).toBe('Chip sales face a ban for 18 months')
   })
 
   it.each([
