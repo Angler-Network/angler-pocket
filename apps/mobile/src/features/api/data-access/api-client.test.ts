@@ -356,6 +356,7 @@ describe('api client board and search', () => {
     series: [248, 249, 250],
     storiesSinceClose: 1,
     allVenues: null,
+    deepPool: true,
   }
   const market = {
     exchange: 'XNYS',

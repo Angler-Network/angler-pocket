@@ -35,6 +35,7 @@ function entry(ticker: string, overrides: Partial<BoardEntry> = {}): BoardEntry 
     series: [98, 99, 100],
     storiesSinceClose: 0,
     allVenues: null,
+    deepPool: true,
     ...overrides,
   }
 }
@@ -63,6 +64,16 @@ describe('rowFromEntry', () => {
       toOpenPct: null,
     })
     expect(row.token.priceUsd).toBe(100)
+  })
+
+  it('keeps the pool group and the gap of a noted pool price, and no gap below the note level', () => {
+    const noted = { priceUsd: 2.73, poolGapPct: 2.9, gapNoted: true }
+    expect(rowFromEntry(entry('FWDI', { deepPool: false, allVenues: noted }), undefined)).toMatchObject({
+      deepPool: false,
+      notedGapPct: 2.9,
+    })
+    const small = { ...noted, poolGapPct: 0.4, gapNoted: false }
+    expect(rowFromEntry(entry('NVDA', { allVenues: small }), undefined).notedGapPct).toBeNull()
   })
 
   it('adds the headline and the session moves of the first story that the feed has for the stock', () => {
@@ -104,5 +115,14 @@ describe('orderMovers', () => {
 
   it('orders the board in the other states, since the backend order is for a closed exchange', () => {
     expect(orderMovers(rows, 'open', true).map((row) => row.ticker)).toEqual(['BBB', 'AAA'])
+  })
+
+  it('keeps the deep pools first in the other states too', () => {
+    const mixed = [
+      rowFromEntry(entry('THIN', { moveSinceLastClosePct: 9, deepPool: false }), undefined),
+      rowFromEntry(entry('DEEP', { moveSinceLastClosePct: 1 }), undefined),
+    ]
+    expect(orderMovers(mixed, 'open', true).map((row) => row.ticker)).toEqual(['DEEP', 'THIN'])
+    expect(orderMovers(mixed, 'just-closed', true).map((row) => row.ticker)).toEqual(['DEEP', 'THIN'])
   })
 })

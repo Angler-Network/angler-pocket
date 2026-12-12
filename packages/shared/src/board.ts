@@ -19,10 +19,15 @@ export const boardEntrySchema = z.object({
   /** The stories of the After Hours feed that came out since the last close. */
   storiesSinceClose: z.number().int().nonnegative(),
   allVenues: allVenuesSchema.nullable(),
+  /**
+   * The top pool holds at least `BOARD_DEEP_POOL_USD` and the pool price has no gap note: a move a person can trust and
+   * trade. The board lists these first; the others follow as "Smaller pools".
+   */
+  deepPool: z.boolean(),
 })
 export type BoardEntry = z.infer<typeof boardEntrySchema>
 
-/** Every tokenized stock above the liquidity floor with a reliable price, the largest move since the close first. */
+/** Every tokenized stock above the liquidity floor with a reliable price: the deep pools first, each group by the largest move since the close. */
 export const boardSchema = z.object({
   items: z.array(boardEntrySchema),
   market: marketStateSchema,

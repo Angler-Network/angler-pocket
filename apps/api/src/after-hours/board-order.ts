@@ -1,0 +1,25 @@
+import type { AllVenues } from '@angler-pocket/shared'
+
+type Rankable = {
+  moveSinceLastClosePct: number
+  token: { liquidityUsd: number | null }
+  allVenues: AllVenues | null
+}
+
+/** A pool deep enough to trade without moving the price much, and priced next to the other venues of the stock. */
+export function isDeepPool(entry: Omit<Rankable, 'moveSinceLastClosePct'>, deepPoolUsd: number): boolean {
+  return (entry.token.liquidityUsd ?? 0) >= deepPoolUsd && entry.allVenues?.gapNoted !== true
+}
+
+/**
+ * The order of the board: the deep pools first, then the rest, each group by the largest move since the close (either
+ * way), a tie by the deeper pool. A small pool can move 6% on one trade, so it must not lead the list.
+ */
+export function rankBoard<T extends Rankable & { deepPool: boolean }>(entries: readonly T[]): T[] {
+  return [...entries].sort(
+    (a, b) =>
+      Number(b.deepPool) - Number(a.deepPool) ||
+      Math.abs(b.moveSinceLastClosePct) - Math.abs(a.moveSinceLastClosePct) ||
+      (b.token.liquidityUsd ?? 0) - (a.token.liquidityUsd ?? 0),
+  )
+}

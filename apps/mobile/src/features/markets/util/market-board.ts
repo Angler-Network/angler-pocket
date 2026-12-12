@@ -19,6 +19,10 @@ export type BoardRow = {
   leadTitle: string | null
   /** The prices from the last close to now for the sparkline, oldest first; empty when the backend sends no board. */
   series: readonly number[]
+  /** A deep pool priced next to the other venues; false lists the row under "Smaller pools". */
+  deepPool: boolean
+  /** The gap of the pool price to the all-venue price, in percent, when it is big enough to note; otherwise null. */
+  notedGapPct: number | null
 }
 
 /** The market state of the feed; every item carries the one of `asOf`. Null for an empty feed. */
@@ -44,8 +48,8 @@ function byLiquidity(a: BoardRow, b: BoardRow): number {
 }
 
 /**
- * The order of the board for the state of the exchange: by the move since the close while it is closed, by liquidity in
- * the first minutes after the bell (no move to sort by yet), by today's move while it is open.
+ * The order of the board for the state of the exchange, the deep pools first: by the move since the close while it is
+ * closed, by liquidity in the first minutes after the bell (no move to sort by yet), by today's move while it is open.
  */
 export function orderBoard(rows: readonly BoardRow[], phase: MarketPhase): BoardRow[] {
   const order = {
@@ -53,7 +57,7 @@ export function orderBoard(rows: readonly BoardRow[], phase: MarketPhase): Board
     'just-closed': byLiquidity,
     open: byAbsolute((row) => rowMove(row, 'open')),
   }[phase]
-  return [...rows].sort(order)
+  return [...rows].sort((a, b) => Number(b.deepPool) - Number(a.deepPool) || order(a, b))
 }
 
 /**
@@ -80,6 +84,9 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         stories: isSinceClose(item) ? 1 : 0,
         leadTitle: storyHeadline(item),
         series: [],
+        // The feed has no pool depth limit to compare with, so its rows are not split into groups.
+        deepPool: true,
+        notedGapPct: item.allVenues?.gapNoted === true ? item.allVenues.poolGapPct : null,
       })
     } else if (isSinceClose(item)) {
       row.stories += 1
