@@ -127,9 +127,10 @@ function AfterHoursDetail({ item, related }: AfterHoursDetailProps) {
       <CoingeckoLogoAttribution />
       {infoOpen ? (
         <AfterHoursUiInfoSheet
+          feedAsOf={feed.data?.asOf ?? null}
           item={item}
-          lastPriceAt={chart.points.at(-1)?.time ?? null}
           onClose={() => setInfoOpen(false)}
+          price={chart.restingPrice}
         />
       ) : null}
     </ShellUiPage>

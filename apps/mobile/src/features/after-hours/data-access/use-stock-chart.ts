@@ -26,6 +26,13 @@ export function useStockChart(item: AfterHoursItem) {
 
   // The headline move of "Since close" is the backend's, as on the board; the other ranges read it off the line.
   const movePct = range === 'close' ? item.moveSinceLastClosePct : periodChangePct(points)
+  // The price in the header and the one the info sheet explains are this one point: its price and the time it was traded.
+  const restingPoint = chart.dayPoints.at(-1) ?? chart.points.at(-1)
+  const restingPrice = {
+    priceUsd: restingPoint?.close ?? item.token.priceUsd,
+    /** Unix seconds; null while the price is the one of the feed item. */
+    time: restingPoint?.time ?? null,
+  }
   const theme = useChartTheme(movePct !== null && movePct < 0 ? 'down' : 'up')
 
   return {
@@ -37,7 +44,7 @@ export function useStockChart(item: AfterHoursItem) {
     problem: closeUnavailable && chart.dayPoints.length < 2 ? ('loading' as const) : chart.problem,
     range,
     refetch: chart.refetch,
-    restingPriceUsd: chart.dayPoints.at(-1)?.close ?? chart.points.at(-1)?.close ?? item.token.priceUsd,
+    restingPrice,
     select: (next: StockRange) => {
       setChosen(next)
       chart.setTimeframe(stockRange(next).timeframe)

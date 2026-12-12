@@ -4,48 +4,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/button'
 import { Text } from '@/components/text'
-import { formatGapPct } from '@/features/after-hours/util/format-gap'
-import { formatLiquidity } from '@/features/after-hours/util/format-liquidity'
-import { formatAsOf } from '@/features/after-hours/util/market-label'
-import { formatPrice, UNPRICED } from '@/lib/format'
+import { explainPrice } from '@/features/after-hours/util/price-explainer'
 import { isScaled } from '@/lib/multiplier-label'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
-const MULTIPLIER_DIGITS = 4
-
 type AfterHoursUiInfoSheetProps = {
   item: AfterHoursItem
-  /** Unix seconds of the latest price point of the chart; null while there is none. */
-  lastPriceAt: number | null
+  /** The price in the header and the time of its point: the sheet explains this price. */
+  price: { priceUsd: number | null; time: number | null }
+  /** The moment of the feed that the liquidity and the all-venue gap come from. */
+  feedAsOf: string | null
   onClose: () => void
 }
 
-type Row = { label: string; value: string }
-
-function priceRows({ item, lastPriceAt }: Pick<AfterHoursUiInfoSheetProps, 'item' | 'lastPriceAt'>): Row[] {
-  const { allVenues, token } = item
-  const rows: Row[] = [{ label: 'Source', value: 'Largest pool on Solana' }]
-  if (isScaled(token) && token.rawPriceUsd !== null && token.priceUsd !== null) {
-    rows.push({
-      label: 'Pool price ÷ multiplier',
-      value: `${formatPrice(token.rawPriceUsd)} ÷ ${token.multiplier.toFixed(MULTIPLIER_DIGITS)} = ${formatPrice(token.priceUsd)}`,
-    })
-  }
-  rows.push({ label: 'Liquidity in the pool', value: formatLiquidity(token.liquidityUsd) })
-  rows.push({
-    label: 'Latest price point',
-    value: lastPriceAt === null ? UNPRICED : formatAsOf(new Date(lastPriceAt * 1000).toISOString()),
-  })
-  if (allVenues !== undefined && allVenues !== null) {
-    rows.push({ label: 'Pool against all venues', value: `${formatGapPct(allVenues.poolGapPct)} (our calculation)` })
-  }
-  return rows
-}
-
 /** Two short parts: what the token is, and how the price on the screen is made. */
-export function AfterHoursUiInfoSheet({ item, lastPriceAt, onClose }: AfterHoursUiInfoSheetProps) {
+export function AfterHoursUiInfoSheet({ feedAsOf, item, onClose, price }: AfterHoursUiInfoSheetProps) {
   const { bottom } = useSafeAreaInsets()
   const symbol = formatStockSymbol(item.token.symbol, item.ticker)
+  const { feedNote, rows } = explainPrice(item, price, feedAsOf)
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible>
@@ -71,7 +47,7 @@ export function AfterHoursUiInfoSheet({ item, lastPriceAt, onClose }: AfterHours
               <Text className="text-title" weight="semibold">
                 How this price is made
               </Text>
-              {priceRows({ item, lastPriceAt }).map(({ label, value }) => (
+              {rows.map(({ label, value }) => (
                 <View className="gap-0.5" key={label}>
                   <Text className="text-caption text-app-muted">{label}</Text>
                   <Text className="text-label" weight="medium">
@@ -79,6 +55,7 @@ export function AfterHoursUiInfoSheet({ item, lastPriceAt, onClose }: AfterHours
                   </Text>
                 </View>
               ))}
+              {feedNote === null ? null : <Text className="text-caption text-app-muted">{feedNote}</Text>}
               {isScaled(item.token) ? (
                 <Text className="text-caption text-app-muted">
                   The issuer sets the multiplier in the Token-2022 settings of the token, for splits and dividends. The

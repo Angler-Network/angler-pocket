@@ -35,7 +35,7 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
             : formatChartTime(touched.time, chart.range)
         }
         movePct={chart.movePct}
-        priceUsd={touched?.close ?? chart.restingPriceUsd}
+        priceUsd={touched?.close ?? chart.restingPrice.priceUsd}
       />
       <AfterHoursUiCloseLine
         closePriceUsd={item.priceAtLastCloseUsd}
