@@ -1,28 +1,62 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { MarketsUiLastNightRow } from '@/features/markets/ui/markets-ui-last-night-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiMoversProps = {
+  phase: MarketPhase
+  /** In the order of the phase (see `orderBoard`). */
   rows: readonly BoardRow[]
-  /** "Since Fri close": what the moves measure; null when the feed names no close. */
-  sinceLabel: string | null
+  /** What the order or the move is measured from, above the list; null while the exchange is open. */
+  label: string | null
   onOpen: (leadId: string) => void
   onToggleFollow: (ticker: string) => void
 }
 
-export function MarketsUiMovers({ onOpen, onToggleFollow, rows, sinceLabel }: MarketsUiMoversProps) {
+function ListLabel({ children }: { children: string }) {
+  return (
+    <Text className="px-4 pb-2 pt-1 text-label text-app-muted" weight="medium">
+      {children}
+    </Text>
+  )
+}
+
+/** While the exchange is open the overnight stories come first, then the rest of the board by today's move. */
+export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: MarketsUiMoversProps) {
+  if (phase !== 'open') {
+    return (
+      <View>
+        {label === null ? null : <ListLabel>{label}</ListLabel>}
+        {rows.map((row) => (
+          <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
+        ))}
+      </View>
+    )
+  }
+
+  const lastNight = rows.filter((row) => row.stories > 0)
+  const today = rows.filter((row) => row.stories === 0)
   return (
     <View>
-      {sinceLabel === null ? null : (
-        <Text className="px-4 pb-2 text-label text-app-muted" weight="medium">
-          {sinceLabel}
-        </Text>
+      {lastNight.length === 0 ? null : (
+        <>
+          <ListLabel>Last night on Solana</ListLabel>
+          {lastNight.map((row) => (
+            <MarketsUiLastNightRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
+          ))}
+        </>
       )}
-      {rows.map((row) => (
-        <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
-      ))}
+      {today.length === 0 ? null : (
+        <>
+          <ListLabel>Today</ListLabel>
+          {today.map((row) => (
+            <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
+          ))}
+        </>
+      )}
     </View>
   )
 }

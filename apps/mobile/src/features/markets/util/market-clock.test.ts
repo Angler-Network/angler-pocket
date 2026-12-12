@@ -26,7 +26,9 @@ const weekend: MarketState = {
   exchange: 'XNYS',
   isOpen: false,
   lastCloseAt: '2026-12-11T21:00:00.000Z',
+  lastOpenAt: '2026-12-11T14:30:00.000Z',
   nextOpenAt: '2026-12-14T14:30:00.000Z',
+  nextCloseAt: '2026-12-14T21:00:00.000Z',
 }
 const fridayNight = Date.parse('2026-12-11T21:00:00.000Z')
 
@@ -35,19 +37,21 @@ describe('marketHeaderText', () => {
     expect(marketHeaderText(weekend, fridayNight, 'America/New_York')).toEqual({
       isOpen: false,
       title: 'Wall Street is closed',
-      label: 'Opens Mon 9:30 AM ET · in 2d 17h',
+      label: 'Opens Mon 9:30 AM ET · in\u00a02d\u00a017h',
     })
   })
 
   it('adds the clock of the phone when it reads differently', () => {
     expect(marketHeaderText(weekend, fridayNight, 'Asia/Istanbul').label).toBe(
-      'Opens Mon 9:30 AM ET (5:30 PM GMT+3) · in 2d 17h',
+      'Opens Mon 9:30 AM ET (5:30 PM GMT+3) · in\u00a02d\u00a017h',
     )
   })
 
   it('counts the last hours before the open to the minute', () => {
     const early = Date.parse('2026-12-14T11:18:00.000Z')
-    expect(marketHeaderText(weekend, early, 'America/New_York').label).toBe('Opens Mon 9:30 AM ET · in 3h 12m')
+    expect(marketHeaderText(weekend, early, 'America/New_York').label).toBe(
+      'Opens Mon 9:30 AM ET · in\u00a03h\u00a012m',
+    )
   })
 
   it('drops the countdown when the open has passed (a recorded state)', () => {
@@ -55,12 +59,17 @@ describe('marketHeaderText', () => {
     expect(marketHeaderText(weekend, later, 'America/New_York').label).toBe('Opens Mon 9:30 AM ET')
   })
 
-  it('says open with what the moves measure', () => {
-    const open: MarketState = { ...weekend, isOpen: true, lastCloseAt: '2026-12-10T21:00:00.000Z' }
-    expect(marketHeaderText(open, Date.parse('2026-12-14T16:00:00.000Z'))).toEqual({
+  it('says open with the close and the time left, without a weekday', () => {
+    const open: MarketState = {
+      ...weekend,
+      isOpen: true,
+      lastCloseAt: '2026-12-11T21:00:00.000Z',
+      lastOpenAt: '2026-12-14T14:30:00.000Z',
+    }
+    expect(marketHeaderText(open, Date.parse('2026-12-14T17:48:00.000Z'), 'America/New_York')).toEqual({
       isOpen: true,
       title: 'Wall Street is open',
-      label: 'Moves since the last close',
+      label: 'Closes 4:00 PM ET · in\u00a03h\u00a012m',
     })
   })
 })
@@ -86,7 +95,9 @@ describe('refreshDelayMs', () => {
     expect(refreshDelayMs(weekend, Date.parse('2026-12-14T14:31:00.000Z'), RETRY)).toBe(RETRY)
   })
 
-  it('has nothing to wait for while the exchange is open', () => {
-    expect(refreshDelayMs({ ...weekend, isOpen: true }, fridayNight, RETRY)).toBeNull()
+  it('waits for the close of an open exchange, and retries once it has passed', () => {
+    const open = { ...weekend, isOpen: true }
+    expect(refreshDelayMs(open, Date.parse('2026-12-14T20:00:00.000Z'), RETRY)).toBe(60 * MINUTE)
+    expect(refreshDelayMs(open, Date.parse('2026-12-14T21:01:00.000Z'), RETRY)).toBe(RETRY)
   })
 })

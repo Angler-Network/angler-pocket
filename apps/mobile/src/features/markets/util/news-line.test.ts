@@ -7,7 +7,14 @@ const { formatSinceCloseLabel, formatStoryMoves, formatStoryWhen } = await impor
 const CLOSE = '2026-12-11T21:00:00.000Z'
 // 9 PM New York on Friday is already Saturday 02:00 in UTC: a weekday read in the zone of the device says Sat.
 const FRIDAY_NIGHT_NY = '2026-12-12T02:00:00.000Z'
-const market = { exchange: 'XNYS', isOpen: false, lastCloseAt: CLOSE, nextOpenAt: '2026-12-14T14:30:00.000Z' }
+const market = {
+  exchange: 'XNYS',
+  isOpen: false,
+  lastCloseAt: CLOSE,
+  lastOpenAt: '2026-12-11T14:30:00.000Z',
+  nextOpenAt: '2026-12-14T14:30:00.000Z',
+  nextCloseAt: '2026-12-14T21:00:00.000Z',
+}
 const token = { priceUsd: 127.68 }
 
 describe('story lines', () => {
@@ -18,25 +25,53 @@ describe('story lines', () => {
 
   it('writes the close, the price now and the move, then the move since the story', () => {
     expect(
-      formatStoryMoves({
-        market,
-        priceAtLastCloseUsd: 131.87,
-        token,
-        moveSinceLastClosePct: -3.07,
-        moveSincePublishPct: -1.4,
-      } as never),
+      formatStoryMoves(
+        {
+          market,
+          priceAtLastCloseUsd: 131.87,
+          token,
+          moveSinceLastClosePct: -3.07,
+          moveSincePublishPct: -1.4,
+        } as never,
+        'closed',
+      ),
     ).toEqual(['Closed Fri at $131.87 · now $127.68 · -3.07%', '-1.40% since this story'])
+  })
+
+  it.each([
+    // Just after the bell the move since the close has nothing in it: it is not written.
+    { phase: 'just-closed', first: 'Closed Fri at $131.87 · now $127.68 · Today -1.20%' },
+    // While the exchange is open the stock is read against the bell and the session, not against last night's close.
+    { phase: 'open', first: 'By the open +6.80% · Today -1.20%' },
+  ] as const)('writes the first line of a story for the $phase state', ({ first, phase }) => {
+    expect(
+      formatStoryMoves(
+        {
+          market,
+          priceAtLastCloseUsd: 131.87,
+          token,
+          moveSinceLastClosePct: -3.07,
+          moveToOpenPct: 6.8,
+          moveSessionPct: -1.2,
+          moveSincePublishPct: -1.4,
+        } as never,
+        phase,
+      ),
+    ).toEqual([first, '-1.40% since this story'])
   })
 
   it('leaves out a move the feed does not know and writes a zero move without a sign', () => {
     expect(
-      formatStoryMoves({
-        market,
-        priceAtLastCloseUsd: 127.68,
-        token,
-        moveSinceLastClosePct: 0,
-        moveSincePublishPct: null,
-      } as never),
+      formatStoryMoves(
+        {
+          market,
+          priceAtLastCloseUsd: 127.68,
+          token,
+          moveSinceLastClosePct: 0,
+          moveSincePublishPct: null,
+        } as never,
+        'closed',
+      ),
     ).toEqual(['Closed Fri at $127.68 · now $127.68 · 0.00%'])
   })
 

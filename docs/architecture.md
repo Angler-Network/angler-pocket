@@ -115,7 +115,14 @@ The headline feature. Issues #30 to #35.
    second number. The story screen adds `moveSinceClosePct` as a third line, "since Mon close, before the article", only when
    the close before the article is not the last one. `priceAtLastCloseUsd` is the token price on Solana at that last close (the hourly candle that `moveSinceLastClosePct` starts
    from, after the multiplier of that moment; not the exchange close price). The headline move is `(now - priceAtLastCloseUsd) / priceAtLastCloseUsd`
-   with `now` the last candle, which can differ a little from `token.priceUsd`, a separate read of the pool. The moves come from the hourly Coingecko
+   with `now` the last candle, which can differ a little from `token.priceUsd`, a separate read of the pool. The market state also
+   gives the opening bell of the latest session (`market.lastOpenAt`) and the close of the current or next one
+   (`market.nextCloseAt`). From them each item carries `moveSessionPct` (the token from that bell to now, or to the close once
+   the exchange has closed) and, while the exchange is open, `moveToOpenPct` (from the last close to that bell, the overnight
+   move); the price at the bell is the open of the 15 minute onchain candle that starts at the bell (one request for a stock,
+   `quarterHourCandle`, kept for the session), read only while the exchange is open and for `AFTER_HOURS_SESSION_MOVE_MINUTES` after
+   its close. When that candle is missing or the read fails, both moves are `null` and the app leaves them out; they are never measured
+   from the hourly candle that holds the bell. Demo mode records hourly candles only, so its feed has no session moves. The other moves come from the hourly Coingecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
    liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose

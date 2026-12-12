@@ -11,14 +11,17 @@ import { MarketsUiNews } from '@/features/markets/ui/markets-ui-news'
 import type { Segment } from '@/features/markets/ui/markets-ui-segments'
 import { MarketsUiSkeleton } from '@/features/markets/ui/markets-ui-skeleton'
 import type { BoardRow, FollowingList, NewsSections } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiContentProps = {
   segment: Segment
   /** False until the feed has answered. */
   loaded: boolean
   error: ApiError | null
+  phase: MarketPhase
   rows: readonly BoardRow[]
-  sinceLabel: string | null
+  /** Above the Movers list: what its order or its moves are measured from. */
+  moversLabel: string | null
   news: NewsSections
   following: FollowingList
   suggestions: readonly BoardRow[]
@@ -40,9 +43,10 @@ export function MarketsUiContent({
   onOpen,
   onRetry,
   onToggleFollow,
+  moversLabel,
+  phase,
   rows,
   segment,
-  sinceLabel,
   suggestions,
 }: MarketsUiContentProps) {
   if (!loaded) {
@@ -74,14 +78,21 @@ export function MarketsUiContent({
         </View>
       )}
       {segment === 'movers' ? (
-        <MarketsUiMovers onOpen={onOpen} onToggleFollow={onToggleFollow} rows={rows} sinceLabel={sinceLabel} />
+        <MarketsUiMovers
+          label={moversLabel}
+          onOpen={onOpen}
+          onToggleFollow={onToggleFollow}
+          phase={phase}
+          rows={rows}
+        />
       ) : null}
-      {segment === 'news' ? <MarketsUiNews {...news} now={now} onOpen={onOpen} /> : null}
+      {segment === 'news' ? <MarketsUiNews {...news} now={now} onOpen={onOpen} phase={phase} /> : null}
       {segment === 'following' ? (
         <MarketsUiFollowing
           followed={followed}
           onOpen={onOpen}
           onToggleFollow={onToggleFollow}
+          phase={phase}
           list={following}
           suggestions={suggestions}
         />

@@ -28,7 +28,9 @@ validates it with a zod schema when the server starts, so a bad file stops the s
 
 - `open`: true when `at` is inside a session. A session is open from its open time up to, not including, its close time.
 - `lastClose`: the close of the latest session that ended at or before `at`.
+- `lastOpen`: the open of the latest session that started at or before `at`: today's bell while the exchange is open.
 - `nextOpen`: the open of the first session after `at`.
+- `nextClose`: the close of the current session while the exchange is open, else of the next one.
 
 A time outside the generated sessions throws `MarketCalendarRangeError`. A wrong answer would look like a normal one.
 

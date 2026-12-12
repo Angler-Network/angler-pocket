@@ -6,8 +6,12 @@ export type MarketState = {
   open: boolean
   /** The close of the latest session that ended at or before `at`. */
   lastClose: Date
+  /** The open of the latest session that started at or before `at`: the current one while the exchange is open. */
+  lastOpen: Date
   /** The open of the first session that starts after `at`. */
   nextOpen: Date
+  /** The close of the current session while the exchange is open, else of the next one. */
+  nextClose: Date
 }
 
 /** `at` is outside the generated sessions, so the state would be a guess. Regenerate the sessions file. */
@@ -37,7 +41,13 @@ export function createMarketState(file: SessionsFile) {
     // Inside the first session, the close before it is not in the file.
     const lastClose = open ? sessions[next - 2]?.close : previous.close
     if (lastClose === undefined) throw new MarketCalendarRangeError(exchange, at, 'before')
-    return { open, lastClose: new Date(lastClose), nextOpen: new Date(upcoming.open) }
+    return {
+      open,
+      lastClose: new Date(lastClose),
+      lastOpen: new Date(previous.open),
+      nextOpen: new Date(upcoming.open),
+      nextClose: new Date(open ? previous.close : upcoming.close),
+    }
   }
 }
 

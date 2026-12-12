@@ -1,5 +1,8 @@
 import type { MarketState } from '@angler-pocket/shared'
 
+/** What the labels read of the market: a saved widget snapshot has no more than this. */
+type MarketSummary = Pick<MarketState, 'isOpen' | 'lastCloseAt' | 'nextOpenAt'>
+
 /** The next open as a weekday and a time in the time zone of the device, for example "Mon, 9:30 AM EST". */
 export function formatNextOpen(nextOpenAt: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -15,7 +18,7 @@ export function formatNextOpen(nextOpenAt: string, timeZone?: string): string {
  * The state of the market at `nowMs`, for a state that was computed earlier. A market that was closed when the state was
  * computed and has passed its next open since then is no longer "closed"; when it closed again is not known.
  */
-export function formatMarketStateAt(market: MarketState, nowMs: number, timeZone?: string): string {
+export function formatMarketStateAt(market: MarketSummary, nowMs: number, timeZone?: string): string {
   if (!market.isOpen && nowMs >= Date.parse(market.nextOpenAt)) {
     return `Market opened ${formatNextOpen(market.nextOpenAt, timeZone)}`
   }
@@ -50,7 +53,7 @@ export function formatSinceCloseBeforeArticle(closeAt: string, timeZone?: string
 }
 
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */
-export function formatMarketState(market: MarketState, timeZone?: string): string {
+export function formatMarketState(market: MarketSummary, timeZone?: string): string {
   if (market.isOpen) return 'Market open'
   return `Market closed · opens ${formatNextOpen(market.nextOpenAt, timeZone)}`
 }

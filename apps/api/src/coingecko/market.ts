@@ -12,6 +12,12 @@ import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
 const MS_PER_SECOND = 1000
 const MAX_PARALLEL_BATCHES = 4
+// The candle of one quarter hour that starts at a given instant. Candles of this size start on :00, :15, :30 and :45, so
+// one that starts at an opening bell (always at :30) opens at the price of the bell.
+const QUARTER_HOUR = { unit: 'minute', aggregate: 15 } as const
+const QUARTER_HOUR_SECONDS = 900
+// Its open cannot change once the quarter hour has begun; a long time keeps it for the whole session.
+const QUARTER_HOUR_TTL_MS = 12 * 60 * 60 * MS_PER_SECOND
 
 function poolAddress(id: string): string {
   const prefix = `${NETWORK}_`
@@ -71,6 +77,7 @@ export function createMarket(config: Config, client: CoingeckoClient, multiplier
   const ttlMs = config.cacheTtlSeconds * MS_PER_SECOND
   const snapshotCache = new TtlCache<TokenSnapshot | null>(ttlMs, now)
   const candleCache = new TtlCache<OhlcvCandle[]>(ttlMs, now)
+  const quarterHourCache = new TtlCache<OhlcvCandle[]>(QUARTER_HOUR_TTL_MS, now)
 
   // One entry per mint being fetched, so concurrent requests share the upstream call.
   const pending = new Map<string, Promise<TokenSnapshot | null | undefined>>()
@@ -131,6 +138,30 @@ export function createMarket(config: Config, client: CoingeckoClient, multiplier
   return {
     snapshots,
     topPool,
+
+    /**
+     * The 15 minute candle that starts at `startsAt`, as a list of at most one: empty when the pool has none for that
+     * instant, null when the token has no pool. One request for a stock.
+     */
+    async quarterHourCandle(mint: string, startsAt: Date): Promise<OhlcvCandle[] | null> {
+      const pool = await topPool(mint)
+      if (pool === null) return null
+      const start = Math.floor(startsAt.getTime() / MS_PER_SECOND)
+      return quarterHourCache.load(`${mint}:${start}`, async () => {
+        const [candles, scaledByMint] = await Promise.all([
+          client.poolOhlcv({ pool, mint, ...QUARTER_HOUR, limit: 1, beforeTimestamp: start + 1 }),
+          multipliers.read([mint]),
+        ])
+        const scaled = scaledByMint.get(mint)
+        if (scaled === undefined) throw new UpstreamError('solana-rpc', 'the multiplier of the mint is unknown')
+        return adjustCandles(
+          candles.filter((candle) => candle.time === start),
+          scaled,
+          QUARTER_HOUR_SECONDS,
+          now(),
+        )
+      })
+    },
 
     async candles(mint: string, timeframe: OhlcvTimeframe): Promise<OhlcvCandle[] | null> {
       const pool = await topPool(mint)

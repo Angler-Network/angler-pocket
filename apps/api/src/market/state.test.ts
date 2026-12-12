@@ -12,7 +12,9 @@ describe('marketState', () => {
     expect(marketState('XNYS', at('2026-12-08T15:00:00Z'))).toEqual({
       open: true,
       lastClose: at('2026-12-07T21:00:00Z'),
+      lastOpen: at('2026-12-08T14:30:00Z'),
       nextOpen: at('2026-12-09T14:30:00Z'),
+      nextClose: at('2026-12-08T21:00:00Z'),
     })
   })
 
@@ -27,7 +29,9 @@ describe('marketState', () => {
     expect(marketState('XNYS', at('2026-12-05T15:00:00Z'))).toEqual({
       open: false,
       lastClose: at('2026-12-04T21:00:00Z'),
+      lastOpen: at('2026-12-04T14:30:00Z'),
       nextOpen: at('2026-12-07T14:30:00Z'),
+      nextClose: at('2026-12-07T21:00:00Z'),
     })
   })
 
@@ -35,7 +39,9 @@ describe('marketState', () => {
     expect(marketState('XNYS', at('2026-12-25T15:00:00Z'))).toEqual({
       open: false,
       lastClose: at('2026-12-24T18:00:00Z'),
+      lastOpen: at('2026-12-24T14:30:00Z'),
       nextOpen: at('2026-12-28T14:30:00Z'),
+      nextClose: at('2026-12-28T21:00:00Z'),
     })
   })
 

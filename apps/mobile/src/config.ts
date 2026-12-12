@@ -113,6 +113,13 @@ export const MARKET_CLOCK_MS = 15 * 1000
 // A feed that still says closed after the next open is refetched this often until the backend cache catches up.
 export const MARKET_REFRESH_RETRY_MS = 30 * 1000
 
+// After the bell the moves since the close rest on a candle that has hardly begun and read 0.00% for most stocks. For
+// this long the Markets screen sorts by liquidity and says "Just closed" instead of a move.
+export const JUST_CLOSED_MS = 30 * 60 * 1000
+
+// While a close is that fresh the feed is read again this often, so the moves appear as they happen.
+export const JUST_CLOSED_REFETCH_MS = 60 * 1000
+
 export const marketClock = {
   // US exchanges (NYSE, Nasdaq) keep New York time. The calendar gives the instants; this names the zone to show them in.
   timeZone: 'America/New_York',

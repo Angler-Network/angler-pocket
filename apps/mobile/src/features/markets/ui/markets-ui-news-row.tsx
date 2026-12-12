@@ -3,23 +3,22 @@ import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatStoryMoves, formatStoryWhen } from '@/features/markets/util/news-line'
+import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 import { formatTimeAgo } from '@/lib/time-ago'
-
-// Android measures a headline that fills the row to the pixel as one line more than it draws and leaves a blank line
-// under it. One dp of room in the measure pass settles it.
-const TITLE_MEASURE_SLACK = { marginRight: -1 } as const
 
 type MarketsUiNewsRowProps = {
   item: AfterHoursItem
+  phase: MarketPhase
   /** Epoch ms for the age. */
   now: number
   onPress: (id: string) => void
 }
 
 /** A story with the price and the moves of its stock under the headline. */
-export function MarketsUiNewsRow({ item, now, onPress }: MarketsUiNewsRowProps) {
-  const moves = formatStoryMoves(item)
+export function MarketsUiNewsRow({ item, now, onPress, phase }: MarketsUiNewsRowProps) {
+  const moves = formatStoryMoves(item, phase)
 
   return (
     <Pressable

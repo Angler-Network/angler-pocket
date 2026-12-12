@@ -5,17 +5,13 @@ import { RefreshControl, ScrollView, View } from 'react-native'
 import { useMarketsBoard } from '@/features/markets/data-access/use-markets-board'
 import { MarketsUiContent } from '@/features/markets/ui/markets-ui-content'
 import { MarketsUiFooter } from '@/features/markets/ui/markets-ui-footer'
+import { MarketsUiPhaseNote } from '@/features/markets/ui/markets-ui-phase-note'
 import { MarketsUiHeader } from '@/features/markets/ui/markets-ui-header'
 import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-ui-segments'
 import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 
 const REFRESH_KEYS = [['after-hours']] as const
-
-function countLine(count: number): string | null {
-  if (count === 0) return null
-  return `${count} ${count === 1 ? 'stock' : 'stocks'} with news this week`
-}
 
 export function MarketsFeatureEntry() {
   const router = useRouter()
@@ -32,9 +28,10 @@ export function MarketsFeatureEntry() {
         <MarketsUiHeader
           asOfLabel={board.asOfLabel}
           clock={board.clock}
-          countLine={countLine(board.board.length)}
+          countLine={board.countLine}
           trailing={<WalletFeatureChip />}
         />
+        {board.phaseNote === null ? null : <MarketsUiPhaseNote text={board.phaseNote} />}
         <View className="w-full max-w-content self-center">
           <MarketsUiSegments onSelect={setSegment} selected={segment} />
           <MarketsUiContent
@@ -48,8 +45,9 @@ export function MarketsFeatureEntry() {
             onRetry={board.refresh}
             onToggleFollow={board.toggleFollow}
             rows={board.board}
+            moversLabel={board.moversLabel}
+            phase={board.phase}
             segment={segment}
-            sinceLabel={board.sinceLabel}
             suggestions={board.suggestions}
           />
           <MarketsUiFooter />

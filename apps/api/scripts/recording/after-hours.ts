@@ -21,6 +21,7 @@ function recordDeps(live: AfterHoursDeps) {
   const deps: AfterHoursDeps = {
     ...reads.deps,
     referencePrices: live.referencePrices,
+    bellCandle: (mint, startsAt) => live.bellCandle(mint, startsAt),
     now() {
       recordedAt = live.now()
       return recordedAt

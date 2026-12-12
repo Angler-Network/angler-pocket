@@ -4,8 +4,10 @@ import { Text } from '@/components/text'
 import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow, FollowingList } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiFollowingProps = {
+  phase: MarketPhase
   /** The stocks the user follows or holds. */
   list: FollowingList
   /** What the empty list offers instead. */
@@ -15,7 +17,14 @@ type MarketsUiFollowingProps = {
   onToggleFollow: (ticker: string) => void
 }
 
-export function MarketsUiFollowing({ followed, list, onOpen, onToggleFollow, suggestions }: MarketsUiFollowingProps) {
+export function MarketsUiFollowing({
+  followed,
+  list,
+  onOpen,
+  onToggleFollow,
+  phase,
+  suggestions,
+}: MarketsUiFollowingProps) {
   if (list.rows.length > 0 || list.missing.length > 0) {
     return (
       <View>
@@ -23,6 +32,7 @@ export function MarketsUiFollowing({ followed, list, onOpen, onToggleFollow, sug
           <MarketsUiRow
             key={row.ticker}
             onPress={onOpen}
+            phase={phase}
             row={row}
             star={{ isFollowed: followed.includes(row.ticker), onToggle: onToggleFollow }}
           />
@@ -46,6 +56,7 @@ export function MarketsUiFollowing({ followed, list, onOpen, onToggleFollow, sug
         <MarketsUiRow
           key={row.ticker}
           onPress={onOpen}
+          phase={phase}
           row={row}
           star={{ isFollowed: followed.includes(row.ticker), onToggle: onToggleFollow }}
         />
