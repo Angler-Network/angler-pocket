@@ -15,6 +15,8 @@ const GRID_TICKS = { x: 4, y: 4 }
 const DOT_RADIUS = 4
 const DOT_RING_RADIUS = 6
 const DOMAIN_PADDING = { top: 16, bottom: 16, left: 0, right: 0 }
+const DOMAIN_PADDING_SHARE = 0.08
+const FLAT_PADDING_SHARE = 0.001
 
 type PriceChartProps = {
   /** Keep the array identity while the data is the same: the chart redraws when it changes. */
@@ -54,11 +56,15 @@ function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }
   // after the first pass (large screens) would otherwise keep a stale canvas.
   const size = useMemo(() => ({ width, height: PRICE_CHART_HEIGHT }), [width])
 
-  // The dashed line must stay inside the chart, so the scale takes its price in with the line.
+  // The dashed line must stay inside the chart, so the scale takes its price in with the line. A scale given a domain gets no
+  // padding of its own, so the domain is widened here: the top and the bottom of the line are not cut off.
   const domain = useMemo(() => {
     if (referencePriceUsd === undefined) return undefined
     const closes = [...points.map((point) => point.close), referencePriceUsd]
-    return { y: [Math.min(...closes), Math.max(...closes)] as [number, number] }
+    const low = Math.min(...closes)
+    const high = Math.max(...closes)
+    const padding = (high - low) * DOMAIN_PADDING_SHARE || high * FLAT_PADDING_SHARE
+    return { y: [low - padding, high + padding] as [number, number] }
   }, [points, referencePriceUsd])
 
   const report = useCallback((time: number | null) => onActiveTimeChange(time), [onActiveTimeChange])
