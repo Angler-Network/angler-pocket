@@ -44,8 +44,10 @@ appId: network.angler.pocket
 - assertVisible:
     id: sell-button
 - takeScreenshot: after-hours-story
+# The debug build floats the dev tools button over the right half of the app bar: tap the star end of the control.
 - tapOn:
     id: follow-button
+    point: 15%,50%
 # The first Follow asks for alerts; this flow does not turn them on (first-follow.yaml does).
 - tapOn:
     id: follow-alerts-not-now
@@ -69,6 +71,7 @@ appId: network.angler.pocket
     timeout: 30000
 - tapOn:
     id: follow-button
+    point: 15%,50%
 - assertVisible: Follow
 - back
 - tapOn:
