@@ -30,6 +30,7 @@ async function main([apiUrl, wallet, rows, tickers]: readonly (string | undefine
     followed,
     demo: health.demo,
     afterHoursRows: Number(rows),
+    portfolioRows: Number(rows),
   })
 
   console.log(

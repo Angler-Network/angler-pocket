@@ -3,59 +3,77 @@
 
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
+import { isCompact, visibleRows } from '@/features/widget/util/widget-layout'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
 
-import { WidgetAttribution, WidgetChange, WidgetHeader, WidgetLabel, widgetFrame } from './widget-parts'
+import { WidgetAttribution, WidgetChange, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
+import { formatClock, formatRecorded } from './widget-time'
 import { widgetTheme } from './widget-theme'
 
-const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
+type PortfolioWidgetProps = {
+  /** The height the launcher gives the widget, in dp; 0 when it is not known. */
+  heightDp: number
+  snapshot: WidgetSnapshot | null
+}
 
-/** The portfolio total, its 24 h change and the top mover, from the last snapshot of the app. */
-export function PortfolioWidget({ snapshot }: { snapshot: WidgetSnapshot | null }) {
+/** The portfolio total, its 24 h change and the largest holdings, from the last snapshot of the app. */
+export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
+  const compact = isCompact(heightDp)
   const portfolio = snapshot?.portfolio ?? null
 
   if (snapshot === null || snapshot.wallet === null || portfolio === null) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
         <WidgetLabel text="Portfolio" />
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 14 }}
-          text="Open Angler Pocket and connect a wallet to see your portfolio here."
+          style={{ color: widgetTheme.ink, fontSize: 18, fontWeight: '600' }}
+          text="Connect a wallet or follow a stock"
         />
         <WidgetAttribution />
       </FlexWidget>
     )
   }
 
+  const note =
+    snapshot.demo === true ? formatRecorded(portfolio.updatedAt) : `Updated ${formatClock(portfolio.updatedAt)}`
+  const holdings = portfolio.holdings.slice(0, visibleRows(heightDp, portfolio.holdings.length))
+
   return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
-      <WidgetHeader demo={snapshot.demo === true}>
-        <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
-      </WidgetHeader>
-      <TextWidget
-        style={{ color: widgetTheme.ink, fontSize: 26, fontWeight: '700' }}
-        text={portfolio.priced ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
-      />
-      <FlexWidget
-        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
-      >
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
+      <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
+      <FlexWidget style={{ flexDirection: 'column', flexGap: 2, width: 'match_parent' }}>
+        <TextWidget
+          style={{ color: widgetTheme.ink, fontSize: 24, fontWeight: '700' }}
+          text={portfolio.priced ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
+        />
         {portfolio.priced && portfolio.change24hPct !== null ? (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
             <WidgetChange percent={portfolio.change24hPct} size={13} />
-            <WidgetLabel size={11} text={`${formatUsdChange(portfolio.change24hUsd)} in 24h`} />
+            <WidgetLabel size={12} text={`${formatUsdChange(portfolio.change24hUsd)} in 24h`} />
           </FlexWidget>
         ) : (
-          <WidgetLabel size={11} text="No 24h change yet" />
-        )}
-        {portfolio.topMover === null ? null : (
-          <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 4 }}>
-            <WidgetLabel size={11} text={`Top ${portfolio.topMover.symbol}`} />
-            <WidgetChange percent={portfolio.topMover.change24hPct} size={11} />
-          </FlexWidget>
+          <WidgetLabel
+            size={12}
+            text={
+              portfolio.holdings.length === 0
+                ? 'This wallet is empty. Follow a stock to see it here.'
+                : 'No 24h change yet'
+            }
+          />
         )}
       </FlexWidget>
-      <WidgetAttribution note={`Updated ${time.format(new Date(portfolio.updatedAt))}`} />
+      <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', width: 'match_parent' }}>
+        {holdings.map((holding) => (
+          <WidgetQuoteRow
+            key={holding.symbol}
+            label={holding.symbol}
+            percent={holding.change24hPct}
+            value={formatUsd(holding.valueUsd)}
+          />
+        ))}
+      </FlexWidget>
+      <WidgetAttribution note={note} />
     </FlexWidget>
   )
 }

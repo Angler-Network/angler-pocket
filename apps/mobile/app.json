@@ -69,7 +69,7 @@
             {
               "name": "Portfolio",
               "label": "Angler Portfolio",
-              "description": "Portfolio value, 24 h change and the top mover.",
+              "description": "Portfolio value, 24 h change and your largest holdings.",
               "minWidth": "250dp",
               "minHeight": "110dp",
               "targetCellWidth": 4,
@@ -81,13 +81,13 @@
             {
               "name": "AfterHours",
               "label": "Angler After Hours",
-              "description": "Market closed: what the chain says about the stocks you follow or hold.",
+              "description": "Prices and moves since the close for the stocks you follow, while Wall Street is closed.",
               "minWidth": "250dp",
-              "minHeight": "180dp",
+              "minHeight": "40dp",
               "targetCellWidth": 4,
-              "targetCellHeight": 3,
+              "targetCellHeight": 2,
               "previewImage": "./assets/widget-preview/after-hours.png",
-              "resizeMode": "none",
+              "resizeMode": "vertical",
               "updatePeriodMillis": 1800000
             }
           ]

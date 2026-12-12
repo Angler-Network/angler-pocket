@@ -4,71 +4,66 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
-import { formatAsOf, formatMarketStateAt, formatSinceClose } from '@/features/after-hours/util/market-label'
-import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'
-import { UNPRICED } from '@/lib/format'
-import { formatScalingCompact } from '@/lib/multiplier-label'
+import { formatCountdown, formatExchangeTime } from '@/features/markets/util/market-clock'
+import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
+import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
+import { formatPrice, UNPRICED } from '@/lib/format'
 
-import { WidgetAttribution, WidgetChange, WidgetHeader, WidgetLabel, widgetFrame } from './widget-parts'
+import { WidgetAttribution, WidgetIcon, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
+import { formatClock, formatRecorded } from './widget-time'
 import { widgetTheme } from './widget-theme'
 
-function Row({ row }: { row: AfterHoursRow }) {
-  const scaling = formatScalingCompact(row.multiplier)
-  return (
-    <FlexWidget
-      clickAction="OPEN_URI"
-      clickActionData={{ uri: `${links.appUrl}after-hours/${encodeURIComponent(row.id)}` }}
-      style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
-    >
-      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-        <TextWidget style={{ color: widgetTheme.ink, fontSize: 14, fontWeight: '600' }} text={row.ticker} />
-        {scaling === null ? null : <WidgetLabel size={11} text={scaling} />}
-      </FlexWidget>
-      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-        <WidgetLabel size={11} text={formatSinceClose(row.closeAt).replace('On Solana ', '')} />
-        {row.moveSinceLastClosePct === null ? (
-          <WidgetLabel text={UNPRICED} />
-        ) : (
-          <WidgetChange percent={row.moveSinceLastClosePct} size={13} />
-        )}
-      </FlexWidget>
-    </FlexWidget>
-  )
+type AfterHoursWidgetProps = {
+  /** The height the launcher gives the widget, in dp; 0 when it is not known. */
+  heightDp: number
+  nowMs: number
+  snapshot: WidgetSnapshot | null
 }
 
-/** "Market closed: what the chain says" for the stocks the user follows or holds, from the last snapshot of the app. */
-export function AfterHoursWidget({ nowMs, snapshot }: { nowMs: number; snapshot: WidgetSnapshot | null }) {
-  const [first] = snapshot?.afterHours ?? []
+/** The stocks the user follows or holds, filled up with the top movers: price and move since the close of the exchange. */
+export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidgetProps) {
+  const compact = isCompact(heightDp)
+  const rows = snapshot?.afterHours ?? []
+  const [first] = rows
   // The state was computed when the data loaded. Recorded data stands at its recording, live data at this moment.
   const stateMs = snapshot?.demo === true && snapshot.asOf !== null ? Date.parse(snapshot.asOf) : nowMs
 
-  return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame}>
-      <WidgetHeader demo={snapshot?.demo === true}>
-        <TextWidget style={{ color: widgetTheme.brand, fontSize: 12, fontWeight: '600' }} text="After Hours" />
-      </WidgetHeader>
-      {first === undefined ? (
+  if (snapshot === null || first === undefined) {
+    return (
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
+        <WidgetLabel text="After Hours" />
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 14 }}
+          style={{ color: widgetTheme.ink, fontSize: 15 }}
           text={
-            snapshot === null
-              ? 'Open Angler Pocket to set this up.'
-              : 'Follow a stock in the app to see what the chain says while its market is closed.'
+            snapshot === null ? 'Open Angler Pocket to set this up.' : 'No stock prices yet. Open the app to load them.'
           }
         />
-      ) : (
-        <FlexWidget style={{ flexDirection: 'column', flexGap: 6, width: 'match_parent' }}>
-          <WidgetLabel size={11} text={`${formatMarketStateAt(first.market, stateMs)} · what the chain says`} />
-          {snapshot?.afterHours.map((row) => (
-            <Row key={row.id} row={row} />
-          ))}
-        </FlexWidget>
-      )}
-      <WidgetAttribution
-        note={
-          snapshot?.demo === true && snapshot.asOf !== null ? `Recorded, as of ${formatAsOf(snapshot.asOf)}` : undefined
-        }
-      />
+        <WidgetAttribution />
+      </FlexWidget>
+    )
+  }
+
+  const stamp =
+    snapshot.demo === true && snapshot.asOf !== null ? formatRecorded(snapshot.asOf) : formatClock(snapshot.savedAt)
+
+  return (
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
+      <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
+        <WidgetIcon name={first.market.isOpen ? 'sun' : 'moon'} />
+        <WidgetLabel size={12} text={widgetMarketLine(first.market, stateMs, formatExchangeTime, formatCountdown)} />
+      </FlexWidget>
+      <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', width: 'match_parent' }}>
+        {rows.slice(0, visibleRows(heightDp, rows.length)).map((row) => (
+          <WidgetQuoteRow
+            key={row.id}
+            label={row.ticker}
+            percent={row.market.isOpen && row.moveSessionPct !== null ? row.moveSessionPct : row.moveSinceLastClosePct}
+            uri={`${links.appUrl}after-hours/${encodeURIComponent(row.id)}`}
+            value={row.priceUsd === null ? UNPRICED : formatPrice(row.priceUsd)}
+          />
+        ))}
+      </FlexWidget>
+      <WidgetAttribution note={rows.some((row) => !row.followed) ? `Top movers · ${stamp}` : stamp} />
     </FlexWidget>
   )
 }

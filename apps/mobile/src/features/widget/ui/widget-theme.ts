@@ -13,3 +13,5 @@ export const widgetTheme = {
 export const widgetRadius = 20
 export const widgetPadding = 14
 export const widgetGap = 8
+export const widgetCompactPadding = 8
+export const widgetCompactGap = 2

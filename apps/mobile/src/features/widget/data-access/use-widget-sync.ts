@@ -42,11 +42,12 @@ export function useWidgetSync(): void {
         followed,
         demo,
         afterHoursRows: widget.afterHoursRows,
+        portfolioRows: widget.portfolioRows,
       })
       await saveWidgetSnapshot(next)
       for (const widgetName of WIDGET_NAMES) {
         const view = widgetViews[widgetName]
-        if (view) await requestWidgetUpdate({ widgetName, renderWidget: () => view(next) })
+        if (view) await requestWidgetUpdate({ widgetName, renderWidget: (info) => view(next, info.height) })
       }
     })().catch(() => undefined)
   }, [address, demo, feed, followed, isSample, loaded, portfolio])
