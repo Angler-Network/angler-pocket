@@ -71,7 +71,11 @@ export function createBoardService(
       reliable.map((token) => token.mint),
       (mint) => deps.candles(mint),
     )
-    const stories = storiesByTicker(await feed(), state.lastClose)
+    const storyFeed = await feed().catch((error: unknown) => {
+      console.warn(`board: the feed is not available, no story counts (${String(error)})`)
+      return null
+    })
+    const stories = storyFeed === null ? new Map<string, number>() : storiesByTicker(storyFeed, state.lastClose)
 
     const items: BoardEntry[] = []
     let noMove = 0
@@ -115,7 +119,7 @@ export function createBoardService(
     )
     return {
       board: parsed.data,
-      degraded: read.failed > 0 || assessment.unreadable.size > 0 || assessment.referenceFailed,
+      degraded: read.failed > 0 || assessment.unreadable.size > 0 || assessment.referenceFailed || storyFeed === null,
     }
   }
 

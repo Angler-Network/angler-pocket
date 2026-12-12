@@ -46,4 +46,9 @@ describe('the search over the stocks', () => {
     expect(tickers('a', 2)).toHaveLength(2)
     expect(tickers('  ')).toEqual([])
   })
+
+  it('does not match every ticker for a query of only separators', () => {
+    expect(tickers('.')).toEqual([])
+    expect(tickers('-')).toEqual([])
+  })
 })

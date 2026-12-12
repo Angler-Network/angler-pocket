@@ -8,8 +8,12 @@ const RANK = { ticker: 0, tickerPrefix: 1, companyPrefix: 2, wordPrefix: 3, comp
 
 function rankOf(ticker: string, company: string, query: string): number | null {
   const name = company.toLowerCase()
-  if (tickerKey(ticker) === tickerKey(query)) return RANK.ticker
-  if (tickerKey(ticker).startsWith(tickerKey(query))) return RANK.tickerPrefix
+  const queryKey = tickerKey(query)
+  // A query of only separators ("." or "-") has no ticker key and must not match every ticker as a prefix.
+  if (queryKey !== '') {
+    if (tickerKey(ticker) === queryKey) return RANK.ticker
+    if (tickerKey(ticker).startsWith(queryKey)) return RANK.tickerPrefix
+  }
   if (name.startsWith(query)) return RANK.companyPrefix
   if (name.split(/[\s.,&()-]+/).some((word) => word.startsWith(query))) return RANK.wordPrefix
   return name.includes(query) ? RANK.companyPart : null

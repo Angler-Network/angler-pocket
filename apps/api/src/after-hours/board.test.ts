@@ -143,6 +143,25 @@ describe('the board', () => {
     warn.mockRestore()
   })
 
+  it('still serves the board, with no story counts, when the feed cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    try {
+      const service = createBoardService(
+        testConfig,
+        fakeDeps(),
+        () => Promise.reject(new Error('angler down')),
+        marketState,
+      )
+      const { items } = await service.board()
+      expect(items.map((entry) => entry.ticker)).toEqual(['TSLA', 'NVDA', 'AVGO'])
+      expect(items.every((entry) => entry.storiesSinceClose === 0)).toBe(true)
+    } finally {
+      warn.mockRestore()
+      log.mockRestore()
+    }
+  })
+
   it('has no row for a stock with no candles or no move since the close', async () => {
     const deps = fakeDeps({ candles: (mint) => Promise.resolve(mint === TSLA ? null : (history.get(mint) ?? null)) })
     expect((await board(deps).board()).items.map((entry) => entry.ticker)).toEqual(['NVDA', 'AVGO'])
