@@ -38,30 +38,29 @@ export function heldNewsTokens(
 }
 
 /**
- * The sample wallet has to show the wallet side and the After Hours side together, so a wallet with no stock is not one.
- * Of the others: a believable wallet (worth at most `maxValueUsd`) first, then the most tokenized stocks, then one that
- * holds SKR, then the most news tokens; a tie goes to the smaller total, which is the more ordinary wallet.
+ * The sample wallet has to show the wallet side and the After Hours side together: it holds a tokenized stock and at least
+ * `minNewsTokens` news tokens. Of those: a believable wallet (worth at most `maxValueUsd`) first, then the most tokenized
+ * stocks, then one that holds SKR, then the most news tokens; a tie goes to the smaller total, the more ordinary wallet.
  */
 export function chooseSampleWallet(
   candidates: readonly Candidate[],
   { maxValueUsd, minNewsTokens }: { maxValueUsd: number; minNewsTokens: number },
 ): Candidate {
+  const withStock = candidates.filter((candidate) => candidate.stocks.length > 0)
+  if (withStock.length === 0) throw new Error('no wallet holds a tokenized stock above the dust value; pass a wallet')
   const believable = (candidate: Candidate) => Number(candidate.valueUsd <= maxValueUsd)
-  const [best] = [...candidates].sort(
-    (a, b) =>
-      Number(b.stocks.length > 0) - Number(a.stocks.length > 0) ||
-      believable(b) - believable(a) ||
-      b.stocks.length - a.stocks.length ||
-      Number(b.holdsSkr) - Number(a.holdsSkr) ||
-      b.tokens.length - a.tokens.length ||
-      a.valueUsd - b.valueUsd,
-  )
-  if (best === undefined || best.stocks.length === 0) {
-    throw new Error('no wallet holds a tokenized stock above the dust value; pass a wallet')
-  }
-  if (best.tokens.length < minNewsTokens) {
+  const [best] = withStock
+    .filter((candidate) => candidate.tokens.length >= minNewsTokens)
+    .sort(
+      (a, b) =>
+        believable(b) - believable(a) ||
+        b.stocks.length - a.stocks.length ||
+        Number(b.holdsSkr) - Number(a.holdsSkr) ||
+        b.tokens.length - a.tokens.length ||
+        a.valueUsd - b.valueUsd,
+    )
+  if (best === undefined)
     throw new Error(`no wallet holds ${minNewsTokens} news tokens above the dust value; pass a wallet`)
-  }
   return best
 }
 

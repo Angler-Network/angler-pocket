@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-09T07:42:07.027Z",
+  "recordedAt": "2026-12-12T19:12:57.424Z",
   "tokens": [
     {
       "symbol": "SOL",
@@ -32,6 +32,12 @@
       "stablecoin": false
     },
     {
+      "symbol": "ZETA",
+      "name": "ZetaChain",
+      "mint": "BdpN5F9DQwm3rFbzT3xJiCLeUbjQHUphLCKEKfYPtnaK",
+      "stablecoin": false
+    },
+    {
       "symbol": "META",
       "name": "MetaDAO",
       "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
@@ -41,6 +47,12 @@
       "symbol": "BLESS",
       "name": "Bless",
       "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
+      "stablecoin": false
+    },
+    {
+      "symbol": "PNUT",
+      "name": "Peanut the Squirrel",
+      "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
       "stablecoin": false
     },
     {
@@ -116,9 +128,9 @@
       "stablecoin": true
     },
     {
-      "symbol": "REUSD",
-      "name": "Re Protocol reUSD",
-      "mint": "2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT",
+      "symbol": "APXUSD",
+      "name": "apxUSD",
+      "mint": "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe",
       "stablecoin": true
     },
     {
@@ -128,15 +140,9 @@
       "stablecoin": true
     },
     {
-      "symbol": "APXUSD",
-      "name": "apxUSD",
-      "mint": "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe",
-      "stablecoin": true
-    },
-    {
-      "symbol": "EURCV",
-      "name": "EUR CoinVertible",
-      "mint": "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
+      "symbol": "REUSD",
+      "name": "Re Protocol reUSD",
+      "mint": "2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT",
       "stablecoin": true
     },
     {
@@ -146,15 +152,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "AUSD",
-      "name": "AUSD",
-      "mint": "AUSD1jCcCyPLybk1YnvPWsHQSrZ46dxwoMniN4N2UEB9",
+      "symbol": "EURCV",
+      "name": "EUR CoinVertible",
+      "mint": "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
       "stablecoin": true
     },
     {
-      "symbol": "CASH",
-      "name": "CASH",
-      "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+      "symbol": "AUSD",
+      "name": "AUSD",
+      "mint": "AUSD1jCcCyPLybk1YnvPWsHQSrZ46dxwoMniN4N2UEB9",
       "stablecoin": true
     },
     {
@@ -164,15 +170,21 @@
       "stablecoin": true
     },
     {
-      "symbol": "USD.INFRA",
-      "name": "USD.infra",
-      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+      "symbol": "CASH",
+      "name": "CASH",
+      "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
       "stablecoin": true
     },
     {
       "symbol": "FRXUSD",
       "name": "Frax USD",
       "mint": "GzX1ireZDU865FiMaKrdVB1H6AE8LAqWYCg6chrMrfBw",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD.INFRA",
+      "name": "USD.infra",
+      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
       "stablecoin": true
     },
     {
@@ -194,6 +206,12 @@
       "stablecoin": true
     },
     {
+      "symbol": "JLJUPUSD",
+      "name": "Jupiter Lend JUPUSD",
+      "mint": "7GxATsNMnaC88vdwd2t3mwrFuQwwGvmYPrUQ4D6FotXk",
+      "stablecoin": true
+    },
+    {
       "symbol": "TGBP",
       "name": "Tokenised GBP",
       "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
@@ -212,33 +230,21 @@
       "stablecoin": true
     },
     {
-      "symbol": "SBC",
-      "name": "Stable Coin",
-      "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
-      "stablecoin": true
-    },
-    {
       "symbol": "CADD",
       "name": "CAD Digital",
       "mint": "Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm",
       "stablecoin": true
     },
     {
-      "symbol": "HYUSD",
-      "name": "Hylo USD",
-      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+      "symbol": "XSGD",
+      "name": "XSGD",
+      "mint": "71S9cppWipeUEQDFngYwxjoxB6Sz1MUqX72byLsVYJqy",
       "stablecoin": true
     },
     {
       "symbol": "EUROP",
       "name": "EURØP",
       "mint": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
-      "stablecoin": true
-    },
-    {
-      "symbol": "XSGD",
-      "name": "XSGD",
-      "mint": "71S9cppWipeUEQDFngYwxjoxB6Sz1MUqX72byLsVYJqy",
       "stablecoin": true
     },
     {
@@ -263,6 +269,18 @@
       "symbol": "YU",
       "name": "Yala Stablecoin",
       "mint": "YUYAiJo8KVbnc6Fb6h3MnH2VGND4uGWDH4iLnw7DLEu",
+      "stablecoin": true
+    },
+    {
+      "symbol": "SBC",
+      "name": "Stable Coin",
+      "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
+      "stablecoin": true
+    },
+    {
+      "symbol": "HYUSD",
+      "name": "Hylo USD",
+      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
       "stablecoin": true
     },
     {
@@ -308,15 +326,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "AUDM",
-      "name": "Macropod",
-      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
-      "stablecoin": true
-    },
-    {
       "symbol": "GBPA",
       "name": "Agant GBP",
       "mint": "DYoCmA91VE8REbWNw3kM736PN7vv97qc2jr5wmUbuNtZ",
+      "stablecoin": true
+    },
+    {
+      "symbol": "AUDM",
+      "name": "Macropod",
+      "mint": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
       "stablecoin": true
     },
     {
@@ -326,15 +344,15 @@
       "stablecoin": true
     },
     {
-      "symbol": "USD+",
-      "name": "USD+",
-      "mint": "usdsfJbX78ktZUnoRC7dwvvQz7xH3WdkpGne76gdUia",
-      "stablecoin": true
-    },
-    {
       "symbol": "AUDX",
       "name": "Aussie Dollar Token",
       "mint": "AUDXrwm6dhhAw4aaXPemvS5ZJR7am2KUZ2axLL9TVff4",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USD+",
+      "name": "USD+",
+      "mint": "usdsfJbX78ktZUnoRC7dwvvQz7xH3WdkpGne76gdUia",
       "stablecoin": true
     },
     {
@@ -431,6 +449,18 @@
       "symbol": "USDB",
       "name": "Blockchain USD",
       "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+      "stablecoin": true
+    },
+    {
+      "symbol": "USDA",
+      "name": "Atlantis USD",
+      "mint": "GRLJyF6Mo2dtjMwresV58qC4CBAT5HxUbFRr8LVen7kH",
+      "stablecoin": true
+    },
+    {
+      "symbol": "JLUSDC",
+      "name": "Jupiter Lend USDC",
+      "mint": "9BEcn9aPEmhSPbPQeFGjidRiEKki46fVQDyPpSQXPA2D",
       "stablecoin": true
     }
   ]
