@@ -114,3 +114,7 @@ Notes:
 
 Screenshots: `adb exec-out screencap -p > shot.png`. Compress with `pngquant` or reduce the size with
 `adb shell wm size 540x1200` first when a file exceeds 300 KB.
+
+## Prove the share target
+
+The share target is native: it needs a release or debug build, not a bundle swap. The `adb` commands for a stock, a token, a list and a text with no asset are in [share-target.md](share-target.md).

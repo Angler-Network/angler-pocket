@@ -1,6 +1,7 @@
 import '../global.css'
 
 import { Stack } from 'expo-router'
+import { ShareIntentProvider } from 'expo-share-intent'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
@@ -9,6 +10,7 @@ import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { useOpenSharedText } from '@/features/share/data-access/use-open-shared-text'
 import { applyInitialTheme, useSavedTheme } from '@/features/shell/data-access/use-saved-theme'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
@@ -24,9 +26,11 @@ export const unstable_settings = { initialRouteName: '(tabs)' }
 
 export default function Layout() {
   return (
-    <AppProviders>
-      <AppStack />
-    </AppProviders>
+    <ShareIntentProvider>
+      <AppProviders>
+        <AppStack />
+      </AppProviders>
+    </ShareIntentProvider>
   )
 }
 
@@ -39,6 +43,7 @@ function AppStack() {
   const { ready: welcomeReady, showWelcome } = useWelcomeGate()
   const themeReady = useSavedTheme()
   const ready = welcomeReady && themeReady
+  useOpenSharedText(welcomeReady && !showWelcome)
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync()
@@ -53,6 +58,7 @@ function AppStack() {
         <Stack.Protected guard={!showWelcome}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
+          <Stack.Screen name="share" options={{ title: 'Shared text' }} />
           <Stack.Screen name="stock/[ticker]" options={{ title: 'Stock' }} />
           <Stack.Screen name="swap/[id]" options={{ title: 'Trade' }} />
           <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />
