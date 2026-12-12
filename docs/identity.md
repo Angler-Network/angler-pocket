@@ -82,7 +82,9 @@ curl -sI https://pocket-api.angler.network//app-icon.png | head -n 1   # 404: th
 ```
 
 On a device: connect the app to the Fake Wallet, Phantom or the Seeker wallet. The sheet shows the icon, the name and the
-host `pocket-api.angler.network`, and the status is not "Verification failed" (`docs/device-checklist.md`, 2.0). If the
-Fake Wallet still fails, read `adb logcat -s ClientTrustUseCase` and compare it with the table above: an emulator with no
-network, or with a wrong clock (the TLS handshake fails), fails the same way as a wrong fingerprint.
+host `pocket-api.angler.network` (`docs/device-checklist.md`, 2.0). Read `adb logcat -s ClientTrustUseCase` for the
+verdict of the Fake Wallet: an emulator with no network, or with a wrong clock (the TLS handshake fails), fails the same
+way as a wrong fingerprint. On 12 December 2026 the Fake Wallet said "Verification failed" for the release APK of v0.2.0
+with the network on and the clock right, while the statement passed the check below and matched the certificate (see
+`docs/limits.md`).
 Google also offers a check: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://pocket-api.angler.network&relation=delegate_permission/common.handle_all_urls`.
