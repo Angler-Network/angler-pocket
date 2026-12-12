@@ -10,6 +10,7 @@ import {
   ASSET_LINKS_PATH,
   earningsEventsSchema,
   healthSchema,
+  nextOpenSchema,
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
@@ -71,6 +72,7 @@ const PROBED_ROUTES = new Set([
   'GET /stocks/search',
   'GET /stocks/:ticker/venues',
   'GET /stocks/:ticker/versions',
+  'GET /stocks/:ticker/next-open',
   'GET /news',
   'GET /tokens/:mint/news',
   'GET /tokens/:mint/ohlcv',
@@ -167,6 +169,15 @@ describe('the API in demo mode, with no keys', () => {
     expect(answer.versions.length).toBeGreaterThan(0)
     expect(answer.versions.some((version) => version.token.priceUsd !== null)).toBe(true)
     expect((await fetch(`${API_URL}/stocks/ZZZZ/versions`)).status).toBe(404)
+  })
+
+  it('estimates the next open of a recorded stock as of the recording, with no track record yet', async () => {
+    const board = boardSchema.parse(await get('/after-hours/board'))
+    const [first] = board.items
+    const answer = nextOpenSchema.parse(await get(`/stocks/${first?.ticker}/next-open`))
+    expect(answer).toMatchObject({ ticker: first?.ticker, asOf: board.asOf })
+    expect(answer.trackRecord.all.n).toBe(0)
+    if (answer.status === 'estimate') expect(answer.estimate?.lowPct).toBeLessThan(answer.estimate?.highPct ?? 0)
   })
 
   it('has no venues in demo mode: the recording has none, and the answer says so', async () => {

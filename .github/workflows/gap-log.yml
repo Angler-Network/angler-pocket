@@ -1,0 +1,89 @@
+name: gap-log
+
+# Keeps the log that the track record of the next open estimates is read from. It runs every 30 minutes, asks the public API
+# (the repository variable LIVE_API_URL holds its URL) and appends to the orphan branch `gap-log`:
+#   estimates/<date of the open>.jsonl  one estimate per stock about every 3 hours while the exchange is closed, and once in
+#                                       the last hour before the bell, with its inputs and its time;
+#   grades/<date of the open>.jsonl     the price on Solana at the bell, 30 minutes after it.
+# Files are only appended to, history is never rewritten (no force push), and an estimate is not logged once the bell has
+# passed. The workflow uses the GITHUB_TOKEN of the run and no other secret.
+#
+# By hand: "Run workflow" with dry_run on (the default) prints the lines that it would append and changes nothing.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print what would be appended and change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gap-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      API_URL: ${{ vars.LIVE_API_URL }}
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+    steps:
+      - name: Skip while there is no public URL
+        if: ${{ env.API_URL == '' }}
+        run: echo "::notice::LIVE_API_URL is empty, so the gap log is skipped"
+
+      - uses: actions/checkout@v7
+        if: ${{ env.API_URL != '' }}
+      - uses: pnpm/action-setup@v6
+        if: ${{ env.API_URL != '' }}
+      - uses: actions/setup-node@v7
+        if: ${{ env.API_URL != '' }}
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @angler-pocket/api...
+        if: ${{ env.API_URL != '' }}
+
+      - name: Check out the log branch, and create it the first time
+        if: ${{ env.API_URL != '' }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --no-tags origin gap-log; then
+            git worktree add --detach ../gap-log FETCH_HEAD
+            exit 0
+          fi
+          # The first run: an orphan branch that holds only the log. In a dry run nothing is pushed.
+          git worktree add --orphan -b gap-log ../gap-log
+          printf '%s\n' '# gap-log' '' 'Append-only log of the next open estimates and their grades. Written by the gap-log workflow; do not edit.' > ../gap-log/README.md
+          git -C ../gap-log add README.md
+          git -C ../gap-log commit -m 'chore: start the gap log'
+          if [ "$DRY_RUN" != true ]; then git -C ../gap-log push origin HEAD:refs/heads/gap-log; fi
+
+      - name: Append the estimates and the grades
+        if: ${{ env.API_URL != '' }}
+        env:
+          GAP_LOG_DIR: ${{ github.workspace }}/../gap-log
+        run: pnpm --filter @angler-pocket/api gap-log
+
+      - name: Commit and push without rewriting history
+        if: ${{ env.API_URL != '' && env.DRY_RUN != 'true' }}
+        working-directory: ../gap-log
+        run: |
+          git add --all
+          if git diff --cached --quiet; then echo 'nothing to append'; exit 0; fi
+          # A line is only ever added: a deleted line means that something rewrote the log.
+          if git diff --cached --numstat | awk '$2 != 0 { bad = 1 } END { exit !bad }'; then
+            echo '::error::a line of the log was removed, so nothing is pushed'
+            exit 1
+          fi
+          git commit -m "chore: log $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin HEAD:refs/heads/gap-log

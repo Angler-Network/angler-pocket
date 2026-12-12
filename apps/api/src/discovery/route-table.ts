@@ -5,6 +5,7 @@ import {
   earningsEventsSchema,
   healthSchema,
   newsFeedSchema,
+  nextOpenSchema,
   ohlcvCandleSchema,
   ohlcvTimeframeSchema,
   portfolioSchema,
@@ -185,6 +186,16 @@ export const routeTable: readonly RouteDoc[] = [
     response: stockVersionsSchema,
     example: '/stocks/NVDA/versions',
     errors: [{ status: 400, error: 'invalid_ticker' }, { status: 404, error: 'unknown_ticker' }, upstream],
+  },
+  {
+    method: 'GET',
+    path: '/stocks/:ticker/next-open',
+    summary:
+      'Where the stock is likely to open on Solana against the last close, with a range, while the exchange is closed, and how past estimates did.',
+    params: [tickerParam('NVDA')],
+    response: nextOpenSchema,
+    example: '/stocks/NVDA/next-open',
+    errors: [{ status: 400, error: 'invalid_ticker' }, { status: 404, error: 'not_on_board' }, upstream],
   },
   {
     method: 'GET',

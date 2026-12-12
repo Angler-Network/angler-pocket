@@ -41,6 +41,8 @@ const afterHoursRowSchema = z.object({
   priceUsd: z.number().nullable().default(null),
   /** False for a stock that only fills the widget (a top mover), true for one the user follows or holds. */
   followed: z.boolean().default(true),
+  /** The estimate of the next open in percent, from the API; null while the exchange is open or when there is none. A snapshot saved before this has none. */
+  nextOpenGapPct: z.number().nullable().default(null),
   closeAt: z.string(),
   market: marketSchema,
 })

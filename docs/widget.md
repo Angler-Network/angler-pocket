@@ -57,3 +57,10 @@ fixtures, so the widgets show recorded data too.
   part is kept when a request fails, what is forgotten when the wallet changes).
 - `expo prebuild` writes the two widget providers and the two Android classes. Both widgets draw on an Android 16 emulator
   with the release APK (acceptance passes 2 and 3, 8 December); refresh timing in the background is checked on a phone.
+
+## Next open estimate on the After Hours widget
+
+While the exchange is closed, a row shows the estimate of the next open after the ticker, for example `NVDA open +1.8%`, in a
+small muted font so the price and the move keep their columns. The widget asks `GET /stocks/{ticker}/next-open` for each row
+when it refreshes and saves the gap in the snapshot (`nextOpenGapPct`). A row with no estimate, a read that fails and an open
+exchange show the row as before. See [gap-model.md](gap-model.md) for what the estimate is.

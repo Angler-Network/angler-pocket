@@ -13,8 +13,12 @@ import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
 import { createEarningsService } from './earnings/service'
+import { createNextOpenService } from './gap/next-open'
+import { loadGapModel } from './gap/model'
+import { createTrackRecords } from './gap/track-record'
 import { loadIdentityFiles } from './identity/files'
 import type { Config } from './config'
+import { loadSessions } from './market/sessions'
 import { loadMarketState } from './market/state'
 import { createNewsDeps } from './news/create-deps'
 import { createPortfolioDeps } from './portfolio/create-deps'
@@ -70,6 +74,18 @@ export function createApp(config: Config) {
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', identityRoutes(loadIdentityFiles()))
   const venues = (ticker: string) => (sources === null ? Promise.resolve(null) : sources.reference.venues(ticker))
+  const nextOpen = createNextOpenService(config.gap, {
+    board: () => board.board(),
+    bellCandle: (mint, startsAt) => afterHoursDeps.bellCandle(mint, startsAt),
+    model: loadGapModel(),
+    trackRecords: createTrackRecords({
+      url: config.demo ? undefined : config.gap.logUrl,
+      ttlSeconds: config.gap.logTtlSeconds,
+      lookbackDays: config.gap.logLookbackDays,
+      opens: loadSessions().exchanges.XNYS.map((session) => session.open),
+      timeoutMs: config.upstreamTimeoutMs,
+    }),
+  })
   app.route(
     '/',
     stocksRoutes(
@@ -78,8 +94,10 @@ export function createApp(config: Config) {
       createStockDetail(
         () => board.board(),
         () => afterHours.feed(),
+        nextOpen,
       ),
       createStockVersions(afterHoursDeps, config.afterHours),
+      nextOpen,
     ),
   )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))

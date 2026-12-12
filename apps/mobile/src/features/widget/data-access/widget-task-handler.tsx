@@ -29,6 +29,7 @@ async function refreshOrLoad(): Promise<WidgetSnapshot | null> {
       getAfterHours: () => apiClient.getAfterHours(),
       getBoard: () => apiClient.getBoard(),
       getHealth: () => apiClient.getHealth(),
+      getNextOpen: (ticker) => apiClient.getNextOpen(ticker),
       loadFollowed: readFollowedTickers,
       afterHoursRows: widget.afterHoursRows,
       portfolioRows: widget.portfolioRows,

@@ -11,6 +11,8 @@
     "test": "vitest run --coverage --coverage.include=\"src/**\" --coverage.reporter=text-summary --coverage.reporter=lcov",
     "live-smoke": "tsx scripts/live-smoke.ts",
     "test:system": "vitest run --config vitest.system.config.ts",
+    "fit-gap-model": "tsx --env-file-if-exists=.env scripts/fit-gap-model.ts",
+    "gap-log": "tsx scripts/gap-log.ts",
     "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
     "record-earnings": "tsx --env-file-if-exists=.env scripts/record-earnings.ts",
     "record-after-hours": "tsx --env-file-if-exists=.env scripts/record-after-hours.ts",

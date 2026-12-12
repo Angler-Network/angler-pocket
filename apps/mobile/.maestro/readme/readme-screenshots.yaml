@@ -25,12 +25,17 @@ appId: network.angler.pocket
 
 # The stock screen of a story: the price and its move, the chart from the close, and the story under it.
 - openLink: anglerpocket://after-hours/${STORY_ID}
+# Buy is pinned at the bottom, so it shows once the screen has loaded; the story itself can be below the estimate card.
 - extendedWaitUntil:
     visible:
-      id: story-card
+      id: buy-button
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 02-story
+- scrollUntilVisible:
+    element:
+      id: story-card
+    timeout: 60000
 
 # Buy from that story: the quote at the recorded price (demo mode sends nothing). The link is the one of the Buy button: the
 # buttons are below the related stories, which a story of a stock with much news has many of, so scrolling to them is slow.

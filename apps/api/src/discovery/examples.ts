@@ -45,5 +45,15 @@ export const stockExample: Stock = {
   stories: [],
   market,
   asOf,
+  nextOpen: {
+    status: 'market-open',
+    estimate: null,
+    inputs: null,
+    lastOpen: { at: market.lastOpenAt, priceUsd: null },
+    trackRecord: {
+      ticker: { n: 0, hitRate: null, meanAbsErrorPct: null, inRangeRate: null },
+      all: { n: 0, hitRate: null, meanAbsErrorPct: null, inRangeRate: null },
+    },
+  },
   source: COINGECKO_ATTRIBUTION,
 }

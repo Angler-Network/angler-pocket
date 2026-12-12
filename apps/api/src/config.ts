@@ -79,6 +79,21 @@ const envSchema = z
     BOARD_SPARKLINE_POINTS: z.coerce.number().int().min(2).default(30),
     BOARD_DEEP_POOL_USD: z.coerce.number().nonnegative().default(250_000),
     STOCK_SEARCH_LIMIT: z.coerce.number().int().positive().default(20),
+    GAP_BUCKET_EDGES_HOURS: z
+      .string()
+      .default('2,8,24,48')
+      .transform((value) => value.split(',').map((edge) => Number(edge.trim())))
+      .pipe(z.array(z.number().positive()).min(1)),
+    GAP_MIN_SAMPLES: z.coerce.number().int().positive().default(200),
+    GAP_TEST_SHARE: z.coerce.number().min(0.05).max(0.5).default(0.25),
+    GAP_RANGE_LOW_PCT: z.coerce.number().min(1).max(49).default(10),
+    GAP_MAX_ABS_MOVE_PCT: z.coerce.number().positive().default(25),
+    GAP_HISTORY_DAYS: z.coerce.number().int().positive().default(365),
+    GAP_FIT_REQUEST_GAP_MS: z.coerce.number().int().nonnegative().default(150),
+    GAP_GRADE_WINDOW_HOURS: z.coerce.number().positive().default(24),
+    GAP_LOG_URL: z.preprocess((value) => (value === '' ? undefined : value), z.httpUrl().optional()),
+    GAP_LOG_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
+    GAP_LOG_LOOKBACK_DAYS: z.coerce.number().int().positive().default(90),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -215,6 +230,30 @@ export type Config = {
     /** The most results of a stock search. */
     searchLimit: number
   }
+  /** The model of the next open gap (`scripts/fit-gap-model.ts`). */
+  gap: {
+    /** The hours to the open where one bucket of the model ends and the next begins; the last bucket has no end. */
+    bucketEdgesHours: readonly number[]
+    /** A bucket with fewer test samples than this has no estimate. */
+    minSamples: number
+    /** The share of the newest sessions that the model is tested on and not fitted on. */
+    testShare: number
+    /** The range of an estimate is this percentile and its mirror (100 minus it) of the out-of-sample errors. */
+    rangeLowPct: number
+    /** A session whose move since the close is larger than this is left out of the fit: a multiplier step or a bad candle. */
+    maxAbsMovePct: number
+    /** The fit reads this many days of candles. */
+    historyDays: number
+    /** The pause between two Coingecko calls of the fit. */
+    fitRequestGapMs: number
+    /** The price at the latest bell is read for the grade of an estimate for this long after the bell. */
+    gradeWindowHours: number
+    /** The raw files of the `gap-log` branch (estimates and grades), with no trailing slash. Unset: no track record. */
+    logUrl: string | undefined
+    logTtlSeconds: number
+    /** The track record reads the opens of this many days back. */
+    logLookbackDays: number
+  }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
   news: {
@@ -312,6 +351,19 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       boardSparklinePoints: e.BOARD_SPARKLINE_POINTS,
       boardDeepPoolUsd: e.BOARD_DEEP_POOL_USD,
       searchLimit: e.STOCK_SEARCH_LIMIT,
+    },
+    gap: {
+      bucketEdgesHours: e.GAP_BUCKET_EDGES_HOURS,
+      minSamples: e.GAP_MIN_SAMPLES,
+      testShare: e.GAP_TEST_SHARE,
+      rangeLowPct: e.GAP_RANGE_LOW_PCT,
+      maxAbsMovePct: e.GAP_MAX_ABS_MOVE_PCT,
+      historyDays: e.GAP_HISTORY_DAYS,
+      fitRequestGapMs: e.GAP_FIT_REQUEST_GAP_MS,
+      gradeWindowHours: e.GAP_GRADE_WINDOW_HOURS,
+      logUrl: e.GAP_LOG_URL?.replace(/\/$/, ''),
+      logTtlSeconds: e.GAP_LOG_TTL_SECONDS,
+      logLookbackDays: e.GAP_LOG_LOOKBACK_DAYS,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

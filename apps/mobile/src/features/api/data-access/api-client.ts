@@ -10,6 +10,7 @@ import {
   ohlcvCandleSchema,
   portfolioSchema,
   stockSearchSchema,
+  nextOpenSchema,
   stockVenuesResponseSchema,
   stockVersionsSchema,
   swapResponseSchema,
@@ -19,6 +20,7 @@ import {
   type EarningsEvents,
   type Health,
   type NewsFeed,
+  type NextOpen,
   type OhlcvCandle,
   type OhlcvTimeframe,
   type Portfolio,
@@ -161,6 +163,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/stocks/${encodeURIComponent(ticker)}/venues`, stockVenuesResponseSchema),
     getStockVersions: (ticker: string): Promise<ApiResult<StockVersions>> =>
       get(`/stocks/${encodeURIComponent(ticker)}/versions`, stockVersionsSchema),
+    getNextOpen: (ticker: string): Promise<ApiResult<NextOpen>> =>
+      get(`/stocks/${encodeURIComponent(ticker)}/next-open`, nextOpenSchema),
     getEarningsEvents: (tickers: readonly string[]): Promise<ApiResult<EarningsEvents>> =>
       get(`/earnings-events?tickers=${tickers.map(encodeURIComponent).join(',')}`, earningsEventsSchema),
     postSwap: (request: SwapRequest): Promise<ApiResult<SwapResponse>> =>

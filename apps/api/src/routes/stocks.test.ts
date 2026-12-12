@@ -1,4 +1,6 @@
 import {
+  boardSchema,
+  nextOpenSchema,
   stockSearchSchema,
   stockVenuesResponseSchema,
   stockVersionsSchema,
@@ -11,6 +13,7 @@ import { testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import { stocksRoutes } from './stocks'
 
+const noNextOpen = () => Promise.resolve(null)
 const noSearch = { search: () => Promise.resolve([]) }
 const noStock = () => Promise.resolve(null)
 const noVersions = () => Promise.resolve(null)
@@ -19,7 +22,7 @@ const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Bi
 describe('GET /stocks/:ticker/venues', () => {
   it('answers with the venues of the ticker, and with none for a ticker that has none', async () => {
     const venues = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA' ? VENUES : null))
-    const routes = stocksRoutes(noSearch, venues, noStock, noVersions)
+    const routes = stocksRoutes(noSearch, venues, noStock, noVersions, noNextOpen)
     const found = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/NVDA/venues')).json())
     expect(found).toEqual({ ticker: 'NVDA', venues: VENUES })
     const none = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/BRK.B/venues')).json())
@@ -32,6 +35,7 @@ describe('GET /stocks/:ticker/venues', () => {
       () => Promise.reject(new UpstreamError('coingecko', 'down')),
       noStock,
       noVersions,
+      noNextOpen,
     )
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
@@ -71,6 +75,7 @@ describe('GET /stocks/:ticker/versions', () => {
       () => Promise.resolve(null),
       noStock,
       (ticker) => Promise.resolve(ticker === 'NVDA' ? found : null),
+      noNextOpen,
     )
     expect(stockVersionsSchema.parse(await (await routes.request('/stocks/NVDA/versions')).json())).toEqual(found)
     const unknown = await routes.request('/stocks/ZZZZ/versions')
@@ -88,5 +93,28 @@ describe('GET /stocks/:ticker/versions', () => {
     expect(answer.versions.length).toBeGreaterThan(0)
     expect(answer.referencePriceUsd).toBeNull()
     expect(answer.versions.every((version) => version.gapPct === null && version.volume24hUsd === null)).toBe(true)
+  })
+})
+
+describe('GET /stocks/:ticker/next-open', () => {
+  it('refuses what is not a ticker and answers 404 for a stock that is not on the board', async () => {
+    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noStock, noVersions, noNextOpen)
+    expect((await routes.request('/stocks/not-a-ticker!/next-open')).status).toBe(400)
+    const missing = await routes.request('/stocks/NVDA/next-open')
+    expect(missing.status).toBe(404)
+    expect(await missing.json()).toEqual({ error: 'not_on_board' })
+  })
+
+  it('answers in demo mode as of the recording, with an empty track record', async () => {
+    const app = createApp(testConfig)
+    const board = boardSchema.parse(await (await app.request('/after-hours/board')).json())
+    const first = board.items[0]
+    expect(first).toBeDefined()
+    const response = await app.request(`/stocks/${first?.ticker}/next-open`)
+    expect(response.status).toBe(200)
+    const answer = nextOpenSchema.parse(await response.json())
+    expect(answer).toMatchObject({ ticker: first?.ticker, asOf: board.asOf })
+    expect(answer.trackRecord.all.n).toBe(0)
+    expect(answer.trackRecord.ticker).toEqual({ n: 0, hitRate: null, meanAbsErrorPct: null, inRangeRate: null })
   })
 })

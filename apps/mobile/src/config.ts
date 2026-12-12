@@ -108,6 +108,9 @@ export const TOKEN_QUERY_STALE_MS = 5 * 60 * 1000
 // The venues of a stock and their 24h volume change slowly; the backend caches the Coingecko read as well.
 export const STOCK_VENUES_QUERY_STALE_MS = 10 * 60 * 1000
 
+// The estimate of the next open changes with the price; the backend builds it from the board it caches as well.
+export const STOCK_NEXT_OPEN_QUERY_STALE_MS = 5 * 60 * 1000
+
 // News ages read "5m ago"; once a minute is fine enough.
 export const NEWS_CLOCK_MS = 60 * 1000
 
