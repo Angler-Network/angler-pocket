@@ -61,6 +61,8 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 Coingecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
 screen that shows Coingecko data says "Powered by CoinGecko API" and links to coingecko.com.
 
+The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llms.txt) is a short guide to every route with a curl for each, [`/openapi.json`](https://pocket-api.angler.network/openapi.json) is the OpenAPI 3.1 document, and `GET /` lists the routes as JSON. Every answer that holds Coingecko data is to be shown with "Data by CoinGecko API".
+
 | What the user sees                                                                                      | Coingecko endpoint                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Which tokens on Solana are tokenized stocks, and for which ticker                                       | `/coins/markets?category=…` for the tokenized-stock categories (`tokenized-stock`, `xstocks-ecosystem` and the other issuer categories), `/coins/list?include_platform=true` for the Solana mint of each coin |
