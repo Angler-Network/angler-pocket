@@ -13,6 +13,6 @@ export function createDemoDeps(stockImportance: number, dir = fixturesDir): News
   return {
     now: () => data.recordedAt,
     source: createDemoNewsSource(data, stocks),
-    market: createDemoMarket(data, stocks.tokens, createDemoPortfolioMarket(data).candles),
+    market: createDemoMarket(data, stocks.tokens, createDemoPortfolioMarket(data).candles, stocks.companyOf),
   }
 }

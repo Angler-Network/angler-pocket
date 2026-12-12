@@ -25,6 +25,14 @@ poll goes on for the followed stocks; it drops the wallet and stops asking about
 account asynchronously, so a missing wallet at app start drops nothing; only a wallet that goes away while the app runs is
 dropped.
 
+## Held tokenized stocks
+
+For a held coin, `GET /alerts` matches the news that Angler tags with the coin. Angler tags a company as an equity, not as a
+coin, so for a held tokenized stock (a mint of the ticker map) the backend takes the stories of its ticker from the After
+Hours feed instead, with the move since publication. Those are the stories that the feed shows: each names the company in its
+headline or first sentence. The route answers the same in demo mode, from the recorded feed. On the phone nothing changes:
+the poll already shows a story once when the token alert and the After Hours alert carry the same id, as the After Hours alert.
+
 ## After Hours alerts
 
 The same task also watches the stocks of the After Hours tab (#35). In each poll it reads `GET /after-hours`, the followed
