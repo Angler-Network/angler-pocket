@@ -4,13 +4,14 @@ Two Android widgets, drawn with `react-native-android-widget` (0.26.1, checked o
 Expo 54 or later). Both are declared in `apps/mobile/app.json` (the config plugin writes the widget providers and the
 Android classes at prebuild), and both show the dark Angler colors from `global.css` as hex (`widget-theme.ts`).
 
-| Widget       | Size | Shows                                                                                                                                                                                                            |
-| ------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Portfolio`  | 4x2  | Portfolio value, 24 h change, the holding that moved the most, and the time of the data                                                                                                                          |
-| `AfterHours` | 4x3  | "Market closed: what the chain says" for the stocks you follow or hold (up to 3), move since the last close, and the multiplier ("x8 adj.") next to the ticker of a scaled stock; a tap on a row opens the story |
+| Widget       | Size                       | Shows                                                                                                                                                                                                                                                                                         |
+| ------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Portfolio`  | 4x2                        | The portfolio value, its 24 h change and the three largest holdings with their value and 24 h move. With no wallet it says "Connect a wallet or follow a stock"; a tap opens the app                                                                                                          |
+| `AfterHours` | 4x2, resizable down to 4x1 | The market state ("Wall St closed · opens Mon 9:30 AM ET"), then up to three stocks with their price and their move since the last close. The stocks you follow or hold come first; free rows are filled with the top movers and the footer says "Top movers". A tap on a row opens the stock |
 
-The rows sit at the top of the widget, one under the other. An empty wallet shows "$0.00", as the Portfolio tab does; a dash
-means the holdings have no price.
+Both widgets spread their rows over the whole box. The number of rows follows the height the launcher gives the widget
+(`visibleRows`): a tall 4x2 shows three, a short one two, a 4x1 one. Rows that do not fit are left out, never cut. The
+widgets say nothing about the multiplier of a token; the stock screen does, in its info sheet.
 
 The widget picker shows a preview image of each widget (`apps/mobile/assets/widget-preview`, declared as `previewImage` in
 `app.json`). The images are crops of the real widgets, drawn by an emulator from the recorded demo data. To make them again:
@@ -26,8 +27,8 @@ The widget picker shows a preview image of each widget (`apps/mobile/assets/widg
 Make the images again after every re-recording of the demo fixtures. The market line of the After Hours preview must read
 "Market closed", as the product does; the recordings are made while the exchange is closed (`record-after-hours`).
 
-Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked "Demo data", and the After Hours widget
-says "Recorded, as of ..." because the market state of a recording is the state of the recording.
+Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked in the footer ("Recorded Dec 9, 7:42 AM"),
+because the market state of a recording is the state of the recording.
 
 ## Data
 

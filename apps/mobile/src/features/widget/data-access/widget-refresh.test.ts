@@ -18,6 +18,7 @@ const saved: WidgetSnapshot = {
     change24hPct: 2,
     priced: true,
     topMover: null,
+    holdings: [],
   },
   heldMints: [],
   afterHours: [],
@@ -46,6 +47,7 @@ function deps(overrides: Partial<WidgetRefreshDeps>, state: WidgetSnapshot | nul
     getHealth: () => Promise.resolve({ ok: true, data: { status: 'ok', demo: true } }),
     loadFollowed: () => Promise.resolve(['AAPL']),
     afterHoursRows: 3,
+    portfolioRows: 3,
     ...overrides,
   }
   return { all, getPortfolio }

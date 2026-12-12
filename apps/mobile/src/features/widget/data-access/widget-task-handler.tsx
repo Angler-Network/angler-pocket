@@ -10,9 +10,11 @@ import { AfterHoursWidget } from '@/features/widget/ui/after-hours-widget'
 import { PortfolioWidget } from '@/features/widget/ui/portfolio-widget'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 
-export const widgetViews: Record<string, (snapshot: WidgetSnapshot | null) => ReactElement> = {
-  [widget.portfolioName]: (snapshot) => <PortfolioWidget snapshot={snapshot} />,
-  [widget.afterHoursName]: (snapshot) => <AfterHoursWidget nowMs={Date.now()} snapshot={snapshot} />,
+export const widgetViews: Record<string, (snapshot: WidgetSnapshot | null, heightDp: number) => ReactElement> = {
+  [widget.portfolioName]: (snapshot, heightDp) => <PortfolioWidget heightDp={heightDp} snapshot={snapshot} />,
+  [widget.afterHoursName]: (snapshot, heightDp) => (
+    <AfterHoursWidget heightDp={heightDp} nowMs={Date.now()} snapshot={snapshot} />
+  ),
 }
 
 let refreshing: Promise<WidgetSnapshot | null> | null = null
@@ -28,6 +30,7 @@ async function refreshOrLoad(): Promise<WidgetSnapshot | null> {
       getHealth: () => apiClient.getHealth(),
       loadFollowed: readFollowedTickers,
       afterHoursRows: widget.afterHoursRows,
+      portfolioRows: widget.portfolioRows,
     })
   } catch {
     return loadWidgetSnapshot()
@@ -53,10 +56,10 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<
   switch (props.widgetAction) {
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE':
-      props.renderWidget(view(await currentSnapshot()))
+      props.renderWidget(view(await currentSnapshot(), props.widgetInfo.height))
       break
     case 'WIDGET_RESIZED':
-      props.renderWidget(view(await loadWidgetSnapshot()))
+      props.renderWidget(view(await loadWidgetSnapshot(), props.widgetInfo.height))
       break
     default:
       break

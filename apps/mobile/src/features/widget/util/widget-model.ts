@@ -12,6 +12,10 @@ const portfolioViewSchema = z.object({
   /** False when holdings exist and none has a price, so the total is not a value; an empty wallet is worth $0.00. */
   priced: z.boolean(),
   topMover: z.object({ symbol: z.string(), change24hPct: z.number() }).nullable(),
+  /** The largest holdings by value, for the rows of the widget. A snapshot saved before this has none until it refreshes. */
+  holdings: z
+    .array(z.object({ symbol: z.string(), valueUsd: z.number(), change24hPct: z.number().nullable() }))
+    .default([]),
 })
 export type PortfolioView = z.infer<typeof portfolioViewSchema>
 
@@ -28,9 +32,10 @@ const afterHoursRowSchema = z.object({
   ticker: z.string(),
   /** The move since the last close of the exchange (`closeAt`); a snapshot saved before this field has none until it refreshes. */
   moveSinceLastClosePct: z.number().nullable().default(null),
-  /** The UI amount multiplier of the token (1 when none); the widget says so when it is not 1. A snapshot saved before this has 1. */
-  multiplier: z.number().positive().default(1),
-  /** The close the move starts from, so the widget can say "since Fri close". */
+  /** The price of one share-equivalent of the token now; a snapshot saved before this field has none until it refreshes. */
+  priceUsd: z.number().nullable().default(null),
+  /** False for a stock that only fills the widget (a top mover), true for one the user follows or holds. */
+  followed: z.boolean().default(true),
   closeAt: z.string(),
   market: marketSchema,
 })
@@ -56,8 +61,8 @@ export const widgetSnapshotSchema = z.object({
 })
 export type WidgetSnapshot = z.infer<typeof widgetSnapshotSchema>
 
-/** The total, the 24 h change and the holding that moved the most, among the holdings that have a price. */
-export function toPortfolioView(portfolio: Portfolio): PortfolioView {
+/** The total, the 24 h change, the holding that moved the most and the largest holdings, among the holdings that have a price. */
+export function toPortfolioView(portfolio: Portfolio, holdingRows: number): PortfolioView {
   const priced = portfolio.holdings.filter((holding) => holding.valueUsd !== null && holding.change24hPct !== null)
   const topMover = priced.reduce<(typeof priced)[number] | null>(
     (best, holding) =>
@@ -74,12 +79,21 @@ export function toPortfolioView(portfolio: Portfolio): PortfolioView {
       topMover === null || topMover.change24hPct === null
         ? null
         : { symbol: topMover.symbol, change24hPct: topMover.change24hPct },
+    holdings: portfolio.holdings
+      .flatMap((holding) =>
+        holding.valueUsd === null
+          ? []
+          : [{ symbol: holding.symbol, valueUsd: holding.valueUsd, change24hPct: holding.change24hPct }],
+      )
+      .sort((a, b) => b.valueUsd - a.valueUsd)
+      .slice(0, holdingRows),
   }
 }
 
 /**
- * One row per stock the user follows or holds, newest story first: "market closed, what the chain says". A stock with
- * several stories shows its newest. Rows of an open market stay; their market line says so.
+ * The rows of the After Hours widget: first one row per stock the user follows or holds, newest story first (a stock with
+ * several stories shows its newest), then, while there is room, the stocks that moved the most since the close. Rows of an
+ * open market stay; their market line says so. A stock the backend left out of the feed has no row.
  */
 export function toAfterHoursRows(
   feed: AfterHoursFeed,
@@ -87,21 +101,32 @@ export function toAfterHoursRows(
   heldMints: ReadonlySet<string>,
   limit: number,
 ): AfterHoursRow[] {
+  const toRow = (item: AfterHoursFeed['items'][number], isFollowed: boolean): AfterHoursRow => ({
+    id: item.id,
+    ticker: item.ticker,
+    moveSinceLastClosePct: item.moveSinceLastClosePct,
+    priceUsd: item.token.priceUsd,
+    followed: isFollowed,
+    closeAt: item.market.lastCloseAt,
+    market: item.market satisfies MarketState,
+  })
   const seen = new Set<string>()
   const rows: AfterHoursRow[] = []
   const newestFirst = [...feed.items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   for (const item of newestFirst) {
+    if (rows.length === limit) return rows
     if (!(followed.has(item.ticker) || heldMints.has(item.token.mint)) || seen.has(item.ticker)) continue
     seen.add(item.ticker)
-    rows.push({
-      id: item.id,
-      ticker: item.ticker,
-      moveSinceLastClosePct: item.moveSinceLastClosePct,
-      multiplier: item.token.multiplier,
-      closeAt: item.market.lastCloseAt,
-      market: item.market satisfies MarketState,
-    })
+    rows.push(toRow(item, true))
+  }
+  const biggestMoveFirst = feed.items
+    .filter((item) => item.moveSinceLastClosePct !== null)
+    .sort((a, b) => Math.abs(b.moveSinceLastClosePct ?? 0) - Math.abs(a.moveSinceLastClosePct ?? 0))
+  for (const item of biggestMoveFirst) {
     if (rows.length === limit) break
+    if (seen.has(item.ticker)) continue
+    seen.add(item.ticker)
+    rows.push(toRow(item, false))
   }
   return rows
 }
@@ -117,6 +142,7 @@ type SnapshotInput = {
   followed: readonly string[] | undefined
   demo: boolean | undefined
   afterHoursRows: number
+  portfolioRows: number
 }
 
 /** The next snapshot: what loaded now, and for what did not load, what was saved for the same wallet. */
@@ -132,7 +158,7 @@ export function composeSnapshot(previous: WidgetSnapshot | null, input: Snapshot
     followed: [...followed],
     demo: input.demo ?? previous?.demo ?? null,
     asOf: input.feed?.asOf ?? kept?.asOf ?? null,
-    portfolio: input.portfolio ? toPortfolioView(input.portfolio) : (kept?.portfolio ?? null),
+    portfolio: input.portfolio ? toPortfolioView(input.portfolio, input.portfolioRows) : (kept?.portfolio ?? null),
     heldMints,
     afterHours: input.feed
       ? toAfterHoursRows(input.feed, new Set(followed), new Set(heldMints), input.afterHoursRows)

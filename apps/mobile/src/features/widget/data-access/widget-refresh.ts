@@ -13,6 +13,7 @@ export type WidgetRefreshDeps = {
   /** Rejects when storage cannot be read: the saved list stays then, and is not replaced by an empty one. */
   loadFollowed: () => Promise<readonly string[]>
   afterHoursRows: number
+  portfolioRows: number
 }
 
 const dataOf = <T>(result: PromiseSettledResult<ApiResult<T>>): T | undefined =>
@@ -41,6 +42,7 @@ export async function refreshWidgetSnapshot(deps: WidgetRefreshDeps): Promise<Wi
     followed: followed.status === 'fulfilled' ? followed.value : undefined,
     demo: dataOf(health)?.demo,
     afterHoursRows: deps.afterHoursRows,
+    portfolioRows: deps.portfolioRows,
   })
   await deps.save(next)
   return next
