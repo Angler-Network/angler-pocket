@@ -65,7 +65,7 @@ news of a held token have no buttons: the swap route trades tokenized stocks onl
 
 Mobile Wallet Adapter needs an activity in the foreground to show the signature, so a button opens the app
 (`opensAppToForeground`); a swap cannot be signed from the background. The wallet never opens by itself: the button brings the
-user **one tap from the signature**, with the amount, the quote and the price impact on screen. The response of the tap carries
+user **one tap from the signature**, with the amount and the quote on screen. The response of the tap carries
 the button and the story id, and `routeForNotification` (`apps/mobile/src/lib/notification-route.ts`) turns it into a screen,
 also after a cold start (the same wait for the navigator as for a plain tap):
 

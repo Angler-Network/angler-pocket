@@ -91,6 +91,8 @@ describe('describeQuotePrice', () => {
     const result = describe_(buyQuote(10 / 2.8, 2.71, true), 2.8093, 'FWDI')
     expect(result?.priceLine).toBe('1 FWDI = $2.80 · 0.33% below the pool price')
     expect(result?.gapWarning).toBeNull()
+    // The router impact has no text of its own on the card; it lives in Details.
+    expect(Object.keys(result ?? {})).toEqual(['priceLine', 'gapWarning'])
   })
 
   it('shows no warning for a high router impact on a quote at the screen price', () => {
