@@ -41,6 +41,8 @@ export const nextOpenSchema = z.object({
       highPct: z.number(),
       /** The test samples that the range is measured on. */
       n: z.number().int().positive(),
+      /** The past opens (of those samples) that the range is measured on. Show this, not `n`: samples of one open share one gap. */
+      opens: z.number().int().positive(),
       /** The hours to the open that the model fitted for, for example "2 to 8 h". */
       bucket: z.string(),
     })

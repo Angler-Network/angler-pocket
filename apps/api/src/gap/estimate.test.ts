@@ -54,6 +54,7 @@ describe('estimateGap', () => {
     expect(result.ok && result.estimate).toMatchObject({
       hoursToOpen: 10,
       n: 300,
+      opens: 12,
       bucket: '8 h and more',
       modelVersion: model.version,
     })

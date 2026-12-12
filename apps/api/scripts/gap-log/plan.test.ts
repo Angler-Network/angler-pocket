@@ -28,7 +28,7 @@ const answer = (over: Partial<NextOpen> = {}): NextOpen => ({
     nextCloseAt: '2026-12-14T21:00:00.000Z',
   },
   status: 'estimate',
-  estimate: { gapPct: 1.6, lowPct: 0.4, highPct: 3.2, n: 300, bucket: '2 to 8 h' },
+  estimate: { gapPct: 1.6, lowPct: 0.4, highPct: 3.2, n: 300, opens: 63, bucket: '2 to 8 h' },
   inputs: { priceAtLastCloseUsd: 100, priceNowUsd: 103, movePct: 3, hoursToOpen: 4.5, modelVersion: 'v1' },
   lastOpen: { at: '2026-12-11T14:30:00.000Z', priceUsd: 101 },
   trackRecord: {
