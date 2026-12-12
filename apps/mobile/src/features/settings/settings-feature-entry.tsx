@@ -12,6 +12,7 @@ import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setti
 import { followingStatus } from '@/features/alerts/util/following-status'
 import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
+import { SeekerFeatureCard } from '@/features/seeker/seeker-feature-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wallet'
@@ -38,6 +39,7 @@ export function SettingsFeatureEntry() {
       ) : (
         <WalletFeatureConnectCard connect={connect} />
       )}
+      {address ? <SeekerFeatureCard address={address} variant="full" /> : null}
       <SectionHeader title="Alerts" />
       <AlertsUiSettings
         busy={alerts.busy || !alerts.loaded}

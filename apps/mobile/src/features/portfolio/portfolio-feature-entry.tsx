@@ -9,6 +9,7 @@ import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { useStockMoves } from '@/features/portfolio/data-access/use-stock-moves'
 import { PortfolioUiContent } from '@/features/portfolio/ui/portfolio-ui-content'
 import { splitHoldings } from '@/features/portfolio/util/split-holdings'
+import { SeekerFeatureCard } from '@/features/seeker/seeker-feature-card'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
@@ -36,6 +37,7 @@ export function PortfolioFeatureEntry() {
       <CoingeckoAttribution className="items-start px-1 py-0" />
       <WalletFeatureGate>
         {address ? <PortfolioFeatureSeekerHeader address={address} /> : null}
+        {address ? <SeekerFeatureCard address={address} variant="compact" /> : null}
         <PortfolioUiContent
           crypto={split.crypto}
           error={portfolio.error?.error ?? null}
