@@ -58,6 +58,7 @@ export function MarketsFeatureEntry() {
                 loaded={board.loaded}
                 moversLabel={board.moversLabel}
                 news={board.news}
+                newsLoaded={board.newsLoaded}
                 now={board.now}
                 onOpenStock={openStock}
                 onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}

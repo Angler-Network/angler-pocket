@@ -1,4 +1,13 @@
+import { getChangeDirection } from '../../../lib/change'
+
 export type SparklineSize = { width: number; height: number; strokeWidth: number }
+
+const TONE_VARIABLE = { up: '--color-app-up', down: '--color-app-down', flat: '--color-app-muted' } as const
+
+/** The theme color of the line: green or red for the move, grey for a move of exactly 0.00% or none: it is not a gain. */
+export function sparklineColorVariable(movePct: number | null): (typeof TONE_VARIABLE)[keyof typeof TONE_VARIABLE] {
+  return TONE_VARIABLE[getChangeDirection(movePct ?? 0)]
+}
 
 /** A line needs two points; a board that came without a series draws none. */
 export function hasSparkline(series: readonly number[]): boolean {

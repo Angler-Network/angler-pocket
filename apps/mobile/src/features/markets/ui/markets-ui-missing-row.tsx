@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
+import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 
 const NO_PRICE_NOTE = 'No reliable price on Solana right now'
 
@@ -30,13 +31,8 @@ export function MarketsUiMissingRow({
     <View className="h-17 flex-row items-center gap-3 border-b border-app-hairline pl-4" testID="missing-row">
       <TokenLogo logoUrl={logoUrl} size="sm" symbol={ticker} />
       <View className="min-w-0 flex-1">
-        <Text className="text-row" numberOfLines={1} weight="semibold">
-          {ticker}
-          {company === undefined ? null : (
-            <Text className="text-label text-app-muted" weight="medium">
-              {`  ${company}`}
-            </Text>
-          )}
+        <Text className="text-row" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="semibold">
+          {company === undefined ? ticker : `${ticker} · ${company}`}
         </Text>
         <Text className="text-label text-app-muted" weight="medium">
           {note}

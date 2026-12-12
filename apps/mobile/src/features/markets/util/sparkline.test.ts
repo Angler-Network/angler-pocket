@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasSparkline, sparklinePath } from './sparkline'
+import { hasSparkline, sparklineColorVariable, sparklinePath } from './sparkline'
 
 const SIZE = { width: 64, height: 28, strokeWidth: 2 }
 
@@ -17,6 +17,20 @@ describe('sparklinePath', () => {
     const ys = [...sparklinePath([1, 9, 3, 7], SIZE).matchAll(/ (\d+\.\d+)/g)].map((match) => Number(match[1]))
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(SIZE.strokeWidth / 2)
     expect(Math.max(...ys)).toBeLessThanOrEqual(SIZE.height - SIZE.strokeWidth / 2)
+  })
+})
+
+describe('sparklineColorVariable', () => {
+  it('is green for a gain and red for a loss', () => {
+    expect(sparklineColorVariable(0.5)).toBe('--color-app-up')
+    expect(sparklineColorVariable(-0.5)).toBe('--color-app-down')
+  })
+
+  it('is grey for a move that rounds to 0.00%, and for none', () => {
+    expect(sparklineColorVariable(0)).toBe('--color-app-muted')
+    expect(sparklineColorVariable(0.004)).toBe('--color-app-muted')
+    expect(sparklineColorVariable(-0.004)).toBe('--color-app-muted')
+    expect(sparklineColorVariable(null)).toBe('--color-app-muted')
   })
 })
 

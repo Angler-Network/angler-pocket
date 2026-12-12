@@ -65,12 +65,16 @@ export function useMarketsBoard() {
   const suggestions = useMemo(() => mostLiquid(rows, FOLLOW_SUGGESTIONS), [rows])
 
   const loaded = boardData !== undefined || (board.unsupported && items !== undefined)
+  // Before the rows are there only their own failure matters; after, a failed feed shows too, since News reads it.
+  const boardFailure = board.unsupported ? feed.error : board.error
+  const failure = loaded ? (boardFailure ?? feed.error) : boardFailure
   useRefreshAtBell(market, asOfLabel === null, feed.dataUpdatedAt)
-  const clock = headerClock(market, loaded, !loaded && (board.unsupported ? feed.error : board.error) !== null, clockMs)
+  const clock = headerClock(market, loaded, !loaded && boardFailure !== null, clockMs)
 
   return {
     loaded,
-    error: (board.unsupported ? feed.error : board.error)?.error ?? null,
+    error: failure?.error ?? null,
+    newsLoaded: items !== undefined,
     isRefreshing: feed.isRefetching || board.isRefreshing,
     refresh: () => {
       board.refetch()

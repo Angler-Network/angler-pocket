@@ -8,6 +8,7 @@ import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
 import type { BoardRow } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
+import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 
 type MarketsUiRowProps = {
   row: BoardRow
@@ -40,7 +41,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-row" weight="semibold">
             {row.ticker}
           </Text>
-          <Text className="text-label text-app-muted" numberOfLines={1} weight="medium">
+          <Text className="text-label text-app-muted" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="medium">
             {row.company}
             {row.stories > 0 ? (
               <Text className="text-label text-app-brand-ink" weight="medium">

@@ -15,8 +15,10 @@ import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiContentProps = {
   segment: Segment
-  /** False until the feed has answered. */
+  /** False until the rows are there. */
   loaded: boolean
+  /** False until the feed has answered: the board can be there first, from storage. */
+  newsLoaded: boolean
   error: ApiError | null
   phase: MarketPhase
   rows: readonly BoardRow[]
@@ -42,6 +44,7 @@ export function MarketsUiContent({
   following,
   loaded,
   news,
+  newsLoaded,
   now,
   onOpenStock,
   onOpenStory,
@@ -62,7 +65,7 @@ export function MarketsUiContent({
       </View>
     )
   }
-  if (rows.length === 0 && news.recent.length === 0 && news.earlier.length === 0) {
+  if (rows.length === 0 && newsLoaded && news.recent.length === 0 && news.earlier.length === 0) {
     return (
       <Card className="mx-4">
         <EmptyState
@@ -90,7 +93,18 @@ export function MarketsUiContent({
           rows={rows}
         />
       ) : null}
-      {segment === 'news' ? <MarketsUiNews {...news} now={now} onOpen={onOpenStory} phase={phase} /> : null}
+      {segment === 'news' && !newsLoaded ? (
+        error === null ? (
+          <MarketsUiSkeleton />
+        ) : (
+          <View className="px-4 pt-2">
+            <ApiUiError error={error} onRetry={onRetry} />
+          </View>
+        )
+      ) : null}
+      {segment === 'news' && newsLoaded ? (
+        <MarketsUiNews {...news} now={now} onOpen={onOpenStory} phase={phase} />
+      ) : null}
       {segment === 'following' ? (
         <MarketsUiFollowing
           followed={followed}
