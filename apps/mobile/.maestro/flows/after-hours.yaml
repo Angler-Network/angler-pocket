@@ -37,8 +37,10 @@ appId: network.angler.pocket
 - assertVisible:
     id: follow-button
 - takeScreenshot: story-chart
+# A story with many related stories is six swipes long, about 20 s on a runner: the default timeout is too tight.
 - scrollUntilVisible:
     element: 'Data by.*'
+    timeout: 60000
 - assertVisible:
     id: buy-button
 - assertVisible:
