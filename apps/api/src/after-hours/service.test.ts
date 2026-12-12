@@ -85,6 +85,7 @@ function fakeDeps(overrides: Partial<AfterHoursDeps> = {}): AfterHoursDeps {
     snapshots: (mints) => Promise.resolve(new Map(mints.map((mint) => [mint, snapshot(mint, 123.4, 50_000)]))),
     referencePrices: () => Promise.resolve(new Map()),
     candles: () => Promise.resolve(weekendCandles()),
+    bellCandle: () => Promise.resolve([]),
     ...overrides,
   }
 }
@@ -222,21 +223,52 @@ describe('after hours feed', () => {
       }
       return candles
     }
-    const feedAt = async (asOf: string) => {
+    // The hourly candle that holds the bell says 106; the quarter hour that starts at the bell opens at 107.
+    const BELL_PRICE = 107
+    const bellAt = at('2026-12-08T14:30:00Z')
+    const bellCandle = vi.fn((_mint: string, startsAt: Date) =>
+      Promise.resolve<OhlcvCandle[]>([
+        { time: startsAt.getTime() / 1000, open: BELL_PRICE, high: 108, low: 106, close: 107.5, volume: 1 },
+      ]),
+    )
+    const feedAt = async (asOf: string, overrides: Partial<AfterHoursDeps> = {}) => {
       const now = new Date(asOf)
-      const deps = fakeDeps({ now: () => now, candles: () => Promise.resolve(candlesUntil(now)) })
+      const deps = fakeDeps({
+        now: () => now,
+        candles: () => Promise.resolve(candlesUntil(now)),
+        bellCandle,
+        ...overrides,
+      })
       return (await service(deps).feed()).items.find((item) => item.id === '2')
     }
 
     it.each([
-      // Open at 18:00: closed Monday at 100, rose to 106 by the bell, and fell to 95.4 since.
-      { state: 'open', asOf: '2026-12-08T18:00:00Z', toOpen: 6, session: -10 },
-      // Closed at 23:00: the session went from 106 at the bell to 111.3 at the close. No overnight move yet.
-      { state: 'closed', asOf: '2026-12-08T23:00:00Z', toOpen: null, session: 5 },
-    ])('gives the session move and the move to the bell when the exchange is $state', async (row) => {
+      // Open at 18:00: closed Monday at 100, was 107 at the bell, and fell to 95.4 since.
+      { state: 'open', asOf: '2026-12-08T18:00:00Z', toOpen: 7, session: (95.4 / BELL_PRICE - 1) * 100 },
+      // Just closed at 21:20: the session went from 107 at the bell to 111.3 at the close. No overnight move shown.
+      { state: 'just closed', asOf: '2026-12-08T21:20:00Z', toOpen: null, session: (111.3 / BELL_PRICE - 1) * 100 },
+    ])('measures the moves from the price at the bell when the exchange is $state', async (row) => {
       const item = await feedAt(row.asOf)
+      expect(bellCandle).toHaveBeenLastCalledWith(expect.any(String), new Date(bellAt * 1000))
       expect(item?.moveToOpenPct ?? null).toEqual(row.toOpen === null ? null : expect.closeTo(row.toOpen, 6))
       expect(item?.moveSessionPct).toBeCloseTo(row.session, 6)
+    })
+
+    it('reads no bell price once the close is an hour old', async () => {
+      bellCandle.mockClear()
+      const item = await feedAt('2026-12-08T23:00:00Z')
+      expect(bellCandle).not.toHaveBeenCalled()
+      expect(item?.moveSessionPct).toBeNull()
+    })
+
+    it.each([
+      { why: 'has no candle for the bell', bell: () => Promise.resolve<OhlcvCandle[]>([]) },
+      { why: 'fails', bell: () => Promise.reject(new Error('upstream down')) },
+    ])('leaves the moves out, not approximate, when the bell read $why', async ({ bell }) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const item = await feedAt('2026-12-08T18:00:00Z', { bellCandle: bell })
+      expect(item).toMatchObject({ moveToOpenPct: null, moveSessionPct: null })
+      expect(item?.moveSinceLastClosePct).not.toBeNull()
     })
   })
 

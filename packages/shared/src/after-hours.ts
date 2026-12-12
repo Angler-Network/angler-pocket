@@ -62,13 +62,14 @@ export const afterHoursItemSchema = newsItemSchema
     moveSincePublishPct: z.number().nullable(),
     /**
      * Open exchange only: the token's move on Solana from the last close to today's opening bell, in percent. The price
-     * at the bell is read from the hourly candle that holds it, so it can be up to half an hour off. Null while the
-     * exchange is closed or when the price history does not cover the bell.
+     * at the bell is the open of the 15 minute candle that starts there. Null while the exchange is closed, or when that
+     * candle could not be read: the move is left out, not measured from the hour before.
      */
     moveToOpenPct: z.number().nullable(),
     /**
      * The token's move during the latest session: from its opening bell to now while the exchange is open, to its close
-     * once it has closed. Null when the price history does not cover the bell.
+     * once it has closed. Read from the same bell candle, only while the exchange is open and for an hour after its close
+     * (`AFTER_HOURS_SESSION_MOVE_MINUTES`); null otherwise, and in demo mode, whose recording has hourly candles only.
      */
     moveSessionPct: z.number().nullable(),
     /**

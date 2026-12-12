@@ -49,6 +49,7 @@ export const testConfig: Config = {
     maxPages: 5,
     degradedTtlSeconds: 5,
     cacheTtlSeconds: 60,
+    sessionMoveMinutes: 60,
     liquidityFloorUsd: 10_000,
     maxReferenceGapPct: 5,
   },

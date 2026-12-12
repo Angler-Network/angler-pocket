@@ -66,6 +66,7 @@ const envSchema = z
     AFTER_HOURS_WINDOW_HOURS: z.coerce.number().int().positive().max(MAX_WINDOW_HOURS).default(120),
     AFTER_HOURS_MAX_PAGES: z.coerce.number().int().positive().default(10),
     AFTER_HOURS_DEGRADED_TTL_SECONDS: z.coerce.number().int().positive().default(10),
+    AFTER_HOURS_SESSION_MOVE_MINUTES: z.coerce.number().int().positive().default(60),
     AFTER_HOURS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
     AFTER_HOURS_LIQUIDITY_FLOOR_USD: z.coerce.number().nonnegative().default(10_000),
     AFTER_HOURS_MAX_REFERENCE_GAP_PCT: z.coerce.number().positive().default(5),
@@ -179,6 +180,8 @@ export type Config = {
     maxPages: number
     degradedTtlSeconds: number
     cacheTtlSeconds: number
+    /** The moves around the opening bell are read while the exchange is open and this long after the close. */
+    sessionMoveMinutes: number
     /** A stock whose top pool holds less than this has no reliable price: it is left out of the feed and the swap route. */
     liquidityFloorUsd: number
     /** A stock whose pool price is more than this percent from the Coingecko reference price is left out the same way. */
@@ -268,6 +271,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minImportance: e.AFTER_HOURS_MIN_IMPORTANCE,
       maxPages: e.AFTER_HOURS_MAX_PAGES,
       degradedTtlSeconds: e.AFTER_HOURS_DEGRADED_TTL_SECONDS,
+      sessionMoveMinutes: e.AFTER_HOURS_SESSION_MOVE_MINUTES,
       cacheTtlSeconds: e.AFTER_HOURS_CACHE_TTL_SECONDS,
       liquidityFloorUsd: e.AFTER_HOURS_LIQUIDITY_FLOOR_USD,
       maxReferenceGapPct: e.AFTER_HOURS_MAX_REFERENCE_GAP_PCT,

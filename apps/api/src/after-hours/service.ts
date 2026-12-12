@@ -2,6 +2,7 @@ import {
   afterHoursFeedSchema,
   type AfterHoursFeed,
   type AfterHoursItem,
+  type OhlcvCandle,
   type PriceReaction,
   type TokenizedStock,
   type UnreliableStory,
@@ -23,6 +24,7 @@ import { pickCompanies, type CompanyPick } from './pick'
 
 const MS_PER_HOUR = 3_600_000
 const MS_PER_SECOND = 1000
+const MS_PER_MINUTE = 60_000
 const CACHE_KEY = 'after-hours'
 
 type MarketStateOf = (exchange: typeof TOKENIZED_STOCK_EXCHANGE, at: Date) => MarketState
@@ -31,14 +33,19 @@ function moveSince(mint: string, series: PriceSeries | null, at: Date): number |
   return series === null ? null : (computeReaction(mint, series.priceAt(at), series.priceNow)?.changePct ?? null)
 }
 
-/** The moves around the latest opening bell: the overnight one (open exchange only) and the session's own. */
+/**
+ * The moves around the latest opening bell: the overnight one (open exchange only) and the session's own. The price at
+ * the bell is the open of the quarter-hour candle that starts there; without it (no candle, a failed read, demo mode)
+ * there is no move, not one measured from the hour before.
+ */
 function sessionMoves(
   mint: string,
   series: PriceSeries | null,
+  bell: OhlcvCandle[] | null | undefined,
   state: MarketState,
 ): Pick<Moves, 'toOpenPct' | 'sessionPct'> {
-  if (series === null) return { toOpenPct: null, sessionPct: null }
-  const atOpen = series.priceAt(state.lastOpen)
+  const atOpen = bell?.find((candle) => candle.time === state.lastOpen.getTime() / MS_PER_SECOND)?.open ?? null
+  if (series === null || atOpen === null) return { toOpenPct: null, sessionPct: null }
   const reaction = (from: number | null, to: number | null) => computeReaction(mint, from, to)?.changePct ?? null
   return state.open
     ? { toOpenPct: reaction(series.priceAt(state.lastClose), atOpen), sessionPct: reaction(atOpen, series.priceNow) }
@@ -71,7 +78,7 @@ function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market']
  * liquidity. A stock without a reliable price (see the stock guard) is left out and listed in `unreliable`.
  */
 export function createAfterHoursService(config: Config, deps: AfterHoursDeps, marketState: MarketStateOf) {
-  const { newsLimit, windowHours, degradedTtlSeconds } = config.afterHours
+  const { newsLimit, windowHours, degradedTtlSeconds, sessionMoveMinutes } = config.afterHours
   const guard = createStockGuard(deps, config.afterHours)
   const cache = new TtlCache<AfterHoursFeed>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND)
   // A feed that lacks some prices or checks is replaced sooner than a complete one.
@@ -104,11 +111,19 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
     const read = await readCandles('after hours', [...new Set(reliable.map(({ token }) => token.mint))], (mint) =>
       deps.candles(mint),
     )
-    const failed = read.failed
-    const series = new Map([...read.candles].map(([mint, candles]) => [mint, hourlySeries(candles)]))
-
     // A calendar that does not reach asOf is an operator error for the whole feed, not for one item.
     const nowState = marketState(TOKENIZED_STOCK_EXCHANGE, asOf)
+    // The price at the bell is read only while it is shown: during the session and just after the close.
+    const showsSession =
+      nowState.open || asOf.getTime() - nowState.lastClose.getTime() < sessionMoveMinutes * MS_PER_MINUTE
+    const bells = showsSession
+      ? await readCandles('after hours bell', [...read.candles.keys()], (mint) =>
+          deps.bellCandle(mint, nowState.lastOpen),
+        )
+      : null
+    const failed = read.failed + (bells?.failed ?? 0)
+    const series = new Map([...read.candles].map(([mint, candles]) => [mint, hourlySeries(candles)]))
+
     const now = marketOf(nowState)
     const items: AfterHoursItem[] = []
     let outOfCalendar = 0
@@ -141,7 +156,7 @@ export function createAfterHoursService(config: Config, deps: AfterHoursDeps, ma
         sinceLastClose,
         sinceClosePct: moveSince(token.mint, prices, atPublish.lastClose),
         sincePublishPct: moveSince(token.mint, prices, published),
-        ...sessionMoves(token.mint, prices, nowState),
+        ...sessionMoves(token.mint, prices, bells?.candles.get(token.mint), nowState),
       }
       items.push(itemOf(pick, tokenOf(token, snapshots.get(token.mint)), atPublish, now, moves))
     }

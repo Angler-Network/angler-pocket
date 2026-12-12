@@ -41,6 +41,8 @@ export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursD
   return {
     ...recordedMarketReads(fixture),
     now: () => recordedAt,
+    // The recording holds hourly candles only: the moves around the bell are left out, not guessed from them.
+    bellCandle: () => Promise.resolve(null),
     // The recording has no reference price: the depth of the pools decides alone.
     referencePrices: () => Promise.resolve(new Map()),
     news: (from, limit) =>

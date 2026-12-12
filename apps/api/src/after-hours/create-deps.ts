@@ -24,6 +24,7 @@ export function createLiveAfterHoursDeps(
     snapshots: (mints) => market.snapshots(mints),
     referencePrices,
     candles: (mint) => market.candles(mint, HOURLY_TIMEFRAME),
+    bellCandle: (mint, startsAt) => market.quarterHourCandle(mint, startsAt),
   }
 }
 

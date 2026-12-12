@@ -19,4 +19,9 @@ export type AfterHoursDeps = {
   referencePrices: ReferencePrices
   /** Hourly candles of the last 7 days from the top pool of the token. Null when there are none; throws when the read fails. */
   candles(mint: string): Promise<OhlcvCandle[] | null>
+  /**
+   * The 15 minute candle that starts at `startsAt` (an opening bell), as a list of at most one; its open is the price at
+   * the bell. Empty when the pool has none, null when the token has no pool; throws when the read fails.
+   */
+  bellCandle(mint: string, startsAt: Date): Promise<OhlcvCandle[] | null>
 }

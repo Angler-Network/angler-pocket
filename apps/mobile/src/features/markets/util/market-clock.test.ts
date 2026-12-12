@@ -37,19 +37,21 @@ describe('marketHeaderText', () => {
     expect(marketHeaderText(weekend, fridayNight, 'America/New_York')).toEqual({
       isOpen: false,
       title: 'Wall Street is closed',
-      label: 'Opens Mon 9:30 AM ET · in 2d 17h',
+      label: 'Opens Mon 9:30 AM ET · in\u00a02d\u00a017h',
     })
   })
 
   it('adds the clock of the phone when it reads differently', () => {
     expect(marketHeaderText(weekend, fridayNight, 'Asia/Istanbul').label).toBe(
-      'Opens Mon 9:30 AM ET (5:30 PM GMT+3) · in 2d 17h',
+      'Opens Mon 9:30 AM ET (5:30 PM GMT+3) · in\u00a02d\u00a017h',
     )
   })
 
   it('counts the last hours before the open to the minute', () => {
     const early = Date.parse('2026-12-14T11:18:00.000Z')
-    expect(marketHeaderText(weekend, early, 'America/New_York').label).toBe('Opens Mon 9:30 AM ET · in 3h 12m')
+    expect(marketHeaderText(weekend, early, 'America/New_York').label).toBe(
+      'Opens Mon 9:30 AM ET · in\u00a03h\u00a012m',
+    )
   })
 
   it('drops the countdown when the open has passed (a recorded state)', () => {
@@ -67,7 +69,7 @@ describe('marketHeaderText', () => {
     expect(marketHeaderText(open, Date.parse('2026-12-14T17:48:00.000Z'), 'America/New_York')).toEqual({
       isOpen: true,
       title: 'Wall Street is open',
-      label: 'Closes 4:00 PM ET · in 3h 12m',
+      label: 'Closes 4:00 PM ET · in\u00a03h\u00a012m',
     })
   })
 })

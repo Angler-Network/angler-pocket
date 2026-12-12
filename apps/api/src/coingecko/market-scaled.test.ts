@@ -100,4 +100,22 @@ describe('market of a Token-2022 stock', () => {
     expect((await market.snapshots([MINT])).has(MINT)).toBe(false)
     await expect(market.candles(MINT, '7d')).rejects.toThrow()
   })
+
+  it('reads the quarter-hour candle that starts at the bell with one request, per UI token, and drops any other candle', async () => {
+    const fetchMock = coingecko('696.8')
+    const client = createCoingeckoClient(testConfig, fetchMock)
+    const market = createMarket(testConfig, client, fixedMultipliers({ [MINT]: split }), () => (SPLIT_AT + HOUR) * 1000)
+    const candles = await market.quarterHourCandle(MINT, new Date(SPLIT_AT * 1000))
+    // The raw candle opens at 700 when the multiplier is 8: 87.5 per UI token. The candle of the hour before is not the bell.
+    expect(candles).toEqual([{ time: SPLIT_AT, open: 87.5, high: 87.5, low: 87.5, close: 87.1, volume: 1 }])
+    const request = fetchMock.mock.calls
+      .map(([input]) => requestUrl(input))
+      .find(({ pathname }) => pathname.includes('ohlcv'))
+    expect(request?.pathname).toContain('/ohlcv/minute')
+    expect(Object.fromEntries(request?.searchParams ?? [])).toMatchObject({
+      aggregate: '15',
+      limit: '1',
+      before_timestamp: String(SPLIT_AT + 1),
+    })
+  })
 })
