@@ -16,7 +16,8 @@ type AfterHoursUiVersionsProps = {
 }
 
 const NO_VALUE = '–'
-const UNRELIABLE_NOTE = { thin_pool: 'Thin pool, no reliable price', price_gap: 'Price far from other venues' } as const
+// Short enough for the line under the issuer; the info sheet and docs explain the rule.
+const UNRELIABLE_NOTE = { thin_pool: 'Thin pool', price_gap: 'Price off' } as const
 const PRICE_COLUMN = 'w-20 text-right'
 const GAP_COLUMN = 'w-16 text-right'
 const VOLUME_COLUMN = 'w-14 text-right'
