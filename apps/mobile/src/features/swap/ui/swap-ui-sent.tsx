@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { Linking, View } from 'react-native'
 
 import { Card } from '@/components/card'

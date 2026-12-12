@@ -44,7 +44,7 @@ export function MarketsUiNewsRow({ item, now, onPress, phase }: MarketsUiNewsRow
       </Text>
       <View>
         {moves.map((line) => (
-          <Text className="text-label text-app-muted" key={line} tabular weight="medium">
+          <Text className="text-label text-app-muted" key={line} weight="medium">
             {line}
           </Text>
         ))}

@@ -46,7 +46,7 @@ export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLa
         <Text className="text-body" numberOfLines={2} style={TITLE_MEASURE_SLACK}>
           {row.leadTitle}
         </Text>
-        <Text className="text-label text-app-muted" tabular weight="medium">
+        <Text className="text-label text-app-muted" weight="medium">
           Today {row.sessionPct === null ? UNPRICED : formatChange(row.sessionPct)}
           {row.token.priceUsd === null ? '' : ` · ${formatPrice(row.token.priceUsd)}`}
         </Text>

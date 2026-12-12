@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { Switch } from 'heroui-native/switch'
 import { View } from 'react-native'
 
@@ -39,15 +39,15 @@ export function AlertsUiSettings({
       <View className="flex-row items-center gap-3">
         <View className="flex-1 gap-0.5">
           <Text weight="medium">After-hours alerts</Text>
-          <Text className="text-sm text-app-muted">News on stocks you follow or hold, with the move on Solana.</Text>
-          <Text className="text-sm text-app-muted" tabular testID="following-status">
+          <Text className="text-label text-app-muted">News on stocks you follow or hold, with the move on Solana.</Text>
+          <Text className="text-label text-app-muted" testID="following-status">
             {status}
           </Text>
         </View>
         <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />
       </View>
       {/* Above the buttons on purpose: this card starts low on the screen, and a line under the buttons hides behind the tab bar. */}
-      {notice === null ? null : <Text className="text-sm text-app-muted">{noticeText[notice]}</Text>}
+      {notice === null ? null : <Text className="text-label text-app-muted">{noticeText[notice]}</Text>}
       {notice === 'blocked' ? (
         <Button onPress={onOpenSettings} variant="outline">
           Open settings

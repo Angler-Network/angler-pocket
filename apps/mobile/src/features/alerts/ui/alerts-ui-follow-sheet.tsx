@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 

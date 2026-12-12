@@ -1,5 +1,5 @@
 import type { SwapSide } from '@angler-pocket/shared'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { Pressable, TextInput, View } from 'react-native'
 
 import { Card } from '@/components/card'
@@ -23,6 +23,8 @@ type SwapUiAmountFormProps = {
   placeholderColor: string
 }
 
+const AMOUNT_STYLE = { fontVariant: ['tabular-nums'] } as const
+
 export function SwapUiAmountForm({
   amountText,
   balance,
@@ -39,17 +41,18 @@ export function SwapUiAmountForm({
   return (
     <Card className="gap-4 p-4">
       <View className="gap-2">
-        <Text className="text-sm text-app-muted" weight="medium">
+        <Text className="text-label text-app-muted" weight="medium">
           {side === 'buy' ? `You pay, in ${spendSymbol}` : `You sell, in ${spendSymbol}`}
         </Text>
         <TextInput
           accessibilityLabel={`Amount in ${spendSymbol}`}
-          className="rounded-control border border-app-field-border bg-app-field px-4 py-3 font-sora-medium text-metric-lg text-app-ink"
+          className="rounded-control border border-app-field-border bg-app-field px-4 py-3 font-sora-medium text-display text-app-ink"
           inputMode="decimal"
           onChangeText={onChangeAmount}
           // Done on the keyboard asks for the quote, as the button does.
           onSubmitEditing={canQuote ? onQuote : undefined}
           returnKeyType="done"
+          style={AMOUNT_STYLE}
           placeholder="0.00"
           testID="swap-amount"
           placeholderTextColor={placeholderColor}
@@ -57,14 +60,14 @@ export function SwapUiAmountForm({
         />
         {balance === null ? null : (
           <View className="flex-row items-center justify-between">
-            <Text className={overBalance ? 'text-xs text-app-danger' : 'text-xs text-app-faint'}>
+            <Text className={overBalance ? 'text-caption text-app-danger' : 'text-caption text-app-faint'}>
               {overBalance
                 ? `More than you hold: ${formatAmount(balance)} ${spendSymbol}`
                 : `You hold ${formatAmount(balance)} ${spendSymbol}`}
             </Text>
             {balance > 0 ? (
               <Pressable accessibilityRole="button" hitSlop={8} onPress={onMax}>
-                <Text className="text-xs text-app-muted" weight="semibold">
+                <Text className="text-caption text-app-muted" weight="semibold">
                   Max
                 </Text>
               </Pressable>

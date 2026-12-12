@@ -2,7 +2,7 @@ import type { Holding } from '@angler-pocket/shared'
 import { useRouter } from 'expo-router'
 import { View } from 'react-native'
 
-import { ChangeBadge } from '@/components/change-badge'
+import { ChangeText } from '@/components/change-text'
 import { ListRow } from '@/components/list-row'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
@@ -25,7 +25,7 @@ export function PortfolioUiHoldingRow({ holding }: { holding: Holding }) {
       trailing={
         <View className="items-end gap-1">
           <Text weight="medium">{holding.valueUsd === null ? UNPRICED : formatUsd(holding.valueUsd)}</Text>
-          {holding.change24hPct === null ? null : <ChangeBadge percent={holding.change24hPct} />}
+          {holding.change24hPct === null ? null : <ChangeText className="text-label" percent={holding.change24hPct} />}
         </View>
       }
     />

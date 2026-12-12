@@ -7,8 +7,8 @@ import { formatLiquidity } from '@/features/after-hours/util/format-liquidity'
 export function AfterHoursUiLiquidity({ liquidityUsd }: { liquidityUsd: number | null }) {
   return (
     <View className="flex-row items-center justify-between">
-      <Text className="text-xs text-app-faint">Liquidity</Text>
-      <Text className="text-xs text-app-muted" weight="medium">
+      <Text className="text-caption text-app-faint">Liquidity</Text>
+      <Text className="text-caption text-app-muted" weight="medium">
         {formatLiquidity(liquidityUsd)}
       </Text>
     </View>

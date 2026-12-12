@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 
 import { Card } from '@/components/card'
 import { EmptyState } from '@/components/empty-state'

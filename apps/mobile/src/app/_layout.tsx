@@ -9,9 +9,12 @@ import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { applyInitialTheme, useSavedTheme } from '@/features/shell/data-access/use-saved-theme'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
+
+applyInitialTheme()
 
 // The dark splash stays up until it is known whether the welcome screen comes first, so the home never flashes before it.
 void SplashScreen.preventAutoHideAsync()
@@ -33,7 +36,9 @@ function AppStack() {
   useSyncAlertsWallet()
   useWidgetSync()
   const { backgroundColor, navigationHeaderOptions } = useTheme()
-  const { ready, showWelcome } = useWelcomeGate()
+  const { ready: welcomeReady, showWelcome } = useWelcomeGate()
+  const themeReady = useSavedTheme()
+  const ready = welcomeReady && themeReady
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync()

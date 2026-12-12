@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import type { PropsWithChildren } from 'react'
 
 import { SectionHeader } from '@/components/section-header'

@@ -23,10 +23,10 @@ export function TokenUiNews({ items, now, status }: TokenUiNewsProps) {
           </View>
         ) : null}
         {status === 'unavailable' ? (
-          <Text className="px-4 py-6 text-center text-sm text-app-muted">News is unavailable right now.</Text>
+          <Text className="px-4 py-6 text-center text-label text-app-muted">News is unavailable right now.</Text>
         ) : null}
         {status === 'ready' && items.length === 0 ? (
-          <Text className="px-4 py-6 text-center text-sm text-app-muted">No news about this token yet.</Text>
+          <Text className="px-4 py-6 text-center text-label text-app-muted">No news about this token yet.</Text>
         ) : null}
         {status === 'ready'
           ? items.map((item, index) => (

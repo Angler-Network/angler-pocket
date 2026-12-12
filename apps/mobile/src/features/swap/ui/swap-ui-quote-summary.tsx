@@ -1,5 +1,5 @@
 import type { SwapQuote } from '@angler-pocket/shared'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { View } from 'react-native'
 
 import { Card } from '@/components/card'
@@ -30,9 +30,9 @@ type SwapUiQuoteSummaryProps = {
 function Row({ danger = false, label, value }: { danger?: boolean; label: string; value: string }) {
   return (
     <View className="flex-row items-start justify-between gap-4">
-      <Text className={danger ? 'text-sm text-app-danger' : 'text-sm text-app-muted'}>{label}</Text>
+      <Text className={danger ? 'text-label text-app-danger' : 'text-label text-app-muted'}>{label}</Text>
       <Text
-        className={danger ? 'flex-1 text-right text-sm text-app-danger' : 'flex-1 text-right text-sm'}
+        className={danger ? 'flex-1 text-right text-label text-app-danger' : 'flex-1 text-right text-label'}
         weight="medium"
       >
         {value}
@@ -66,14 +66,14 @@ export function SwapUiQuoteSummary({
         value={quote.priceImpactPct === null ? 'Not measured in demo mode' : formatPercent(quote.priceImpactPct)}
       />
       {quote.highPriceImpact ? (
-        <Text className="text-xs text-app-danger">
+        <Text className="text-caption text-app-danger">
           High price impact: you get noticeably less than the market price. A smaller amount costs less.
         </Text>
       ) : null}
       <Row label="Slippage allowed" value={formatPercent(quote.slippageBps / BPS_PER_PERCENT)} />
       <Row label="Route" value={quote.route.length === 0 ? 'Jupiter' : quote.route.join(', ')} />
       {shortfall === null ? null : (
-        <Text accessibilityRole="alert" className="text-sm text-app-danger" testID="shortfall">
+        <Text accessibilityRole="alert" className="text-label text-app-danger" testID="shortfall">
           {shortfall}
         </Text>
       )}
@@ -92,13 +92,13 @@ export function SwapUiQuoteSummary({
             {isSigning ? 'Waiting for your wallet' : 'Confirm in wallet'}
           </Button>
           {isRefused ? null : (
-            <Text className="text-center text-xs text-app-faint">
+            <Text className="text-center text-caption text-app-faint">
               {isDemo ? 'Demo mode: no swap is sent.' : `Valid for ${secondsLeft}s. Your wallet shows it again.`}
             </Text>
           )}
         </>
       )}
-      <Text className="text-center text-xs text-app-faint">Powered by Jupiter · Swap API v2</Text>
+      <Text className="text-center text-caption text-app-faint">Powered by Jupiter · Swap API v2</Text>
     </Card>
   )
 }

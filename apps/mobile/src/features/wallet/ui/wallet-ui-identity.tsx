@@ -21,7 +21,7 @@ export function WalletUiIdentity({ address, domain, isDemo, isSeekerVerified }: 
         <Text numberOfLines={1} weight="semibold">
           {domain ?? ellipsify(address)}
         </Text>
-        {domain ? <Text className="text-sm text-app-muted">{ellipsify(address)}</Text> : null}
+        {domain ? <Text className="text-label text-app-muted">{ellipsify(address)}</Text> : null}
       </View>
       {isDemo ? (
         <DemoChip />

@@ -41,7 +41,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-label text-app-muted" numberOfLines={1} weight="medium">
             {row.company}
             {row.stories > 0 ? (
-              <Text className="text-label text-app-brand" weight="medium">
+              <Text className="text-label text-app-brand-ink" weight="medium">
                 {' · '}
                 {formatStories(row.stories)}
               </Text>
@@ -49,7 +49,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           </Text>
         </View>
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
-          <Text className="text-row" tabular weight="semibold">
+          <Text className="text-row" weight="semibold">
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
           </Text>
           <MarketsUiRowMove phase={phase} row={row} />

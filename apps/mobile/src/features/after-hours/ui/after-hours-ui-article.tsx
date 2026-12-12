@@ -1,5 +1,5 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { openBrowserAsync } from 'expo-web-browser'
 import { View } from 'react-native'
 
@@ -23,8 +23,8 @@ export function AfterHoursUiArticle({ item, now }: AfterHoursUiArticleProps) {
       <SectionHeader title="News" />
       <Card className="gap-2 p-4">
         <Text weight="semibold">{item.title}</Text>
-        {item.summary === null ? null : <Text className="text-sm leading-5 text-app-muted">{item.summary}</Text>}
-        <Text className="text-xs text-app-faint">{meta}</Text>
+        {item.summary === null ? null : <Text className="text-body text-app-muted">{item.summary}</Text>}
+        <Text className="text-caption text-app-faint">{meta}</Text>
         {url === null ? null : (
           <Button className="mt-1" onPress={() => void openBrowserAsync(url)} size="sm" variant="outline">
             Read the article

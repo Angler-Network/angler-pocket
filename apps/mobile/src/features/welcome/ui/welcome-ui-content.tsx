@@ -1,4 +1,4 @@
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScopedTheme } from 'uniwind'
@@ -27,10 +27,10 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
           <View className="size-14 items-center justify-center rounded-full bg-app-chip">
             <Icon colorClassName="accent-app-brand" name="moon" size={26} />
           </View>
-          <Text className="text-4xl leading-[42px] tracking-tight" weight="bold">
+          <Text className="text-display" weight="bold">
             Wall Street closes at 4. Solana does not.
           </Text>
-          <Text className="text-base leading-6 text-app-muted">
+          <Text className="text-body text-app-muted">
             A tokenized stock is a token on Solana that tracks the share price and trades all day, every day.
           </Text>
         </View>

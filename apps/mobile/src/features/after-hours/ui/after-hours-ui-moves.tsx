@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { ChangeBadge } from '@/components/change-badge'
+import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { UNPRICED } from '@/lib/format'
 
@@ -18,11 +18,11 @@ type AfterHoursUiMovesProps = {
 function Move({ label, percent }: { label: string; percent: number | null }) {
   return (
     <View className="flex-1 gap-1">
-      <Text className="text-xs text-app-faint">{label}</Text>
+      <Text className="text-caption text-app-faint">{label}</Text>
       {percent === null ? (
-        <Text className="text-xs text-app-muted">{UNPRICED}</Text>
+        <Text className="text-caption text-app-muted">{UNPRICED}</Text>
       ) : (
-        <ChangeBadge percent={percent} />
+        <ChangeText className="text-label" percent={percent} />
       )}
     </View>
   )

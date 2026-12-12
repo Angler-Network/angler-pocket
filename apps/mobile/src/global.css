@@ -13,6 +13,9 @@
   interaction state: the primary button and focus.
   --color-app-night and --color-app-day start the gradient of the Markets header (exchange closed, open) and fade into the
   panel. The light theme uses pale blues so the ink text on the header keeps its contrast.
+  --color-app-brand-ink is the brand blue for text: darker on the light theme, where the fill blue has too little contrast.
+  Every text color holds 4.5:1 on the surfaces it sits on, in both themes. The light up, down and faint are darker than the
+  dark ones for that reason.
 */
 
 @theme {
@@ -27,7 +30,13 @@
   --radius-inset: 0.75rem;
   --radius-control: 0.5rem;
 
-  /* The type scale of the market board: Title 20/26, Row 16/22, Body 15/22, Label 13/18, Caption 12/16. Keep the names in lib/cn.ts. */
+  /*
+    The one type scale: Display 36/42, Title 20/26, Row 16/22, Body 15/22, Label 13/18, Caption 12/16; nothing is smaller
+    than 12. Keep the names in lib/cn.ts.
+  */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.625rem;
+  --text-display--letter-spacing: -0.025em;
   --text-title: 1.25rem;
   --text-title--line-height: 1.625rem;
   --text-row: 1rem;
@@ -38,13 +47,6 @@
   --text-label--line-height: 1.125rem;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
-
-  --text-metric-lg: 1.75rem;
-  --text-metric-lg--line-height: 2.125rem;
-  --text-metric-lg--letter-spacing: -0.025em;
-  --text-metric: 1.125rem;
-  --text-metric--line-height: 1.5rem;
-  --text-metric--letter-spacing: -0.015em;
 }
 
 @layer theme {
@@ -57,18 +59,19 @@
       --color-app-hairline-strong: rgb(210 218 231);
       --color-app-ink: rgb(19 35 58);
       --color-app-muted: rgb(77 92 113);
-      --color-app-faint: rgb(103 118 139);
+      --color-app-faint: rgb(88 102 123);
       --color-app-dialog: rgb(221 232 247);
       --color-app-selected: rgb(198 218 243);
       --color-app-field: rgb(238 242 248);
       --color-app-field-border: rgb(210 218 231);
       --color-app-danger: rgb(180 55 47);
-      --color-app-up: rgb(38 166 154);
-      --color-app-down: rgb(239 83 80);
+      --color-app-up: rgb(10 118 108);
+      --color-app-down: rgb(196 40 40);
       --color-app-brand: rgb(110 168 255);
+      --color-app-brand-ink: rgb(29 92 196);
       --color-app-on-brand: rgb(11 19 32);
       --color-app-night: rgb(200 214 240);
-      --color-app-day: rgb(184 212 250);
+      --color-app-day: rgb(204 224 252);
     }
 
     @variant dark {
@@ -79,7 +82,7 @@
       --color-app-hairline-strong: rgb(42 54 70);
       --color-app-ink: rgb(238 242 248);
       --color-app-muted: rgb(154 166 182);
-      --color-app-faint: rgb(118 128 142);
+      --color-app-faint: rgb(132 143 158);
       --color-app-dialog: rgb(14 20 28);
       --color-app-selected: rgb(28 38 51);
       --color-app-field: rgb(21 29 40);
@@ -88,6 +91,7 @@
       --color-app-up: rgb(38 166 154);
       --color-app-down: rgb(239 83 80);
       --color-app-brand: rgb(110 168 255);
+      --color-app-brand-ink: rgb(110 168 255);
       --color-app-on-brand: rgb(11 19 32);
       --color-app-night: rgb(16 28 52);
       --color-app-day: rgb(40 74 124);

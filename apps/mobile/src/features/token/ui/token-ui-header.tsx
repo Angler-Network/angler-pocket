@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { ChangeBadge } from '@/components/change-badge'
+import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
@@ -17,17 +17,17 @@ type TokenUiHeaderProps = {
 export function TokenUiHeader({ change24hPct, name, note = null, priceUsd, symbol }: TokenUiHeaderProps) {
   return (
     <View className="gap-1 px-1">
-      <Text className="text-sm text-app-muted" weight="medium">
+      <Text className="text-label text-app-muted" weight="medium">
         {name} · {symbol}
       </Text>
-      <Text className="text-metric-lg" weight="semibold">
+      <Text className="text-display" weight="semibold">
         {priceUsd === null ? UNPRICED : formatPrice(priceUsd)}
       </Text>
-      {note === null ? null : <Text className="text-xs text-app-faint">{note}</Text>}
+      {note === null ? null : <Text className="text-caption text-app-faint">{note}</Text>}
       {change24hPct === null ? null : (
         <View className="flex-row items-center gap-2">
-          <ChangeBadge percent={change24hPct} />
-          <Text className="text-xs text-app-faint">24h</Text>
+          <ChangeText className="text-label" percent={change24hPct} />
+          <Text className="text-caption text-app-faint">24h</Text>
         </View>
       )}
     </View>

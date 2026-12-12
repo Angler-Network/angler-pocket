@@ -17,10 +17,10 @@ export function AfterHoursUiMarketStatus({ asOfLabel, market }: AfterHoursUiMark
     <View className="gap-0.5">
       <View className="flex-row items-center gap-1.5">
         <Icon colorClassName="accent-app-muted" name={market.isOpen ? 'sunny-outline' : 'moon-outline'} size={14} />
-        <Text className="flex-1 text-xs text-app-muted">{formatMarketState(market)}</Text>
+        <Text className="flex-1 text-caption text-app-muted">{formatMarketState(market)}</Text>
       </View>
       {asOfLabel === null ? null : (
-        <Text className="pl-5 text-xs text-app-faint">Recorded data, as of {asOfLabel}</Text>
+        <Text className="pl-5 text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
       )}
     </View>
   )

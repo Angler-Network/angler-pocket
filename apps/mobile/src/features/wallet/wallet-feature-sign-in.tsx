@@ -1,5 +1,5 @@
 import type { Account, SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -39,10 +39,10 @@ export function WalletFeatureSignIn({
   return (
     <Card className="gap-3 p-4">
       <View className="gap-1">
-        <Text className="text-lg" weight="semibold">
+        <Text className="text-title" weight="semibold">
           Sign-In with Solana
         </Text>
-        <Text className="text-sm leading-5 text-app-muted">
+        <Text className="text-body text-app-muted">
           Prove you own this wallet. The wallet asks you to approve a message. Nothing is sent on chain.
         </Text>
       </View>

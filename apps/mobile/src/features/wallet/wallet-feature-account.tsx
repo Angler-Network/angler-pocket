@@ -1,5 +1,5 @@
 import type { Account } from '@wallet-ui/react-native-kit'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/button'
 import { useToast } from 'heroui-native/toast'
 
 import { Card } from '@/components/card'
@@ -32,7 +32,7 @@ export function WalletFeatureAccount({ account }: { account: Account }) {
 
   return (
     <Card className="gap-3 p-4">
-      <Text className="text-lg" weight="semibold">
+      <Text className="text-title" weight="semibold">
         {account.label ?? 'Mobile wallet'}
       </Text>
       <WalletUiIdentity address={account.address} {...identity} />

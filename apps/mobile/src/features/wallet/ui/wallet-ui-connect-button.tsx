@@ -1,7 +1,7 @@
-import { Button, type ButtonRootProps } from 'heroui-native/button'
-import { type PropsWithChildren, useState } from 'react'
+import { type ComponentProps, type PropsWithChildren, useState } from 'react'
 import { View } from 'react-native'
 
+import { Button } from '@/components/button'
 import { Text } from '@/components/text'
 import { describeConnectFailure, type ConnectFailure } from '@/features/wallet/util/connect-failure'
 import { cn } from '@/lib/cn'
@@ -10,7 +10,7 @@ export function WalletUiConnectButton({
   children = 'Connect Wallet',
   connect,
   size,
-}: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ButtonRootProps['size'] }>) {
+}: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ComponentProps<typeof Button>['size'] }>) {
   const [failure, setFailure] = useState<ConnectFailure | null>(null)
   const [isPending, setPending] = useState(false)
 
@@ -34,7 +34,7 @@ export function WalletUiConnectButton({
       {failure === null ? null : (
         <Text
           accessibilityRole="alert"
-          className={cn('text-center text-sm', failure.kind === 'failed' ? 'text-app-danger' : 'text-app-muted')}
+          className={cn('text-center text-label', failure.kind === 'failed' ? 'text-app-danger' : 'text-app-muted')}
           testID="connect-failure"
         >
           {failure.message}

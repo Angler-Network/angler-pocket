@@ -1,20 +1,13 @@
-import { Linking, Pressable } from 'react-native'
+import { View } from 'react-native'
 
+import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
 import { Text } from '@/components/text'
-import { links } from '@/config'
 
 export function MarketsUiFooter() {
   return (
-    <Pressable
-      accessibilityLabel="Data by CoinGecko, opens coingecko.com"
-      accessibilityRole="link"
-      className="items-center px-4 py-4"
-      hitSlop={8}
-      onPress={() => void Linking.openURL(links.coingecko)}
-    >
-      <Text className="text-caption text-app-faint" weight="medium">
-        Data by CoinGecko · prices from the largest Solana pool
-      </Text>
-    </Pressable>
+    <View className="items-center px-4 py-2">
+      <CoingeckoLogoAttribution />
+      <Text className="text-caption text-app-faint">Prices from the largest Solana pool</Text>
+    </View>
   )
 }

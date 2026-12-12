@@ -52,7 +52,7 @@ export function SettingsFeatureEntry() {
       <ShellUiThemeSwitcher />
       <View className="items-center gap-1 pt-2">
         <CoingeckoAttribution />
-        <Text className="text-xs text-app-faint">{`${app.name} v${Constants.expoConfig?.version ?? ''}`}</Text>
+        <Text className="text-caption text-app-faint">{`${app.name} v${Constants.expoConfig?.version ?? ''}`}</Text>
       </View>
     </ShellUiPage>
   )
