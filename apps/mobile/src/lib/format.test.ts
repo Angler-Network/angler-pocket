@@ -9,14 +9,29 @@ describe('format', () => {
     expect(formatUsd(0)).toBe('$0.00')
   })
 
-  it('writes one thousand dollars and more as K, M or B', () => {
-    expect(formatUsdCompact(999.99)).toBe('$999.99')
-    expect(formatUsdCompact(1000)).toBe('$1K')
+  it('writes a reserve with three significant digits, in K, M or B', () => {
+    expect(formatUsdCompact(796_900)).toBe('$797K')
+    expect(formatUsdCompact(797_520)).toBe('$798K')
+    expect(formatUsdCompact(2_350_000)).toBe('$2.35M')
+    expect(formatUsdCompact(2_700_000)).toBe('$2.70M')
+    expect(formatUsdCompact(12_449)).toBe('$12.4K')
     expect(formatUsdCompact(3591.79)).toBe('$3.59K')
-    expect(formatUsdCompact(4_041_631.44)).toBe('$4.04M')
-    expect(formatUsdCompact(2_500_000_000)).toBe('$2.5B')
-    expect(formatUsdCompact(999_999)).toBe('$1M')
+    expect(formatUsdCompact(1000)).toBe('$1.00K')
+    expect(formatUsdCompact(2_500_000_000)).toBe('$2.50B')
+  })
+
+  it('moves a value that rounds up to 1000 of a unit to the next unit', () => {
+    expect(formatUsdCompact(999_400)).toBe('$999K')
+    expect(formatUsdCompact(999_999)).toBe('$1.00M')
+    expect(formatUsdCompact(999.6)).toBe('$1.00K')
+  })
+
+  it('keeps three digits below one thousand dollars and never shows a positive value as $0', () => {
+    expect(formatUsdCompact(412.5)).toBe('$413')
+    expect(formatUsdCompact(12.345)).toBe('$12.3')
+    expect(formatUsdCompact(1.78)).toBe('$1.78')
     expect(formatUsdCompact(0.004)).toBe('<$0.01')
+    expect(formatUsdCompact(0)).toBe('$0.00')
   })
 
   it('drops the cents of a holding worth a thousand dollars or more', () => {

@@ -43,9 +43,28 @@ function compactNumber(value: number): string {
   return text
 }
 
-/** A large reserve or total as $3.98M or $12.4K, which reads in one glance. Below one thousand it keeps cents. */
+const SIGNIFICANT_DIGITS = 3
+const TENS_FROM = 10
+const HUNDREDS_FROM = 100
+
+/** The digits of a scaled value (1 to 999) with three significant digits: 797, 79.7, 7.97. */
+function threeSignificant(scaled: number): string {
+  if (scaled >= HUNDREDS_FROM) return scaled.toFixed(0)
+  return scaled.toFixed(scaled >= TENS_FROM ? 1 : 2)
+}
+
+/**
+ * A reserve or a total in one format, three significant digits: $797K, $2.35M, $12.4K. A value that rounds up to 1000 of a
+ * unit moves to the next, so 999,999 is $1.00M. Below one thousand dollars the value keeps three digits as well ($412).
+ */
 export function formatUsdCompact(value: number): string {
-  return value >= WHOLE_FROM ? `$${compactNumber(value)}` : formatUsd(value)
+  if (value < MIN_USD) return value > 0 ? `<${usd.format(MIN_USD)}` : usd.format(value)
+  const small = value.toPrecision(SIGNIFICANT_DIGITS)
+  if (Number(small) < WHOLE_FROM) return `$${small}`
+  const last = COMPACT_UNITS.at(-1)!
+  const { from, suffix } =
+    COMPACT_UNITS.find((unit) => Number(threeSignificant(value / unit.from)) < COMPACT_UNIT_STEP) ?? last
+  return `$${threeSignificant(value / from)}${suffix}`
 }
 
 // Significant digits alone would print $0.5; a price always carries cents.
