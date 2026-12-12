@@ -19,7 +19,8 @@ describe('app identity', () => {
     const { expo } = JSON.parse(readFileSync(APP_JSON, 'utf8')) as { expo: { android: { package: string } } }
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('content-type')).toContain('application/json')
+    // The Fake Wallet compares the whole header with "application/json": a charset would fail it.
+    expect(response.headers.get('content-type')).toBe('application/json')
     expect(statement?.target.package_name).toBe(expo.android.package)
   })
 
