@@ -44,6 +44,7 @@ export function createNextOpenService(config: Config['gap'], deps: Deps) {
         lowPct: estimate.lowPct,
         highPct: estimate.highPct,
         n: estimate.n,
+        opens: estimate.opens,
         bucket: estimate.bucket,
       },
       inputs: {

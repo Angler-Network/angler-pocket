@@ -13,14 +13,22 @@ const model = {
   version: 'v1',
   settings: { bucketEdgesHours: [2, 8] },
   buckets: [
-    { hasEstimate: true, line: { intercept: 0, slope: 0.5 }, residualLowPct: -1, residualHighPct: 1, testSamples: 300 },
-    { hasEstimate: false, line: null, residualLowPct: null, residualHighPct: null, testSamples: 10 },
+    {
+      hasEstimate: true,
+      line: { intercept: 0, slope: 0.5 },
+      residualLowPct: -1,
+      residualHighPct: 1,
+      testSamples: 300,
+      testSessions: 63,
+    },
+    { hasEstimate: false, line: null, residualLowPct: null, residualHighPct: null, testSamples: 10, testSessions: 2 },
     {
       hasEstimate: true,
       line: { intercept: 0.1, slope: 0.5 },
       residualLowPct: -1.2,
       residualHighPct: 1.6,
       testSamples: 250,
+      testSessions: 12,
     },
   ],
 } as unknown as GapModel
@@ -82,7 +90,7 @@ describe('next open', () => {
     expect(answer).toMatchObject({
       ticker: 'NVDA',
       status: 'estimate',
-      estimate: { n: 250, bucket: '8 h and more' },
+      estimate: { n: 250, opens: 12, bucket: '8 h and more' },
       inputs: { priceAtLastCloseUsd: 100, priceNowUsd: 103, hoursToOpen: 10, modelVersion: 'v1' },
       trackRecord: { ticker: record, all: record },
     })

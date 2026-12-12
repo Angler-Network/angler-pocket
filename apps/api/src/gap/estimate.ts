@@ -15,6 +15,8 @@ export type GapEstimate = {
   hoursToOpen: number
   /** The samples the range is measured on. */
   n: number
+  /** The past opens that the samples are from: how many opens the range is measured on. */
+  opens: number
   bucket: string
   modelVersion: string
 }
@@ -61,6 +63,7 @@ export function estimateGap(input: EstimateInput, model: GapModel): EstimateResu
       movePct,
       hoursToOpen,
       n: bucket.testSamples,
+      opens: bucket.testSessions,
       bucket: bucketLabel(index, model.settings.bucketEdgesHours),
       modelVersion: model.version,
     },
