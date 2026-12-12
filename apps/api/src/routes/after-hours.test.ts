@@ -1,4 +1,4 @@
-import { afterHoursFeedSchema } from '@angler-pocket/shared'
+import { afterHoursFeedSchema, boardSchema } from '@angler-pocket/shared'
 import { readFileSync } from 'node:fs'
 
 import { describe, expect, it, vi } from 'vitest'
@@ -58,6 +58,35 @@ describe('GET /after-hours in demo mode', () => {
   })
 })
 
+describe('GET /after-hours/board in demo mode', () => {
+  it('lists every stock of the recording with a reliable price, the largest move since the close first', async () => {
+    const response = await app.request('/after-hours/board')
+    expect(response.status).toBe(200)
+    const board = boardSchema.parse(await response.json())
+    expect(board.asOf).toBe(recordedAt)
+    expect(board.items.length).toBeGreaterThan(0)
+    const moves = board.items.map((entry) => Math.abs(entry.moveSinceLastClosePct))
+    expect(moves).toEqual([...moves].sort((a, b) => b - a))
+    for (const entry of board.items) {
+      expect(entry.token.liquidityUsd ?? 0).toBeGreaterThanOrEqual(testConfig.afterHours.liquidityFloorUsd)
+      expect(entry.series[0]).toBe(entry.priceAtLastCloseUsd)
+      expect(entry.series.length).toBeLessThanOrEqual(testConfig.afterHours.boardSparklinePoints)
+    }
+  })
+
+  it('counts the stories of the feed since the close for each stock', async () => {
+    const feed = afterHoursFeedSchema.parse(await (await app.request('/after-hours')).json())
+    const board = boardSchema.parse(await (await app.request('/after-hours/board')).json())
+    for (const entry of board.items) {
+      const stories = feed.items.filter(
+        (item) => item.ticker === entry.ticker && Date.parse(item.publishedAt) >= Date.parse(board.market.lastCloseAt),
+      )
+      expect(entry.storiesSinceClose).toBe(stories.length)
+    }
+    expect(board.items.some((entry) => entry.storiesSinceClose > 0)).toBe(true)
+  })
+})
+
 describe('GET /after-hours when the feed cannot be built', () => {
   it.each<[string, Error, number, string]>([
     ['a source is down', new UpstreamError('angler', 'angler responded 503', 503), 502, 'upstream_unavailable'],
@@ -70,7 +99,10 @@ describe('GET /after-hours when the feed cannot be built', () => {
   ])('answers the code that the app knows when %s', async (_name, failure, status, code) => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const response = await afterHoursRoutes({ feed: () => Promise.reject(failure) }).request('/after-hours')
+    const response = await afterHoursRoutes(
+      { feed: () => Promise.reject(failure) },
+      { board: () => Promise.reject(failure) },
+    ).request('/after-hours')
     expect(response.status).toBe(status)
     expect(await response.json()).toEqual({ error: code })
     vi.restoreAllMocks()

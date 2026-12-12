@@ -3,7 +3,9 @@ import { Hono, type Context } from 'hono'
 import { matchedRoutes } from 'hono/route'
 
 import { createAfterHoursDeps } from './after-hours/create-deps'
+import { createBoardService } from './after-hours/board'
 import { createAfterHoursService } from './after-hours/service'
+import { createStockSearch } from './after-hours/stock-search'
 import { createCoingeckoData } from './coingecko'
 import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
@@ -48,8 +50,10 @@ export function createApp(config: Config) {
   const portfolios = createPortfolioService(config, portfolioDeps.balances, portfolioDeps.market)
   // A missing or invalid sessions file or recording fails the start here, not a request.
   const marketState = loadMarketState()
-  const afterHours = createAfterHoursService(config, createAfterHoursDeps(config, coingecko, sources), marketState)
-  app.route('/', afterHoursRoutes(afterHours))
+  const afterHoursDeps = createAfterHoursDeps(config, coingecko, sources)
+  const afterHours = createAfterHoursService(config, afterHoursDeps, marketState)
+  const board = createBoardService(config, afterHoursDeps, () => afterHours.feed(), marketState)
+  app.route('/', afterHoursRoutes(afterHours, board))
   const earnings = createEarningsService(
     EARNINGS_TICKERS_MAX,
     createEarningsDeps(coingecko, sources),
@@ -58,10 +62,8 @@ export function createApp(config: Config) {
   )
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
   app.route('/', identityRoutes(loadIdentityFiles()))
-  app.route(
-    '/',
-    stocksRoutes((ticker) => (sources === null ? Promise.resolve(null) : sources.reference.venues(ticker))),
-  )
+  const venues = (ticker: string) => (sources === null ? Promise.resolve(null) : sources.reference.venues(ticker))
+  app.route('/', stocksRoutes(createStockSearch(afterHoursDeps, board, config.afterHours.searchLimit), venues))
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))

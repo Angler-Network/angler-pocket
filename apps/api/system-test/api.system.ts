@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import {
   afterHoursFeedSchema,
   alertsSchema,
+  boardSchema,
   APP_ICON_PATH,
   ASSET_LINKS_PATH,
   earningsEventsSchema,
@@ -12,6 +13,7 @@ import {
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  stockSearchSchema,
   stockVenuesResponseSchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
@@ -57,8 +59,10 @@ const PROBED_ROUTES = new Set([
   'GET /.well-known/assetlinks.json',
   'GET /app-icon.png',
   'GET /after-hours',
+  'GET /after-hours/board',
   'GET /alerts',
   'GET /earnings-events',
+  'GET /stocks/search',
   'GET /stocks/:ticker/venues',
   'GET /news',
   'GET /tokens/:mint/news',
@@ -119,6 +123,15 @@ describe('the API in demo mode, with no keys', () => {
     expect(feed.items.some((item) => item.moveSinceLastClosePct !== null && item.token.liquidityUsd !== null)).toBe(
       true,
     )
+  })
+
+  it('serves the board of the recorded stocks and finds one of them by its company name', async () => {
+    const board = boardSchema.parse(await get('/after-hours/board'))
+    expect(board.items.length).toBeGreaterThan(0)
+    const [first] = board.items
+    expect(first?.series.length).toBeGreaterThan(1)
+    const found = stockSearchSchema.parse(await get(`/stocks/search?q=${encodeURIComponent(first?.company ?? '')}`))
+    expect(found.results.find((hit) => hit.ticker === first?.ticker)).toMatchObject({ onBoard: true })
   })
 
   it('has no venues in demo mode: the recording has none, and the answer says so', async () => {

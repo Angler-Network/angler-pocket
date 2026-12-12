@@ -44,6 +44,8 @@ export function createDemoAfterHoursDeps(dir: string = fixturesDir): AfterHoursD
     now: () => recordedAt,
     // The recording holds hourly candles only: the moves around the bell are left out, not guessed from them.
     bellCandle: () => Promise.resolve(null),
+    // The recording holds the stocks that the feed read, so the board and the search have those.
+    mappedTokens: () => Promise.resolve(fixture.tokens),
     // The recording has no reference price: the depth of the pools decides alone.
     referencePrices: noReferencePrices,
     news: (from, limit) =>

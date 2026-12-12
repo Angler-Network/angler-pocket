@@ -71,6 +71,8 @@ const envSchema = z
     AFTER_HOURS_LIQUIDITY_FLOOR_USD: z.coerce.number().nonnegative().default(10_000),
     AFTER_HOURS_MAX_REFERENCE_GAP_PCT: z.coerce.number().positive().default(5),
     AFTER_HOURS_NOTE_REFERENCE_GAP_PCT: z.coerce.number().positive().default(1),
+    BOARD_SPARKLINE_POINTS: z.coerce.number().int().min(2).default(30),
+    STOCK_SEARCH_LIMIT: z.coerce.number().int().positive().default(20),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -199,6 +201,10 @@ export type Config = {
     maxReferenceGapPct: number
     /** A stock that is kept but whose pool price is more than this percent from the reference carries the all-venue price and a note. */
     noteReferenceGapPct: number
+    /** The most prices in the sparkline of a board row. */
+    boardSparklinePoints: number
+    /** The most results of a stock search. */
+    searchLimit: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -290,6 +296,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       liquidityFloorUsd: e.AFTER_HOURS_LIQUIDITY_FLOOR_USD,
       maxReferenceGapPct: e.AFTER_HOURS_MAX_REFERENCE_GAP_PCT,
       noteReferenceGapPct: e.AFTER_HOURS_NOTE_REFERENCE_GAP_PCT,
+      boardSparklinePoints: e.BOARD_SPARKLINE_POINTS,
+      searchLimit: e.STOCK_SEARCH_LIMIT,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

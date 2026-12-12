@@ -6,11 +6,14 @@
 export function createRefreshing<T>({
   label,
   ttlMs,
+  degraded,
   build,
   now = Date.now,
 }: {
   label: string
   ttlMs: number
+  /** A value that lacks some of its data is kept for this time only, so it is built again soon. */
+  degraded?: { when: (value: T) => boolean; ttlMs: number }
   build: () => Promise<T>
   now?: () => number
 }) {
@@ -22,7 +25,7 @@ export function createRefreshing<T>({
     loading ??= build()
       .then((value) => {
         current = { value, builtAt: new Date(now()) }
-        expiresAt = now() + ttlMs
+        expiresAt = now() + (degraded?.when(value) ? degraded.ttlMs : ttlMs)
         return value
       })
       .catch((error: unknown) => {

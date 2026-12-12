@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { deriveTicker, tickerKey } from './rules'
+import { companyOf, deriveTicker, tickerKey } from './rules'
 import { sample } from './samples'
 
 describe('deriveTicker', () => {
@@ -46,5 +46,20 @@ describe('tickerKey', () => {
 
   it('also gives one key to a London ticker and a US ticker, which is why callers pass US listings only', () => {
     expect(tickerKey('BP.L')).toBe(tickerKey('BPL'))
+  })
+})
+
+describe('companyOf', () => {
+  it.each([
+    ['nvidia-xstock', 'NVIDIA'],
+    ['circle-internet-group-ondo-tokenized-stock', 'Circle Internet Group'],
+    ['spacex-backpack-securities', 'SpaceX'],
+    ['apple-securitize-tokenized-stock', 'Apple'],
+  ])('takes the issuer off the name of %s', (id, company) => {
+    expect(companyOf(sample(id).name)).toBe(company)
+  })
+
+  it('keeps a name that has no issuer structure', () => {
+    expect(companyOf('Securitize Corp')).toBe('Securitize Corp')
   })
 })

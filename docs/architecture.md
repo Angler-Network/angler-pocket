@@ -147,6 +147,12 @@ The headline feature. Issues #30 to #35.
    a price, a chart and Buy. Demo mode has no all-venue price in its recording, so it applies the depth rule only and `allVenues` is null.
    `GET /stocks/{ticker}/venues` gives the top three venues of a stock with their 24h volume (`/rwas/{id}/tickers`, Basic plan
    and above; with a Demo key `venues` is null and the stock screen leaves the list out).
+   `GET /after-hours/board` (`after-hours/board.ts`) lists every stock of the ticker map that passes the same guard and has a
+   move since the last close, the largest first: price now, the price at the close, the series from the close to now
+   (`BOARD_SPARKLINE_POINTS` at most, thinned from the hourly candles of the feed), the liquidity, the count of feed stories
+   since the close, and `allVenues`. It is a `createRefreshing` value: shared by all clients, served stale while it builds,
+   and kept for `AFTER_HOURS_CACHE_TTL_SECONDS` (`AFTER_HOURS_DEGRADED_TTL_SECONDS` when candles or snapshots failed).
+   `GET /stocks/search?q=` searches the whole map by ticker and company name (`STOCK_SEARCH_LIMIT` results).
    The same guard stands in front of the other places that put a move next to a stock price. `/news` and `/alerts` of a held
    tokenized stock give the news without a reaction when the stock has no reliable price or the check could not be
    made (`createPriceCheck`; a token that is not a stock is not checked). `/earnings-events` starts no event for such a

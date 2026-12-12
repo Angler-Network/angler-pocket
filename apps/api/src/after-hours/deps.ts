@@ -14,6 +14,8 @@ export type AfterHoursDeps = {
   isUsListed(ticker: string): Promise<boolean>
   /** The tokenized stocks of a ticker, the other spellings of a share class included. */
   tokens(ticker: string): Promise<readonly TickerMapRow[]>
+  /** Every tokenized stock of the ticker map: what the board lists and the search looks through. */
+  mappedTokens(): Promise<readonly TickerMapRow[]>
   snapshots(mints: readonly string[]): Promise<SnapshotMap>
   /** The Coingecko all-venue price of the stock of each mint, to check the pool price against. Empty when there is none (demo mode). */
   referencePrices: ReferencePrices

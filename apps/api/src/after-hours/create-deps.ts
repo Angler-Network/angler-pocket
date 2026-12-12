@@ -21,6 +21,7 @@ export function createLiveAfterHoursDeps(
     news: (from, limit) => news.latest(from, limit),
     isUsListed: (ticker) => sec.isUsListed(ticker),
     tokens: async (ticker) => findTokens(await tickerMap.get(), ticker),
+    mappedTokens: async () => [...(await tickerMap.get()).byTicker.values()].flat(),
     snapshots: (mints) => market.snapshots(mints),
     referencePrices: reference.prices,
     candles: (mint) => market.candles(mint, HOURLY_TIMEFRAME),
