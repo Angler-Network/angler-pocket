@@ -240,7 +240,7 @@ The headline feature. Issues #30 to #35.
   mints of the recording), and refuses any other with `422 unsupported_mint` before it reads the chain or asks Jupiter.
   USDC is the quote token of the backend, not a mint to ask for.
 - **Limits.** A quote with a price impact above `SWAP_MAX_PRICE_IMPACT_PCT` is refused; from `SWAP_WARN_PRICE_IMPACT_PCT` it
-  is sent with `highPriceImpact`, and the app shows the row in red with a note. A 400 of Jupiter is "no route" only for the
+  is sent with `highPriceImpact`, and the app adds "A smaller amount costs less." to the cost warning when the impact explains the whole gap between the price per share and the price on the stock screen. The impact itself is a row under Details. A 400 of Jupiter is "no route" only for the
   text it uses for that (`No routes found`); any other 400 is an outage. `/swap` has its own counter per client
   (`RATE_LIMIT_SWAP_MAX_REQUESTS`) and the whole backend has a cap on calls to Jupiter (`JUPITER_MAX_CALLS_PER_MINUTE`, below
   the quota of the plan); past it the answer is `429 busy` with `Retry-After`.

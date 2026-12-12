@@ -48,8 +48,12 @@ export function SwapUiDetails({ quote, receiveSymbol }: SwapUiDetailsProps) {
         <View className="gap-3">
           <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
           <Row
-            label="Price impact"
-            value={quote.priceImpactPct === null ? 'Not measured in demo mode' : formatPercent(quote.priceImpactPct)}
+            label="Route price impact"
+            value={
+              quote.priceImpactPct === null
+                ? 'Not measured in demo mode'
+                : `${formatPercent(quote.priceImpactPct)} (Jupiter)`
+            }
           />
           <Row label="Slippage allowed" value={formatPercent(quote.slippageBps / BPS_PER_PERCENT)} />
           <Row label="Route" value={quote.route.length === 0 ? 'Jupiter' : quote.route.join(', ')} />

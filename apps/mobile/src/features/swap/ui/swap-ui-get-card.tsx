@@ -1,5 +1,4 @@
 import type { SwapQuote } from '@angler-pocket/shared'
-import { View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
@@ -34,10 +33,7 @@ export function SwapUiGetCard({ price, quote, secondsLeft, symbol }: SwapUiGetCa
           {price.priceLine}
         </Text>
       )}
-      <View className="gap-1">
-        {price?.gapWarning == null ? null : <Text className="text-label text-app-warn">{price.gapWarning}</Text>}
-        {price?.impactWarning == null ? null : <Text className="text-label text-app-warn">{price.impactWarning}</Text>}
-      </View>
+      {price?.gapWarning == null ? null : <Text className="text-label text-app-warn">{price.gapWarning}</Text>}
       {secondsLeft === null || secondsLeft === 0 ? null : (
         <Text className="text-caption text-app-faint">{`Valid for ${secondsLeft}s. Your wallet shows it again.`}</Text>
       )}

@@ -39,14 +39,12 @@ describe('describeQuotePrice, quotes of 11 December 2026', () => {
     expect(result?.gapWarning).toBe(
       'You pay 2.0% more than the price shown. Spreads are wider while the market is closed.',
     )
-    expect(result?.impactWarning).toBeNull()
   })
 
   it('shows the NVDAx price and no warning when the quote is next to the screen price', () => {
     const result = describe_(buyQuote(10 / 127.88, 0.05), 127.82, 'NVDAx')
     expect(result?.priceLine).toBe('1 NVDAx = $127.88 · 0.05% above the pool price')
     expect(result?.gapWarning).toBeNull()
-    expect(result?.impactWarning).toBeNull()
   })
 })
 
@@ -88,26 +86,31 @@ describe('describeQuotePrice', () => {
     expect(describe_(buyQuote(0, 0), 127.82, 'NVDAx')).toBeNull()
   })
 
+  // The FWDI quote of 12 December 2026: the router reported a 2.71% impact, and the user paid 0.33% less than the pool price.
+  it('shows no warning when the user pays less than the price shown, whatever the router reports', () => {
+    const result = describe_(buyQuote(10 / 2.8, 2.71, true), 2.8093, 'FWDI')
+    expect(result?.priceLine).toBe('1 FWDI = $2.80 · 0.33% below the pool price')
+    expect(result?.gapWarning).toBeNull()
+    // The router impact has no text of its own on the card; it lives in Details.
+    expect(Object.keys(result ?? {})).toEqual(['priceLine', 'gapWarning'])
+  })
+
+  it('shows no warning for a high router impact on a quote at the screen price', () => {
+    expect(describe_(buyQuote(10 / 352.11, 1.5, true), 352.11, 'AVGOx')?.gapWarning).toBeNull()
+  })
+
   // Advice to buy less is true only when the cost grows with the amount: the impact must account for the whole gap.
   it.each([
-    { name: 'a high impact that is the whole gap', impact: 3, shown: 345.12, receive: 10 / 355, advice: true },
-    {
-      name: 'a high impact next to a bigger gap (a spread, as on the 1.12% quote)',
-      impact: 1.12,
-      shown: 345.12,
-      receive: 10 / 352.11,
-      advice: false,
-    },
-    {
-      name: 'a high impact on a quote at the screen price',
-      impact: 1.5,
-      shown: 352.11,
-      receive: 10 / 352.11,
-      advice: true,
-    },
-  ])('$name: the advice is shown $advice', ({ advice, impact, receive, shown }) => {
-    const result = describe_(buyQuote(receive, impact, true), shown, 'AVGOx')
-    expect(result?.impactWarning).toContain(`moves the price by ${impact.toFixed(2)}%`)
-    expect(result?.impactWarning?.includes('A smaller amount costs less.')).toBe(advice)
+    { name: 'a high impact that is the whole gap', impact: 3, receive: 10 / 355, advice: true },
+    { name: 'a high impact next to a bigger gap (a spread)', impact: 1.12, receive: 10 / 352.11, advice: false },
+  ])('$name: the advice is shown $advice', ({ advice, impact, receive }) => {
+    const result = describe_(buyQuote(receive, impact, true), 345.12, 'AVGOx')
+    expect(result?.gapWarning).toContain('You pay')
+    expect(result?.gapWarning?.includes('A smaller amount costs less.')).toBe(advice)
+  })
+
+  it('does not advise a smaller amount when the router reports no high impact', () => {
+    const result = describe_(buyQuote(10 / 355, 3, false), 345.12, 'AVGOx')
+    expect(result?.gapWarning).not.toContain('smaller amount')
   })
 })

@@ -4,7 +4,7 @@ import type { useSwapFlow } from '@/features/swap/data-access/use-swap-flow'
 
 /**
  * For a swap that a notification button opened: ask for the quote once, as soon as the amount is set. The wallet is never
- * opened from here: the user sees the amount, the quote and the price impact first, and signs with one tap on the
+ * opened from here: the user sees the amount and the quote first, and signs with one tap on the
  * confirm button.
  */
 export function usePreparedQuote(
