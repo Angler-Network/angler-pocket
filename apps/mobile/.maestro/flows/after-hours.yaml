@@ -38,7 +38,7 @@ appId: network.angler.pocket
     id: follow-button
 - takeScreenshot: story-chart
 - scrollUntilVisible:
-    element: Data by
+    element: 'Data by.*'
 - assertVisible:
     id: buy-button
 - assertVisible:
