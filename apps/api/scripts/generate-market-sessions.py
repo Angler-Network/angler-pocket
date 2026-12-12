@@ -6,7 +6,8 @@ Run from apps/api, with the pinned package version:
 
 The sessions come from the maintained exchange_calendars package: weekends, holidays and early closes are its data,
 not ours. The window is rolling and depends only on the day of the run: it starts HISTORY_DAYS before that day, so the
-news of the last days still finds its last close, and ends FUTURE_DAYS after it. Two runs on the same day write the
+news of the last days still finds its last close and the gap model finds a year of past sessions to fit on, and ends
+FUTURE_DAYS after it. Two runs on the same day write the
 same sessions.
 """
 
@@ -18,7 +19,7 @@ import exchange_calendars as xcals
 
 EXCHANGES = ["XNYS"]
 PINNED_VERSION = "4.13.4"
-HISTORY_DAYS = 30
+HISTORY_DAYS = 400
 FUTURE_DAYS = 365
 OUTPUT = Path(__file__).resolve().parent.parent / "data" / "market-sessions.json"
 

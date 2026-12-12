@@ -42,3 +42,6 @@ android/local.properties
 # Agent tooling
 .orca/
 .claude/settings.local.json
+
+# Candles kept by the gap model fit
+.cache/
