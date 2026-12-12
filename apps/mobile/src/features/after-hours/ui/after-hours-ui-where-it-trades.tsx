@@ -1,8 +1,10 @@
-import type { AllVenues, StockVenues } from '@angler-pocket/shared'
+import type { AllVenues, StockVenues, StockVersions } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
+import { STOCK_VERSION_MIN_LIQUIDITY_USD } from '@/config'
+import { AfterHoursUiVersions } from '@/features/after-hours/ui/after-hours-ui-versions'
 import { formatGapPct } from '@/features/after-hours/util/format-gap'
 import { venueSummary } from '@/features/after-hours/util/venue-summary'
 import { formatPrice, formatUsdCompact } from '@/lib/format'
@@ -14,6 +16,10 @@ type AfterHoursUiWhereItTradesProps = {
   venues: StockVenues | null
   /** The venues are on their way: three grey rows hold their place. */
   venuesLoading: boolean
+  /** Every tokenized version of the stock on Solana; null when the backend has none or the read failed. */
+  versions: StockVersions | null
+  /** Opens the quote of the version with this mint. */
+  onOpenVersion: (mint: string) => void
 }
 
 const SKELETON_ROWS = 3
@@ -42,11 +48,18 @@ function SkeletonRow() {
 
 /**
  * Where the stock trades beyond the Solana pool: the all-venue price and the gap of the pool to it, then the venue count,
- * the volume of all venues and the three largest. Shows only the parts that have data, and nothing when none has.
+ * the volume of all venues and the three largest, then the tokenized versions on Solana. Shows only the parts that have
+ * data, and nothing when none has.
  */
-export function AfterHoursUiWhereItTrades({ allVenues, venues, venuesLoading }: AfterHoursUiWhereItTradesProps) {
+export function AfterHoursUiWhereItTrades({
+  allVenues,
+  onOpenVersion,
+  venues,
+  venuesLoading,
+  versions,
+}: AfterHoursUiWhereItTradesProps) {
   const hasPrice = allVenues !== undefined && allVenues !== null
-  if (!hasPrice && venues === null && !venuesLoading) return null
+  if (!hasPrice && venues === null && !venuesLoading && versions === null) return null
 
   return (
     <Card className="gap-2 px-4 pb-2 pt-4" testID="where-it-trades">
@@ -72,6 +85,13 @@ export function AfterHoursUiWhereItTrades({ allVenues, venues, venuesLoading }: 
           ))}
         </View>
       ) : null}
+      {versions === null ? null : (
+        <AfterHoursUiVersions
+          minLiquidityUsd={STOCK_VERSION_MIN_LIQUIDITY_USD}
+          onOpen={onOpenVersion}
+          versions={versions}
+        />
+      )}
       <Text className="pb-2 text-caption text-app-faint">
         Data by CoinGecko. The Solana pool gap is our calculation.
       </Text>

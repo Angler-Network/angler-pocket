@@ -1,4 +1,9 @@
-import { stockSearchSchema, stockVenuesResponseSchema, type StockVenues } from '@angler-pocket/shared'
+import {
+  stockSearchSchema,
+  stockVenuesResponseSchema,
+  stockVersionsSchema,
+  type StockVenues,
+} from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
@@ -8,12 +13,13 @@ import { stocksRoutes } from './stocks'
 
 const noSearch = { search: () => Promise.resolve([]) }
 const noStock = () => Promise.resolve(null)
+const noVersions = () => Promise.resolve(null)
 const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Binance', volumeUsd: 20 }] }
 
 describe('GET /stocks/:ticker/venues', () => {
   it('answers with the venues of the ticker, and with none for a ticker that has none', async () => {
     const venues = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA' ? VENUES : null))
-    const routes = stocksRoutes(noSearch, venues, noStock)
+    const routes = stocksRoutes(noSearch, venues, noStock, noVersions)
     const found = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/NVDA/venues')).json())
     expect(found).toEqual({ ticker: 'NVDA', venues: VENUES })
     const none = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/BRK.B/venues')).json())
@@ -21,7 +27,12 @@ describe('GET /stocks/:ticker/venues', () => {
   })
 
   it('refuses what is not a ticker, and answers 502 when the read fails', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')), noStock)
+    const routes = stocksRoutes(
+      noSearch,
+      () => Promise.reject(new UpstreamError('coingecko', 'down')),
+      noStock,
+      noVersions,
+    )
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
     expect((await routes.request('/stocks/NVDA/venues')).status).toBe(502)
@@ -49,5 +60,33 @@ describe('GET /stocks/search in demo mode', () => {
   it('refuses a missing or empty query', async () => {
     expect((await app.request('/stocks/search')).status).toBe(400)
     expect((await app.request('/stocks/search?q=%20')).status).toBe(400)
+  })
+})
+
+describe('GET /stocks/:ticker/versions', () => {
+  it('answers with the versions of the ticker, 404 for a ticker with none, and 400 for what is not a ticker', async () => {
+    const found = { ticker: 'NVDA', referencePriceUsd: 130, versions: [] }
+    const routes = stocksRoutes(
+      noSearch,
+      () => Promise.resolve(null),
+      noStock,
+      (ticker) => Promise.resolve(ticker === 'NVDA' ? found : null),
+    )
+    expect(stockVersionsSchema.parse(await (await routes.request('/stocks/NVDA/versions')).json())).toEqual(found)
+    const unknown = await routes.request('/stocks/ZZZZ/versions')
+    expect([unknown.status, await unknown.json()]).toEqual([404, { error: 'unknown_ticker' }])
+    expect((await routes.request('/stocks/not-a-ticker!/versions')).status).toBe(400)
+  })
+
+  it('answers from the recording in demo mode: the tokens of the ticker with their pool price and no volume or gap', async () => {
+    const board = (await (await createApp(testConfig).request('/after-hours/board')).json()) as {
+      items: { ticker: string }[]
+    }
+    const ticker = board.items[0]?.ticker ?? ''
+    const response = await createApp(testConfig).request(`/stocks/${ticker}/versions`)
+    const answer = stockVersionsSchema.parse(await response.json())
+    expect(answer.versions.length).toBeGreaterThan(0)
+    expect(answer.referencePriceUsd).toBeNull()
+    expect(answer.versions.every((version) => version.gapPct === null && version.volume24hUsd === null)).toBe(true)
   })
 })

@@ -31,7 +31,7 @@ function coingecko(price: string) {
     if (pathname.includes('tokens/multi')) {
       const data = [
         {
-          attributes: { address: MINT, symbol: 'SNDKx', name: 'SanDisk xStock' },
+          attributes: { address: MINT, symbol: 'SNDKx', name: 'SanDisk xStock', volume_usd: { h24: '123456.7' } },
           relationships: { top_pools: { data: [{ id: `solana_${POOL}` }] } },
         },
       ]
@@ -56,6 +56,11 @@ function marketOf(
 }
 
 describe('market of a Token-2022 stock', () => {
+  it('reads the 24 hour volume of the token from the same answer as its pool', async () => {
+    const snapshot = (await marketOf('696.8', { [MINT]: split }, SPLIT_AT + HOUR).snapshots([MINT])).get(MINT)
+    expect(snapshot?.volume24hUsd).toBe(123456.7)
+  })
+
   it('prices one UI token: the raw price divided by the multiplier in force, and keeps the raw price and the multiplier', async () => {
     const market = marketOf('696.8', { [MINT]: split }, SPLIT_AT + HOUR)
     const snapshot = (await market.snapshots([MINT])).get(MINT)

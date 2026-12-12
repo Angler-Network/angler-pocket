@@ -7,6 +7,7 @@ import { useAfterHours } from '@/features/after-hours/data-access/use-after-hour
 import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
 import type { TradeStock } from '@/features/after-hours/util/stock-subject'
+import { useStockVersions } from '@/features/after-hours/data-access/use-stock-versions'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
@@ -14,9 +15,12 @@ import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wall
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 import { SwapFeatureTrade } from '@/features/swap/swap-feature-trade'
 
-type SwapParams = { id?: string; side?: string; prepared?: string; by?: string }
+type SwapParams = { id?: string; side?: string; prepared?: string; by?: string; mint?: string }
 
-/** Buy or sell a stock: `by=ticker` names it by its ticker (a stock with no story), otherwise `id` is the id of a story. */
+/**
+ * Buy or sell a stock: `by=ticker` names it by its ticker (a stock with no story), otherwise `id` is the id of a story. With
+ * `mint`, the trade is of that tokenized version of the stock, not of the most liquid one.
+ */
 export function SwapFeatureEntry() {
   const { by } = useLocalSearchParams<SwapParams>()
   return by === 'ticker' ? <SwapByTicker /> : <SwapByStory />
@@ -24,18 +28,20 @@ export function SwapFeatureEntry() {
 
 /** The stock comes from the board, so a stock with no story in the feed can be traded. */
 function SwapByTicker() {
-  const { id: ticker, prepared, side: sideParam } = useLocalSearchParams<SwapParams>()
+  const { id: ticker, mint, prepared, side: sideParam } = useLocalSearchParams<SwapParams>()
   const side = swapSideSchema.safeParse(sideParam)
   const lookup = useStockSubject(ticker)
+  const versions = useStockVersions(mint === undefined ? undefined : ticker)
+  const version = versions.versions?.versions.find((candidate) => candidate.token.mint === mint)
 
-  if (!side.success || lookup.status === 'unpriced') {
+  if (!side.success || lookup.status === 'unpriced' || (mint !== undefined && !versions.isLoading && !version)) {
     return (
       <ShellUiPage>
         <EmptyState description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
       </ShellUiPage>
     )
   }
-  if (lookup.status !== 'ready') {
+  if (lookup.status !== 'ready' || (mint !== undefined && !version)) {
     return (
       <ShellUiPage>
         <ApiUiPending
@@ -46,7 +52,8 @@ function SwapByTicker() {
       </ShellUiPage>
     )
   }
-  return <SwapWithWallet item={lookup.subject} prepared={prepared === '1'} side={side.data} />
+  const item = version ? { ...lookup.subject, token: version.token } : lookup.subject
+  return <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
 }
 
 /** The story comes from the cached feed, by id. */
@@ -110,7 +117,7 @@ function SwapWithWallet({ item, prepared, side }: { item: TradeStock; prepared: 
   return (
     <SwapFeatureTrade
       item={item}
-      key={`${address}:${item.ticker}:${side}`}
+      key={`${address}:${item.ticker}:${item.token.mint}:${side}`}
       prepared={prepared}
       side={side}
       wallet={address}

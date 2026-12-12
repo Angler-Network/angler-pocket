@@ -226,3 +226,9 @@ export const shareTarget = {
   maxLookups: 8,
   minNameLength: 4,
 } as const
+
+// The versions of a stock change as slowly as its venues; the backend reads them from caches as well.
+export const STOCK_VERSIONS_QUERY_STALE_MS = 10 * 60 * 1000
+
+// A version counts as one to buy when the top pool of its token holds at least this many USD.
+export const STOCK_VERSION_MIN_LIQUIDITY_USD = 100_000

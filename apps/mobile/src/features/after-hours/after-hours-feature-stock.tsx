@@ -10,6 +10,7 @@ import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
 import { useStockVenues } from '@/features/after-hours/data-access/use-stock-venues'
+import { useStockVersions } from '@/features/after-hours/data-access/use-stock-versions'
 import { AfterHoursUiActions } from '@/features/after-hours/ui/after-hours-ui-actions'
 import { AfterHoursUiFollow } from '@/features/after-hours/ui/after-hours-ui-follow'
 import { AfterHoursUiInfoSheet } from '@/features/after-hours/ui/after-hours-ui-info-sheet'
@@ -20,6 +21,7 @@ import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-re
 import { AfterHoursUiStory } from '@/features/after-hours/ui/after-hours-ui-story'
 import { AfterHoursUiTitle } from '@/features/after-hours/ui/after-hours-ui-title'
 import { AfterHoursUiWhereItTrades } from '@/features/after-hours/ui/after-hours-ui-where-it-trades'
+import { buyVersionRoute } from '@/features/after-hours/util/version-route'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useNow } from '@/features/shell/data-access/use-now'
@@ -42,6 +44,7 @@ export function AfterHoursFeatureStock() {
         key={lookup.subject.ticker}
         noNews={lookup.feedLoaded && lookup.story === null}
         onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
+        onOpenVersion={(mint) => router.push(buyVersionRoute(lookup.subject.ticker, mint))}
         onRefresh={lookup.refetch}
         onTrade={(side) =>
           router.push({ pathname: '/swap/[id]', params: { id: lookup.subject.ticker, side, by: 'ticker' } })
@@ -81,6 +84,8 @@ type AfterHoursStockProps = {
   onRefresh: () => void
   onTrade: (side: SwapSide) => void
   onOpenStory: (id: string) => void
+  /** Opens the quote to buy the version of the stock with this mint. */
+  onOpenVersion: (mint: string) => void
 }
 
 /** The stock screen: the price and its chart first, then the story if there is one, then Follow, Buy and Sell. */
@@ -89,6 +94,7 @@ export function AfterHoursStock({
   isRefetching,
   noNews,
   onOpenStory,
+  onOpenVersion,
   onRefresh,
   onTrade,
   related,
@@ -100,6 +106,7 @@ export function AfterHoursStock({
   const asOfLabel = useAsOfLabel(asOf)
   const chart = useStockChart(subject)
   const venues = useStockVenues(subject.ticker)
+  const versions = useStockVersions(subject.ticker)
   const [infoOpen, setInfoOpen] = useState(false)
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
@@ -144,7 +151,9 @@ export function AfterHoursStock({
       <AfterHoursUiWhereItTrades
         allVenues={subject.allVenues}
         venues={venues.venues}
+        onOpenVersion={onOpenVersion}
         venuesLoading={venues.isLoading}
+        versions={versions.versions}
       />
       <AfterHoursUiRelated items={related} now={now} onSelect={onOpenStory} ticker={subject.ticker} />
       <CoingeckoLogoAttribution />

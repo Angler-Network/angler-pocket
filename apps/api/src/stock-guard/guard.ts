@@ -21,7 +21,7 @@ type GuardReads = {
   referencePrices: ReferencePrices
 }
 
-function poolGapPct(priceUsd: number, referenceUsd: number): number {
+export function poolGapPct(priceUsd: number, referenceUsd: number): number {
   return ((priceUsd - referenceUsd) / referenceUsd) * PERCENT
 }
 

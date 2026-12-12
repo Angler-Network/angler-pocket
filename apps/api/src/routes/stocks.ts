@@ -1,4 +1,10 @@
-import type { Stock, StockSearch as StockSearchResponse, StockVenues, StockVenuesResponse } from '@angler-pocket/shared'
+import type {
+  Stock,
+  StockSearch as StockSearchResponse,
+  StockVenues,
+  StockVenuesResponse,
+  StockVersions,
+} from '@angler-pocket/shared'
 import { Hono } from 'hono'
 import { z } from 'zod'
 
@@ -11,13 +17,15 @@ const tickerSchema = z.string().regex(/^[A-Za-z0-9]{1,6}(?:[.-][A-Za-z])?$/)
 const MAX_QUERY_LENGTH = 40
 
 /**
- * The search over the tokenized stocks, one stock with its stories, and the venues that a stock trades on now. `venues` is null in demo mode: the
+ * The search over the tokenized stocks, one stock with its stories, the venues that a stock trades on now, and its
+ * tokenized versions. `venues` is null in demo mode: the
  * recording has none.
  */
 export function stocksRoutes(
   search: StockSearch,
   venues: (ticker: string) => Promise<StockVenues | null>,
   stockOf: (ticker: string) => Promise<Stock | null>,
+  versions: (ticker: string) => Promise<StockVersions | null>,
 ) {
   const routes = new Hono()
 
@@ -41,6 +49,14 @@ export function stocksRoutes(
     const ticker = tickerSchema.safeParse(c.req.param('ticker'))
     if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
     return c.json<StockVenuesResponse>({ ticker: ticker.data, venues: await venues(ticker.data) })
+  })
+
+  routes.get('/stocks/:ticker/versions', async (c) => {
+    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
+    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
+    const found = await versions(ticker.data)
+    if (found === null) return c.json({ error: 'unknown_ticker' }, 404)
+    return c.json<StockVersions>(found)
   })
 
   return routes

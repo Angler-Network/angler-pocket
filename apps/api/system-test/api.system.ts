@@ -16,6 +16,7 @@ import {
   stockSearchSchema,
   stockSchema,
   stockVenuesResponseSchema,
+  stockVersionsSchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
@@ -69,6 +70,7 @@ const PROBED_ROUTES = new Set([
   'GET /earnings-events',
   'GET /stocks/search',
   'GET /stocks/:ticker/venues',
+  'GET /stocks/:ticker/versions',
   'GET /news',
   'GET /tokens/:mint/news',
   'GET /tokens/:mint/ohlcv',
@@ -157,6 +159,14 @@ describe('the API in demo mode, with no keys', () => {
     const board = boardSchema.parse(await get('/after-hours/board'))
     const ticker = board.items[0]?.ticker ?? ''
     expect(stockSchema.parse(await get(`/stocks/${ticker.toLowerCase()}`)).stock.ticker).toBe(ticker)
+  })
+
+  it('lists the tokenized versions of a recorded stock, each with its pool price and liquidity', async () => {
+    const [first] = boardSchema.parse(await get('/after-hours/board')).items
+    const answer = stockVersionsSchema.parse(await get(`/stocks/${first?.ticker}/versions`))
+    expect(answer.versions.length).toBeGreaterThan(0)
+    expect(answer.versions.some((version) => version.token.priceUsd !== null)).toBe(true)
+    expect((await fetch(`${API_URL}/stocks/ZZZZ/versions`)).status).toBe(404)
   })
 
   it('has no venues in demo mode: the recording has none, and the answer says so', async () => {

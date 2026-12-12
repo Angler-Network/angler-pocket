@@ -11,6 +11,7 @@ import {
   portfolioSchema,
   stockSearchSchema,
   stockVenuesResponseSchema,
+  stockVersionsSchema,
   swapResponseSchema,
   type AfterHoursFeed,
   type Alerts,
@@ -23,6 +24,7 @@ import {
   type Portfolio,
   type StockSearch,
   type StockVenuesResponse,
+  type StockVersions,
   type SwapQuote,
   type SwapRequest,
   type SwapResponse,
@@ -157,6 +159,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/stocks/search?q=${encodeURIComponent(query)}`, stockSearchSchema),
     getStockVenues: (ticker: string): Promise<ApiResult<StockVenuesResponse>> =>
       get(`/stocks/${encodeURIComponent(ticker)}/venues`, stockVenuesResponseSchema),
+    getStockVersions: (ticker: string): Promise<ApiResult<StockVersions>> =>
+      get(`/stocks/${encodeURIComponent(ticker)}/versions`, stockVersionsSchema),
     getEarningsEvents: (tickers: readonly string[]): Promise<ApiResult<EarningsEvents>> =>
       get(`/earnings-events?tickers=${tickers.map(encodeURIComponent).join(',')}`, earningsEventsSchema),
     postSwap: (request: SwapRequest): Promise<ApiResult<SwapResponse>> =>

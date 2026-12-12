@@ -161,7 +161,14 @@ The headline feature. Issues #30 to #35.
    `reason`: `thin_pool` or `price_gap`), so a link to one of them shows "No reliable price on Solana right now" instead of
    a price, a chart and Buy. Demo mode has no all-venue price in its recording, so it applies the depth rule only and `allVenues` is null.
    `GET /stocks/{ticker}/venues` gives the top three venues of a stock with their 24h volume (`/rwas/{id}/tickers`, Basic plan
-   and above; with a Demo key `venues` is null and the stock screen leaves the list out).
+   and above; with a Demo key `venues` is null and the stock screen leaves the list out). `GET /stocks/{ticker}/versions`
+   (#311) lists every token of the ticker that the ticker map holds (Solana mints, the ones the app can quote): issuer,
+   pool price per share, `gapPct` to the all-venue price (our calculation), 24h volume (`volume_usd.h24` of the token read that
+   already gives the price and the liquidity) and the liquidity of the top pool, the deepest first. It reads the map, the
+   snapshots and the reference price that the board and the stock guard read, so it asks Coingecko for nothing new. Tokens of the
+   same stock on other chains are not listed (the ticker map keeps Solana mints only). The stock screen shows them in a table
+   under the venues and marks the cheapest version whose pool holds `STOCK_VERSION_MIN_LIQUIDITY_USD`; a tap opens the quote of
+   that mint (`/swap/<ticker>?by=ticker&mint=<mint>`).
    `GET /after-hours/board` (`after-hours/board.ts`) lists every stock of the ticker map that passes the same guard and has a
    move since the last close: the deep pools first (`BOARD_DEEP_POOL_USD` and no gap note, `after-hours/board-order.ts`, flag
    `deepPool`), then the smaller pools, each group by the largest move: price now, the price at the close, the series from the close to now
