@@ -79,6 +79,7 @@ describe('createDemoDeps', () => {
       mint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh',
       symbol: 'nvdax',
       stablecoin: false,
+      company: { ticker: 'NVDA', name: 'NVIDIA' },
     })
     const [item] = await source.latest('nvdax', 5)
     expect(item).toMatchObject({

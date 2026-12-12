@@ -1,4 +1,4 @@
-import { alertsSchema, solanaAddressSchema, type Alerts } from '@angler-pocket/shared'
+import { alertsSchema, solanaAddressSchema, type AfterHoursFeed, type Alerts } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 import { z } from 'zod'
 
@@ -11,11 +11,17 @@ import { upstreamErrors } from './errors'
 
 const sinceSchema = z.iso.datetime().transform((value) => new Date(value))
 
-type AlertsRoutesDeps = { config: Config; news: NewsDeps; portfolios: PortfolioService }
+type AlertsRoutesDeps = {
+  config: Config
+  news: NewsDeps
+  portfolios: PortfolioService
+  stories: () => Promise<AfterHoursFeed>
+}
 
-export function alertsRoutes({ config, news, portfolios }: AlertsRoutesDeps) {
+export function alertsRoutes({ config, news, portfolios, stories }: AlertsRoutesDeps) {
   const alerts = createAlertsService({
     news,
+    stories,
     heldTokens: createHeldTokens(portfolios),
     maxTokens: config.portfolio.maxTokens,
     maxMints: config.news.maxMints,

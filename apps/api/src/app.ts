@@ -67,7 +67,7 @@ export function createApp(config: Config) {
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))
-  app.route('/', alertsRoutes({ config, news, portfolios }))
+  app.route('/', alertsRoutes({ config, news, portfolios, stories: () => afterHours.feed() }))
   app.route(
     '/',
     swapRoutes(

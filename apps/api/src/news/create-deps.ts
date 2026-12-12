@@ -8,6 +8,7 @@ import { createPriceCheck } from '../stock-guard/price-check'
 import { createStockMints } from '../swap/stock-mints'
 import { createCoingeckoNewsMarket } from './coingecko-market'
 import { createDemoDeps } from './demo'
+import { stockCompanies } from './stock-company'
 import type { NewsDeps } from './service'
 
 /** Demo mode (no live sources) serves the recorded news, tokens and prices; live mode uses Angler and Coingecko. */
@@ -19,6 +20,7 @@ export function createNewsDeps(config: Config, coingecko: CoingeckoData, sources
       coingecko,
       sources.stablecoins,
       createPriceCheck(createStockMints(sources), createLiveStockGuard(config, coingecko, sources.reference.prices)),
+      stockCompanies(sources.tickerMap),
     ),
   }
 }

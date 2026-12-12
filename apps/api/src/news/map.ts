@@ -2,16 +2,17 @@ import type { NewsItem, PriceReaction } from '@angler-pocket/shared'
 
 import type { AnglerNewsItem } from './angler-schema'
 import { cleanHeadline } from './headline'
+import type { Company } from './names-company'
 import { publisherOf } from './publisher'
 
-export function mapNewsItem(item: AnglerNewsItem, reaction: PriceReaction | null): NewsItem {
+export function mapNewsItem(item: AnglerNewsItem, reaction: PriceReaction | null, company?: Company): NewsItem {
   const englishTitle = item.translations?.en?.title?.trim()
   // `summary_short` is in the language of the item, so it only goes out with the title in that language.
   const translated = englishTitle !== undefined && englishTitle !== ''
   const summary = translated ? null : (item.summary_short ?? null)
   return {
     id: String(item.id),
-    title: cleanHeadline(translated ? englishTitle : item.title, { summary }),
+    title: cleanHeadline(translated ? englishTitle : item.title, { summary, ...(company ? { company } : {}) }),
     summary,
     url: item.url ?? null,
     source: publisherOf(item),

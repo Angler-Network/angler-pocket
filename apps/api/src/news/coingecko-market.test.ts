@@ -42,8 +42,11 @@ function marketFor(fetchImpl: Fetch, priceMayShow = () => Promise.resolve(true))
     createCoingeckoData(testConfig, withChainReads(fetchImpl)),
     { has: (mint) => Promise.resolve(mint === USDC_MINT) },
     priceMayShow,
+    (mint) => Promise.resolve(mint === STOCK_MINT ? { ticker: 'AMZN', name: 'Amazon.com' } : null),
   )
 }
+
+const STOCK_MINT = address(7)
 
 describe('createCoingeckoNewsMarket tokens', () => {
   const market = marketFor(
@@ -58,6 +61,16 @@ describe('createCoingeckoNewsMarket tokens', () => {
   it('resolves a mint to its upper-case symbol and flags the stablecoin mints', async () => {
     expect(await market.tokens.byMint(JUP_MINT)).toEqual({ mint: JUP_MINT, symbol: 'JUP', stablecoin: false })
     expect(await market.tokens.byMint(USDC_MINT)).toMatchObject({ symbol: 'USDC', stablecoin: true })
+  })
+
+  it('gives the company of a tokenized stock, and none for a coin', async () => {
+    const stock = marketFor(coingeckoStub([{ mint: STOCK_MINT, symbol: 'amznx' }]))
+    expect(await stock.tokens.byMint(STOCK_MINT)).toEqual({
+      mint: STOCK_MINT,
+      symbol: 'AMZNX',
+      stablecoin: false,
+      company: { ticker: 'AMZN', name: 'Amazon.com' },
+    })
   })
 
   it('maps the wrapped SOL mint to the SOL ticker', async () => {

@@ -1,5 +1,6 @@
 import type { DemoDataset } from '../../demo/load'
 import type { DemoToken } from '../../demo/schema'
+import type { Company } from '../names-company'
 import type { PortfolioMarket } from '../../demo/portfolio-market'
 import { HOURLY_TIMEFRAME, hourlySeries } from '../coingecko-market'
 import type { Market } from '../market'
@@ -12,13 +13,17 @@ export function createDemoMarket(
   data: DemoDataset,
   stocks: readonly DemoToken[],
   candles: PortfolioMarket['candles'],
+  companyOf: (mint: string) => Company | undefined,
 ): Market {
   return {
     prices: { series: async ({ mint }) => hourlySeries(await candles(mint, HOURLY_TIMEFRAME)) },
     tokens: {
       byMint(mint) {
         const token = [...data.tokens, ...stocks].find((entry) => entry.mint === mint)
-        return Promise.resolve(token ? { mint, symbol: token.symbol, stablecoin: token.stablecoin } : null)
+        const company = companyOf(mint)
+        return Promise.resolve(
+          token ? { mint, symbol: token.symbol, stablecoin: token.stablecoin, ...(company ? { company } : {}) } : null,
+        )
       },
     },
   }

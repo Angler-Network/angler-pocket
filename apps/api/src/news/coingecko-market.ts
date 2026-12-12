@@ -8,6 +8,7 @@ import type { SnapshotMap } from '../portfolio/types'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../upstream'
 import type { Market, PriceSeries } from './market'
+import type { Company } from './names-company'
 
 const MS_PER_SECOND = 1000
 const HOUR_SECONDS = 3600
@@ -48,6 +49,7 @@ export function createCoingeckoNewsMarket(
   { market }: CoingeckoData,
   stablecoins: StablecoinMints,
   priceMayShow: PriceCheck,
+  companyOf: (mint: string) => Promise<Company | null>,
 ): Market {
   const snapshotOf = inOneRead((mints) => market.snapshots(mints))
   return {
@@ -65,7 +67,8 @@ export function createCoingeckoNewsMarket(
         const snapshot = snapshots.get(mint)
         if (!snapshot) return null
         const symbol = NATIVE_COIN_SYMBOLS[mint] ?? snapshot.symbol?.toUpperCase() ?? null
-        return { mint, symbol, stablecoin: await stablecoins.has(mint) }
+        const company = await companyOf(mint)
+        return { mint, symbol, stablecoin: await stablecoins.has(mint), ...(company ? { company } : {}) }
       },
     },
   }

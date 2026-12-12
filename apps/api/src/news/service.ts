@@ -4,6 +4,7 @@ import type { AnglerNewsItem } from './angler-schema'
 import { mapNewsItem } from './map'
 import type { Market, PriceSeries, TokenInfo } from './market'
 import { reactionFor } from './reaction'
+import { headlineAbout } from './story-about'
 import { settleAll } from './settle'
 import type { NewsSource } from './source'
 
@@ -44,12 +45,15 @@ async function feedFor(deps: NewsDeps, subjects: Subject[], limit: number, since
     'news fetch',
   )
   const unique = new Map(pages.flatMap((page) => page ?? []).map((item) => [item.id, item]))
-  const recent = [...unique.values()].filter(
-    (item) => since === undefined || Date.parse(item.published_at) >= since.getTime(),
-  )
+
+  // A story of a tokenized stock must name the company, as in the After Hours feed; one of a coin is as Angler tags it.
+  const matching = (item: AnglerNewsItem) => subjects.filter((subject) => item.coins?.includes(subject.symbol))
+  const subjectOf = (item: AnglerNewsItem) =>
+    matching(item).find((subject) => subject.company === undefined || headlineAbout(item, subject.company) !== null)
+  const about = [...unique.values()].filter((item) => matching(item).length === 0 || subjectOf(item) !== undefined)
+  const recent = about.filter((item) => since === undefined || Date.parse(item.published_at) >= since.getTime())
   const newest = recent.sort(newestFirst).slice(0, limit)
 
-  const subjectOf = (item: AnglerNewsItem) => subjects.find((subject) => item.coins?.includes(subject.symbol))
   const used = [...new Set(newest.map(subjectOf))].filter((subject) => subject !== undefined)
   const series = new Map(
     await Promise.all(used.map(async (subject) => [subject, await seriesOf(deps, subject)] as const)),
@@ -60,7 +64,7 @@ async function feedFor(deps: NewsDeps, subjects: Subject[], limit: number, since
     const reaction = subject
       ? reactionFor(subject.mint, series.get(subject) ?? null, new Date(item.published_at))
       : null
-    return mapNewsItem(item, reaction)
+    return mapNewsItem(item, reaction, subject?.company)
   })
   return { items, nextCursor: null }
 }

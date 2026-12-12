@@ -208,3 +208,37 @@ describe('the news of a token from Angler', () => {
     expect((await newsForMint(deps, 'solMint', 10, since))?.items.map((i) => i.id)).toEqual(['1'])
   })
 })
+
+describe('news of a tokenized stock', () => {
+  const AMZNX: TokenInfo = {
+    mint: 'amznxMint',
+    symbol: 'AMZNX',
+    stablecoin: false,
+    company: { ticker: 'AMZN', name: 'Amazon.com' },
+  }
+  const stories = [
+    {
+      ...item(1, ['AMZNX'], '2026-12-08T10:00:00.000Z'),
+      title: 'Serbian factory blasts',
+      summary_short: 'Blasts in Serbia. Amazon shares fell.',
+    },
+    { ...item(2, ['AMZNX'], '2026-12-08T09:00:00.000Z'), title: 'Amazon opens a hub', summary_short: null },
+    // The same story tagged with a coin that has no company is kept as Angler tags it.
+    { ...item(3, ['AMZNX', 'SOL'], '2026-12-08T08:00:00.000Z'), title: 'Solana outage', summary_short: null },
+  ]
+
+  it('keeps the stories that name the company, and a story that a coin of the wallet claims', async () => {
+    const feed = await newsForMints(
+      { source: source(stories), market: marketOf([AMZNX, SOL]) },
+      [AMZNX.mint, SOL.mint],
+      10,
+      5,
+    )
+    expect(feed.items.map((entry) => entry.id)).toEqual(['2', '3'])
+  })
+
+  it('applies to the news of one token too', async () => {
+    const feed = await newsForMint({ source: source(stories), market: marketOf([AMZNX]) }, AMZNX.mint, 10)
+    expect(feed?.items.map((entry) => entry.id)).toEqual(['2'])
+  })
+})
