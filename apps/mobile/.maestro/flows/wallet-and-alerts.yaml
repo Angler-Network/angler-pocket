@@ -12,7 +12,8 @@ appId: network.angler.pocket
 - extendedWaitUntil:
     visible: 'On a Seeker: your .skr name.*'
     timeout: 60000
-- assertNotVisible: '.*not found.*'
+- assertNotVisible:
+    id: seeker-skr
 - takeScreenshot: seeker-card
 - scrollUntilVisible:
     element:
@@ -52,7 +53,7 @@ appId: network.angler.pocket
 # The swap is on a stack over the tabs: back returns to the screen under it.
 - back
 - tapOn: Settings
-# The tab keeps its scroll position and the Seeker card makes the page long: go to the top first, then down to the button.
+# The tab keeps its scroll position: go to the top first, then down to the button.
 - repeat:
     times: 2
     commands:

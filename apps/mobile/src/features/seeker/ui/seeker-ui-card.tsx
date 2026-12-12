@@ -17,10 +17,10 @@ const QUIET_TEXT = {
   unreadable: 'Could not check for Seeker items right now.',
 } as const
 
-/** Nothing to show is one quiet row, 56 dp high, with no title and no "none" lines. */
+/** Nothing to show is one quiet row, 56 dp high (more with a large font), with no title and no "none" lines. */
 function QuietRow({ text }: { text: string }) {
   return (
-    <Card className="h-14 flex-row items-center gap-3 px-4" testID="seeker-card">
+    <Card className="min-h-14 flex-row items-center gap-3 px-4 py-2" testID="seeker-card">
       <Icon colorClassName="accent-app-muted" name="phone-portrait-outline" size={20} />
       <Text className="min-w-0 flex-1 text-label text-app-muted">{text}</Text>
     </Card>
