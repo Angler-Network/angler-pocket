@@ -1,5 +1,5 @@
 import type { StockHit } from '@angler-pocket/shared'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { stockSearch } from '@/config'
 import { apiClient } from '@/features/api/data-access/api'
@@ -16,6 +16,7 @@ export function useStockSearch(text: string) {
     queryKey: ['stock-search', query],
     queryFn: async () => unwrap(await apiClient.searchStocks(query ?? '')).results,
     enabled: query !== null,
+    placeholderData: keepPreviousData,
     staleTime: stockSearch.staleMs,
     retry: retryApiQuery,
   })

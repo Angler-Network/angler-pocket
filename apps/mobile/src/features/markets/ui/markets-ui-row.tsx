@@ -5,7 +5,7 @@ import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
 import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -51,7 +51,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
             ) : null}
           </Text>
         </View>
-        <MarketsUiSparkline movePct={row.movePct} series={row.series} />
+        <MarketsUiSparkline movePct={phase === 'just-closed' ? null : rowMove(row, phase)} series={row.series} />
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
           <Text className="text-row" weight="semibold">
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}

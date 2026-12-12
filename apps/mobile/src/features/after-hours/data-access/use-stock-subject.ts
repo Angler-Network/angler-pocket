@@ -29,8 +29,13 @@ export function useStockSubject(ticker: string | undefined): StockLookup & { ref
   const feed = useAfterHours()
   const stories = feed.data?.items.filter((item) => item.ticker === ticker) ?? []
   const entry = board.data?.items.find((candidate) => candidate.ticker === ticker)
+  // A saved board is old: it fills the list at once, but the stock and trade screens wait for the live one, because they
+  // show the price a trade is judged against and pick the chart range from the market state.
+  const liveEntry = board.fromCache ? undefined : entry
   const subject =
-    board.data !== undefined && entry !== undefined ? subjectFromEntry(entry, board.data.market) : (stories[0] ?? null)
+    board.data !== undefined && liveEntry !== undefined
+      ? subjectFromEntry(liveEntry, board.data.market)
+      : (stories[0] ?? null)
   const refetch = () => {
     board.refetch()
     void feed.refetch()
@@ -48,7 +53,12 @@ export function useStockSubject(ticker: string | undefined): StockLookup & { ref
       refetch,
     }
   }
-  if (board.data !== undefined && !board.fromCache) return { status: 'unpriced', refetch }
+  if (board.fromCache) {
+    return board.error === null
+      ? { status: 'loading', refetch }
+      : { status: 'failed', error: board.error.error, refetch }
+  }
+  if (board.data !== undefined) return { status: 'unpriced', refetch }
   if (board.unsupported) {
     if (feed.data !== undefined) return { status: 'unpriced', refetch }
     return feed.error === null ? { status: 'loading', refetch } : { status: 'failed', error: feed.error.error, refetch }
