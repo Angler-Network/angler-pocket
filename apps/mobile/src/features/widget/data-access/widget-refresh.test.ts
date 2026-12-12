@@ -44,6 +44,7 @@ function deps(overrides: Partial<WidgetRefreshDeps>, state: WidgetSnapshot | nul
     save: () => Promise.resolve(),
     getPortfolio,
     getAfterHours: () => Promise.resolve({ ok: false, error: { kind: 'network' } }),
+    getBoard: () => Promise.resolve({ ok: false, error: { kind: 'network' } }),
     getHealth: () => Promise.resolve({ ok: true, data: { status: 'ok', demo: true } }),
     loadFollowed: () => Promise.resolve(['AAPL']),
     afterHoursRows: 3,

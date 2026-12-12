@@ -59,14 +59,20 @@ describe('GET /after-hours in demo mode', () => {
 })
 
 describe('GET /after-hours/board in demo mode', () => {
-  it('lists every stock of the recording with a reliable price, the largest move since the close first', async () => {
+  it('lists every stock of the recording with a reliable price: deep pools first, each group by the largest move', async () => {
     const response = await app.request('/after-hours/board')
     expect(response.status).toBe(200)
     const board = boardSchema.parse(await response.json())
     expect(board.asOf).toBe(recordedAt)
     expect(board.items.length).toBeGreaterThan(0)
-    const moves = board.items.map((entry) => Math.abs(entry.moveSinceLastClosePct))
-    expect(moves).toEqual([...moves].sort((a, b) => b - a))
+    const groups = board.items.map((entry) => entry.deepPool)
+    expect(groups).toEqual([...groups].sort((a, b) => Number(b) - Number(a)))
+    for (const deep of [true, false]) {
+      const moves = board.items
+        .filter((entry) => entry.deepPool === deep)
+        .map((entry) => Math.abs(entry.moveSinceLastClosePct))
+      expect(moves).toEqual([...moves].sort((a, b) => b - a))
+    }
     for (const entry of board.items) {
       expect(entry.token.liquidityUsd ?? 0).toBeGreaterThanOrEqual(testConfig.afterHours.liquidityFloorUsd)
       expect(entry.series[0]).toBe(entry.priceAtLastCloseUsd)

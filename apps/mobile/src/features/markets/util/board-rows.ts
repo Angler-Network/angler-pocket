@@ -19,10 +19,12 @@ export function rowFromEntry(entry: BoardEntry, lead: AfterHoursItem | undefined
     stories: entry.storiesSinceClose,
     leadTitle: lead?.title ?? null,
     series: entry.series,
+    deepPool: entry.deepPool,
+    notedGapPct: entry.allVenues?.gapNoted === true ? entry.allVenues.poolGapPct : null,
   }
 }
 
-/** The rows of the board in the order the backend sends them: the largest move since the close first. */
+/** The rows of the board in the order the backend sends them: the deep pools first, each group by the largest move. */
 export function rowsFromBoard(board: Board, feed: readonly AfterHoursItem[]): BoardRow[] {
   return board.items.map((entry) =>
     rowFromEntry(

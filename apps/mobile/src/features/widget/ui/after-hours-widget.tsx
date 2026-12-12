@@ -6,7 +6,8 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 import { links } from '@/config'
 import { formatCountdown, formatExchangeTime } from '@/features/markets/util/market-clock'
 import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
-import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
+import { afterHoursRowsLabel } from '@/features/widget/util/after-hours-rows'
+import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
 import { WidgetAttribution, WidgetIcon, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
@@ -18,6 +19,13 @@ type AfterHoursWidgetProps = {
   heightDp: number
   nowMs: number
   snapshot: WidgetSnapshot | null
+}
+
+/** A row opens its newest story, or the stock screen for a stock with no story. */
+function rowUri(row: AfterHoursRow): string {
+  return row.id === null
+    ? `${links.appUrl}stock/${encodeURIComponent(row.ticker)}`
+    : `${links.appUrl}after-hours/${encodeURIComponent(row.id)}`
 }
 
 /** The stocks the user follows or holds, filled up with the top movers: price and move since the close of the exchange. */
@@ -55,15 +63,15 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
       <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', width: 'match_parent' }}>
         {rows.slice(0, visibleRows(heightDp, rows.length)).map((row) => (
           <WidgetQuoteRow
-            key={row.id}
+            key={row.ticker}
             label={row.ticker}
             percent={row.market.isOpen && row.moveSessionPct !== null ? row.moveSessionPct : row.moveSinceLastClosePct}
-            uri={`${links.appUrl}after-hours/${encodeURIComponent(row.id)}`}
+            uri={rowUri(row)}
             value={row.priceUsd === null ? UNPRICED : formatPrice(row.priceUsd)}
           />
         ))}
       </FlexWidget>
-      <WidgetAttribution note={rows.some((row) => !row.followed) ? `Top movers · ${stamp}` : stamp} />
+      <WidgetAttribution note={`${afterHoursRowsLabel(rows)} · ${stamp}`} />
     </FlexWidget>
   )
 }

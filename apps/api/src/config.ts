@@ -74,6 +74,7 @@ const envSchema = z
     AFTER_HOURS_MAX_REFERENCE_GAP_PCT: z.coerce.number().positive().default(5),
     AFTER_HOURS_NOTE_REFERENCE_GAP_PCT: z.coerce.number().positive().default(1),
     BOARD_SPARKLINE_POINTS: z.coerce.number().int().min(2).default(30),
+    BOARD_DEEP_POOL_USD: z.coerce.number().nonnegative().default(250_000),
     STOCK_SEARCH_LIMIT: z.coerce.number().int().positive().default(20),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
@@ -206,6 +207,8 @@ export type Config = {
     noteReferenceGapPct: number
     /** The most prices in the sparkline of a board row. */
     boardSparklinePoints: number
+    /** A board row whose top pool holds at least this (USD), with no gap note, ranks in the first group of Movers. */
+    boardDeepPoolUsd: number
     /** The most results of a stock search. */
     searchLimit: number
   }
@@ -302,6 +305,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxReferenceGapPct: e.AFTER_HOURS_MAX_REFERENCE_GAP_PCT,
       noteReferenceGapPct: e.AFTER_HOURS_NOTE_REFERENCE_GAP_PCT,
       boardSparklinePoints: e.BOARD_SPARKLINE_POINTS,
+      boardDeepPoolUsd: e.BOARD_DEEP_POOL_USD,
       searchLimit: e.STOCK_SEARCH_LIMIT,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
