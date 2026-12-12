@@ -7,14 +7,15 @@ import { useSeekerIdentity } from '@/features/wallet/data-access/use-seeker-iden
 
 /** The SKR balance is read from the portfolio, the same cached read the Portfolio tab uses; SKR is never dust there. */
 export function useSeekerCard(address: Address): { state: SeekerCardState; hasHoldings: boolean } {
-  const { domain, isChecking, isSeekerVerified } = useSeekerIdentity(address)
+  const { domain, isChecking, isSeekerVerified, isUnknown } = useSeekerIdentity(address)
   const portfolio = usePortfolio(address)
   const holdings = portfolio.data?.holdings ?? []
   const skr = holdings.find((holding) => holding.mint === SKR_MINT)
 
   return {
     state: {
-      checking: isChecking || portfolio.isPending,
+      identity: isChecking ? 'checking' : isUnknown ? 'unknown' : 'ready',
+      balance: portfolio.data !== undefined ? 'ready' : portfolio.isError ? 'unknown' : 'checking',
       domain,
       isSeekerVerified,
       skr: { amount: skr?.amount ?? 0, valueUsd: skr?.valueUsd ?? null },

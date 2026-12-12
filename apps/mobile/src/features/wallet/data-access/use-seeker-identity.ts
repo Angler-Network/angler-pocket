@@ -12,11 +12,22 @@ export function useSeekerIdentity(address: Address) {
   const { data: health, isPending: healthPending } = useApiHealth()
   const isDemo = health?.demo === true
   const lookupsEnabled = health !== undefined && !isDemo
-  const { data: domain, isLoading: domainLoading } = useGetPrimarySkrDomain(address, lookupsEnabled)
-  const { data: isSeekerVerified, isLoading: genesisLoading } = useHasSeekerGenesisToken(address, lookupsEnabled)
+  const {
+    data: domain,
+    isLoading: domainLoading,
+    isError: domainError,
+  } = useGetPrimarySkrDomain(address, lookupsEnabled)
+  const {
+    data: isSeekerVerified,
+    isLoading: genesisLoading,
+    isError: genesisError,
+  } = useHasSeekerGenesisToken(address, lookupsEnabled)
 
   // The lookups wait for /health, so the wait counts as checking too; a failed /health or lookup ends it.
   const isChecking = healthPending || domainLoading || genesisLoading
 
-  return { domain, isChecking, isDemo, isSeekerVerified }
+  // A lookup that could not be made is not an answer: the card must not say that the wallet has no name or no token.
+  const isUnknown = !isChecking && !isDemo && (health === undefined || domainError || genesisError)
+
+  return { domain, isChecking, isDemo, isSeekerVerified, isUnknown }
 }

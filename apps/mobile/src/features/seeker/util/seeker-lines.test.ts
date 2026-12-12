@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { seekerLines, type SeekerCardState } from './seeker-lines'
 
 const none: SeekerCardState = {
-  checking: false,
+  identity: 'ready',
+  balance: 'ready',
   domain: null,
   isSeekerVerified: false,
   skr: { amount: 0, valueUsd: null },
@@ -17,13 +18,19 @@ describe('seekerLines', () => {
     expect(seekerLines(none).some((line) => line.found)).toBe(false)
   })
 
-  it('reads a lookup that has not answered as none, not as a name', () => {
-    expect(texts({ ...none, domain: undefined, isSeekerVerified: undefined })).toEqual(texts(none))
+  it('says it could not check, and not "none", when a lookup failed', () => {
+    expect(texts({ ...none, identity: 'unknown', balance: 'unknown' })).toEqual([
+      '.skr name: could not check',
+      'Seeker Genesis Token: could not check',
+      'SKR: could not check',
+    ])
+    expect(seekerLines({ ...none, identity: 'unknown', balance: 'unknown' }).some((line) => line.found)).toBe(false)
   })
 
   it('shows the name, the badge and the SKR balance with its value', () => {
     const lines = seekerLines({
-      checking: false,
+      identity: 'ready',
+      balance: 'ready',
       domain: 'angler.skr',
       isSeekerVerified: true,
       skr: { amount: 1234.5, valueUsd: 10.94 },
@@ -42,10 +49,11 @@ describe('seekerLines', () => {
   })
 
   it('does not claim "none" while it is still checking', () => {
-    const lines = seekerLines({ ...none, checking: true })
+    const lines = seekerLines({ ...none, identity: 'checking', balance: 'checking' })
 
     expect(lines[0]?.text).toBe('.skr name: checking...')
     expect(lines[1]?.text).toBe('Seeker Genesis Token: checking...')
+    expect(lines[2]?.text).toBe('SKR: checking...')
     expect(lines[0]?.found).toBe(false)
   })
 })
