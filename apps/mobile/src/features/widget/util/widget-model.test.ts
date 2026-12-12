@@ -208,6 +208,7 @@ describe('toAfterHoursRows with a board', () => {
     items: [entry('MSTR', 3.45), entry('HOOD', 3.4), entry('CRCL', 3.01), entry('NVDA', 0.09)],
     market,
     asOf: '2026-12-12T18:00:00.000Z',
+    deepPoolUsd: 250_000,
   }
   const feed = {
     unreliable: [],
