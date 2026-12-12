@@ -15,8 +15,10 @@ import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiContentProps = {
   segment: Segment
-  /** False until the feed has answered. */
+  /** False until the rows are there. */
   loaded: boolean
+  /** False until the feed has answered: the board can be there first, from storage. */
+  newsLoaded: boolean
   error: ApiError | null
   phase: MarketPhase
   rows: readonly BoardRow[]
@@ -29,7 +31,10 @@ type MarketsUiContentProps = {
   /** Epoch ms for the ages. */
   now: number
   onRetry: () => void
-  onOpen: (id: string) => void
+  /** Opens the screen of a stock, by its ticker. */
+  onOpenStock: (ticker: string) => void
+  /** Opens the screen of a story, by its id. */
+  onOpenStory: (id: string) => void
   onToggleFollow: (ticker: string) => void
 }
 
@@ -39,8 +44,10 @@ export function MarketsUiContent({
   following,
   loaded,
   news,
+  newsLoaded,
   now,
-  onOpen,
+  onOpenStock,
+  onOpenStory,
   onRetry,
   onToggleFollow,
   moversLabel,
@@ -58,7 +65,7 @@ export function MarketsUiContent({
       </View>
     )
   }
-  if (rows.length === 0 && news.recent.length === 0 && news.earlier.length === 0) {
+  if (rows.length === 0 && newsLoaded && news.recent.length === 0 && news.earlier.length === 0) {
     return (
       <Card className="mx-4">
         <EmptyState
@@ -80,17 +87,28 @@ export function MarketsUiContent({
       {segment === 'movers' ? (
         <MarketsUiMovers
           label={moversLabel}
-          onOpen={onOpen}
+          onOpen={onOpenStock}
           onToggleFollow={onToggleFollow}
           phase={phase}
           rows={rows}
         />
       ) : null}
-      {segment === 'news' ? <MarketsUiNews {...news} now={now} onOpen={onOpen} phase={phase} /> : null}
+      {segment === 'news' && !newsLoaded ? (
+        error === null ? (
+          <MarketsUiSkeleton />
+        ) : (
+          <View className="px-4 pt-2">
+            <ApiUiError error={error} onRetry={onRetry} />
+          </View>
+        )
+      ) : null}
+      {segment === 'news' && newsLoaded ? (
+        <MarketsUiNews {...news} now={now} onOpen={onOpenStory} phase={phase} />
+      ) : null}
       {segment === 'following' ? (
         <MarketsUiFollowing
           followed={followed}
-          onOpen={onOpen}
+          onOpen={onOpenStock}
           onToggleFollow={onToggleFollow}
           phase={phase}
           list={following}

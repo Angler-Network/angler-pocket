@@ -15,9 +15,10 @@ export type BoardRow = {
   sessionPct: number | null
   /** Stories that came out since that close. */
   stories: number
-  /** The story the row opens: the first one the backend ranks for the ticker. */
-  leadId: string
-  leadTitle: string
+  /** The headline of the first story that the backend ranks for the ticker; null when the feed has none. */
+  leadTitle: string | null
+  /** The prices from the last close to now for the sparkline, oldest first; empty when the backend sends no board. */
+  series: readonly number[]
 }
 
 /** The market state of the feed; every item carries the one of `asOf`. Null for an empty feed. */
@@ -50,17 +51,20 @@ export function orderBoard(rows: readonly BoardRow[], phase: MarketPhase): Board
   const order = {
     closed: byAbsolute((row) => row.movePct),
     'just-closed': byLiquidity,
-    open: byAbsolute((row) => row.sessionPct),
+    open: byAbsolute((row) => rowMove(row, 'open')),
   }[phase]
   return [...rows].sort(order)
 }
 
-/** The move a row shows while the exchange is in `phase`: today's move in the session, else the move since the close. */
+/**
+ * The move a row shows while the exchange is in `phase`: today's move in the session. A stock with no story has no session
+ * move (it is read from the story's bell candle), so its row shows the move since the last close.
+ */
 export function rowMove(row: BoardRow, phase: MarketPhase): number | null {
-  return phase === 'open' ? row.sessionPct : row.movePct
+  return phase === 'open' ? (row.sessionPct ?? row.movePct) : row.movePct
 }
 
-/** One row per ticker with a price, in the order of the feed. A ticker the feed cannot price is not on the board. */
+/** The rows for a backend with no board: one per ticker with a price, in the order of the feed. */
 export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
   const rows = new Map<string, BoardRow>()
   for (const item of items) {
@@ -74,8 +78,8 @@ export function buildBoard(items: readonly AfterHoursItem[]): BoardRow[] {
         toOpenPct: item.moveToOpenPct,
         sessionPct: item.moveSessionPct,
         stories: isSinceClose(item) ? 1 : 0,
-        leadId: item.id,
         leadTitle: storyHeadline(item),
+        series: [],
       })
     } else if (isSinceClose(item)) {
       row.stories += 1

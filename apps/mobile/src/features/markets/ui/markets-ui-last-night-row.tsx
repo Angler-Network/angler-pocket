@@ -10,7 +10,7 @@ import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 
 type MarketsUiLastNightRowProps = {
   row: BoardRow
-  onPress: (leadId: string) => void
+  onPress: (ticker: string) => void
   /** Follow or unfollow with a long press. */
   onLongPress: (ticker: string) => void
 }
@@ -22,7 +22,7 @@ export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLa
       accessibilityRole="button"
       className="gap-1 border-b border-app-hairline px-4 py-3 active:bg-app-chip"
       onLongPress={() => onLongPress(row.ticker)}
-      onPress={() => onPress(row.leadId)}
+      onPress={() => onPress(row.ticker)}
       testID="last-night-row"
     >
       <View className="flex-row items-center gap-3">
@@ -43,9 +43,11 @@ export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLa
         </View>
       </View>
       <View className="gap-1 pl-12">
-        <Text className="text-body" numberOfLines={2} style={TITLE_MEASURE_SLACK}>
-          {row.leadTitle}
-        </Text>
+        {row.leadTitle === null ? null : (
+          <Text className="text-body" numberOfLines={2} style={TITLE_MEASURE_SLACK}>
+            {row.leadTitle}
+          </Text>
+        )}
         <Text className="text-label text-app-muted" weight="medium">
           Today {row.sessionPct === null ? UNPRICED : formatChange(row.sessionPct)}
           {row.token.priceUsd === null ? '' : ` · ${formatPrice(row.token.priceUsd)}`}

@@ -4,14 +4,17 @@ import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
+import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
+import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 
 type MarketsUiRowProps = {
   row: BoardRow
   phase: MarketPhase
-  onPress: (leadId: string) => void
+  /** Opens the stock screen of the ticker. */
+  onPress: (ticker: string) => void
   /** Follow or unfollow with a long press, a shortcut for the star. */
   onLongPress?: (ticker: string) => void
   /** Shows a star the user can tap; omitted on the rows where Follow is not offered. */
@@ -22,7 +25,7 @@ function formatStories(count: number): string {
   return `${count} ${count === 1 ? 'story' : 'stories'}`
 }
 
-/** A stock of the board: ticker over company, price over its move. 68 dp high. */
+/** A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. */
 export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: MarketsUiRowProps) {
   return (
     <View className="h-17 flex-row items-center border-b border-app-hairline">
@@ -30,7 +33,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
         accessibilityRole="button"
         className="h-full min-w-0 flex-1 flex-row items-center gap-3 pl-4 active:bg-app-chip"
         onLongPress={onLongPress === undefined ? undefined : () => onLongPress(row.ticker)}
-        onPress={() => onPress(row.leadId)}
+        onPress={() => onPress(row.ticker)}
         testID="board-row"
       >
         <TokenLogo logoUrl={row.token.logoUrl} size="sm" symbol={row.ticker} />
@@ -38,7 +41,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-row" weight="semibold">
             {row.ticker}
           </Text>
-          <Text className="text-label text-app-muted" numberOfLines={1} weight="medium">
+          <Text className="text-label text-app-muted" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="medium">
             {row.company}
             {row.stories > 0 ? (
               <Text className="text-label text-app-brand-ink" weight="medium">
@@ -48,6 +51,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
             ) : null}
           </Text>
         </View>
+        <MarketsUiSparkline movePct={phase === 'just-closed' ? null : rowMove(row, phase)} series={row.series} />
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
           <Text className="text-row" weight="semibold">
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}

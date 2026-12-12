@@ -1,9 +1,10 @@
-import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
+import type { SwapSide } from '@angler-pocket/shared'
 import { Stack, useRouter } from 'expo-router'
 import { Keyboard } from 'react-native'
 
 import { Text } from '@/components/text'
 import { swap } from '@/config'
+import type { TradeStock } from '@/features/after-hours/util/stock-subject'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useScrollToResult } from '@/features/shell/data-access/use-scroll-to-result'
@@ -26,7 +27,7 @@ import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wa
 import { formatUsd, formatAmount } from '@/lib/format'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
-type SwapFeatureTradeProps = { item: AfterHoursItem; prepared: boolean; side: SwapSide; wallet: string }
+type SwapFeatureTradeProps = { item: TradeStock; prepared: boolean; side: SwapSide; wallet: string }
 
 /** Buy or sell one tokenized stock for USDC: pick an amount, read the quote, confirm in the wallet. */
 export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTradeProps) {

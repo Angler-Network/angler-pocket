@@ -1,0 +1,87 @@
+import type { StockHit } from '@angler-pocket/shared'
+import { View } from 'react-native'
+
+import { Text } from '@/components/text'
+import type { ApiError } from '@/features/api/data-access/api-client'
+import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
+import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
+import type { BoardRow } from '@/features/markets/util/market-board'
+import type { MarketPhase } from '@/features/markets/util/market-phase'
+
+type MarketsUiSearchResultsProps = {
+  /** What was typed, trimmed; empty for none. */
+  query: string
+  hits: readonly StockHit[]
+  isSearching: boolean
+  error: ApiError | null
+  onRetry: () => void
+  phase: MarketPhase
+  /** The board: a hit that is on it shows its price and its move. */
+  rows: readonly BoardRow[]
+  followed: readonly string[]
+  onOpen: (ticker: string) => void
+  onToggleFollow: (ticker: string) => void
+}
+
+function Note({ children }: { children: string }) {
+  return <Text className="px-4 py-6 text-center text-label text-app-muted">{children}</Text>
+}
+
+/** The stocks that match the query, each with a Follow star; one with no reliable price can be followed but not opened. */
+export function MarketsUiSearchResults({
+  error,
+  followed,
+  hits,
+  isSearching,
+  onOpen,
+  onRetry,
+  onToggleFollow,
+  phase,
+  query,
+  rows,
+}: MarketsUiSearchResultsProps) {
+  if (query === '') return <Note>Search by ticker or company, for example AAPL or Tesla.</Note>
+  if (hits.length === 0) {
+    if (isSearching) return <Note>Searching</Note>
+    if (error !== null) {
+      return (
+        <View className="px-4 pt-2">
+          <ApiUiError error={error} onRetry={onRetry} />
+        </View>
+      )
+    }
+    return <Note>{`No stock found for “${query}”.`}</Note>
+  }
+
+  return (
+    <View testID="search-results">
+      {hits.map((hit) => {
+        const row = hit.onBoard ? rows.find((candidate) => candidate.ticker === hit.ticker) : undefined
+        const isFollowed = followed.includes(hit.ticker)
+        if (row === undefined) {
+          return (
+            <MarketsUiMissingRow
+              company={hit.company}
+              isFollowed={isFollowed}
+              key={hit.ticker}
+              logoUrl={hit.logoUrl}
+              note={hit.onBoard ? 'Price is loading' : undefined}
+              onToggle={onToggleFollow}
+              ticker={hit.ticker}
+            />
+          )
+        }
+        return (
+          <MarketsUiRow
+            key={hit.ticker}
+            onPress={onOpen}
+            phase={phase}
+            row={row}
+            star={{ isFollowed, onToggle: onToggleFollow }}
+          />
+        )
+      })}
+    </View>
+  )
+}

@@ -1,7 +1,8 @@
-import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
+import type { SwapSide } from '@angler-pocket/shared'
 import { useState } from 'react'
 
 import { SWAP_CLOCK_MS, swap } from '@/config'
+import type { TradeStock } from '@/features/after-hours/util/stock-subject'
 import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
 import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
 import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
@@ -16,7 +17,7 @@ import { exceedsBalance } from '@/features/swap/util/sell-limit'
  * the screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it. `prepared` is a trade
  * that comes from a notification button: its amount is set until the user types another.
  */
-export function useSwapFlow(item: AfterHoursItem, side: SwapSide, wallet: string, prepared = false) {
+export function useSwapFlow(item: TradeStock, side: SwapSide, wallet: string, prepared = false) {
   // What the wallet holds of what it spends: the stock of a sell, the quote token of a buy. A sell cannot be more than the
   // wallet holds, and the Max chip needs the balance before there is a quote.
   const held = useHoldingBalance(wallet, side === 'sell' ? item.token.mint : swap.quoteMint)
