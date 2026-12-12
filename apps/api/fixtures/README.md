@@ -42,10 +42,12 @@ is shifted: an article has the time it was recorded at on every route (`/after-h
 `/alerts`) and a candle keeps its own time, so a price at an article is the recorded price at that time.
 The recorded wallet is served for every wallet address, and demo mode makes no RPC call.
 
-How the sample wallet is picked, when no address is given: the largest holders of the news tokens (Coingecko top
-holders), kept when they are plain wallets (owned by the system program, on the curve) with fewer token accounts than a
-cap, which drops vaults, exchanges and bots. The wallet that holds the most news tokens above the dust value wins; a tie
-goes to the smaller total. The run fails if no wallet holds at least two of them. An address given as the argument or
+How the sample wallet is picked, when no address is given: the largest holders of the tokenized stocks of the feed and of
+the news tokens (Coingecko top holders), kept when they are plain wallets (owned by the system program, on the curve) with
+fewer token accounts than a cap, which drops vaults, exchanges and bots. A wallet must hold a tokenized stock and at least
+one news token above the dust value. Of those: a wallet worth at most `maxValueUsd` (the stocks and news tokens it holds)
+first, then the most tokenized stocks, then one that holds SKR, then the most news tokens; a tie goes to the smaller total.
+The rules are in `scripts/recording/sample-wallet.ts` and the limits in `scripts/recording/config.ts`. An address given as the argument or
 as `SAMPLE_WALLET` overrides this. Put the address in `EXPO_PUBLIC_SAMPLE_WALLET` of `apps/mobile/.env.example`.
 
 How the news coins are picked, in order:
