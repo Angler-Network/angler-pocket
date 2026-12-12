@@ -15,6 +15,7 @@ COPY apps/api/package.json apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 COPY apps/api/fixtures apps/api/fixtures
 COPY apps/api/data apps/api/data
+COPY apps/api/public apps/api/public
 
 FROM node:24.23.0-slim
 # The commit of the build, reported by GET /health so that a deploy can be checked.

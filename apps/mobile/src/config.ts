@@ -1,4 +1,4 @@
-import { solanaAddressSchema } from '@angler-pocket/shared'
+import { APP_ICON_PATH, solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { apiUrlSchema } from './lib/api-url'
@@ -41,6 +41,14 @@ export const config = {
 
 export const app = {
   name: 'Angler Pocket',
+} as const
+
+// What a wallet sheet shows of the app. The origin is the one of our backend, which serves the icon and the Digital Asset
+// Links file (assetlinks.json) that let the wallet verify the app against it; the app scheme can do neither.
+export const identity = {
+  name: app.name,
+  uri: new URL(apiUrl).origin,
+  icon: APP_ICON_PATH,
 } as const
 
 export const links = {

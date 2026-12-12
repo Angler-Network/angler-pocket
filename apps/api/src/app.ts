@@ -8,6 +8,7 @@ import { createCoingeckoData } from './coingecko'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
 import { createEarningsService } from './earnings/service'
+import { loadIdentityFiles } from './identity/files'
 import type { Config } from './config'
 import { loadMarketState } from './market/state'
 import { createNewsDeps } from './news/create-deps'
@@ -18,6 +19,7 @@ import { createLiveStockGuard } from './stock-guard/guard'
 import { afterHoursRoutes } from './routes/after-hours'
 import { alertsRoutes } from './routes/alerts'
 import { earningsRoutes } from './routes/earnings'
+import { identityRoutes } from './routes/identity'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
 import { rpcRoutes } from './routes/rpc'
@@ -53,6 +55,7 @@ export function createApp(config: Config) {
     config.afterHours,
   )
   app.route('/', earningsRoutes(earnings, EARNINGS_TICKERS_MAX))
+  app.route('/', identityRoutes(loadIdentityFiles()))
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))
