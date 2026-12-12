@@ -53,7 +53,6 @@ function AppStack() {
         <Stack.Protected guard={!showWelcome}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
-          <Stack.Screen name="news" options={{ title: 'News' }} />
           <Stack.Screen name="swap/[id]" options={{ title: 'Trade' }} />
           <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />
         </Stack.Protected>

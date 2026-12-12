@@ -1,8 +1,6 @@
 import type { Holding, NewsItem } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
 import type { ApiError } from '@/features/api/data-access/api-client'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
@@ -40,18 +38,6 @@ export function NewsUiContent({
   if (holdings === undefined) {
     return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
   }
-  if (holdings.length === 0) {
-    return (
-      <Card>
-        <EmptyState
-          description="News here is about the tokens you hold. This wallet holds none we can show yet."
-          icon="newspaper-outline"
-          title="No news for this wallet"
-        />
-      </Card>
-    )
-  }
-
   const selected = chips.find((chip) => chip.mint === selectedMint) ?? null
 
   return (

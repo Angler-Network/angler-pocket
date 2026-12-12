@@ -17,7 +17,7 @@ function tabIcon(active: IconName, inactive: IconName) {
   }
 }
 
-/** The three tabs. A story, a token, a swap and the news of the holdings are not tabs: the root stack pushes them over these. */
+/** The three tabs. A story, a token and a swap are not tabs: the root stack pushes them over these. */
 export default function TabsLayout() {
   const { backgroundColor, cardColor, hairlineColor, mutedColor, navigationHeaderOptions } = useTheme()
   const contentInset = useContentInset()
