@@ -7,12 +7,13 @@ import { UpstreamError } from '../upstream'
 import { stocksRoutes } from './stocks'
 
 const noSearch = { search: () => Promise.resolve([]) }
+const noStock = () => Promise.resolve(null)
 const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Binance', volumeUsd: 20 }] }
 
 describe('GET /stocks/:ticker/venues', () => {
   it('answers with the venues of the ticker, and with none for a ticker that has none', async () => {
     const venues = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA' ? VENUES : null))
-    const routes = stocksRoutes(noSearch, venues)
+    const routes = stocksRoutes(noSearch, venues, noStock)
     const found = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/NVDA/venues')).json())
     expect(found).toEqual({ ticker: 'NVDA', venues: VENUES })
     const none = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/BRK.B/venues')).json())
@@ -20,7 +21,7 @@ describe('GET /stocks/:ticker/venues', () => {
   })
 
   it('refuses what is not a ticker, and answers 502 when the read fails', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')))
+    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')), noStock)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
     expect((await routes.request('/stocks/NVDA/venues')).status).toBe(502)
