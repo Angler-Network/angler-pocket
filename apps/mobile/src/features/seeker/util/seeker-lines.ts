@@ -1,9 +1,9 @@
 import { formatAmount, formatUsd } from '../../../lib/format'
 
-export type SkrBalance = { amount: number; valueUsd: number | null }
+type SkrBalance = { amount: number; valueUsd: number | null }
 
 /** `unknown` is a read that failed: the card says it could not check, never that the wallet has none. */
-export type ReadState = 'checking' | 'unknown' | 'ready'
+type ReadState = 'checking' | 'unknown' | 'ready'
 
 export type SeekerCardState = {
   /** The .skr name and the Genesis Token. */
