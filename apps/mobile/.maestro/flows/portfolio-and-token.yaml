@@ -9,6 +9,7 @@ appId: network.angler.pocket
 - takeScreenshot: portfolio
 - scrollUntilVisible:
     element: News about your tokens
+    timeout: 60000
 - assertNotVisible: No recent news about your tokens.
 - assertVisible: .*[mhd] ago.*
 - takeScreenshot: news
@@ -20,7 +21,12 @@ appId: network.angler.pocket
 - takeScreenshot: token-opened
 - assertNotVisible: No market data for this token yet.
 - takeScreenshot: token
-# The token is pushed over the tab it was opened from: back returns to the Portfolio.
+# The token is pushed over the tab it was opened from: back returns to the Portfolio, scrolled where it was left, so the
+# sample notice at the top is scrolled to before it is asserted.
 - back
+- scrollUntilVisible:
+    element: Sample wallet, not yours
+    direction: UP
+    timeout: 60000
 - assertVisible: Sample wallet, not yours
 - takeScreenshot: back-to-portfolio

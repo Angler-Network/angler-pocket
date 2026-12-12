@@ -70,6 +70,7 @@ appId: network.angler.pocket
 - tapOn: Portfolio
 - scrollUntilVisible:
     element: News about your tokens
+    timeout: 60000
 - extendedWaitUntil:
     visible: .*[mhd] ago.*
     timeout: 60000
