@@ -19,7 +19,9 @@ appId: network.angler.pocket
 - takeScreenshot: home-signed-in
 - tapOn:
     id: wallet-chip
+# The id is on the Sign-In card of Settings, not on the toast of the same words.
 - extendedWaitUntil:
-    visible: Signed in
+    visible:
+      id: sign-in-status
     timeout: 30000
 - takeScreenshot: settings-signed-in

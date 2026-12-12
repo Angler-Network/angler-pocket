@@ -9,7 +9,7 @@ import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
-import { useWelcome } from '@/features/welcome/data-access/use-welcome'
+import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
 
 // The dark splash stays up until it is known whether the welcome screen comes first, so the home never flashes before it.
@@ -32,12 +32,11 @@ function AppStack() {
   useSyncAlertsWallet()
   useWidgetSync()
   const { backgroundColor, navigationHeaderOptions } = useTheme()
-  const { seen } = useWelcome()
-  const showWelcome = seen === false
+  const { ready, showWelcome } = useWelcomeGate()
 
   useEffect(() => {
-    if (seen !== undefined) void SplashScreen.hideAsync()
-  }, [seen])
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
 
   return (
     <Stack screenOptions={{ ...navigationHeaderOptions, contentStyle: { backgroundColor } }}>

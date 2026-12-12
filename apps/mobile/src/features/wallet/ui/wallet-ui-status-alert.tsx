@@ -4,11 +4,12 @@ type WalletUiStatusAlertProps = {
   description: string
   status: 'danger' | 'success'
   title: string
+  testID?: string
 }
 
-export function WalletUiStatusAlert({ description, status, title }: WalletUiStatusAlertProps) {
+export function WalletUiStatusAlert({ description, status, testID, title }: WalletUiStatusAlertProps) {
   return (
-    <Alert status={status}>
+    <Alert status={status} testID={testID}>
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Title>{title}</Alert.Title>

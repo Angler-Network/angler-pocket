@@ -50,6 +50,7 @@ export function WalletFeatureSignIn({
         <WalletUiStatusAlert
           description={`${ellipsify(account.address.toString())} signed in.`}
           status="success"
+          testID="sign-in-status"
           title="Signed in"
         />
       ) : (
