@@ -90,6 +90,10 @@ const envSchema = z
     GAP_MAX_ABS_MOVE_PCT: z.coerce.number().positive().default(25),
     GAP_HISTORY_DAYS: z.coerce.number().int().positive().default(365),
     GAP_FIT_REQUEST_GAP_MS: z.coerce.number().int().nonnegative().default(150),
+    GAP_GRADE_WINDOW_HOURS: z.coerce.number().positive().default(24),
+    GAP_LOG_URL: z.preprocess((value) => (value === '' ? undefined : value), z.httpUrl().optional()),
+    GAP_LOG_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
+    GAP_LOG_LOOKBACK_DAYS: z.coerce.number().int().positive().default(90),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     STABLECOIN_CATEGORIES: z
       .string()
@@ -242,6 +246,13 @@ export type Config = {
     historyDays: number
     /** The pause between two Coingecko calls of the fit. */
     fitRequestGapMs: number
+    /** The price at the latest bell is read for the grade of an estimate for this long after the bell. */
+    gradeWindowHours: number
+    /** The raw files of the `gap-log` branch (estimates and grades), with no trailing slash. Unset: no track record. */
+    logUrl: string | undefined
+    logTtlSeconds: number
+    /** The track record reads the opens of this many days back. */
+    logLookbackDays: number
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
@@ -349,6 +360,10 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxAbsMovePct: e.GAP_MAX_ABS_MOVE_PCT,
       historyDays: e.GAP_HISTORY_DAYS,
       fitRequestGapMs: e.GAP_FIT_REQUEST_GAP_MS,
+      gradeWindowHours: e.GAP_GRADE_WINDOW_HOURS,
+      logUrl: e.GAP_LOG_URL?.replace(/\/$/, ''),
+      logTtlSeconds: e.GAP_LOG_TTL_SECONDS,
+      logLookbackDays: e.GAP_LOG_LOOKBACK_DAYS,
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },

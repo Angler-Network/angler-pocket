@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { z } from 'zod'
@@ -61,3 +62,15 @@ export const gapModelSchema = z.object({
 })
 export type GapModel = z.infer<typeof gapModelSchema>
 export type GapBucket = GapModel['buckets'][number]
+
+/** The fitted model, or null when the file is not there: the API then gives no estimate. A file that is there must be valid. */
+export function loadGapModel(path: string = GAP_MODEL_FILE): GapModel | null {
+  let text: string
+  try {
+    text = readFileSync(path, 'utf8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+  return gapModelSchema.parse(JSON.parse(text))
+}

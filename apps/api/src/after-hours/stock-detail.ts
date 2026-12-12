@@ -1,5 +1,6 @@
 import type { AfterHoursFeed, Board, Stock } from '@angler-pocket/shared'
 
+import type { NextOpenService } from '../gap/next-open'
 import { COINGECKO_ATTRIBUTION } from '../discovery/attribution'
 import { tickerKey } from '../ticker-map/rules'
 
@@ -7,7 +8,11 @@ import { tickerKey } from '../ticker-map/rules'
  * One stock of the board with its stories since the last close, from the board and the feed that the other routes serve:
  * no read of its own. Null when the ticker is not on the board (unknown, or without a reliable price).
  */
-export function createStockDetail(board: () => Promise<Board>, feed: () => Promise<AfterHoursFeed>) {
+export function createStockDetail(
+  board: () => Promise<Board>,
+  feed: () => Promise<AfterHoursFeed>,
+  nextOpen: NextOpenService,
+) {
   return async (ticker: string): Promise<Stock | null> => {
     const { items, market, asOf } = await board()
     const stock = items.find((entry) => tickerKey(entry.ticker) === tickerKey(ticker))
@@ -16,6 +21,16 @@ export function createStockDetail(board: () => Promise<Board>, feed: () => Promi
     const stories = (await feed()).items.filter(
       (item) => tickerKey(item.ticker) === tickerKey(ticker) && Date.parse(item.publishedAt) >= since,
     )
-    return { stock, stories, market, asOf, source: COINGECKO_ATTRIBUTION }
+    const estimate = await nextOpen(ticker)
+    if (estimate === null) return null
+    const { status, estimate: gap, inputs, lastOpen, trackRecord } = estimate
+    return {
+      stock,
+      stories,
+      market,
+      asOf,
+      nextOpen: { status, estimate: gap, inputs, lastOpen, trackRecord },
+      source: COINGECKO_ATTRIBUTION,
+    }
   }
 }

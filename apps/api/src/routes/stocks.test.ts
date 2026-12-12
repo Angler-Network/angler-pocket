@@ -1,4 +1,10 @@
-import { stockSearchSchema, stockVenuesResponseSchema, type StockVenues } from '@angler-pocket/shared'
+import {
+  boardSchema,
+  nextOpenSchema,
+  stockSearchSchema,
+  stockVenuesResponseSchema,
+  type StockVenues,
+} from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
@@ -6,6 +12,7 @@ import { testConfig } from '../testing'
 import { UpstreamError } from '../upstream'
 import { stocksRoutes } from './stocks'
 
+const noNextOpen = () => Promise.resolve(null)
 const noSearch = { search: () => Promise.resolve([]) }
 const noStock = () => Promise.resolve(null)
 const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Binance', volumeUsd: 20 }] }
@@ -13,7 +20,7 @@ const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Bi
 describe('GET /stocks/:ticker/venues', () => {
   it('answers with the venues of the ticker, and with none for a ticker that has none', async () => {
     const venues = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA' ? VENUES : null))
-    const routes = stocksRoutes(noSearch, venues, noStock)
+    const routes = stocksRoutes(noSearch, venues, noStock, noNextOpen)
     const found = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/NVDA/venues')).json())
     expect(found).toEqual({ ticker: 'NVDA', venues: VENUES })
     const none = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/BRK.B/venues')).json())
@@ -21,7 +28,7 @@ describe('GET /stocks/:ticker/venues', () => {
   })
 
   it('refuses what is not a ticker, and answers 502 when the read fails', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')), noStock)
+    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')), noStock, noNextOpen)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
     expect((await routes.request('/stocks/NVDA/venues')).status).toBe(502)
@@ -49,5 +56,28 @@ describe('GET /stocks/search in demo mode', () => {
   it('refuses a missing or empty query', async () => {
     expect((await app.request('/stocks/search')).status).toBe(400)
     expect((await app.request('/stocks/search?q=%20')).status).toBe(400)
+  })
+})
+
+describe('GET /stocks/:ticker/next-open', () => {
+  it('refuses what is not a ticker and answers 404 for a stock that is not on the board', async () => {
+    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noNextOpen)
+    expect((await routes.request('/stocks/not-a-ticker!/next-open')).status).toBe(400)
+    const missing = await routes.request('/stocks/NVDA/next-open')
+    expect(missing.status).toBe(404)
+    expect(await missing.json()).toEqual({ error: 'not_on_board' })
+  })
+
+  it('answers in demo mode as of the recording, with an empty track record', async () => {
+    const app = createApp(testConfig)
+    const board = boardSchema.parse(await (await app.request('/after-hours/board')).json())
+    const first = board.items[0]
+    expect(first).toBeDefined()
+    const response = await app.request(`/stocks/${first?.ticker}/next-open`)
+    expect(response.status).toBe(200)
+    const answer = nextOpenSchema.parse(await response.json())
+    expect(answer).toMatchObject({ ticker: first?.ticker, asOf: board.asOf })
+    expect(answer.trackRecord.all.n).toBe(0)
+    expect(answer.trackRecord.ticker).toEqual({ n: 0, hitRate: null, meanAbsErrorPct: null, inRangeRate: null })
   })
 })
