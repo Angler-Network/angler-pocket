@@ -90,6 +90,7 @@ export const testConfig: Config = {
     maxPriorityLamports: 500_000,
   },
   demo: true,
+  publicUrl: 'https://api.test',
   commit: null,
 }
 
