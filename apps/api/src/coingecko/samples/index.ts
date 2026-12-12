@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
-import { rwaListSchema, rwaMarketsSchema, rwaTickersSchema } from '../schemas'
+import { rwaListSchema, rwaMarketRowSchema, rwaTickersSchema } from '../schemas'
 import raw from './rwa.json'
 
 const rwaSamplesSchema = z.object({
   recordedAt: z.iso.datetime(),
   list: rwaListSchema,
-  markets: rwaMarketsSchema,
+  markets: z.array(rwaMarketRowSchema),
   tickers: rwaTickersSchema,
 })
 

@@ -66,13 +66,14 @@ export const coinPlatformsSchema = z.array(
 /** `/rwas/list`: every real world asset with its id. A symbol is not unique: `bz` is a stock and a commodity. */
 export const rwaListSchema = z.array(z.object({ id: z.string(), symbol: z.string(), asset_type: z.string() }))
 
-/** `/rwas/markets`: the aggregated price over all tokenized venues. An asset with no tokenized market has a null price. */
-export const rwaMarketsSchema = z.array(
-  z.object({
-    id: z.string(),
-    tokenized_market_data: z.object({ current_price: z.number().nullable() }),
-  }),
-)
+/** A row of `/rwas/markets`: the aggregated price over all tokenized venues. An asset with no tokenized market has no price. */
+export const rwaMarketRowSchema = z.object({
+  id: z.string(),
+  tokenized_market_data: z.object({ current_price: z.number().nullish() }).nullish(),
+})
+
+/** `/rwas/markets`: the rows are read one by one by the client, so one bad row costs that stock only, not the batch. */
+export const rwaMarketsSchema = z.array(z.unknown())
 
 /** `/rwas/{id}/tickers` (Basic plan and above): one row for each pair on each venue, with its USD volume. */
 export const rwaTickersSchema = z.object({

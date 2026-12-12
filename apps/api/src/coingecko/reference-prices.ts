@@ -49,7 +49,9 @@ export function createRwaReference(
 ) {
   // A null entry is a stock that Coingecko has no tokenized price for; it is not asked again within the time.
   const priceCache = new TtlCache<number | null>(config.cacheTtlSeconds * MS_PER_SECOND, now)
-  const venueCache = new TtlCache<StockVenues>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND, now)
+  // A null entry is a stock whose venues could not be read: the failure is kept for the time, so a key that cannot read them
+  // (or a Coingecko that is down) costs one call for each stock, not one for each request.
+  const venueCache = new TtlCache<StockVenues | null>(config.afterHours.cacheTtlSeconds * MS_PER_SECOND, now)
 
   const idsByTicker = createRefreshing({
     label: 'RWA list',
@@ -87,17 +89,23 @@ export function createRwaReference(
     return result
   }
 
-  /** The venues of a tokenized stock, or null when the ticker has no RWA or the read fails (the Demo plan of a key cannot read them). */
+  /**
+   * The venues of a tokenized stock, or null when the ticker has no RWA or the read fails. The Demo plan cannot read them,
+   * so it makes no call.
+   */
   async function venues(ticker: string): Promise<StockVenues | null> {
+    if (config.coingecko.plan === 'demo') return null
     if (findTokens(await tickerMap.get(), ticker).length === 0) return null
     const id = (await idsByTicker.get()).get(tickerKey(ticker))
     if (id === undefined) return null
-    try {
-      return await venueCache.load(id, async () => summarizeVenues(await client.rwaTickers(id)))
-    } catch (error) {
-      console.warn(`no venues for ${ticker}: ${error instanceof Error ? error.message : 'unknown error'}`)
-      return null
-    }
+    return venueCache.load(id, async () => {
+      try {
+        return summarizeVenues(await client.rwaTickers(id))
+      } catch (error) {
+        console.warn(`no venues for ${ticker}: ${error instanceof Error ? error.message : 'unknown error'}`)
+        return null
+      }
+    })
   }
 
   return { prices, venues }

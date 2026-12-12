@@ -158,7 +158,13 @@ function isDemo(env: { DEMO_MODE?: boolean | undefined; ANGLER_API_KEY?: string 
 
 export type Config = {
   port: number
-  coingecko: { baseUrl: string; apiKey: string | undefined; keyHeader: string; usageLogSeconds: number }
+  coingecko: {
+    baseUrl: string
+    plan: 'demo' | 'pro'
+    apiKey: string | undefined
+    keyHeader: string
+    usageLogSeconds: number
+  }
   angler: { baseUrl: string; apiKey: string | undefined }
   solanaRpcUrl: string
   rpcTimeoutMs: number
@@ -247,6 +253,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     port: e.PORT,
     coingecko: {
       baseUrl: e.COINGECKO_BASE_URL,
+      plan: e.COINGECKO_PLAN,
       apiKey: e.COINGECKO_API_KEY,
       keyHeader: COINGECKO_KEY_HEADERS[e.COINGECKO_PLAN],
       usageLogSeconds: e.COINGECKO_USAGE_LOG_SECONDS,

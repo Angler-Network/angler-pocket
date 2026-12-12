@@ -21,6 +21,7 @@ export const testConfig: Config = {
   port: 0,
   coingecko: {
     baseUrl: 'https://coingecko.test/api/v3',
+    plan: 'demo',
     apiKey: 'test-key',
     keyHeader: 'x-cg-demo-api-key',
     usageLogSeconds: 0,

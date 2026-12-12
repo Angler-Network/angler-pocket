@@ -10,6 +10,7 @@ import {
   coinPlatformsSchema,
   ohlcvResponseSchema,
   rwaListSchema,
+  rwaMarketRowSchema,
   rwaMarketsSchema,
   rwaTickersSchema,
   tokenPriceResponseSchema,
@@ -22,6 +23,9 @@ export const NETWORK = 'solana'
 export const MAX_ADDRESSES_PER_REQUEST = 30
 // The largest page of /rwas/markets: up to this many RWA ids in one request.
 export const MAX_RWA_IDS_PER_REQUEST = 250
+// /rwas/{id}/tickers pages hold this many tickers; a stock is read page by page until a short one.
+const RWA_TICKERS_PAGE_SIZE = 100
+const MAX_RWA_TICKER_PAGES = 10
 // The largest page of /coins/markets; a category is read page by page until a short one.
 const MARKETS_PAGE_SIZE = 250
 const MAX_CATEGORY_PAGES = 20
@@ -91,16 +95,28 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         per_page: MAX_RWA_IDS_PER_REQUEST,
       })
       const prices = new Map<string, number>()
-      for (const { id, tokenized_market_data } of rows) {
-        const price = tokenized_market_data.current_price
-        if (price !== null && price > 0) prices.set(id, price)
+      for (const raw of rows) {
+        const row = rwaMarketRowSchema.safeParse(raw)
+        if (!row.success) {
+          console.warn('Coingecko sent an RWA market row that breaks its contract, it is left out')
+          continue
+        }
+        const price = row.data.tokenized_market_data?.current_price
+        if (typeof price === 'number' && price > 0) prices.set(row.data.id, price)
       }
       return prices
     },
 
-    /** The tickers of an RWA on every venue. Needs the Basic plan or above: the Demo plan answers 401. */
+    /** Every ticker of an RWA on every venue, page by page. Needs the Basic plan or above: the Demo plan answers 401. */
     async rwaTickers(id: string) {
-      return (await get(`/rwas/${encodeURIComponent(id)}/tickers`, rwaTickersSchema)).tickers
+      const tickers = []
+      for (let page = 1; page <= MAX_RWA_TICKER_PAGES; page++) {
+        const read = await get(`/rwas/${encodeURIComponent(id)}/tickers`, rwaTickersSchema, { page })
+        tickers.push(...read.tickers)
+        if (read.tickers.length < RWA_TICKERS_PAGE_SIZE) return tickers
+      }
+      console.warn(`the RWA ${id} has more than ${MAX_RWA_TICKER_PAGES} pages of tickers, the rest is not read`)
+      return tickers
     },
 
     async tokenInfos(mints: readonly string[]) {
