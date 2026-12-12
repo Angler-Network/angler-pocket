@@ -28,7 +28,12 @@ describe('GET /stocks/:ticker/venues', () => {
   })
 
   it('refuses what is not a ticker, and answers 502 when the read fails', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.reject(new UpstreamError('coingecko', 'down')), noStock, noNextOpen)
+    const routes = stocksRoutes(
+      noSearch,
+      () => Promise.reject(new UpstreamError('coingecko', 'down')),
+      noStock,
+      noNextOpen,
+    )
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
     expect((await routes.request('/stocks/NVDA/venues')).status).toBe(502)
@@ -61,7 +66,7 @@ describe('GET /stocks/search in demo mode', () => {
 
 describe('GET /stocks/:ticker/next-open', () => {
   it('refuses what is not a ticker and answers 404 for a stock that is not on the board', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noNextOpen)
+    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noStock, noNextOpen)
     expect((await routes.request('/stocks/not-a-ticker!/next-open')).status).toBe(400)
     const missing = await routes.request('/stocks/NVDA/next-open')
     expect(missing.status).toBe(404)
