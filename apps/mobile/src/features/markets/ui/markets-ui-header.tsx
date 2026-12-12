@@ -14,7 +14,7 @@ type MarketsUiHeaderProps = {
   countLine: string | null
   /** Recorded data names the time of the recording; live data is of now and has none. */
   asOfLabel: string | null
-  /** The wallet chip. */
+  /** The wallet chip: on its own line above the title, so the title has the full width. */
   trailing?: ReactNode
 }
 
@@ -25,31 +25,33 @@ export function MarketsUiHeader({ asOfLabel, clock, countLine, trailing }: Marke
   return (
     <View className="overflow-hidden" testID="markets-header">
       <GradientBackdrop from={clock?.isOpen === true ? '--color-app-day' : '--color-app-night'} />
-      <View className="flex-row items-start gap-3 px-4 pb-4" style={{ paddingTop: top + 12 }}>
-        {clock === null ? (
-          <HeaderSkeleton />
-        ) : (
-          <>
-            <Icon colorClassName="accent-app-ink" name={clock.isOpen ? 'sunny' : 'moon'} size={28} />
-            <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-title" weight="semibold">
-                {clock.title}
-              </Text>
-              <Text className="text-label text-app-ink/85" weight="medium">
-                {clock.label}
-              </Text>
-              {countLine === null ? null : (
-                <Text className="text-label text-app-ink/85" weight="medium">
-                  {countLine}
+      <View className="gap-2 px-4 pb-4" style={{ paddingTop: top + 8 }}>
+        {trailing === undefined ? null : <View className="items-end">{trailing}</View>}
+        <View className="flex-row items-start gap-3">
+          {clock === null ? (
+            <HeaderSkeleton />
+          ) : (
+            <>
+              <Icon colorClassName="accent-app-ink" name={clock.isOpen ? 'sunny' : 'moon'} size={28} />
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="text-title" numberOfLines={1} weight="semibold">
+                  {clock.title}
                 </Text>
-              )}
-              {asOfLabel === null ? null : (
-                <Text className="text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
-              )}
-            </View>
-          </>
-        )}
-        {trailing}
+                <Text className="text-label text-app-ink/85" weight="medium">
+                  {clock.label}
+                </Text>
+                {countLine === null ? null : (
+                  <Text className="text-label text-app-ink/85" weight="medium">
+                    {countLine}
+                  </Text>
+                )}
+                {asOfLabel === null ? null : (
+                  <Text className="text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
+                )}
+              </View>
+            </>
+          )}
+        </View>
       </View>
     </View>
   )

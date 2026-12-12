@@ -21,9 +21,7 @@ export function MarketsUiRowMove({ phase, row }: MarketsUiRowMoveProps) {
         Just closed
       </Text>
       {row.sessionPct === null ? null : (
-        <Text className="text-caption text-app-muted" tabular>
-          Today {formatChange(row.sessionPct)}
-        </Text>
+        <Text className="text-caption text-app-muted">Today {formatChange(row.sessionPct)}</Text>
       )}
     </>
   )
