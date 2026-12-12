@@ -7,6 +7,8 @@ import { config } from '@/config'
 type ActiveWallet = {
   /** The sample wallet when chosen, else the connected account, else null. */
   address: Address | null
+  /** The connected account, also while a sample is on screen: alerts and trades belong to this wallet, never to the sample. */
+  connectedAddress: Address | null
   isSample: boolean
   canTrySample: boolean
   trySample: () => void
@@ -35,12 +37,13 @@ export function ActiveWalletProvider({ children }: PropsWithChildren) {
   const value = useMemo<ActiveWallet>(
     () => ({
       address,
+      connectedAddress: connected,
       isSample,
       canTrySample: config.sampleWallet !== undefined,
       trySample: () => setSampleActive(true),
       exitSample: () => setSampleActive(false),
     }),
-    [address, isSample],
+    [address, connected, isSample],
   )
 
   return <ActiveWalletContext value={value}>{children}</ActiveWalletContext>
