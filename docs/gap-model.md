@@ -42,6 +42,29 @@ multiplier step or a bad candle, not a market move. The count is in the output f
 Samples of one session share one gap, so they are not independent. The score table therefore also shows the number of
 opens behind the samples.
 
+## Scores
+
+Out of sample, from the run of the fit script that wrote `apps/api/data/gap-model.json`:
+
+| Hours to the open | Test samples     | Model error | No-gap error | Move-so-far error | Model direction | Move-so-far direction |
+| ----------------- | ---------------- | ----------- | ------------ | ----------------- | --------------- | --------------------- |
+| up to 2 h         | 2136 (63 opens)  | 0.79%       | 1.86%        | 0.78%             | 85%             | 85%                   |
+| 2 to 8 h          | 6409 (63 opens)  | 1.09%       | 1.86%        | 1.08%             | 77%             | 78%                   |
+| 8 to 24 h         | 11168 (63 opens) | 1.57%       | 1.95%        | 1.55%             | 67%             | 66%                   |
+| 24 to 48 h        | 5157 (13 opens)  | 2.18%       | 2.44%        | 2.11%             | 68%             | 62%                   |
+| 48 h and more     | 3522 (12 opens)  | 2.26%       | 2.38%        | 2.25%             | 66%             | 62%                   |
+
+Error is the mean absolute error of the gap in percentage points. Direction is how often the sign of the gap was right. The
+data is 18 tokenized stocks with a deep pool and 250 opens from 15 December 2025 to 11 December 2026: the model was fitted on
+the older 187 and tested on the newest 63. The table is printed by the fit script (`pnpm --filter @angler-pocket/api
+fit-gap-model`).
+
+How to read it. The model beats "no gap" clearly: its error is 5% to 57% lower, and the closer the open, the larger the
+difference. It does not beat "the gap is the move so far": the two errors are within 0.1 points of each other, so most of what
+the model knows is the move since the close. What it adds is a range from the measured errors, and a better call on the
+direction over a weekend (68% against 62% at 24 to 48 hours, 66% against 62% from 48 hours). The estimate is a guide with a
+range, not advice. Samples of one open share one gap, so the number of opens is the honest measure of how much data there is.
+
 ## The fit script
 
 ```

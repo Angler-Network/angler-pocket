@@ -97,7 +97,7 @@ describe('GET /stocks/:ticker/versions', () => {
 
 describe('GET /stocks/:ticker/next-open', () => {
   it('refuses what is not a ticker and answers 404 for a stock that is not on the board', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noNextOpen)
+    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noStock, noNextOpen)
     expect((await routes.request('/stocks/not-a-ticker!/next-open')).status).toBe(400)
     const missing = await routes.request('/stocks/NVDA/next-open')
     expect(missing.status).toBe(404)
