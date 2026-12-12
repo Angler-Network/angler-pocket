@@ -82,12 +82,21 @@ for (const { coin, mint } of candidates) {
   console.log(`${symbol}: ${news.length} news items`)
 }
 
-// The sample wallet is the ordinary wallet that holds the most of the news tokens, from chain data.
+// The feed is recorded first: its tokens are the tokenized stocks that the sample wallet is picked for.
+const afterHours = await recordAfterHours(config, coingeckoData, retrying)
+
+// The sample wallet is the ordinary wallet that holds the most tokenized stocks, then the most news tokens, from chain data.
 let wallet = givenWallet
 if (wallet === null) {
+  const stockSnapshots = await market.snapshots(afterHours.mints)
   const newsSnapshots = await market.snapshots([...newsTokens.values()].map(({ token }) => token.mint))
   const picked = await pickSampleWallet(
     config,
+    afterHours.mints.map((mint) => ({
+      mint,
+      symbol: stockSnapshots.get(mint)?.symbol ?? mint,
+      priceUsd: stockSnapshots.get(mint)?.priceUsd ?? null,
+    })),
     [...newsTokens.values()].map(({ token }) => ({
       mint: token.mint,
       symbol: token.symbol,
@@ -95,7 +104,9 @@ if (wallet === null) {
     })),
     (mint) => coingecko.topHolders(mint),
   )
-  console.log(`sample wallet ${picked.wallet} holds ${picked.tokens.join(', ')} (${picked.valueUsd.toFixed(2)} USD)`)
+  console.log(
+    `sample wallet ${picked.wallet} holds ${picked.stocks.join(', ')} and ${picked.tokens.join(', ')} (${picked.valueUsd.toFixed(2)} USD)`,
+  )
   wallet = picked.wallet
 }
 
@@ -109,8 +120,7 @@ const mints = [
   ...new Set([...holdings.map((holding) => holding.mint), ...[...newsTokens.values()].map((n) => n.token.mint)]),
 ]
 const snapshots = await market.snapshots(mints)
-// The feed and the events are recorded first: the tokens of their stories get a chart in the same run.
-const afterHours = await recordAfterHours(config, coingeckoData, retrying)
+// The events are recorded with the feed: the tokens of their stories get a chart in the same run.
 const earnings = await recordEarnings(config, coingeckoData, retrying)
 const ohlcv = await recordCharts(market, [...mints, ...afterHours.mints, ...earnings.mints], afterHours.known)
 

@@ -8,5 +8,5 @@ appId: network.angler.pocket
     timeout: 30000
 - tapOn: Sign in
 - extendedWaitUntil:
-    visible: Holdings
+    visible: Total value
     timeout: 60000

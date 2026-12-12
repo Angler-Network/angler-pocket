@@ -21,7 +21,12 @@ describe('heldNewsTokens', () => {
 })
 
 describe('chooseSampleWallet', () => {
-  const candidate = (wallet: string, tokens: string[], valueUsd: number): Candidate => ({ wallet, tokens, valueUsd })
+  const candidate = (wallet: string, tokens: string[], valueUsd: number, stocks: string[] = ['NVDAx']): Candidate => ({
+    wallet,
+    stocks,
+    tokens,
+    valueUsd,
+  })
 
   it('takes the wallet with the most news tokens and breaks a tie with the smaller total', () => {
     const best = chooseSampleWallet(
@@ -31,7 +36,16 @@ describe('chooseSampleWallet', () => {
     expect(best.wallet).toBe('plain')
   })
 
-  it('fails when no wallet holds enough news tokens', () => {
+  it('takes a wallet that holds a tokenized stock over one that holds more news tokens', () => {
+    const best = chooseSampleWallet(
+      [candidate('crypto', ['A', 'B', 'C'], 100, []), candidate('stocks', ['A', 'B'], 5000, ['NVDAx'])],
+      2,
+    )
+    expect(best.wallet).toBe('stocks')
+  })
+
+  it('fails when no wallet holds a stock, or enough news tokens', () => {
+    expect(() => chooseSampleWallet([candidate('none', ['A', 'B'], 1, [])], 2)).toThrow(/tokenized stock/)
     expect(() => chooseSampleWallet([candidate('few', ['A'], 1)], 2)).toThrow(/pass a wallet/)
     expect(() => chooseSampleWallet([], 2)).toThrow(/pass a wallet/)
   })

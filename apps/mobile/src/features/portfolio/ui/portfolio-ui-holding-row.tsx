@@ -8,7 +8,13 @@ import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { formatAmount, formatUsd, UNPRICED } from '@/lib/format'
 
-export function PortfolioUiHoldingRow({ holding }: { holding: Holding }) {
+type PortfolioUiHoldingRowProps = {
+  holding: Holding
+  /** For a tokenized stock: its move since the last close and what that close is called, "Since Fri close". */
+  sinceClose?: { movePct: number | null; label: string }
+}
+
+export function PortfolioUiHoldingRow({ holding, sinceClose }: PortfolioUiHoldingRowProps) {
   const router = useRouter()
 
   return (
@@ -25,7 +31,16 @@ export function PortfolioUiHoldingRow({ holding }: { holding: Holding }) {
       trailing={
         <View className="items-end gap-1">
           <Text weight="medium">{holding.valueUsd === null ? UNPRICED : formatUsd(holding.valueUsd)}</Text>
-          {holding.change24hPct === null ? null : <ChangeText className="text-label" percent={holding.change24hPct} />}
+          {sinceClose === undefined ? (
+            holding.change24hPct === null ? null : (
+              <ChangeText className="text-label" percent={holding.change24hPct} />
+            )
+          ) : (
+            <>
+              <ChangeText className="text-label" percent={sinceClose.movePct} />
+              <Text className="text-caption text-app-muted">{sinceClose.label}</Text>
+            </>
+          )}
         </View>
       }
     />

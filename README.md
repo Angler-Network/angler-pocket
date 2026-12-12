@@ -55,7 +55,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **Token screen.** Price chart (1 hour to 90 days), liquidity, and the news about the token with the price reaction after each article.
 
-**News about your tokens.** Opens from the Portfolio tab: news about the tokens you hold, each with the price at the article and now.
+**News about your tokens.** A section under the holdings on the Portfolio tab: news about the tokens you hold, each with the price at the article and now. A wallet with no holdings reads the news about the stocks it follows there, and offers "See a sample wallet" and "Browse stocks".
 
 **Demo mode.** Without an Angler key the backend serves the recording of 9 December 2026 (news, prices, charts, a sample wallet, an earnings release), so trying it needs no key. Prices do not move, every article and candle keeps the time it was recorded at (the same on every screen), and each market state is marked "Recorded data, as of ...". Because nothing is newer than the recording, the background alerts of demo mode find nothing new; "Send test alert" in Settings shows one. Every wallet address gets the recorded sample wallet, so the portfolio of a connected wallet (the empty Fake Wallet too) shows the sample holdings; the empty-wallet state needs live mode. The swap is recorded too: a quote at the recorded price and no transaction, so nothing can be signed. The price impact is "Not measured in demo mode" (there is no pool to measure it against), so the high-impact warning and the refusal need live mode.
 

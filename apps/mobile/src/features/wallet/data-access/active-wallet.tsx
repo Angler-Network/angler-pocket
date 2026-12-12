@@ -5,8 +5,10 @@ import { createContext, type PropsWithChildren, useContext, useMemo, useState } 
 import { config } from '@/config'
 
 type ActiveWallet = {
-  /** The connected account, else the sample wallet when chosen, else null. */
+  /** The sample wallet when chosen, else the connected account, else null. */
   address: Address | null
+  /** The connected account, also while a sample is on screen: alerts and trades belong to this wallet, never to the sample. */
+  connectedAddress: Address | null
   isSample: boolean
   canTrySample: boolean
   trySample: () => void
@@ -20,21 +22,28 @@ export function ActiveWalletProvider({ children }: PropsWithChildren) {
   const { account } = useMobileWallet()
   const [sampleActive, setSampleActive] = useState(false)
 
-  // A real wallet replaces the sample for good: disconnecting must not bring the sample back.
-  if (account && sampleActive) setSampleActive(false)
+  // A sample is looked at on purpose, also from an empty wallet. A wallet that connects, or disconnects, ends it: the
+  // user is then looking at that wallet, and a disconnect must not bring the sample back.
+  const connected = account?.address ?? null
+  const [seen, setSeen] = useState(connected)
+  if (seen !== connected) {
+    setSeen(connected)
+    setSampleActive(false)
+  }
 
-  const isSample = !account && sampleActive && config.sampleWallet !== undefined
-  const address = account?.address ?? (isSample && config.sampleWallet ? toAddress(config.sampleWallet) : null)
+  const isSample = sampleActive && config.sampleWallet !== undefined
+  const address = isSample && config.sampleWallet ? toAddress(config.sampleWallet) : connected
 
   const value = useMemo<ActiveWallet>(
     () => ({
       address,
+      connectedAddress: connected,
       isSample,
       canTrySample: config.sampleWallet !== undefined,
       trySample: () => setSampleActive(true),
       exitSample: () => setSampleActive(false),
     }),
-    [address, isSample],
+    [address, connected, isSample],
   )
 
   return <ActiveWalletContext value={value}>{children}</ActiveWalletContext>

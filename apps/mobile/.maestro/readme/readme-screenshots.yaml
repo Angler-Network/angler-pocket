@@ -60,7 +60,7 @@ appId: network.angler.pocket
 - waitForAnimationToEnd
 - takeScreenshot: 05-token
 
-# The story, the swap, the token and the news were pushed over the tabs: back until the tab bar is there.
+# The story, the swap and the token were pushed over the tabs: back until the tab bar is there.
 - repeat:
     while:
       notVisible: Settings
@@ -68,14 +68,14 @@ appId: network.angler.pocket
     commands:
       - back
 - tapOn: Portfolio
-- tapOn: News about your tokens
+- scrollUntilVisible:
+    element: News about your tokens
+    timeout: 60000
 - extendedWaitUntil:
     visible: .*[mhd] ago.*
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 06-news
-# The news screen is pushed over the tabs: back to the Portfolio tab, which has the tab bar.
-- back
 
 - tapOn: Settings
 - extendedWaitUntil:

@@ -55,11 +55,11 @@ export function SwapFeatureEntry() {
   return <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
 }
 
-/** A trade is signed by the wallet, so it needs a connected wallet: a sample wallet is only an address and cannot sign. */
+/** A trade is signed by the connected wallet. A sample wallet is only an address, and it does not replace the connected wallet. */
 function SwapWithWallet({ item, prepared, side }: { item: AfterHoursItem; prepared: boolean; side: SwapSide }) {
   const connect = useConnectWallet()
-  const { address, isSample } = useActiveWallet()
-  if (address === null || isSample) {
+  const { connectedAddress: address } = useActiveWallet()
+  if (address === null) {
     return (
       <ShellUiPage>
         <WalletFeatureConnectCard

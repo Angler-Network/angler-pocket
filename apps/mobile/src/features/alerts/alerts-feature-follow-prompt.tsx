@@ -9,7 +9,7 @@ import { AlertsUiFollowSheet } from './ui/alerts-ui-follow-sheet'
 /** The sheet that the first Follow opens; it lives at the root so it shows over the screen that was followed from. */
 export function AlertsFeatureFollowPrompt() {
   const { close, ticker } = useFollowAlertsPrompt()
-  const { address } = useActiveWallet()
+  const { connectedAddress: address } = useActiveWallet()
   const alerts = useAlertsSetting(address)
 
   if (ticker === null) return null

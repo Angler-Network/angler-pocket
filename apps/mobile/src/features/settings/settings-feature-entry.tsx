@@ -22,7 +22,7 @@ import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
 export function SettingsFeatureEntry() {
   const { account, signIn } = useMobileWallet()
   const connect = useConnectWallet()
-  const { address } = useActiveWallet()
+  const { connectedAddress: address } = useActiveWallet()
   const alerts = useAlertsSetting(address)
   const { followed } = useFollowing()
   useRefreshAlertsStateOnFocus()

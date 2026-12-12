@@ -1,13 +1,15 @@
-# The sample wallet: holdings, the news about them and the screen of a token.
+# The sample wallet: holdings, the news about them under the holdings, and the screen of a token.
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Portfolio
 - tapOn: Try a sample wallet
 - assertVisible: Sample wallet, not yours
-- assertVisible: Holdings
+- assertVisible: Crypto
 - takeScreenshot: portfolio
-- tapOn: News about your tokens
+- scrollUntilVisible:
+    element: News about your tokens
+    timeout: 60000
 - assertNotVisible: No recent news about your tokens.
 - assertVisible: .*[mhd] ago.*
 - takeScreenshot: news
@@ -19,7 +21,12 @@ appId: network.angler.pocket
 - takeScreenshot: token-opened
 - assertNotVisible: No market data for this token yet.
 - takeScreenshot: token
-# The token is pushed over the tab it was opened from: back returns to the news.
+# The token is pushed over the tab it was opened from: back returns to the Portfolio, scrolled where it was left, so the
+# sample notice at the top is scrolled to before it is asserted.
 - back
-- assertVisible: .*[mhd] ago.*
-- takeScreenshot: back-to-news
+- scrollUntilVisible:
+    element: Sample wallet, not yours
+    direction: UP
+    timeout: 60000
+- assertVisible: Sample wallet, not yours
+- takeScreenshot: back-to-portfolio
