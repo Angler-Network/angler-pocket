@@ -51,6 +51,8 @@ export const RECORDER = {
     holdersPerToken: 20,
     maxCandidateOwners: 40,
     minNewsTokens: 2,
+    /** A wallet worth more than this (USD, the stocks and news tokens it holds) is a whale, not a believable sample. */
+    maxValueUsd: 250_000,
     rpcBatchSize: 100,
   },
 } as const
