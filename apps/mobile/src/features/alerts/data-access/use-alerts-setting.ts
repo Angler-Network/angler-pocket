@@ -108,6 +108,7 @@ export function useAlertsSetting(wallet: string | null) {
   return {
     busy,
     enabled: chosen && !blocked,
+    lastCheckedAt: state?.lastCheckedAt ?? null,
     loaded: state !== undefined,
     notice: notice ?? (blocked ? 'blocked' : null),
     sendTest,

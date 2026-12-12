@@ -6,7 +6,10 @@ import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
 import { app } from '@/config'
+import { useFollowing } from '@/features/after-hours/data-access/use-following'
+import { useRefreshAlertsStateOnFocus } from '@/features/alerts/data-access/use-alerts-state'
 import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setting'
+import { followingStatus } from '@/features/alerts/util/following-status'
 import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -21,6 +24,8 @@ export function SettingsFeatureEntry() {
   const connect = useConnectWallet()
   const { address } = useActiveWallet()
   const alerts = useAlertsSetting(address)
+  const { followed } = useFollowing()
+  useRefreshAlertsStateOnFocus()
 
   return (
     <ShellUiPage>
@@ -41,6 +46,7 @@ export function SettingsFeatureEntry() {
         onOpenSettings={() => void Linking.openSettings()}
         onSendTest={() => void alerts.sendTest()}
         onToggle={(enabled) => void alerts.setEnabled(enabled)}
+        status={followingStatus(followed.length, alerts.enabled, alerts.lastCheckedAt)}
       />
       <SectionHeader title="Appearance" />
       <ShellUiThemeSwitcher />

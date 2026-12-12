@@ -4,6 +4,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
+import { AlertsFeatureFollowPrompt } from '@/features/alerts/alerts-feature-follow-prompt'
 import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire-earnings-night'
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
@@ -39,17 +40,20 @@ function AppStack() {
   }, [ready])
 
   return (
-    <Stack screenOptions={{ ...navigationHeaderOptions, contentStyle: { backgroundColor } }}>
-      <Stack.Protected guard={showWelcome}>
-        <Stack.Screen name="welcome" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!showWelcome}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
-        <Stack.Screen name="news" options={{ title: 'News' }} />
-        <Stack.Screen name="swap/[id]" options={{ title: 'Swap' }} />
-        <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <Stack screenOptions={{ ...navigationHeaderOptions, contentStyle: { backgroundColor } }}>
+        <Stack.Protected guard={showWelcome}>
+          <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!showWelcome}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
+          <Stack.Screen name="news" options={{ title: 'News' }} />
+          <Stack.Screen name="swap/[id]" options={{ title: 'Swap' }} />
+          <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />
+        </Stack.Protected>
+      </Stack>
+      <AlertsFeatureFollowPrompt />
+    </>
   )
 }
