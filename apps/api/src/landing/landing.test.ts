@@ -77,7 +77,7 @@ describe('the market on the landing page', () => {
     expect(marqueeHtml([])).toBe('')
   })
 
-  it('takes the first stocks of the board and the newest stories with a move', () => {
+  it('takes the first stocks of the board, and the picked stories as cards with the move they were picked by', () => {
     const entry = {
       ticker: 'NVDA',
       company: 'NVIDIA',
@@ -87,25 +87,35 @@ describe('the market on the landing page', () => {
       series: [],
       allVenues: null,
     }
-    const item = (title: string, publishedAt: string, moveSinceLastClosePct: number | null) => ({
-      ticker: 'NVDA',
+    const item = (
+      ticker: string,
+      title: string,
+      moveSinceLastClosePct: number | null,
+      moveSincePublishPct: number | null = null,
+    ) => ({
+      ticker,
       title,
       source: 'Wire',
-      publishedAt,
+      publishedAt: '2026-12-12T09:00:00Z',
       moveSinceLastClosePct,
+      moveSincePublishPct,
     })
     const market = toLandingMarket(
       { items: [entry, { ...entry, ticker: 'AAPL' }] } as unknown as Parameters<typeof toLandingMarket>[0],
       {
         items: [
-          item('old', '2026-12-11T22:00:00Z', 1),
-          item('no move', '2026-12-12T10:00:00Z', null),
-          item('new', '2026-12-12T09:00:00Z', -1),
+          item('AAPL', 'since the close', 1.5),
+          item('TSLA', 'no move', null),
+          item('NVDA', 'since the news', 0.2, -3),
         ],
       } as unknown as Parameters<typeof toLandingMarket>[1],
-      { marqueeStocks: 1, alertCards: 2, plateRows: 1, quoteTicker: 'NVDA' },
+      { marqueeStocks: 1, alertCards: 2, plateRows: 1, quoteTicker: 'NVDA', alertMinMovePct: 1, alertSkipPatterns: [] },
     )
     expect(market.stocks.map((stock) => stock.ticker)).toEqual(['NVDA'])
-    expect(market.alerts.map((alert) => alert.headline)).toEqual(['new', 'old'])
+    expect(market.alerts.map((alert) => [alert.headline, alert.since])).toEqual([
+      ['since the news', 'news'],
+      ['since the close', 'close'],
+    ])
+    expect(market.plates.alert?.headline).toBe('since the news')
   })
 })

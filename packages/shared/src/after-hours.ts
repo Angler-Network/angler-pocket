@@ -56,6 +56,11 @@ export const afterHoursItemSchema = newsItemSchema
   .extend({
     ticker: z.string(),
     company: z.string(),
+    /**
+     * How important Angler rates the news, 0 to 100; null when the read did not carry it (a recording made before this
+     * field). Absent from a backend older than this field.
+     */
+    importance: z.number().int().min(0).max(100).nullable().optional(),
     /** True when the news came out while the exchange was closed. */
     closedAtPublish: z.boolean(),
     /** The market state at `asOf` of the feed. `market.lastCloseAt` is the reference of `moveSinceLastClosePct`. */

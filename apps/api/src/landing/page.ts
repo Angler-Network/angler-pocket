@@ -48,6 +48,8 @@ export function renderPage(
   nowIso: string = new Date().toISOString(),
 ): string {
   const phones = platesHtml(market.plates, { ...landing, nowIso })
+  // No stars yet reads as a dead project: the button then says only "GitHub".
+  const shownStars = stars === 0 ? null : stars
   const values: Record<string, string> = {
     origin: escapeHtml(`https://${landing.host}`),
     github: escapeHtml(landing.repoUrl),
@@ -58,8 +60,10 @@ export function renderPage(
     marquee: marqueeHtml(market.stocks),
     alerts: alertStackHtml(market.alerts),
     year: String(new Date(nowIso).getUTCFullYear()),
-    stars: stars === null ? '' : `<span class="gh-count">${escapeHtml(formatStars(stars))}</span>`,
-    starsLabel: escapeHtml(stars === null ? 'Angler Pocket on GitHub' : `Angler Pocket on GitHub, ${stars} stars`),
+    stars: shownStars === null ? '' : `<span class="gh-count">${escapeHtml(formatStars(shownStars))}</span>`,
+    starsLabel: escapeHtml(
+      shownStars === null ? 'Angler Pocket on GitHub' : `Angler Pocket on GitHub, ${shownStars} stars`,
+    ),
     demo: demoLink(landing.demoVideoUrl),
     angler: escapeHtml(landing.links.angler),
     coingecko: escapeHtml(landing.links.coingecko),

@@ -69,7 +69,8 @@ export function marqueeHtml(stocks: readonly MarqueeStock[]): string {
 function alertCard(alert: AlertCard, index: number): string {
   const direction = tone(alert.movePct)
   const slot = index === 0 ? 'front' : index === 1 ? 'd1' : 'hidden'
-  const context = [alert.source, `${formatMove(alert.movePct)} on Solana since the close`].filter(Boolean).join(' · ')
+  const since = alert.since === 'close' ? 'since the close' : 'since the news'
+  const context = [alert.source, `${formatMove(alert.movePct)} on Solana ${since}`].filter(Boolean).join(' · ')
   return (
     `<article class="nf-card" data-slot="${slot}"${index === 0 ? '' : ' aria-hidden="true"'}><div class="nf-inner">` +
     `<div class="nf-badges"><span class="nf-badge nf-label">After hours</span>` +
@@ -86,6 +87,7 @@ const EXAMPLE_ALERT: AlertCard = {
   headline: 'Nvidia unveils a new chip after the bell',
   source: null,
   movePct: 1.2,
+  since: 'close',
 }
 
 /** The alert cards of the hero, newest in front; one example card when the feed has no story with a move. */
