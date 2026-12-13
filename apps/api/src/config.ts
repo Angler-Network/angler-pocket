@@ -124,7 +124,6 @@ const envSchema = z
     LANDING_REPO_URL: z.url().default('https://github.com/Angler-Network/angler-pocket'),
     LANDING_API_URL: z.url().default('https://pocket-api.angler.network'),
     LANDING_RELEASE_TTL_SECONDS: z.coerce.number().int().positive().default(600),
-    LANDING_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
     LANDING_MARQUEE_STOCKS: z.coerce.number().int().positive().default(24),
     LANDING_ALERT_CARDS: z.coerce.number().int().positive().default(4),
     LANDING_ALERT_MIN_MOVE_PCT: z.coerce.number().nonnegative().default(1),
@@ -149,6 +148,8 @@ const envSchema = z
     LANDING_ANGLER_URL: z.url().default('https://www.angler.network'),
     LANDING_COINGECKO_URL: z.url().default('https://www.coingecko.com/en/api'),
     DEMO_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
+    LANDING_YOUTUBE_EMBED_URL: z.url().default('https://www.youtube-nocookie.com/embed/'),
+    LANDING_VIMEO_EMBED_URL: z.url().default('https://player.vimeo.com/video/'),
     LANDING_EXCHANGE_TIME_ZONE: z.string().trim().min(1).default('America/New_York'),
     LANDING_EXCHANGE_ZONE_LABEL: z.string().trim().min(1).default('ET'),
     LANDING_QUOTE_TICKER: z.string().trim().min(1).default('NVDA'),
@@ -312,10 +313,10 @@ export type Config = {
   /**
    * The one-page site of the app, served by this API to requests for `host`. The download button and its QR code point to
    * `/download`, which redirects to the arm64 APK of the latest release, read from `releaseApiUrl` every `releaseTtlSeconds`.
-   * The video block shows only when `videoUrl` (an embed URL) is set. The page shows the `marqueeStocks` first stocks of
-   * the board and the `alertCards` newest stories with a move, read at most `marketTimeoutMs` before the page goes without.
+   * The page shows the `marqueeStocks` first stocks of the board and the `alertCards` newest stories with a move, read at most `marketTimeoutMs` before the page goes without.
    * The GitHub button shows the stars of `repoApiUrl`, kept for `starsTtlSeconds`. The footer links Angler and the data
-   * source in `links`, and "Watch the demo" goes to `demoVideoUrl` (a page, not an embed) when it is set. The phone plates draw the
+   * source in `links`, and "Watch the demo" goes to `demoVideoUrl` (a page to watch the video) when it is set; the
+   * demo section then embeds it through the player URL of `embeds` for YouTube and Vimeo, and links to it for any other host. The phone plates draw the
    * `plateRows` first stocks of the board, a quote of `quoteUsdc` USDC for `quoteTicker`, and the bells on the clock of
    * `exchangeTimeZone`, named `exchangeZoneLabel`.
    */
@@ -325,7 +326,6 @@ export type Config = {
     repoUrl: string
     apiUrl: string
     releaseTtlSeconds: number
-    videoUrl: string | undefined
     marqueeStocks: number
     alertCards: number
     /** A story gets a card only when its token moved at least this much, in percent, since the close or the news. */
@@ -336,6 +336,8 @@ export type Config = {
     repoApiUrl: string
     starsTtlSeconds: number
     demoVideoUrl: string | undefined
+    /** The player URLs that a video id is appended to. */
+    embeds: { youtube: string; vimeo: string }
     links: { angler: string; coingecko: string }
     exchangeTimeZone: string
     exchangeZoneLabel: string
@@ -461,7 +463,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       repoUrl: e.LANDING_REPO_URL.replace(/\/$/, ''),
       apiUrl: e.LANDING_API_URL.replace(/\/$/, ''),
       releaseTtlSeconds: e.LANDING_RELEASE_TTL_SECONDS,
-      videoUrl: e.LANDING_VIDEO_URL,
       marqueeStocks: e.LANDING_MARQUEE_STOCKS,
       alertCards: e.LANDING_ALERT_CARDS,
       alertMinMovePct: e.LANDING_ALERT_MIN_MOVE_PCT,
@@ -470,6 +471,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       repoApiUrl: e.LANDING_REPO_API_URL,
       starsTtlSeconds: e.LANDING_STARS_TTL_SECONDS,
       demoVideoUrl: e.DEMO_VIDEO_URL,
+      embeds: { youtube: e.LANDING_YOUTUBE_EMBED_URL, vimeo: e.LANDING_VIMEO_EMBED_URL },
       links: {
         angler: e.LANDING_ANGLER_URL,
         coingecko: e.LANDING_COINGECKO_URL,

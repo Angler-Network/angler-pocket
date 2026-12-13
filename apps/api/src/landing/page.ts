@@ -1,4 +1,5 @@
 import type { Config } from '../config'
+import { demoSectionHtml } from './demo-video'
 import type { LandingMarket } from './market'
 import { NO_PLATES } from './plates'
 import { platesHtml } from './plates-html'
@@ -23,11 +24,6 @@ export function releaseLine(apk: LatestApk | null): string {
   return parts.join(' · ')
 }
 
-function videoBlock(videoUrl: string | undefined): string {
-  if (videoUrl === undefined) return ''
-  return `<div class="video"><iframe src="${escapeHtml(videoUrl)}" title="Angler Pocket demo video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-}
-
 /** "Watch the demo" in the footer, only when a page of the demo video is set. */
 function demoLink(url: string | undefined): string {
   return url === undefined ? '' : `<a href="${escapeHtml(url)}">Watch the demo</a>`
@@ -36,7 +32,7 @@ function demoLink(url: string | undefined): string {
 const NO_MARKET: LandingMarket = { stocks: [], alerts: [], plates: NO_PLATES }
 
 /**
- * The page: the template with the links, the release line, the video block, the band of stocks and the alert cards put
+ * The page: the template with the links, the release line, the band of stocks, the alert cards and the demo section put
  * in. Every value is escaped.
  */
 export function renderPage(
@@ -56,7 +52,6 @@ export function renderPage(
     releases: escapeHtml(`${landing.repoUrl}/releases/latest`),
     api: escapeHtml(landing.apiUrl),
     release: escapeHtml(releaseLine(apk)),
-    video: videoBlock(landing.videoUrl),
     marquee: marqueeHtml(market.stocks),
     alerts: alertStackHtml(market.alerts),
     year: String(new Date(nowIso).getUTCFullYear()),
@@ -65,6 +60,7 @@ export function renderPage(
       shownStars === null ? 'Angler Pocket on GitHub' : `Angler Pocket on GitHub, ${shownStars} stars`,
     ),
     demo: demoLink(landing.demoVideoUrl),
+    demoSection: demoSectionHtml(landing.demoVideoUrl, landing.embeds),
     angler: escapeHtml(landing.links.angler),
     coingecko: escapeHtml(landing.links.coingecko),
     alertPhone: phones.alert,

@@ -2,9 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { MiddlewareHandler } from 'hono'
+import type { Context, MiddlewareHandler } from 'hono'
 
 import type { Config } from '../config'
+import { byteRange } from './byte-range'
 import type { LandingMarket } from './market'
 import { renderPage } from './page'
 import type { LatestApk } from './release'
@@ -13,6 +14,8 @@ const LANDING_DIR = new URL('../../public/landing/', import.meta.url)
 const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.js': 'text/javascript; charset=utf-8',
@@ -21,6 +24,8 @@ const TYPES: Record<string, string> = {
 const PAGE_CACHE = 'public, max-age=300'
 const ASSET_CACHE = 'public, max-age=86400'
 const FOUND = 302
+const PARTIAL_CONTENT = 206
+const RANGE_NOT_SATISFIABLE = 416
 
 type Asset = { body: Uint8Array<ArrayBuffer>; type: string }
 
@@ -66,8 +71,21 @@ export function landingSite(
     if (asset !== undefined) {
       c.header('content-type', asset.type)
       c.header('cache-control', ASSET_CACHE)
-      return c.body(asset.body)
+      c.header('accept-ranges', 'bytes')
+      return sendAsset(c, asset.body)
     }
     return next()
   }
+}
+
+/** The file, or the part of it that the `Range` header asks for. */
+function sendAsset(c: Context, body: Uint8Array<ArrayBuffer>): Response {
+  const range = byteRange(c.req.header('range'), body.length)
+  if (range === null) return c.body(body)
+  if (range === 'unsatisfiable') {
+    c.header('content-range', `bytes */${body.length}`)
+    return c.body(null, RANGE_NOT_SATISFIABLE)
+  }
+  c.header('content-range', `bytes ${range.start}-${range.end}/${body.length}`)
+  return c.body(body.subarray(range.start, range.end + 1), PARTIAL_CONTENT)
 }

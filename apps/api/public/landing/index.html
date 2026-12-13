@@ -452,8 +452,57 @@
       }
       .hero-media {
         max-width: 640px;
-        margin: 72px auto 0;
+        margin: 0 auto;
         text-align: left;
+      }
+      .hero-alerts {
+        position: relative;
+        padding: 72px 0 24px;
+      }
+      /* The loop of the app: alert, quote, after hours. The screen is the 9:19.5 of the recording, so nothing stretches. */
+      .hero-phone {
+        width: 260px;
+        margin: 56px auto 0;
+      }
+      .hero-phone .pp-device {
+        width: 100%;
+        aspect-ratio: auto;
+        padding: 9px;
+        border-radius: 42px;
+      }
+      .hero-video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 9 / 19.5;
+        object-fit: cover;
+        border-radius: 33px;
+        background: #070b11;
+      }
+      @media (min-width: 1000px) {
+        .hero {
+          padding-top: 128px;
+        }
+        .hero-content {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 72px;
+          text-align: left;
+        }
+        .hero-h1 {
+          font-size: clamp(44px, 4.4vw, 64px);
+        }
+        .hero-sub {
+          margin-left: 0;
+        }
+        .hero-cta {
+          justify-content: flex-start;
+        }
+        .hero-phone {
+          width: clamp(280px, 24vw, 330px);
+          margin: 0;
+        }
       }
       @media (max-width: 768px) {
         .hero {
@@ -474,9 +523,58 @@
         .hero-sub {
           font-size: 17px;
         }
-        .hero-media {
-          margin-top: 48px;
+        .hero-alerts {
+          padding-top: 48px;
         }
+      }
+
+      /* ---------- Watch the demo: the player, or a card of the same shape that links to the video ---------- */
+      .demo-frame {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 28px;
+        border: 1px solid var(--hairline-2);
+        background: linear-gradient(135deg, #15263a 0%, #0e1b28 60%, #0a1724 100%);
+      }
+      .demo-frame iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #000;
+      }
+      .demo-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .demo-play {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--ink);
+        transition: transform 0.3s cubic-bezier(0.44, 0, 0.56, 1);
+      }
+      .demo-play::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 54%;
+        transform: translate(-50%, -50%);
+        border-style: solid;
+        border-width: 12px 0 12px 20px;
+        border-color: transparent transparent transparent #0a1724;
+      }
+      .demo-link:hover .demo-play {
+        transform: scale(1.06);
       }
 
       /* ---------- Rotating word: the slot eases to each word's width ---------- */
@@ -1303,19 +1401,6 @@
         font-weight: 600;
         color: #b6cff1;
       }
-      .video {
-        position: relative;
-        margin-top: 18px;
-        aspect-ratio: 16/9;
-        border-radius: 28px;
-        overflow: hidden;
-        border: 1px solid var(--hairline-2);
-      }
-      .video iframe {
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
       /* A wide screen gives the stage more width and the phones 1.3 times their size; the frame, its padding and its
          corners grow by the same factor, and the zoom fills the larger screen, so the frame stays 9:19.5. */
       @media (min-width: 1400px) {
@@ -1487,26 +1572,54 @@
           </svg>
         </div>
         <div class="wrap hero-content">
-          <p class="eyebrow" data-intro="copy"><i aria-hidden="true"></i>Built for Solana Seeker</p>
-          <h1 class="hero-h1" data-intro="copy">
-            <span class="sr-only">Tokenized stock news, moves and alerts after the bell</span>
-            <span aria-hidden="true"
-              >Tokenized stock
-              <span class="rw hero-h1-accent" data-words="news|moves|alerts"
-                ><span class="rw-spacer" data-text="news"></span></span
-              ><br />after the bell</span
-            >
-          </h1>
-          <p class="hero-sub" data-intro="copy">
-            Wall Street closes at 4. Solana does not. Angler Pocket shows what tokenized stocks do while the exchange is
-            shut: the move since the close, the news behind it, and a trade from the alert, signed in your wallet.
-          </p>
-          <div class="hero-cta" data-intro="actions">
-            <a class="btn btn-primary btn-lg" href="/download">Download APK</a>
-            <a class="btn btn-ghost btn-lg" href="{{github}}">Source on GitHub</a>
+          <div class="hero-copy">
+            <p class="eyebrow" data-intro="copy"><i aria-hidden="true"></i>Built for Solana Seeker</p>
+            <h1 class="hero-h1" data-intro="copy">
+              <span class="sr-only">Tokenized stock news, moves and alerts after the bell</span>
+              <span aria-hidden="true"
+                >Tokenized stock
+                <span class="rw hero-h1-accent" data-words="news|moves|alerts"
+                  ><span class="rw-spacer" data-text="news"></span></span
+                ><br />after the bell</span
+              >
+            </h1>
+            <p class="hero-sub" data-intro="copy">
+              Wall Street closes at 4. Solana does not. Angler Pocket shows what tokenized stocks do while the exchange
+              is shut: the move since the close, the news behind it, and a trade from the alert, signed in your wallet.
+            </p>
+            <div class="hero-cta" data-intro="actions">
+              <a class="btn btn-primary btn-lg" href="/download">Download APK</a>
+              <a class="btn btn-ghost btn-lg" href="{{github}}">Source on GitHub</a>
+            </div>
+            <p class="meta" data-intro="actions">{{release}}</p>
           </div>
-          <p class="meta" data-intro="actions">{{release}}</p>
-          <div class="hero-media nf" data-intro="media" role="region" aria-label="Alerts from the feed">
+          <div class="hero-phone" data-intro="media">
+            <div class="pp-device">
+              <!-- site.js puts in the sources once the phone nears the screen; without it the poster stays. -->
+              <video
+                class="hero-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="/assets/demo-loop-poster.webp"
+                width="1080"
+                height="2340"
+                aria-label="Angler Pocket on a phone: an alert for NVDA arrives, Buy opens the quote for 10 USDC, then the after-hours board"
+                data-lazy
+              >
+                <source data-src="/assets/demo-loop.webm" type="video/webm" />
+                <source data-src="/assets/demo-loop.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hero-alerts">
+        <div class="wrap">
+          <div class="hero-media nf" role="region" aria-label="Alerts from the feed">
             <div class="nf-stack">{{alerts}}</div>
           </div>
         </div>
@@ -1551,10 +1664,11 @@
                 <div class="tile-visual">{{boardPhone}}</div>
               </article>
             </div>
-            {{video}}
           </div>
         </div>
       </section>
+
+      {{demoSection}}
 
       <section class="section" id="seeker" data-reveal-group>
         <div class="wrap">

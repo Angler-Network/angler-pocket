@@ -21,22 +21,21 @@ describe('the landing page', () => {
     expect(releaseLine(null)).toBe('The latest release on GitHub · Android, arm64')
   })
 
-  it('shows the video block only when a video URL is set, and escapes what it puts in', () => {
-    const template = '<p>{{release}}</p>{{video}}'
-    expect(renderPage(template, testConfig.landing, apk)).not.toContain('<iframe')
-    const page = renderPage(
-      template,
-      { ...testConfig.landing, videoUrl: 'https://video.example.test/embed/1?a=1&b=2' },
-      apk,
-    )
-    expect(page).toContain('<iframe src="https://video.example.test/embed/1?a=1&#38;b=2"')
-  })
-
-  it('links the demo in the footer only when a page of the video is set', () => {
-    const template = '{{demo}}'
+  it('links the demo in the footer and shows its section only when a page of the video is set', () => {
+    const template = '{{demo}}{{demoSection}}'
     expect(renderPage(template, testConfig.landing, apk)).toBe('')
     const page = renderPage(template, { ...testConfig.landing, demoVideoUrl: 'https://video.example.test/watch' }, apk)
-    expect(page).toBe('<a href="https://video.example.test/watch">Watch the demo</a>')
+    expect(page).toContain('<a href="https://video.example.test/watch">Watch the demo</a>')
+    expect(page).toContain('id="demo"')
+  })
+
+  it('serves a part of a video file when the player asks for a range', async () => {
+    const app = createApp(testConfig)
+    const headers = { host: testConfig.landing.host, range: 'bytes=0-9' }
+    const part = await app.request('/assets/demo-loop.mp4', { headers })
+    expect(part.status).toBe(206)
+    expect(part.headers.get('content-type')).toBe('video/mp4')
+    expect((await part.arrayBuffer()).byteLength).toBe(10)
   })
 
   it('is served only for the landing host, and the API still answers there', async () => {

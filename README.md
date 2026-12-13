@@ -6,7 +6,7 @@ Wall Street closes at 4. Solana does not. News breaks on a Saturday, your broker
 
 Powered by [CoinGecko API](https://www.coingecko.com/en/api) · Built for Solana Seeker, for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam, Seeker Mobile Apps track).
 
-<p align="center"><img src="docs/screenshots/alert-to-quote.gif" alt="An alert for NVDA arrives while Wall Street is closed; a tap on Buy in the notification opens the trade with the amount set and the quote loaded, one tap before the wallet" width="260"></p>
+<p align="center"><img src="docs/screenshots/alert-quote-after-hours.webp" alt="An alert for NVDA arrives while Wall Street is closed; a tap on Buy in the notification opens the trade with 10 USDC set and the quote loaded, one tap before the wallet; then the Markets board shows the movers since the Friday close" width="270"></p>
 
 <p align="center">An alert arrives while Wall Street is closed. Buy in the notification opens the quote, one tap before the wallet.</p>
 
