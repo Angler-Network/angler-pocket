@@ -43,7 +43,9 @@
    each mint with the Coingecko onchain token endpoints (network `solana`), and returns holdings, total value and
    24 h change. The price of a tokenized stock is per UI token (the onchain price divided by the Token-2022 multiplier
    that the backend reads from the chain); see [scaled-ui-amount.md](scaled-ui-amount.md).
-3. The token screen calls `GET /tokens/:mint/ohlcv` (Coingecko onchain OHLCV of the top pool) and
+3. The token screen calls `GET /tokens/:mint/ohlcv` (Coingecko onchain OHLCV of the top pool; for SOL, the deepest pool of
+   wrapped SOL whose price is within `NATIVE_COIN_MAX_POOL_GAP_PCT` of the SOL price over all markets, which is also the
+   price that SOL is shown at: pools of wrapped SOL against worthless tokens report huge reserves and a wrong price) and
    `GET /tokens/:mint/news`. Each news item carries a price reaction: the price at publication (from OHLCV) and the
    price now.
 4. A background task on the phone polls `GET /alerts?wallet=...&since=...`. The backend matches new Angler news to

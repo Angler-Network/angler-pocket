@@ -8,7 +8,11 @@ name: gap-log
 # Files are only appended to, history is never rewritten (no force push), and an estimate is not logged once the bell has
 # passed. The workflow uses the GITHUB_TOKEN of the run and no other secret.
 #
-# By hand: "Run workflow" with dry_run on (the default) prints the lines that it would append and changes nothing.
+# GitHub starts scheduled runs late or skips them when it is busy, so a real run (not a dry run) starts the next one about
+# 30 minutes later, unless another run is already waiting. The schedule stays as a second way in.
+#
+# By hand: "Run workflow" with dry_run on (the default) prints the lines that it would append and changes nothing. Run it
+# once with dry_run off to start the chain again after it stopped.
 on:
   schedule:
     - cron: '7,37 * * * *'
@@ -29,9 +33,10 @@ concurrency:
 jobs:
   log:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: write
+      actions: write
     env:
       API_URL: ${{ vars.LIVE_API_URL }}
       DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
@@ -87,3 +92,16 @@ jobs:
           fi
           git commit -m "chore: log $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:refs/heads/gap-log
+
+      - name: Start the next run in about 30 minutes
+        if: ${{ !cancelled() && env.API_URL != '' && env.DRY_RUN != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEXT_RUN_AFTER_SECONDS: 1500
+        run: |
+          sleep "$NEXT_RUN_AFTER_SECONDS"
+          waiting=$(gh run list --workflow gap-log.yml --limit 20 --json databaseId,status \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and .status != \"completed\")] | length")
+          if [ "$waiting" -gt 0 ]; then echo "another run is already waiting, so none is started"; exit 0; fi
+          gh workflow run gap-log.yml -f dry_run=false

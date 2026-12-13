@@ -99,7 +99,8 @@ describe('matchAfterHoursAlerts', () => {
 describe('toAfterHoursNotification', () => {
   const closedNow = Date.parse('2026-12-05T12:00:00.000Z')
   const openNow = Date.parse('2026-12-07T15:00:00.000Z')
-  const options = { marketName: 'US market', nowMs: closedNow, timeZone: 'UTC' }
+  const exchangeClock = { timeZone: 'America/New_York', zoneLabel: 'ET' }
+  const options = { exchangeClock, marketName: 'Wall Street', nowMs: closedNow, localZone: 'UTC' }
 
   // The title is the number the user reads first: the move since the last close, as on the card, else since the article.
   it.each([
@@ -116,12 +117,27 @@ describe('toAfterHoursNotification', () => {
 
   // The market state is the one of the moment, not the one the story was written in.
   it.each([
-    ['the market is closed', closedNow, false, 'US market closed · opens Mon, 2:30 PM UTC'],
+    ['the market is closed', closedNow, false, 'Wall Street closed · opens Mon 9:30 AM ET (2:30 PM UTC)'],
     ['the feed says open', closedNow, true, 'Market open'],
     ['the open has passed since the feed was made', openNow, false, 'Market open'],
   ])('says the market state when %s', (_name, nowMs, isOpen, subtitle) => {
     const market = { ...item().market, isOpen }
     expect(toAfterHoursNotification(item({ market }), { ...options, nowMs }).subtitle).toBe(subtitle)
+  })
+
+  // A phone east of New York is already on Saturday at the Friday close; the alert still names the day of the exchange.
+  it('names the close and the open on the clock of the exchange, whatever the zone of the phone', () => {
+    const market = {
+      ...item().market,
+      lastCloseAt: '2026-12-11T21:00:00.000Z',
+      nextOpenAt: '2026-12-14T14:30:00.000Z',
+    }
+    const nowMs = Date.parse('2026-12-12T09:00:00.000Z')
+    const istanbul = toAfterHoursNotification(item({ market }), { ...options, nowMs, localZone: 'Europe/Istanbul' })
+    expect(istanbul.title).toBe('NVDA +1.20% since Fri close')
+    expect(istanbul.subtitle).toBe('Wall Street closed · opens Mon 9:30 AM ET (5:30 PM GMT+3)')
+    const newYork = toAfterHoursNotification(item({ market }), { ...options, nowMs, localZone: 'America/New_York' })
+    expect(newYork.subtitle).toBe('Wall Street closed · opens Mon 9:30 AM ET')
   })
 
   it('puts "Test alert" in the sub-text of a test and leaves the title as it is', () => {
