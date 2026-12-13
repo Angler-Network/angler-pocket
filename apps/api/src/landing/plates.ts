@@ -47,8 +47,8 @@ export const NO_PLATES: Plates = { market: null, stockCount: 0, rows: [], quote:
 type PlateLimits = Pick<Config['landing'], 'plateRows' | 'quoteTicker'>
 
 /**
- * The data of the phone plates: the first rows of the board, the quote stock (the configured ticker, else the first row),
- * and the top picked story, the one of the first alert card.
+ * The data of the phone plates: the first rows of the board, the top picked story that the board lists (the alert), and
+ * the quote of the same stock. With no such story, the quote is the configured ticker, else the first row.
  */
 export function toPlates(
   board: Board | null,
@@ -65,7 +65,13 @@ export function toPlates(
     movePct: entry.moveSinceLastClosePct,
     series: entry.series,
   }))
-  const chosen = entries.find((entry) => entry.ticker === limits.quoteTicker) ?? entries[0]
+  // The alert and the quote follow each other on the page, so they must be the same stock: the quote is the stock of the
+  // first story that the board also lists, and the configured ticker only when no story does (the alert then names no story).
+  const top =
+    entries.length === 0
+      ? stories[0]
+      : stories.find((story) => entries.some((entry) => entry.ticker === story.item.ticker))
+  const chosen = entries.find((entry) => entry.ticker === (top?.item.ticker ?? limits.quoteTicker)) ?? entries[0]
   const quote =
     chosen === undefined
       ? null
@@ -78,7 +84,6 @@ export function toPlates(
           movePct: chosen.moveSinceLastClosePct,
           gapPct: chosen.allVenues?.poolGapPct ?? null,
         }
-  const top = stories[0]
   return {
     market,
     stockCount: entries.length,

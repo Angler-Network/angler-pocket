@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { testConfig } from '../testing'
 import { toLandingMarket } from './market'
-import { NO_PLATES, type Plates } from './plates'
+import { NO_PLATES, type Plates, toPlates } from './plates'
 import { platesHtml } from './plates-html'
 
 const clock = { ...testConfig.landing, nowIso: '2026-12-13T09:00:00.000Z' }
@@ -75,6 +75,38 @@ describe('the phone plates of the landing', () => {
     const quiet = platesHtml(none.plates, clock).alert
     expect(quiet).toContain('NVDA news')
     expect(quiet).not.toContain('%')
+  })
+
+  // The alert phone and the quote phone follow each other on the page: they must show one stock.
+  it('quotes the stock of the alert, not the configured ticker', () => {
+    const entry = (ticker: string) => ({
+      ticker,
+      company: ticker,
+      logoUrl: null,
+      token: { symbol: `${ticker.toLowerCase()}x`, logoUrl: null, priceUsd: 100 },
+      moveSinceLastClosePct: 1,
+      series: [],
+      allVenues: null,
+    })
+    const board = { items: [entry('NVDA'), entry('AVGO')] } as unknown as Parameters<typeof toPlates>[0]
+    const story = (ticker: string) =>
+      ({ item: { ticker, title: `${ticker} news` }, movePct: 2, since: 'close' }) as unknown as Parameters<
+        typeof toPlates
+      >[2][number]
+    const limits = { plateRows: 5, quoteTicker: 'NVDA' }
+
+    const avgo = toPlates(board, market, [story('AVGO'), story('NVDA')], limits)
+    expect(avgo.alert?.ticker).toBe('AVGO')
+    expect(avgo.quote?.ticker).toBe('AVGO')
+
+    // A story whose stock is not on the board cannot lead: the quote could not show it.
+    const offBoard = toPlates(board, market, [story('ZZZZ'), story('AVGO')], limits)
+    expect(offBoard.alert?.ticker).toBe('AVGO')
+    expect(offBoard.quote?.ticker).toBe('AVGO')
+
+    const none = toPlates(board, market, [], limits)
+    expect(none.alert).toBeNull()
+    expect(none.quote?.ticker).toBe('NVDA')
   })
 
   // With nothing read, the phones still draw: dashes for prices, never NaN or "undefined".
