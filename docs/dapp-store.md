@@ -18,6 +18,7 @@ check it again before a submission, because it changes.
 | Terms of service and privacy policy, each on a public HTTPS page | https://pocket.angler.network/terms and https://pocket.angler.network/privacy.                                                                                                                                                   |
 | Icon 512 x 512 with a background, banner 1200 x 600              | `dapp-store/icon-512.png` and `dapp-store/banner-1200x600.png`.                                                                                                                                                                  |
 | Name, short description, long description, what's new            | `dapp-store/listing.md`, with the limits of the form checked.                                                                                                                                                                    |
+| Screenshots, 4 to 8, the first portrait 9:16                     | `dapp-store/screenshots/`: five stills of 1080 x 1920 from the release APK v0.2.6 (Markets, a stock, the alert rule, the quote, the wallet signed in), each under 300 KB.                                                        |
 | Source and a licence                                             | This repository, with a `LICENSE`.                                                                                                                                                                                               |
 
 ## Missing
