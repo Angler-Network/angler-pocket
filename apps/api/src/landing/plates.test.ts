@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { testConfig } from '../testing'
+import { toLandingMarket } from './market'
 import { NO_PLATES, type Plates } from './plates'
 import { platesHtml } from './plates-html'
 
@@ -27,15 +28,49 @@ describe('the phone plates of the landing', () => {
         movePct: 0.43,
         gapPct: 0.07,
       },
-      alert: { ticker: 'NVDA', headline: 'Nvidia <b>beats</b>', movePct: 0.43 },
+      alert: { ticker: 'NVDA', headline: 'Nvidia <b>beats</b>', movePct: 1.43, since: 'close' },
     }
     const html = platesHtml(plates, clock)
-    expect(html.alert).toContain('NVDA +0.43% since Fri close')
+    expect(html.alert).toContain('NVDA +1.43% since Fri close')
     expect(html.alert).toContain('Nvidia &#60;b&#62;beats&#60;/b&#62;')
     expect(html.alert).toContain('opens Mon 9:30 AM ET')
     expect(html.quote).toContain('0.0778 NVDAx')
     expect(html.quote).toContain('Solana pool +0.07% against all venues')
     expect(html.board).toContain('54 stocks on Solana')
+  })
+
+  // A story about the quote stock with a near-zero move since the close must not lead the phone: the top pick does, with
+  // the move it was picked by.
+  it('shows the top pick of the alert cards, titled with the move it was picked by', () => {
+    const story = (ticker: string, title: string, sinceClose: number, sinceNews: number) => ({
+      ticker,
+      title,
+      source: 'Wire',
+      publishedAt: '2026-12-12T09:00:00Z',
+      market,
+      moveSinceLastClosePct: sinceClose,
+      moveSincePublishPct: sinceNews,
+    })
+    const read = (items: ReturnType<typeof story>[]) =>
+      toLandingMarket(null, { items } as unknown as Parameters<typeof toLandingMarket>[1], testConfig.landing)
+    const small = read([
+      story('NVDA', 'Nvidia B300 prices jump on the black market', 0.02, 0.3),
+      story('MSFT', 'Microsoft calls for AI limits', 0.02, -6.48),
+    ])
+    expect(small.alerts[0]?.headline).toBe('Microsoft calls for AI limits')
+    const phone = platesHtml(small.plates, clock).alert
+    expect(phone).toContain('MSFT \u22126.48% since the news')
+    expect(phone).toContain('Microsoft calls for AI limits')
+    expect(phone).not.toContain('0.02%')
+    expect(phone).not.toContain('B300')
+
+    const large = read([story('NVDA', 'Nvidia beats', 2.5, 0.1)])
+    expect(platesHtml(large.plates, clock).alert).toContain('NVDA +2.50% since Fri close')
+
+    const none = read([story('NVDA', 'Nvidia B300 prices jump on the black market', 0.02, 0.3)])
+    const quiet = platesHtml(none.plates, clock).alert
+    expect(quiet).toContain('NVDA news')
+    expect(quiet).not.toContain('%')
   })
 
   // With nothing read, the phones still draw: dashes for prices, never NaN or "undefined".

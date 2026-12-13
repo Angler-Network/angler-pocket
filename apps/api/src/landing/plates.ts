@@ -1,6 +1,7 @@
-import type { AfterHoursItem, Board, MarketState } from '@angler-pocket/shared'
+import type { Board, MarketState } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
+import type { PickedStory } from './alert-pick'
 
 /** A row of the board plate: what a Markets row of the app shows. */
 type PlateRow = {
@@ -23,8 +24,8 @@ type PlateQuote = {
   gapPct: number | null
 }
 
-/** The story of the alert plate. */
-type PlateAlert = { ticker: string; headline: string; movePct: number | null }
+/** The story of the alert plate: the top pick, with the move it was picked by and what that move is measured from. */
+type PlateAlert = { ticker: string; headline: string; movePct: number; since: PickedStory['since'] }
 
 /** What the three phones of the page draw; any part is null when its data could not be read. */
 export type Plates = {
@@ -47,12 +48,12 @@ type PlateLimits = Pick<Config['landing'], 'plateRows' | 'quoteTicker'>
 
 /**
  * The data of the phone plates: the first rows of the board, the quote stock (the configured ticker, else the first row),
- * and the first of the picked stories about it (else the first picked story).
+ * and the top picked story, the one of the first alert card.
  */
 export function toPlates(
   board: Board | null,
   market: Plates['market'],
-  stories: readonly AfterHoursItem[],
+  stories: readonly PickedStory[],
   limits: PlateLimits,
 ): Plates {
   const entries = board?.items ?? []
@@ -77,15 +78,15 @@ export function toPlates(
           movePct: chosen.moveSinceLastClosePct,
           gapPct: chosen.allVenues?.poolGapPct ?? null,
         }
-  const story = stories.find((item) => item.ticker === quote?.ticker) ?? stories[0]
+  const top = stories[0]
   return {
     market,
     stockCount: entries.length,
     rows,
     quote,
     alert:
-      story === undefined
+      top === undefined
         ? null
-        : { ticker: story.ticker, headline: story.title, movePct: story.moveSinceLastClosePct },
+        : { ticker: top.item.ticker, headline: top.item.title, movePct: top.movePct, since: top.since },
   }
 }
