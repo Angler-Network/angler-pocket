@@ -33,6 +33,10 @@ importance a channel was made with: an app update cannot raise it. So the channe
 `apps/mobile/src/config.ts`), and at start-up the app deletes the channel of the old id (`alerts.retiredChannelId`) that
 an older install made with default importance.
 
+While the app is open, the notification handler shows an alert as a banner too, with the sound of its channel
+(`apps/mobile/src/features/alerts/util/foreground-behavior.ts`). Android drops a notification down as a banner only when
+it may make a sound: a silent handler kept every alert, the test alert too, out of sight while the app was open.
+
 ## Held tokenized stocks
 
 For a held coin, `GET /alerts` matches the news that Angler tags with the coin. Angler tags a company as an equity, not as a

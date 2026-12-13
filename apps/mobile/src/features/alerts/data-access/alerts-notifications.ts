@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 
 import { alerts, marketClock } from '@/config'
+import { FOREGROUND_ALERT_BEHAVIOR } from '@/features/alerts/util/foreground-behavior'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
 import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
 import { TRADE_ACTIONS } from '@/lib/notification-route'
@@ -98,12 +99,9 @@ export async function presentSummary(count: number): Promise<void> {
   })
 }
 
-/** While the app is open the alert still shows as a banner. */
+/** While the app is open an alert still drops down as a banner. */
 export function showAlertsInForeground(): void {
-  Notifications.setNotificationHandler({
-    handleNotification: () =>
-      Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-  })
+  Notifications.setNotificationHandler({ handleNotification: () => Promise.resolve(FOREGROUND_ALERT_BEHAVIOR) })
 }
 
 async function ensureEarningsChannel(): Promise<void> {
