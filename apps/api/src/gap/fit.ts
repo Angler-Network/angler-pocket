@@ -1,5 +1,6 @@
 import { bucketIndex } from './buckets'
 import type { GapBucket, GapModel } from './model'
+import { scaleOf, stockScales } from './range-scale'
 import type { GapSample } from './samples'
 
 const PERCENT = 100
@@ -55,12 +56,19 @@ export function splitBySession(samples: readonly GapSample[], testShare: number)
 
 const sessionsOf = (samples: readonly GapSample[]) => new Set(samples.map((sample) => sample.openAtMs)).size
 
-function fitBucket(index: number, split: Split, settings: FitSettings): GapBucket {
+type Line = { intercept: number; slope: number }
+
+function fitBucket(
+  index: number,
+  split: Split,
+  settings: FitSettings,
+  line: Line | null,
+  scales: Readonly<Record<string, number>>,
+): GapBucket {
   const { bucketEdgesHours: edges } = settings
   const inBucket = (sample: GapSample) => bucketIndex(sample.hoursToOpen, edges) === index
   const train = split.train.filter(inBucket)
   const test = split.test.filter(inBucket)
-  const line = fitLine(train)
   const base = {
     fromHours: edges[index - 1] ?? 0,
     toHours: edges[index] ?? null,
@@ -76,8 +84,10 @@ function fitBucket(index: number, split: Split, settings: FitSettings): GapBucke
 
   const predicted = test.map((sample) => line.intercept + line.slope * sample.movePct)
   const residuals = test.map((sample, i) => sample.gapPct - (predicted[i] ?? 0))
-  const low = percentile(residuals, settings.rangeLowPct)
-  const high = percentile(residuals, PERCENT - settings.rangeLowPct)
+  // The range is of the errors divided by the scale of their stock: a stock of scale 2 gets a range twice as wide.
+  const scaled = test.map((sample, i) => (residuals[i] ?? 0) / scaleOf(sample, scales))
+  const low = percentile(scaled, settings.rangeLowPct)
+  const high = percentile(scaled, PERCENT - settings.rangeLowPct)
   return {
     ...base,
     residualLowPct: low,
@@ -99,12 +109,17 @@ function fitBucket(index: number, split: Split, settings: FitSettings): GapBucke
 
 /**
  * One line for each bucket of hours to the open, fitted on the older sessions and scored on the newer. The range is the
- * spread of the errors on the newer sessions, so it says what an estimate was off by on data the line has not seen.
+ * spread of the errors on the newer sessions, so it says what an estimate was off by on data the line has not seen. The
+ * scale of each stock (how much more or less than the typical stock the line misses on it) is measured on the older
+ * sessions, and the range of a bucket is for a stock of scale 1.
  */
 export function fitBuckets(samples: readonly GapSample[], settings: FitSettings) {
   const split = splitBySession(samples, settings.testShare)
-  const buckets = Array.from({ length: settings.bucketEdgesHours.length + 1 }, (_, index) =>
-    fitBucket(index, split, settings),
+  const edges = settings.bucketEdgesHours
+  const lines = Array.from({ length: edges.length + 1 }, (_, index) =>
+    fitLine(split.train.filter((sample) => bucketIndex(sample.hoursToOpen, edges) === index)),
   )
-  return { buckets, trainSessions: split.trainSessions, testSessions: split.testSessions }
+  const scales = stockScales(split.train, lines, edges, settings.minSamples)
+  const buckets = lines.map((line, index) => fitBucket(index, split, settings, line, scales))
+  return { buckets, stockScales: scales, trainSessions: split.trainSessions, testSessions: split.testSessions }
 }

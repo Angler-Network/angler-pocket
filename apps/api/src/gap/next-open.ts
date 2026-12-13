@@ -34,7 +34,10 @@ export function createNextOpenService(config: Config['gap'], deps: Deps) {
     const priceNowUsd = entry.token.priceUsd
     if (priceNowUsd === null) return none('not-enough-data')
     const msToOpen = Date.parse(board.market.nextOpenAt) - Date.parse(board.asOf)
-    const result = estimateGap({ priceNowUsd, priceAtLastCloseUsd: entry.priceAtLastCloseUsd, msToOpen }, deps.model)
+    const result = estimateGap(
+      { priceNowUsd, priceAtLastCloseUsd: entry.priceAtLastCloseUsd, msToOpen, ticker: entry.ticker },
+      deps.model,
+    )
     if (!result.ok) return none(result.reason === 'open' ? 'market-open' : 'not-enough-data')
     const { estimate } = result
     return {
