@@ -4,8 +4,8 @@ The click path to show the app on the live product. Use the release APK from the
 Android phone) with the hosted backend `https://pocket-api.angler.network`. The numbers on screen change every day: read
 them from the screen, not from this page.
 
-The story in one sentence: Wall Street closes at 4. Solana does not. News breaks at night or at the weekend, and the
-tokenized stock is the only live price. The app shows that price, the move since the close and the news, and you trade from
+The story in one sentence: Wall Street closes at 4. Solana does not. News breaks at night or at the weekend, after the
+regular US session ends, and the tokenized stock on Solana keeps trading. The app shows its price, the move since the close and the news, and you trade from
 the notification.
 
 ## Before you start
