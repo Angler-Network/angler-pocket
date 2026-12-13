@@ -2,7 +2,7 @@
 
 The regular US session ends at 4 PM ET. Solana does not close. News breaks on a Saturday, your broker shows Friday's close, and the tokenized Nvidia on Solana still trades. Angler Pocket puts its price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
 
-**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.2.5](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.2.5), built from commit [`5611a58`](https://github.com/Angler-Network/angler-pocket/commit/5611a58); this README describes it.
+**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.2.6](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.2.6), built from commit [`953fd6e`](https://github.com/Angler-Network/angler-pocket/commit/953fd6e); this README describes it.
 
 [Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Honest limits](docs/limits.md) · [Project description](docs/project-description.md) · [dApp Store readiness](docs/dapp-store.md) · [More screenshots](docs/screenshots.md)
 
@@ -16,7 +16,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api) · Built for Solana
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/01-after-hours.png" alt="Markets: Wall Street is closed, the Closed pill with the time to the open, the Movers card with price, sparkline and move since the Friday close" width="220"> | <img src="docs/screenshots/03-buy-quote.png" alt="Buy NVIDIA: 10 USDC, the quote for 0.0781 NVDAx and the price per share against the pool price" width="220"> |
 
-Stills at full resolution (1080 x 2400) from the release APK v0.2.5 on an Android emulator against the live backend. The other screens are in [docs/screenshots.md](docs/screenshots.md). Prices and moves are data by [CoinGecko](https://www.coingecko.com/en/api).
+Stills at full resolution (1080 x 2400) from the release APK v0.2.6 on an Android emulator against the live backend. The other screens are in [docs/screenshots.md](docs/screenshots.md). Prices and moves are data by [CoinGecko](https://www.coingecko.com/en/api).
 
 ## Quickstart (2 minutes)
 
@@ -24,23 +24,23 @@ Install the APK, connect a wallet, sign in, and read a quote. Nothing in it spen
 
 | File                                                                                                                                                                         | SHA-256                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [`angler-pocket-v0.2.5-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.5/angler-pocket-v0.2.5-arm64-v8a.apk) (Seeker, Android phones) | `483d3d700c3e23a38221f2ce2a3ae801635b85fa0f6b5c98c0398b28ba84bcc6` |
-| [`angler-pocket-v0.2.5-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.5/angler-pocket-v0.2.5-x86_64.apk) (emulator)                     | `ad7986172d91dfbfe608652009b08f32b9d6da3d8186db7919906a183edcc15f` |
+| [`angler-pocket-v0.2.6-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.6/angler-pocket-v0.2.6-arm64-v8a.apk) (Seeker, Android phones) | `074d6a9952a3175156d44c906bcb0701c287d9a448b2ce51a547d0bc18905bfb` |
+| [`angler-pocket-v0.2.6-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.6/angler-pocket-v0.2.6-x86_64.apk) (emulator)                     | `a0120a10b9ca0161e28b2d18907b01916c316fc573751925a16fecd7c5099d61` |
 
-Check the file with `sha256sum angler-pocket-v0.2.5-x86_64.apk`.
+Check the file with `sha256sum angler-pocket-v0.2.6-x86_64.apk`.
 
-1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.5-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
+1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.6-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
 2. Open Angler Pocket and tap **Connect wallet**. One wallet sheet connects and signs you in: it shows "Sign in with Solana", the name "Angler Pocket", the host `pocket-api.angler.network` and the status **Verification successful**. Tap **Sign in**.
 3. The Markets screen opens with a chip that shows your short address and a check. **Settings** says "Signed in".
-4. Open a stock, tap **Buy**, tap a chip, and read the quote: the amount you get, the least you receive, the slippage and the price per share against the pool price.
+4. Open a stock, tap **Buy**, tap a chip, and read the quote: the amount you get, the least you receive, the slippage, when it was quoted, and the price per share against the pool price.
 
 What we saw, on 13 December 2026, with this release: an Android 16 (API 36) x86_64 emulator image with Google APIs (Pixel 8 profile, 1080 x 2400), and the Fake Wallet 1.0.
 
-| Step                                   | Result                                                                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Connect wallet and Sign-In With Solana | Works. The wallet sheet says "Verification successful"; the app shows the signed-in chip and "Signed in" in Settings.     |
-| Buy: amount and quote                  | Works. On a wallet with no funds the quote shows and the button reads "Needs 10.00 USDC": it stops at the quote.          |
-| Swap signed and confirmed on chain     | Not done on the emulator: the Fake Wallet holds no funds. It needs a funded wallet; see [docs/limits.md](docs/limits.md). |
+| Step                                   | Result                                                                                                                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connect wallet and Sign-In With Solana | Works. The wallet sheet says "Verification successful"; the app shows the signed-in chip and "Signed in" in Settings.                                                                                               |
+| Buy: amount and quote                  | Works. On a wallet with no funds the quote shows, with its time ("Quoted 22:23 UTC. It has no transaction to sign until the wallet holds enough."), and the button reads "Needs 10.00 USDC": it stops at the quote. |
+| Swap signed and confirmed on chain     | Not done on the emulator: the Fake Wallet holds no funds. It needs a funded wallet; see [docs/limits.md](docs/limits.md).                                                                                           |
 
 More to try: tap **Follow** on a stock and allow alerts; in **Settings** tap **Send test alert** and tap **Buy** on the notification (it opens the quote, one tap before the wallet); share a line such as "NVDA beats estimates" from any app to Angler Pocket.
 
