@@ -947,6 +947,7 @@
          plate grow the frame past 9:19.5. */
       .pp-device {
         --z: 0.6833;
+        display: flex;
         width: 264px;
         aspect-ratio: 9 / 19.5;
         overflow: hidden;
@@ -957,9 +958,12 @@
           inset 0 0 0 1px rgba(182, 207, 241, 0.26),
           0 40px 80px -36px rgba(0, 0, 0, 0.9);
       }
+      /* A flex item, not height: 100%: WebKit resolves a percentage height in an aspect-ratio box against the border box,
+         which pushes the screen over the bottom bezel. */
       .pp-screen {
         position: relative;
-        height: 100%;
+        flex: 1;
+        min-height: 0;
         overflow: hidden;
         border-radius: 33px;
         background: #070b11;
