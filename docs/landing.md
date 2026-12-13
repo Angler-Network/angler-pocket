@@ -43,7 +43,8 @@ Every value from the board and the feed is escaped, and only an https logo URL g
   colours of the app, in a frame of the 9:19.5 ratio of a modern phone. The plate is laid out at the 360 dp width of the
   app and zoomed to the frame, so the type is sharp at any pixel density and the plate never stretches. They show the
   `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its
-  live price and the gap of its pool to all venues, and the first picked story about it (else the first picked story).
+  live price and the gap of its pool to all venues, and the top picked story, the one of the first alert card, titled
+  with the move it was picked by ("since Fri close", else "since the news"); with no picked story the alert names no move.
   A missing value shows as a dash. From a 1400 px wide window the stage is wider and the phones are 1.3 times larger
   (343 px); the frame, its padding and its corners grow with them, so the frame stays 9:19.5.
 - The footer is one slim, muted row: the GitHub repository with the same star count as the nav (no number when GitHub

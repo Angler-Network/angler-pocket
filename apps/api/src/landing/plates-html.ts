@@ -88,23 +88,22 @@ function quotePlate(plates: Plates, clock: Clock): string {
   )
 }
 
-/** The lock screen with the After Hours alert: the move since the close, the headline, the market line and Buy, Sell. */
+/**
+ * The lock screen with the After Hours alert: the move the story was picked by (since the close, else since the news), the
+ * headline, the market line and Buy, Sell. With no picked story the title names no move.
+ */
 function alertPlate(plates: Plates, clock: Clock): string {
-  const alert = plates.alert ?? {
-    ticker: plates.quote?.ticker ?? 'NVDA',
-    headline: 'News about the stock broke while Wall Street was closed',
-    movePct: plates.quote?.movePct ?? null,
-  }
-  const title =
-    alert.movePct === null
-      ? `${alert.ticker} news`
-      : `${alert.ticker} ${formatMove(alert.movePct)} ${sinceClose(plates, clock)}`
+  const { alert } = plates
+  const ticker = alert?.ticker ?? plates.quote?.ticker ?? 'NVDA'
+  const headline = alert?.headline ?? 'News about the stock broke while Wall Street was closed'
+  const since = alert?.since === 'close' ? sinceClose(plates, clock) : 'since the news'
+  const title = alert === null ? `${ticker} news` : `${ticker} ${formatMove(alert.movePct)} ${since}`
   return (
     statusBarHtml('') +
     `<div class="pp-lock"><span>${escapeHtml(longDayIn(clock.nowIso, clock.exchangeTimeZone))}</span>` +
     `<b>${escapeHtml(timeIn(clock.nowIso, clock.exchangeTimeZone).replace(/ [AP]M$/, ''))}</b></div>` +
     `<div class="pp-notif"><div class="pp-notif-top">${MARK}<span>Angler Pocket · now</span></div>` +
-    `<b>${escapeHtml(title)}</b><p>${escapeHtml(alert.headline)}</p>` +
+    `<b>${escapeHtml(title)}</b><p>${escapeHtml(headline)}</p>` +
     `<span class="pp-notif-sub">${escapeHtml(marketLine(plates, clock))}</span>` +
     `<div class="pp-notif-actions"><span>Buy</span><span>Sell</span></div></div>`
   )

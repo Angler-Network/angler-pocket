@@ -64,12 +64,7 @@ export function toLandingMarket(
   return {
     stocks,
     alerts,
-    plates: toPlates(
-      board,
-      market,
-      stories.map((story) => story.item),
-      limits,
-    ),
+    plates: toPlates(board, market, stories, limits),
   }
 }
 
