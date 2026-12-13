@@ -1,9 +1,9 @@
 import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
+import { AddressText } from '@/components/address-text'
 import { DemoChip } from '@/components/demo-chip'
 import { Text } from '@/components/text'
-import { ellipsify } from '@/features/wallet/util/ellipsify'
 
 type WalletUiIdentityProps = {
   address: string
@@ -18,15 +18,21 @@ export function WalletUiIdentity({ address, domain, isDemo, isSeekerVerified }: 
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">
       <View className="flex-1 gap-0.5">
-        <Text numberOfLines={1} weight="semibold">
-          {domain ?? ellipsify(address)}
-        </Text>
-        {domain ? <Text className="text-label text-app-muted">{ellipsify(address)}</Text> : null}
+        {domain ? (
+          <>
+            <Text numberOfLines={1} weight="semibold">
+              {domain}
+            </Text>
+            <AddressText address={address} />
+          </>
+        ) : (
+          <AddressText address={address} className="text-body text-app-ink" />
+        )}
       </View>
       {isDemo ? (
         <DemoChip />
       ) : isSeekerVerified ? (
-        <Chip color="success" size="sm" variant="soft">
+        <Chip className="rounded-md" color="success" size="sm" variant="soft">
           Seeker verified
         </Chip>
       ) : null}

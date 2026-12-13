@@ -1,9 +1,13 @@
 import type { Holding, NewsItem } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
+import { Button } from '@/components/button'
+import { NewsSkeleton } from '@/components/news-skeleton'
+import { Card, CardHeader } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
 import type { ApiError } from '@/features/api/data-access/api-client'
-import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
+import { errorCopy } from '@/features/api/util/error-copy'
 import { NewsUiFilterChips } from '@/features/news/ui/news-ui-filter-chips'
 import { NewsUiList } from '@/features/news/ui/news-ui-list'
 import type { NewsToken } from '@/features/news/util/news-shaping'
@@ -24,31 +28,43 @@ type NewsUiContentProps = {
   onRetry: () => void
 }
 
-export function NewsUiContent({
-  chips,
-  error,
-  holdings,
-  items,
-  now,
-  onRetry,
-  onSelect,
-  selectedMint,
-  symbols,
-}: NewsUiContentProps) {
-  if (holdings === undefined) {
-    return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
-  }
+/**
+ * The news about the tokens of the wallet as one Angler list card: the title and the count, the filter chips under it,
+ * then the feed rows. Loading and a failed load stay inside the card, so the section keeps its place.
+ */
+export function NewsUiContent(props: NewsUiContentProps) {
+  const { chips, error, holdings, items, now, onRetry, onSelect, selectedMint, symbols } = props
   const selected = chips.find((chip) => chip.mint === selectedMint) ?? null
+  const loaded = holdings !== undefined && items !== undefined
 
   return (
-    <View className="gap-4">
-      {error !== null && items !== undefined ? <ApiUiStaleNote /> : null}
-      <NewsUiFilterChips onSelect={onSelect} selected={selectedMint} tokens={chips} />
-      {items === undefined ? (
-        <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
-      ) : (
-        <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} symbols={symbols} />
-      )}
+    <View className="gap-2">
+      {error !== null && loaded ? <ApiUiStaleNote /> : null}
+      <Card>
+        <CardHeader meta={loaded ? String(items.length) : undefined} title="News about your tokens" />
+        {holdings === undefined ? null : (
+          <View className="border-b border-app-hairline px-4 py-1.5">
+            <NewsUiFilterChips onSelect={onSelect} selected={selectedMint} tokens={chips} />
+          </View>
+        )}
+        {loaded ? (
+          <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} symbols={symbols} />
+        ) : error === null ? (
+          <NewsSkeleton />
+        ) : (
+          <StateFrame
+            action={
+              <Button onPress={onRetry} size="lg" variant="outline">
+                Try again
+              </Button>
+            }
+            framed={false}
+            icon="cloud-offline-outline"
+            tone="danger"
+            {...errorCopy(error, 'News')}
+          />
+        )}
+      </Card>
     </View>
   )
 }

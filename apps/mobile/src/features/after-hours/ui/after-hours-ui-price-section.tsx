@@ -50,6 +50,7 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
         closePriceUsd={item.priceAtLastCloseUsd}
         onActiveTimeChange={setActiveTime}
         onRangeChange={chart.select}
+        onRetry={chart.refetch}
         options={chart.options}
         points={chart.points}
         problem={chart.problem}

@@ -1,10 +1,8 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
-import { Pressable, View } from 'react-native'
 
-import { Card } from '@/components/card'
-import { SectionHeader } from '@/components/section-header'
-import { Text } from '@/components/text'
-import { formatTimeAgo } from '@/lib/time-ago'
+import { Card, CardHeader } from '@/components/ui/card'
+import { NewsRow } from '@/components/ui/news-row'
+import { PriceSince } from '@/components/ui/price-since'
 
 type AfterHoursUiRelatedProps = {
   ticker: string
@@ -14,27 +12,29 @@ type AfterHoursUiRelatedProps = {
   onSelect: (id: string) => void
 }
 
+/** The other stories about the stock, as rows of the Angler news feed in a list card with their count. */
 export function AfterHoursUiRelated({ items, now, onSelect, ticker }: AfterHoursUiRelatedProps) {
   if (items.length === 0) return null
 
   return (
-    <View className="gap-2">
-      <SectionHeader title={`More about ${ticker}`} />
-      <Card className="overflow-hidden">
-        {items.map((item, index) => (
-          <Pressable
-            accessibilityRole="button"
-            className={`gap-1 px-4 py-3 active:bg-app-chip ${index > 0 ? 'border-t border-app-hairline' : ''}`}
-            key={item.id}
-            onPress={() => onSelect(item.id)}
-          >
-            <Text numberOfLines={2} weight="medium">
-              {item.title}
-            </Text>
-            <Text className="text-caption text-app-faint">{formatTimeAgo(item.publishedAt, now)}</Text>
-          </Pressable>
-        ))}
-      </Card>
-    </View>
+    <Card>
+      <CardHeader meta={String(items.length)} title={`More about ${ticker}`} />
+      {items.map((item, index) => (
+        <NewsRow
+          chips={
+            item.moveSincePublishPct === null ? undefined : (
+              <PriceSince changePct={item.moveSincePublishPct} since="since the news" />
+            )
+          }
+          key={item.id}
+          last={index === items.length - 1}
+          now={now}
+          onPress={() => onSelect(item.id)}
+          publishedAt={item.publishedAt}
+          source={item.source ?? item.company}
+          title={item.title}
+        />
+      ))}
+    </Card>
   )
 }

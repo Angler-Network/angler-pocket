@@ -31,7 +31,7 @@ export function MarketsUiSearchField({ onChangeText, onClose, placeholderColor, 
       <Pressable
         accessibilityLabel="Close search"
         accessibilityRole="button"
-        className="size-12 items-center justify-center rounded-full active:bg-app-chip"
+        className="size-12 items-center justify-center rounded-control active:bg-app-chip"
         onPress={onClose}
         testID="search-close"
       >

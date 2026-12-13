@@ -88,7 +88,7 @@ export function useMarketsBoard() {
         : null,
     clock,
     phase,
-    phaseNote: market === null ? null : phaseNote(phase, market, clockMs),
+    phaseNote: market === null ? null : phaseNote(phase, market, clockMs, asOfLabel !== null),
     moversLabel: market === null ? null : moversLabel(phase, market),
     countLine: countLine(phase, rows),
     board: rows,

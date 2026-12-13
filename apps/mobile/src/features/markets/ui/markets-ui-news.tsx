@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { StateFrame } from '@/components/ui/state-frame'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { Card, CardHeader } from '@/components/ui/card'
 import { QUIET_NEWS_BELOW } from '@/config'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
 import type { NewsSections } from '@/features/markets/util/market-board'
@@ -27,37 +29,55 @@ export function MarketsUiNews({ earlier, now, onOpen, phase, recent }: MarketsUi
   const [chosen, setChosen] = useState<boolean | null>(null)
   const showEarlier = chosen ?? quiet
 
+  if (recent.length === 0 && earlier.length === 0) {
+    return (
+      <Card className="mx-4">
+        <StateFrame
+          framed={false}
+          description="Stories about a stock with a token on Solana show here as they come out."
+          icon="newspaper-outline"
+          title="No news this week"
+        />
+      </Card>
+    )
+  }
+
   return (
-    <View>
-      {recent.map((item) => (
-        <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
-      ))}
-      {quiet ? (
-        <Text className={cn('px-4 text-center text-label text-app-muted', recent.length === 0 ? 'py-6' : 'pb-3 pt-4')}>
-          Quiet since the close.
-        </Text>
-      ) : null}
-      {earlier.length === 0 ? null : (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showEarlier }}
-            className="min-h-12 flex-row items-center justify-between px-4 active:bg-app-chip"
-            onPress={() => setChosen(!showEarlier)}
-            testID="earlier-toggle"
+    <View className="px-4 pb-4">
+      <Card>
+        <CardHeader meta={String(recent.length)} title="News since the close" />
+        {recent.map((item) => (
+          <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
+        ))}
+        {quiet ? (
+          <Text
+            className={cn('px-4 text-center text-label text-app-muted', recent.length === 0 ? 'py-6' : 'pb-3 pt-4')}
           >
-            <Text className="text-label text-app-muted" weight="semibold">
-              {formatEarlier(earlier.length)}
-            </Text>
-            <Icon colorClassName="accent-app-muted" name={showEarlier ? 'chevron-up' : 'chevron-down'} size={18} />
-          </Pressable>
-          {showEarlier
-            ? earlier.map((item) => (
-                <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
-              ))
-            : null}
-        </>
-      )}
+            Quiet since the close.
+          </Text>
+        ) : null}
+        {earlier.length === 0 ? null : (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showEarlier }}
+              className="min-h-12 flex-row items-center justify-between border-t border-app-hairline px-4 active:bg-app-selected"
+              onPress={() => setChosen(!showEarlier)}
+              testID="earlier-toggle"
+            >
+              <Text className="text-label text-app-muted" weight="semibold">
+                {formatEarlier(earlier.length)}
+              </Text>
+              <Icon colorClassName="accent-app-muted" name={showEarlier ? 'chevron-up' : 'chevron-down'} size={18} />
+            </Pressable>
+            {showEarlier
+              ? earlier.map((item) => (
+                  <MarketsUiNewsRow item={item} key={item.id} now={now} onPress={onOpen} phase={phase} />
+                ))
+              : null}
+          </>
+        )}
+      </Card>
     </View>
   )
 }

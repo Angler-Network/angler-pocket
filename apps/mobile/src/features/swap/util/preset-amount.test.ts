@@ -7,6 +7,8 @@ describe('presetAmountText', () => {
   it.each([
     [9.123456789, '9.12345678'],
     [9.664944, '9.664944'],
+    [4.35, '4.35'],
+    [0.29, '0.29'],
     [0, ''],
     [null, ''],
   ])('a sell with a balance of %s starts with %j', (balance, expected) => {

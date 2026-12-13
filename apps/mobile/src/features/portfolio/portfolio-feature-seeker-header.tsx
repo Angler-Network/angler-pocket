@@ -1,6 +1,6 @@
 import type { Address } from '@solana/kit'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { useSeekerIdentity } from '@/features/wallet/data-access/use-seeker-identity'
 import { WalletUiIdentity } from '@/features/wallet/ui/wallet-ui-identity'
 

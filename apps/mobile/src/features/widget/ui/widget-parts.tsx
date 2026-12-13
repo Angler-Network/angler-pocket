@@ -7,22 +7,22 @@ import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/ch
 import { UNPRICED } from '@/lib/format'
 
 import {
+  type WidgetPalette,
   widgetCompactGap,
   widgetCompactPadding,
   widgetGap,
   widgetPadding,
   widgetRadius,
-  widgetTheme,
 } from './widget-theme'
 
-type ThemeColor = (typeof widgetTheme)[keyof typeof widgetTheme]
+type ThemeColor = WidgetPalette[keyof WidgetPalette]
 
 /** The box of a widget: `compact` for a 4x1 strip, which has no room for the padding of a 4x2. */
-export function widgetFrame(compact = false) {
+export function widgetFrame(palette: WidgetPalette, compact = false) {
   return {
     width: 'match_parent',
     height: 'match_parent',
-    backgroundColor: widgetTheme.card,
+    backgroundColor: palette.card,
     borderRadius: widgetRadius,
     padding: compact ? widgetCompactPadding : widgetPadding,
     flexDirection: 'column',
@@ -31,13 +31,15 @@ export function widgetFrame(compact = false) {
   } as const
 }
 
-const toneColor: Record<ChangeDirection, ThemeColor> = {
-  up: widgetTheme.up,
-  down: widgetTheme.down,
-  flat: widgetTheme.muted,
+function toneColor(palette: WidgetPalette, direction: ChangeDirection): ThemeColor {
+  if (direction === 'up') return palette.up
+  if (direction === 'down') return palette.down
+  return palette.muted
 }
 
 const ICON_SIZE = 16
+// The smallest text of a phone screen, the footer included.
+const CAPTION_FONT = 12
 
 // Feather "moon" and "sun", drawn as strokes in the muted color.
 const icons = {
@@ -45,17 +47,19 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',
 }
 
-export function WidgetIcon({ name }: { name: keyof typeof icons }) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${widgetTheme.muted}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`
+export function WidgetIcon({ name, palette }: { name: keyof typeof icons; palette: WidgetPalette }) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${palette.muted}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`
   return <SvgWidget style={{ width: ICON_SIZE, height: ICON_SIZE }} svg={svg} />
 }
 
-/** The change in percent in the up or down color, as the app shows it. */
-export function WidgetChange({ percent, size, width }: { percent: number; size: number; width?: number }) {
+type WidgetChangeProps = { palette: WidgetPalette; percent: number; size: number; width?: number }
+
+/** The change in percent in the up or down color, with a true minus, as the app shows it. */
+export function WidgetChange({ palette, percent, size, width }: WidgetChangeProps) {
   return (
     <TextWidget
       style={{
-        color: toneColor[getChangeDirection(percent)],
+        color: toneColor(palette, getChangeDirection(percent)),
         fontSize: size,
         fontWeight: '600',
         ...(width === undefined ? {} : { width, textAlign: 'right' }),
@@ -65,24 +69,24 @@ export function WidgetChange({ percent, size, width }: { percent: number; size: 
   )
 }
 
-export function WidgetLabel({
-  text,
-  size = 12,
-  color = widgetTheme.muted,
-}: {
+type WidgetLabelProps = {
+  palette: WidgetPalette
   text: string
   size?: number
-  color?: ThemeColor
-}) {
-  return <TextWidget style={{ color, fontSize: size }} text={text} />
+  /** The palette colour of the text; muted when left out. */
+  tone?: 'muted' | 'faint' | 'ink'
+}
+
+export function WidgetLabel({ palette, size = CAPTION_FONT, text, tone = 'muted' }: WidgetLabelProps) {
+  return <TextWidget style={{ color: palette[tone], fontSize: size }} text={text} />
 }
 
 const ROW_FONT = 16
-const NOTE_FONT = 11
 const PRICE_WIDTH = 92
 const CHANGE_WIDTH = 72
 
 type WidgetQuoteRowProps = {
+  palette: WidgetPalette
   label: string
   /** Already formatted; the dash of an unknown price. */
   value: string
@@ -94,7 +98,7 @@ type WidgetQuoteRowProps = {
 }
 
 /** One line of a widget: a name on the left, a value and a move on the right, in columns of one width so the rows line up. */
-export function WidgetQuoteRow({ label, note, percent, uri, value }: WidgetQuoteRowProps) {
+export function WidgetQuoteRow({ label, note, palette, percent, uri, value }: WidgetQuoteRowProps) {
   return (
     <FlexWidget
       clickAction={uri === undefined ? 'OPEN_APP' : 'OPEN_URI'}
@@ -102,21 +106,21 @@ export function WidgetQuoteRow({ label, note, percent, uri, value }: WidgetQuote
       style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
     >
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-        <TextWidget style={{ color: widgetTheme.ink, fontSize: ROW_FONT, fontWeight: '600' }} text={label} />
-        {note ? <TextWidget style={{ color: widgetTheme.muted, fontSize: NOTE_FONT }} text={note} /> : null}
+        <TextWidget style={{ color: palette.ink, fontSize: ROW_FONT, fontWeight: '600' }} text={label} />
+        {note ? <TextWidget style={{ color: palette.muted, fontSize: CAPTION_FONT }} text={note} /> : null}
       </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' }}>
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: ROW_FONT, width: PRICE_WIDTH, textAlign: 'right' }}
+          style={{ color: palette.ink, fontSize: ROW_FONT, width: PRICE_WIDTH, textAlign: 'right' }}
           text={value}
         />
         {percent === null ? (
           <TextWidget
-            style={{ color: widgetTheme.muted, fontSize: ROW_FONT, width: CHANGE_WIDTH, textAlign: 'right' }}
+            style={{ color: palette.muted, fontSize: ROW_FONT, width: CHANGE_WIDTH, textAlign: 'right' }}
             text={UNPRICED}
           />
         ) : (
-          <WidgetChange percent={percent} size={ROW_FONT} width={CHANGE_WIDTH} />
+          <WidgetChange palette={palette} percent={percent} size={ROW_FONT} width={CHANGE_WIDTH} />
         )}
       </FlexWidget>
     </FlexWidget>
@@ -124,11 +128,11 @@ export function WidgetQuoteRow({ label, note, percent, uri, value }: WidgetQuote
 }
 
 /** The attribution that Coingecko asks for wherever its data is shown. */
-export function WidgetAttribution({ note }: { note?: string }) {
+export function WidgetAttribution({ note, palette }: { note?: string; palette: WidgetPalette }) {
   return (
     <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-      <WidgetLabel color={widgetTheme.faint} size={10} text="Powered by CoinGecko API" />
-      {note ? <WidgetLabel color={widgetTheme.faint} size={10} text={note} /> : null}
+      <WidgetLabel palette={palette} text="Data by CoinGecko" tone="faint" />
+      {note ? <WidgetLabel palette={palette} text={note} tone="faint" /> : null}
     </FlexWidget>
   )
 }

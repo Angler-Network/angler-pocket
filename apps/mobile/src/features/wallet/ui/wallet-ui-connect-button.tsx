@@ -1,4 +1,4 @@
-import { type ComponentProps, type PropsWithChildren, useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { View } from 'react-native'
 
 import { Button } from '@/components/button'
@@ -6,11 +6,13 @@ import { Text } from '@/components/text'
 import { describeConnectFailure, type ConnectFailure } from '@/features/wallet/util/connect-failure'
 import { cn } from '@/lib/cn'
 
-export function WalletUiConnectButton({
-  children = 'Connect Wallet',
-  connect,
-  size,
-}: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ComponentProps<typeof Button>['size'] }>) {
+type WalletUiConnectButtonProps = {
+  connect: () => Promise<unknown>
+  size?: ComponentProps<typeof Button>['size']
+}
+
+/** "Connect wallet", and "Connecting…" while the wallet sheet is open, so a second tap is plainly not needed. */
+export function WalletUiConnectButton({ connect, size }: WalletUiConnectButtonProps) {
   const [failure, setFailure] = useState<ConnectFailure | null>(null)
   const [isPending, setPending] = useState(false)
 
@@ -29,7 +31,7 @@ export function WalletUiConnectButton({
   return (
     <View className="gap-2">
       <Button isDisabled={isPending} size={size} onPress={() => void handleConnect()}>
-        {children}
+        {isPending ? 'Connecting\u2026' : 'Connect wallet'}
       </Button>
       {failure === null ? null : (
         <Text

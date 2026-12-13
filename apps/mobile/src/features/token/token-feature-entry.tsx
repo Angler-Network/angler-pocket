@@ -2,24 +2,20 @@ import { solanaAddressSchema } from '@angler-pocket/shared'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
-import { EmptyState } from '@/components/empty-state'
+import { StateFrame } from '@/components/ui/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useCachedHolding } from '@/features/token/data-access/use-cached-holding'
+import { useTokenIdentity } from '@/features/token/data-access/use-token-identity'
 import { useNow } from '@/features/shell/data-access/use-now'
 import { useTokenNews } from '@/features/token/data-access/use-token-news'
 import { useTokenPriceView } from '@/features/token/data-access/use-token-price-view'
 import { TokenUiNews } from '@/features/token/ui/token-ui-news'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
 import { holdingLine } from '@/features/token/util/holding-line'
-
-const MINT_PREFIX_LENGTH = 4
+import { amountKindOf } from '@/lib/amount-text'
 
 type TokenParams = { mint?: string }
-
-function shortMint(mint: string): string {
-  return `${mint.slice(0, MINT_PREFIX_LENGTH)}…${mint.slice(-MINT_PREFIX_LENGTH)}`
-}
 
 export function TokenFeatureEntry() {
   const params = useLocalSearchParams<TokenParams>()
@@ -28,7 +24,7 @@ export function TokenFeatureEntry() {
   if (!mint.success) {
     return (
       <ShellUiPage>
-        <EmptyState
+        <StateFrame
           description="This link does not point to a Solana token."
           icon="alert-circle-outline"
           title="Unknown token"
@@ -41,6 +37,7 @@ export function TokenFeatureEntry() {
 
 function TokenScreen({ mint }: { mint: string }) {
   const holding = useCachedHolding(mint)
+  const identity = useTokenIdentity(mint)
   const price = useTokenPriceView(mint, {
     priceUsd: holding?.priceUsd ?? null,
     change24hPct: holding?.change24hPct ?? null,
@@ -63,13 +60,18 @@ function TokenScreen({ mint }: { mint: string }) {
         />
       }
     >
-      {holding === undefined ? null : <Stack.Screen options={{ title: holding.name }} />}
+      {identity.name === null ? null : <Stack.Screen options={{ title: identity.name }} />}
       <TokenUiPriceSection
         {...price.section}
-        holding={holding === undefined ? null : holdingLine(holding)}
-        symbol={holding?.symbol ?? shortMint(mint)}
+        holding={
+          holding === undefined
+            ? null
+            : holdingLine({ ...holding, symbol: identity.symbol ?? holding.symbol }, amountKindOf(holding.symbol))
+        }
+        mint={mint}
+        symbol={identity.symbol}
       />
-      <TokenUiNews items={newsItems} now={now} status={newsStatus} />
+      <TokenUiNews items={newsItems} now={now} status={newsStatus} symbol={holding?.symbol ?? null} />
     </ShellUiPage>
   )
 }

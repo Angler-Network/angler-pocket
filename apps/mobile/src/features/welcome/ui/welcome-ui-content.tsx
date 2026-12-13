@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScopedTheme } from 'uniwind'
 
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { Icon } from '@/components/icon'
+import { BrandLockup } from '@/components/brand-mark'
 import { Text } from '@/components/text'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
@@ -24,9 +24,7 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
         style={{ paddingBottom: insets.bottom + 16, paddingTop: insets.top + 64 }}
       >
         <View className="gap-5">
-          <View className="size-14 items-center justify-center rounded-full bg-app-chip">
-            <Icon colorClassName="accent-app-brand" name="moon" size={26} />
-          </View>
+          <BrandLockup />
           <Text className="text-display" weight="semibold">
             Wall Street closes at 4. Solana does not.
           </Text>
@@ -35,9 +33,7 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
           </Text>
         </View>
         <View className="gap-3">
-          <WalletUiConnectButton connect={onConnect} size="lg">
-            Connect wallet
-          </WalletUiConnectButton>
+          <WalletUiConnectButton connect={onConnect} size="lg" />
           <Button onPress={onSkip} size="lg" variant="outline">
             Look around first
           </Button>

@@ -41,10 +41,16 @@ describe('marketHeaderText', () => {
     })
   })
 
-  it('adds the clock of the phone when it reads differently', () => {
+  // The countdown is the same in every zone; with the time of the phone too the line wrapped twice at 393 dp.
+  it('keeps one line with a countdown on a phone in another zone', () => {
     expect(marketHeaderText(weekend, fridayNight, 'Asia/Istanbul').label).toBe(
-      'Opens Mon 9:30 AM ET (5:30 PM GMT+3) · in\u00a02d\u00a017h',
+      'Opens Mon 9:30 AM ET · in\u00a02d\u00a017h',
     )
+  })
+
+  it('adds the clock of the phone when there is no countdown and it reads differently', () => {
+    const later = Date.parse('2026-12-14T15:00:00.000Z')
+    expect(marketHeaderText(weekend, later, 'Asia/Istanbul').label).toBe('Opens Mon 9:30 AM ET (5:30 PM GMT+3)')
   })
 
   it('counts the last hours before the open to the minute', () => {

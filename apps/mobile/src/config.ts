@@ -142,6 +142,18 @@ export const marketClock = {
 // Stocks the empty Following list offers to follow, the most liquid first.
 export const FOLLOW_SUGGESTIONS = 5
 
+// Loading states draw the shape of what is coming in chip-coloured blocks, pulsing slowly, instead of a spinner.
+export const skeleton = {
+  pulseDuration: '1.4s',
+  pulseOpacity: 0.5,
+  // Rows of a list that has not loaded; a news card shows fewer, as its rows are taller.
+  listRows: 4,
+  newsRows: 3,
+} as const
+
+// Rows of a holdings card before its "Show all" row, as the wallet table of Angler Trade folds the rest away.
+export const PORTFOLIO_VISIBLE_ROWS = 8
+
 export const board = {
   // The last board is kept here, so the screen shows it at once on the next start.
   storageKey: 'angler-pocket.board',
@@ -205,7 +217,10 @@ export const alerts = {
   rememberedIds: 100,
   // More new items than this in one poll become one summary notification.
   maxPerPoll: 3,
-  channelId: 'news-alerts',
+  // High importance, so an alert pops up as a banner. Android keeps the importance a channel was made with, so a new
+  // importance needs a new id; the channel of the old id is deleted at start-up.
+  channelId: 'news-alerts-high',
+  retiredChannelId: 'news-alerts',
   channelName: 'News alerts',
   // The categories that give an After Hours alert its buttons: Buy only, or Buy and Sell for a stock the wallet holds.
   buyCategoryId: 'after-hours-buy',

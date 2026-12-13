@@ -3,10 +3,12 @@ import { Pressable, View } from 'react-native'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
+import { MarketsUiGapDot } from '@/features/markets/ui/markets-ui-gap-dot'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
+import { MarketsUiRowNotes } from '@/features/markets/ui/markets-ui-row-notes'
 import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
 import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
-import { poolSizeText, rowAccessibilityLabel } from '@/features/markets/util/row-notes'
+import { rowAccessibilityLabel } from '@/features/markets/util/row-notes'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -22,27 +24,18 @@ type MarketsUiRowProps = {
   star?: { isFollowed: boolean; onToggle: (ticker: string) => void }
 }
 
-function formatStories(count: number): string {
-  return `${count} ${count === 1 ? 'story' : 'stories'}`
-}
-
-/** The amber dot of a pool price that is away from the other venues; the stock screen shows the full line. */
-function GapDot() {
-  return <View className="size-1.5 rounded-full bg-app-warn" testID="gap-dot" />
-}
-
 /**
- * A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. A smaller pool
- * names its depth after the company, and the company name is the part that is cut when the line is too long.
+ * A stock of the board: ticker over company, its line since the close, price over its move. At least 68 dp high, taller with large text. The stories since
+ * the close and the depth of a smaller pool get a third, smaller line under the company, so neither cuts the company name;
+ * that line is cut at its end on a narrow row.
  */
 export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: MarketsUiRowProps) {
-  const poolSize = poolSizeText(row)
   return (
-    <View className="h-17 flex-row items-center border-b border-app-hairline">
+    <View className="min-h-17 flex-row items-stretch border-b border-app-hairline">
       <Pressable
         accessibilityLabel={rowAccessibilityLabel(row, phase)}
         accessibilityRole="button"
-        className="h-full min-w-0 flex-1 flex-row items-center gap-3 pl-4 active:bg-app-chip"
+        className="min-w-0 flex-1 flex-row items-center gap-3 py-2 pl-4 active:bg-app-chip"
         onLongPress={onLongPress === undefined ? undefined : () => onLongPress(row.ticker)}
         onPress={() => onPress(row.ticker)}
         testID="board-row"
@@ -52,26 +45,10 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-row" weight="semibold">
             {row.ticker}
           </Text>
-          <View className="flex-row">
-            <Text
-              className="shrink text-label text-app-muted"
-              numberOfLines={1}
-              style={TITLE_MEASURE_SLACK}
-              weight="medium"
-            >
-              {row.company}
-            </Text>
-            {poolSize === null ? null : (
-              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
-                {`· ${poolSize}`}
-              </Text>
-            )}
-            {row.stories > 0 ? (
-              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
-                {`· ${formatStories(row.stories)}`}
-              </Text>
-            ) : null}
-          </View>
+          <Text className="text-label text-app-muted" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="medium">
+            {row.company}
+          </Text>
+          <MarketsUiRowNotes row={row} />
         </View>
         <MarketsUiSparkline movePct={phase === 'just-closed' ? null : rowMove(row, phase)} series={row.series} />
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>
@@ -79,7 +56,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
             {row.token.priceUsd === null ? UNPRICED : formatPrice(row.token.priceUsd)}
           </Text>
           <View className="flex-row items-center gap-1.5">
-            {row.notedGapPct === null ? null : <GapDot />}
+            {row.notedGapPct === null ? null : <MarketsUiGapDot />}
             <MarketsUiRowMove phase={phase} row={row} />
           </View>
         </View>
@@ -88,7 +65,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
         <Pressable
           accessibilityLabel={`${star.isFollowed ? 'Unfollow' : 'Follow'} ${row.ticker}`}
           accessibilityRole="button"
-          className="size-12 items-center justify-center"
+          className="size-12 items-center justify-center self-center"
           onPress={() => star.onToggle(row.ticker)}
           testID={`follow-${row.ticker}`}
         >

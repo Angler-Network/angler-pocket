@@ -65,7 +65,8 @@ export type EarningsNotificationContent = {
 }
 
 /**
- * For example the title "NVDA reported after the close" and the body "$182.40 on Solana · +1.20% since the release" (with
+ * For example the title "NVDA reported while Wall Street is closed" (a release after the close, before the open or at
+ * the weekend) and the body "$182.40 on Solana · +1.20% since the release" (with
  * "(x8 adj.)" after the price for a stock whose price was divided by a multiplier),
  * and under it the title of the latest news. A tap opens that story, or the token when there is no news.
  */
@@ -80,7 +81,7 @@ export function toEarningsNotification(event: EarningsEvent, news: AfterHoursIte
     ...(news === null ? [] : [news.title]),
   ]
   return {
-    title: `${event.ticker} reported after the close`,
+    title: `${event.ticker} reported while Wall Street is closed`,
     body: lines.join('\n'),
     data: { ticker: event.ticker, mint: event.token.mint, ...(news === null ? {} : { storyId: news.id }) },
   }

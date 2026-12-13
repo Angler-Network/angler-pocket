@@ -16,16 +16,16 @@ const alert: Alert = {
 }
 
 describe('toNotificationContent', () => {
-  it('puts the symbol and the move in the title and the news title in the body', () => {
+  it('says in the title what the move is since, and gives the headline as the body', () => {
     expect(toNotificationContent(alert)).toEqual({
-      title: 'SOL +3.20%',
-      body: 'since: Listing announced',
+      title: 'SOL +3.20% since the news',
+      body: 'Listing announced',
       data: { mint: MINT },
     })
   })
 
   it('signs a fall', () => {
-    expect(toNotificationContent({ ...alert, changePct: -1.5 }).title).toBe('SOL −1.50%')
+    expect(toNotificationContent({ ...alert, changePct: -1.5 }).title).toBe('SOL −1.50% since the news')
   })
 })
 

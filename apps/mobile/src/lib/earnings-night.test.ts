@@ -63,7 +63,7 @@ describe('toEarningsNotification', () => {
     ],
   ])('%s', (_name, input, latest, body, storyId) => {
     const content = toEarningsNotification(input, latest)
-    expect(content.title).toBe('NVDA reported after the close')
+    expect(content.title).toBe('NVDA reported while Wall Street is closed')
     expect(content.body).toBe(body)
     expect(content.data).toEqual({ ticker: 'NVDA', mint: MINT, ...(storyId === undefined ? {} : { storyId }) })
   })

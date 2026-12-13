@@ -3,7 +3,9 @@ import { Pressable, View } from 'react-native'
 import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
+import { MarketsUiGapDot } from '@/features/markets/ui/markets-ui-gap-dot'
 import type { BoardRow } from '@/features/markets/util/market-board'
+import { poolSizeText } from '@/features/markets/util/row-notes'
 import { formatChange } from '@/lib/change'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -15,8 +17,12 @@ type MarketsUiLastNightRowProps = {
   onLongPress: (ticker: string) => void
 }
 
-/** A stock with an overnight story while the exchange is open: its move to the bell, the headline, and today's move. */
+/**
+ * A stock with an overnight story while the exchange is open: its move to the bell, the headline, and today's move. A
+ * smaller pool names its depth and a pool price away from the other venues has the amber dot, as on the Movers rows.
+ */
 export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLastNightRowProps) {
+  const poolSize = poolSizeText(row)
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,7 +45,10 @@ export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLa
           <Text className="text-label text-app-muted" weight="medium">
             By the open
           </Text>
-          <ChangeText percent={row.toOpenPct} />
+          <View className="flex-row items-center gap-1.5">
+            {row.notedGapPct === null ? null : <MarketsUiGapDot />}
+            <ChangeText percent={row.toOpenPct} />
+          </View>
         </View>
       </View>
       <View className="gap-1 pl-12">
@@ -51,6 +60,7 @@ export function MarketsUiLastNightRow({ onLongPress, onPress, row }: MarketsUiLa
         <Text className="text-label text-app-muted" weight="medium">
           Today {row.sessionPct === null ? UNPRICED : formatChange(row.sessionPct)}
           {row.token.priceUsd === null ? '' : ` · ${formatPrice(row.token.priceUsd)}`}
+          {poolSize === null ? '' : ` · ${poolSize}`}
         </Text>
       </View>
     </Pressable>

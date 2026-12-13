@@ -14,7 +14,10 @@ type AfterHoursUiCloseLineProps = {
   onInfo: () => void
 }
 
-/** The price at the close and the pool, in one line, with the way into the explanation. */
+/**
+ * The token price on Solana at the close, the pool under it, and the way into the explanation. Two lines, so neither is cut
+ * or wraps on a narrow phone.
+ */
 export function AfterHoursUiCloseLine({
   closePriceUsd,
   closeWeekday,
@@ -24,11 +27,16 @@ export function AfterHoursUiCloseLine({
   const pool = liquidityUsd === null || liquidityUsd === 0 ? null : `${formatLiquidity(liquidityUsd)} in the pool`
   return (
     <View className="flex-row items-center gap-1 px-1">
-      <Text className="shrink text-label text-app-muted">
-        {[`${formatPrice(closePriceUsd)} at the ${closeWeekday} close`, pool]
-          .filter((part) => part !== null)
-          .join(' · ')}
-      </Text>
+      <View className="min-w-0 shrink">
+        <Text className="text-label text-app-muted" numberOfLines={1}>
+          {`${formatPrice(closePriceUsd)} on Solana at the ${closeWeekday} close`}
+        </Text>
+        {pool === null ? null : (
+          <Text className="text-label text-app-muted" numberOfLines={1}>
+            {pool}
+          </Text>
+        )}
+      </View>
       <Pressable
         accessibilityLabel="How this price is made"
         accessibilityRole="button"

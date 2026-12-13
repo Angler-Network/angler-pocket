@@ -35,6 +35,8 @@ import { z } from 'zod'
 
 export type ApiError =
   | { kind: 'network' }
+  /** No answer within the timeout: the server is down or unreachable, so asking again would only double the wait. */
+  | { kind: 'timeout' }
   | { kind: 'invalid_wallet' }
   | { kind: 'upstream_unavailable' }
   | { kind: 'invalid_swap' }
@@ -67,9 +69,12 @@ export function unwrap<T>(result: ApiResult<T>): T {
   return result.data
 }
 
-/** A bad address stays bad; every other failure may be a passing outage. */
+/**
+ * A bad address stays bad, and a server that let a request time out is not asked again: a retry would keep the loading
+ * state up for a second timeout. Every other failure may be a passing outage.
+ */
 function isRetryable(error: ApiError): boolean {
-  return error.kind !== 'invalid_wallet'
+  return error.kind !== 'invalid_wallet' && error.kind !== 'timeout'
 }
 
 /** Only a typed API failure can pass; any other error (a missing queryFn, a bug) is final, so it is not retried. */
@@ -134,7 +139,7 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       const parsed = schema.safeParse(body)
       return parsed.success ? { ok: true, data: parsed.data } : failure({ kind: 'invalid_response' })
     } catch {
-      return failure({ kind: 'network' })
+      return failure({ kind: controller.signal.aborted ? 'timeout' : 'network' })
     } finally {
       clearTimeout(timer)
     }

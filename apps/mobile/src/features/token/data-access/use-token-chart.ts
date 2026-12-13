@@ -35,6 +35,8 @@ export function useTokenChart(mint: string, initialTimeframe: OhlcvTimeframe = D
 
   return {
     dayPoints: day.points,
+    /** Why the 24 h series is missing, when it is. */
+    dayProblem: day.problem,
     /** True while the points on screen are those of the range before, until the new range arrives. */
     isSwitching: selected.isPlaceholder,
     isRefetching: selected.isRefetching,

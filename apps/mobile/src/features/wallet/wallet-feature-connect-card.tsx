@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { EmptyState } from '@/components/empty-state'
-import { Card } from '@/components/card'
+import { StateFrame } from '@/components/ui/state-frame'
+import { Card } from '@/components/ui/card'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 type WalletFeatureConnectCardProps = {
@@ -16,13 +16,14 @@ type WalletFeatureConnectCardProps = {
 
 export function WalletFeatureConnectCard({
   connect,
-  description = 'Connect a Solana wallet to see what your tokens are worth. The app only reads the public address.',
+  description = 'Connect a Solana wallet to see what your tokens are worth. Your wallet asks you to approve the sign-in and each trade.',
   secondaryAction,
   title = 'No wallet connected',
 }: WalletFeatureConnectCardProps) {
   return (
     <Card>
-      <EmptyState
+      <StateFrame
+        framed={false}
         action={
           <View className="gap-2">
             <WalletUiConnectButton connect={connect} size="lg" />

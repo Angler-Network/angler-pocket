@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
-import { EmptyState } from '@/components/empty-state'
+import { StateFrame } from '@/components/ui/state-frame'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { buyVersionRoute } from '@/features/after-hours/util/version-route'
 import { AfterHoursStock } from '@/features/after-hours/after-hours-feature-stock'
@@ -32,7 +32,7 @@ export function AfterHoursFeatureDetail() {
   if (feed.data !== undefined) {
     return (
       <ShellUiPage>
-        <EmptyState
+        <StateFrame
           description="This story is no longer in the feed."
           icon="alert-circle-outline"
           title="Story not found"
@@ -42,7 +42,13 @@ export function AfterHoursFeatureDetail() {
   }
   return (
     <ShellUiPage>
-      <ApiUiPending error={feed.error?.error ?? null} label="Loading news" onRetry={() => void feed.refetch()} />
+      <ApiUiPending
+        error={feed.error?.error ?? null}
+        label="Loading the story"
+        layout="chart"
+        onRetry={() => void feed.refetch()}
+        subject="The story"
+      />
     </ShellUiPage>
   )
 }

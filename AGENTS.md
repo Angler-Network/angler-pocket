@@ -23,11 +23,11 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), Seeker Mobile App
 ## Hard requirements (from the track rules)
 
 - Native Android app. Scaffolded with `npx solana-mobile@latest create` from an official template (templates.solanamobile.com). No wrapped web app, no PWA, no Bubblewrap, no webshell.
-- Connect and sign through Mobile Wallet Adapter or Seeker Connect. The flow must work when a judge installs the APK on a device or an emulator with the Fake Wallet.
+- Connect and sign through Mobile Wallet Adapter or Seeker Connect. The flow must work when someone installs the APK on a device or an emulator with the Fake Wallet.
 - No API key in the APK. The app talks only to our backend (`apps/api`); the backend holds the Coingecko and Angler keys.
 - Coingecko data is attributed wherever it is shown (https://brand.coingecko.com/resources/attribution-guide).
 - The README has: setup steps, `.env.example`, "How Coingecko API is used", "How Solana Mobile is used", 2 to 4 screenshots or GIFs.
-- A judge must be able to run it from the README. Every feature that needs Angler data also works in demo mode from recorded fixtures in the repo.
+- Anyone must be able to run it from the README. Every feature that needs Angler data also works in demo mode from recorded fixtures in the repo.
 
 ## Principles
 

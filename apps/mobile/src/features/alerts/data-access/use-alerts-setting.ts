@@ -17,7 +17,8 @@ import { loadAlertsState } from './alerts-store'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 import { useNotificationPermission } from './use-notification-permission'
 
-export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none'
+/** `test_none`: the news loaded and has nothing to alert on; `test_unloaded`: the news did not load. */
+export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none' | 'test_unloaded'
 
 // Every news item counts for the test, however old: it shows the notification, it does not watch for news.
 const FROM_THE_START = new Date(0)
@@ -88,11 +89,13 @@ export function useAlertsSetting(wallet: string | null) {
           await pollEarningsNight().catch(() => undefined)
           return 'test_sent'
         }
-        if (wallet === null) return 'test_none'
+        // An empty answer means no news only when the feed answered; a failed feed is a load that did not work.
+        const nothing = feed.ok ? 'test_none' : 'test_unloaded'
+        if (wallet === null) return nothing
         const result = await apiClient.getAlerts(wallet, FROM_THE_START)
-        if (!result.ok) return 'failed'
+        if (!result.ok) return 'test_unloaded'
         const [alert] = result.data.items
-        if (alert === undefined) return 'test_none'
+        if (alert === undefined) return nothing
         if (!(await requestAlertPermission())) return 'blocked'
         await presentAlert(alert, true)
         await rememberAlerted(alert.id)

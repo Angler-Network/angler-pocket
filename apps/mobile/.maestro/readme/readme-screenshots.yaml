@@ -77,7 +77,7 @@ appId: network.angler.pocket
     element: News about your tokens
     timeout: 60000
 - extendedWaitUntil:
-    visible: .*[mhd] ago.*
+    visible: '[0-9]+[mhd]'
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 06-news

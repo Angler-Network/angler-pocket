@@ -6,6 +6,7 @@ import { Text } from '@/components/text'
 import { swap } from '@/config'
 import type { TradeStock } from '@/features/after-hours/util/stock-subject'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { useMarketOpen } from '@/features/markets/data-access/use-market-open'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useScrollToResult } from '@/features/shell/data-access/use-scroll-to-result'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -24,7 +25,8 @@ import { isSwapAmount } from '@/features/swap/util/amount-input'
 import { describeQuotePrice } from '@/features/swap/util/quote-price'
 import { balanceNote, tradeButton } from '@/features/swap/util/trade-state'
 import { classifyWalletError, walletErrorMessage } from '@/features/swap/util/wallet-error'
-import { formatUsd, formatAmount } from '@/lib/format'
+import { formatUsd } from '@/lib/format'
+import { amountKindOf, formatAmountWithSymbol } from '@/lib/amount-text'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type SwapFeatureTradeProps = { item: TradeStock; prepared: boolean; side: SwapSide; wallet: string }
@@ -35,6 +37,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
   const flow = useSwapFlow(item, side, wallet, prepared)
+  const marketOpen = useMarketOpen(item.market)
   // A trade that a notification button opened asks for its quote by itself; the user still taps to sign.
   usePreparedQuote(flow, prepared)
   const stock = formatStockSymbol(item.token.symbol, item.ticker)
@@ -54,7 +57,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
     shownQuote === null
       ? null
       : describeQuotePrice({
-          marketOpen: item.market.isOpen,
+          marketOpen,
           quote: shownQuote,
           shownPriceUsd,
           side,
@@ -70,7 +73,10 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
     hasQuote: shownQuote !== null,
     isDemo: quoteData?.transaction === null,
     isSigning: flow.send.isPending,
-    needs: walletShort && flow.spendAmount !== null ? { amount: flow.spendAmount, symbol: spendSymbol } : null,
+    needs:
+      walletShort && flow.spendAmount !== null
+        ? { amount: flow.spendAmount, symbol: spendSymbol, kind: amountKindOf(spendSymbol) }
+        : null,
     unfilled: flow.short && heldCoversSpend,
   })
   const chips = amountChips({
@@ -100,12 +106,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
         onContentSizeChange={onContentSizeChange}
         scrollRef={scrollRef}
       >
-        <SwapUiHeader
-          logoUrl={item.token.logoUrl}
-          marketOpen={item.market.isOpen}
-          priceUsd={shownPriceUsd}
-          symbol={stock}
-        />
+        <SwapUiHeader logoUrl={item.token.logoUrl} marketOpen={marketOpen} priceUsd={shownPriceUsd} symbol={stock} />
         {health?.demo === true ? (
           <Text className="px-1 text-caption text-app-faint">
             The news, the prices and the quote of this app are recorded data. No trade is sent in demo mode.
@@ -126,7 +127,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
           worthText={worthText}
         />
         {flow.quote.error === null || flow.isRefused ? null : (
-          <ApiUiError error={flow.quote.error.error} onRetry={requestQuote} />
+          <ApiUiError error={flow.quote.error.error} onRetry={requestQuote} subject="The quote" />
         )}
         {shownQuote === null ? null : (
           <>
@@ -144,8 +145,8 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
       {flow.send.isSuccess && quoteData !== undefined ? (
         <SwapUiSent
           onDone={() => router.back()}
-          paid={`${formatAmount(quoteData.quote.spendAmount)} ${spendSymbol}`}
-          received={`${formatAmount(quoteData.quote.receiveAmount)} ${receiveSymbol}`}
+          paid={formatAmountWithSymbol(quoteData.quote.spendAmount, spendSymbol)}
+          received={formatAmountWithSymbol(quoteData.quote.receiveAmount, receiveSymbol)}
           signature={flow.send.data}
         />
       ) : null}

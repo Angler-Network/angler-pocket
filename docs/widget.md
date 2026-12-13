@@ -2,12 +2,14 @@
 
 Two Android widgets, drawn with `react-native-android-widget` (0.26.1, checked on 8 December 2026 with `npm view`; it needs
 Expo 54 or later). Both are declared in `apps/mobile/app.json` (the config plugin writes the widget providers and the
-Android classes at prebuild), and both show the dark Angler colors from `global.css` as hex (`widget-theme.ts`).
+Android classes at prebuild). Each update draws every widget twice, with the light and the dark Angler colors from
+`global.css` as hex (`widgetPalettes` in `widget-theme.ts`); Android shows the drawing that matches the night mode of the
+system and swaps it when the mode changes, without a new update.
 
-| Widget       | Size                       | Shows                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Portfolio`  | 4x2                        | The portfolio value, its 24 h change and the three largest holdings with their value and 24 h move. With no wallet it says "Connect a wallet or follow a stock"; a tap opens the app                                                                                                                                                                                                               |
-| `AfterHours` | 4x2, resizable down to 4x1 | The market state ("Wall St closed · opens Mon 9:30 AM ET"), then up to three stocks with their price and their move since the last close. The stocks you follow or hold come first; free rows are filled with the first rows of Movers, in its order (deep pools first). The footer says what the rows are: "Following", "Top movers", or "Following + top movers". A tap on a row opens the stock |
+| Widget       | Size                       | Shows                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Portfolio`  | 4x2                        | The portfolio value, its 24 h change and the three largest holdings with their value and 24 h move. With no wallet it says "Connect a wallet or follow a stock"; a tap opens the app                                                                                                                                                                                                           |
+| `AfterHours` | 4x2, resizable down to 4x1 | The market state ("Wall St closed · opens Mon 9:30 AM ET"), then up to three stocks with their price and their move since the last close. The stocks you follow or hold come first; free rows are filled with the first rows of Movers, in its order (deep pools first). The footer says what the rows are: "Following", "Top movers", or "Following + movers". A tap on a row opens the stock |
 
 Both widgets spread their rows over the whole box. The number of rows follows the height the launcher gives the widget
 (`visibleRows`): a tall 4x2 shows three, a short one two, a 4x1 one. Rows that do not fit are left out, never cut. The
@@ -27,8 +29,10 @@ The widget picker shows a preview image of each widget (`apps/mobile/assets/widg
 Make the images again after every re-recording of the demo fixtures. The market line of the After Hours preview must read
 "Market closed", as the product does; the recordings are made while the exchange is closed (`record-after-hours`).
 
-Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked in the footer ("Recorded Dec 9, 7:42 AM"),
-because the market state of a recording is the state of the recording.
+Every widget carries "Data by CoinGecko" in its 12 sp footer. The footer gives the time of the data on the clock of the phone with its
+zone ("Updated 9:14 PM GMT+3"), not a relative time: the widget is drawn at most every 30 minutes, so "5m ago" would soon be
+wrong. Recorded data (demo mode) is marked in the footer ("Recorded Dec 9, 7:42 AM GMT"), because the market state of a
+recording is the state of the recording.
 
 ## Data
 

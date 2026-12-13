@@ -54,6 +54,17 @@ describe('format', () => {
     expect(formatAmount(0.000000123)).toBe('0.00000012')
   })
 
+  // A dollar stablecoin is money: 1,234.56 USDC must not read as 1,235.
+  it.each([
+    [1234.56, '1,234.56'],
+    [10, '10.00'],
+    [0.5, '0.50'],
+    [0.004, '<0.01'],
+    [2_500_000, '2.5M'],
+  ])('keeps the cents of %s USDC: %s', (amount, text) => {
+    expect(formatAmount(amount, 'cash')).toBe(text)
+  })
+
   it('never shows a nonzero dust balance as 0', () => {
     expect(formatAmount(0.000000004)).toBe('<0.00000001')
     expect(formatAmount(0)).toBe('0')

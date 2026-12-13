@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { ListCard } from '@/components/ui/list-card'
 import { MarketsUiLastNightRow } from '@/features/markets/ui/markets-ui-last-night-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow } from '@/features/markets/util/market-board'
@@ -16,13 +16,10 @@ type MarketsUiMoversProps = {
   onToggleFollow: (ticker: string) => void
 }
 
-function ListLabel({ children }: { children: string }) {
-  return (
-    <Text className="px-4 pb-2 pt-1 text-label text-app-muted" weight="medium">
-      {children}
-    </Text>
-  )
-}
+const MOVER_COLUMNS = [
+  { label: 'Stock', className: 'flex-1' },
+  { label: 'Price and move', align: 'right' },
+] as const
 
 /** While the exchange is open the overnight stories come first, then the rest of the board by today's move. */
 export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: MarketsUiMoversProps) {
@@ -34,14 +31,16 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
     )
     return (
       <View>
-        {label === null ? null : <ListLabel>{label}</ListLabel>}
-        {deep.map(renderRow)}
-        {deep.length === 0 || smaller.length === 0 ? null : (
-          <View className="pt-4">
-            <ListLabel>Smaller pools and price gaps</ListLabel>
-          </View>
+        {deep.length === 0 ? null : (
+          <ListCard columns={MOVER_COLUMNS} count={deep.length} title={label ?? 'Movers'}>
+            {deep.map(renderRow)}
+          </ListCard>
         )}
-        {smaller.map(renderRow)}
+        {smaller.length === 0 ? null : (
+          <ListCard columns={MOVER_COLUMNS} count={smaller.length} title="Smaller pools and price gaps">
+            {smaller.map(renderRow)}
+          </ListCard>
+        )}
       </View>
     )
   }
@@ -51,20 +50,18 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
   return (
     <View>
       {lastNight.length === 0 ? null : (
-        <>
-          <ListLabel>Last night on Solana</ListLabel>
+        <ListCard columns={MOVER_COLUMNS} count={lastNight.length} title="Last night on Solana">
           {lastNight.map((row) => (
             <MarketsUiLastNightRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
           ))}
-        </>
+        </ListCard>
       )}
       {today.length === 0 ? null : (
-        <>
-          <ListLabel>Today</ListLabel>
+        <ListCard columns={MOVER_COLUMNS} count={today.length} title="Today">
           {today.map((row) => (
             <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
           ))}
-        </>
+        </ListCard>
       )}
     </View>
   )

@@ -94,7 +94,8 @@ range, not advice. Samples of one open share one gap, so the number of opens is 
 ## How Coingecko API is used
 
 Coingecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
-screen that shows Coingecko data says "Powered by CoinGecko API" and links to coingecko.com.
+screen that shows Coingecko data says "Powered by CoinGecko API" and links to coingecko.com; the home-screen widgets,
+where the line is short, say "Data by CoinGecko".
 
 The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llms.txt) is a short guide to every route with a curl for each, [`/openapi.json`](https://pocket-api.angler.network/openapi.json) is the OpenAPI 3.1 document, and `GET /` lists the routes as JSON. Every answer that holds Coingecko data is to be shown with "Data by CoinGecko API".
 

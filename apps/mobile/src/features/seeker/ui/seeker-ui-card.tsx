@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import type { SeekerView } from '@/features/seeker/util/seeker-lines'
@@ -12,7 +12,7 @@ type SeekerUiCardProps = {
 }
 
 const QUIET_TEXT = {
-  empty: 'On a Seeker: your .skr name, the Genesis badge and SKR show here.',
+  empty: 'This wallet has no .skr name, Seeker Genesis badge or SKR.',
   checking: 'Checking for Seeker items...',
   unreadable: 'Could not check for Seeker items right now.',
 } as const

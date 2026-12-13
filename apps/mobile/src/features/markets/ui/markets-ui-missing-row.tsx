@@ -28,7 +28,7 @@ export function MarketsUiMissingRow({
   ticker,
 }: MarketsUiMissingRowProps) {
   return (
-    <View className="h-17 flex-row items-center gap-3 border-b border-app-hairline pl-4" testID="missing-row">
+    <View className="min-h-17 flex-row items-center gap-3 border-b border-app-hairline py-2 pl-4" testID="missing-row">
       <TokenLogo logoUrl={logoUrl} size="sm" symbol={ticker} />
       <View className="min-w-0 flex-1">
         <Text className="text-row" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="semibold">

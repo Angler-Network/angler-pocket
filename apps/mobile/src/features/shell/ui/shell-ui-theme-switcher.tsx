@@ -1,46 +1,24 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { cn } from '@/lib/cn'
-import type { ComponentProps } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
-import { Text } from '@/components/text'
-import type { Theme } from '@/features/shell/data-access/theme-store'
+import { Card, CardHeader } from '@/components/ui/card'
+import { Segmented } from '@/components/ui/segmented'
 import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
 
-type ThemeIcon = ComponentProps<typeof Ionicons>['name']
-
-const themeIcons: Record<Theme, ThemeIcon> = {
-  dark: 'moon-outline',
-  light: 'sunny-outline',
-  system: 'phone-portrait-outline',
-}
-
+/** The theme of the app as a list card with the range control of Angler Trade: Dark, Light or System. */
 export function ShellUiThemeSwitcher() {
-  const { activeTheme, foregroundColor, mutedColor, themes } = useTheme()
+  const { activeTheme, themes } = useTheme()
 
   return (
-    <View className="flex-row gap-1 rounded-card border border-app-hairline bg-app-chip p-1">
-      {themes.map((theme) => {
-        const isSelected = activeTheme === theme.name
-
-        return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: isSelected }}
-            className={cn(
-              'min-h-16 flex-1 items-center justify-center gap-1 rounded-inset px-2 py-2',
-              isSelected && 'bg-app-card',
-            )}
-            key={theme.name}
-            onPress={() => setTheme(theme.name)}
-          >
-            <Ionicons color={isSelected ? foregroundColor : mutedColor} name={themeIcons[theme.name]} size={22} />
-            <Text className={cn('text-label', isSelected ? 'text-app-ink' : 'text-app-muted')} weight="semibold">
-              {theme.label}
-            </Text>
-          </Pressable>
-        )
-      })}
-    </View>
+    <Card>
+      <CardHeader title="Appearance" />
+      <View className="px-4 py-3">
+        <Segmented
+          label="Theme"
+          onChange={setTheme}
+          options={themes.map((theme) => ({ id: theme.name, label: theme.label }))}
+          value={activeTheme}
+        />
+      </View>
+    </Card>
   )
 }

@@ -4,8 +4,8 @@ import { balanceNote, tradeButton } from './trade-state'
 
 describe('balanceNote', () => {
   it.each([
-    { held: 124.5, short: false, side: 'buy', symbol: 'USDC', note: 'Balance 124.5 USDC · USDC only' },
-    { held: 0, short: true, side: 'buy', symbol: 'USDC', note: 'Balance 0 USDC. Add USDC to buy.' },
+    { held: 124.5, short: false, side: 'buy', symbol: 'USDC', note: 'Balance 124.50 USDC · USDC only' },
+    { held: 0, short: true, side: 'buy', symbol: 'USDC', note: 'Balance 0.00 USDC. Add USDC to buy.' },
     { held: null, short: false, side: 'buy', symbol: 'USDC', note: 'USDC only' },
     { held: 1.86, short: false, side: 'sell', symbol: 'NVDAx', note: 'Balance 1.86 NVDAx' },
     {
@@ -49,13 +49,13 @@ describe('tradeButton', () => {
     },
     {
       name: 'an empty wallet, before any quote',
-      input: { ...ready, hasQuote: false, needs: { amount: 10, symbol: 'USDC' } },
-      button: { label: 'Needs 10 USDC', kind: 'off' },
+      input: { ...ready, hasQuote: false, needs: { amount: 10, symbol: 'USDC', kind: 'cash' as const } },
+      button: { label: 'Needs 10.00 USDC', kind: 'off' },
     },
     {
       name: 'an empty wallet whose quote has expired: the shortfall comes first',
-      input: { ...ready, expired: true, needs: { amount: 10, symbol: 'USDC' } },
-      button: { label: 'Needs 10 USDC', kind: 'off' },
+      input: { ...ready, expired: true, needs: { amount: 10, symbol: 'USDC', kind: 'cash' as const } },
+      button: { label: 'Needs 10.00 USDC', kind: 'off' },
     },
   ])('for $name', ({ button, input }) => {
     expect(tradeButton(input)).toEqual(button)

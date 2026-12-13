@@ -8,11 +8,11 @@ export type NotificationContent = {
   data: { mint: string }
 }
 
-/** For example the title "SOL +3.20%" and the body "since: Listing announced". */
+/** For example the title "SOL +3.20% since the news" and the headline as the body, like an After Hours alert. */
 export function toNotificationContent(alert: Alert): NotificationContent {
   return {
-    title: `${alert.symbol} ${formatChange(alert.changePct)}`,
-    body: `since: ${alert.title}`,
+    title: `${alert.symbol} ${formatChange(alert.changePct)} since the news`,
+    body: alert.title,
     data: { mint: alert.mint },
   }
 }

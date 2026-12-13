@@ -1,6 +1,6 @@
 import { Button } from '@/components/button'
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
+import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
 import { View } from 'react-native'
 
 type PortfolioUiEmptyProps = {
@@ -13,7 +13,8 @@ type PortfolioUiEmptyProps = {
 export function PortfolioUiEmpty({ onBrowseStocks, onSeeSample }: PortfolioUiEmptyProps) {
   return (
     <Card>
-      <EmptyState
+      <StateFrame
+        framed={false}
         action={
           <View className="gap-2">
             {onSeeSample === null ? null : (
