@@ -453,7 +453,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       historyDays: e.GAP_HISTORY_DAYS,
       fitRequestGapMs: e.GAP_FIT_REQUEST_GAP_MS,
       gradeWindowHours: e.GAP_GRADE_WINDOW_HOURS,
-      logUrl: e.GAP_LOG_URL?.replace(/\/$/, ''),
+      logUrl: e.GAP_LOG_URL.replace(/\/$/, ''),
       logTtlSeconds: e.GAP_LOG_TTL_SECONDS,
       logLookbackDays: e.GAP_LOG_LOOKBACK_DAYS,
     },
