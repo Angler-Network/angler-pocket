@@ -32,6 +32,13 @@ describe('the landing page', () => {
     expect(page).toContain('<iframe src="https://video.example.test/embed/1?a=1&#38;b=2"')
   })
 
+  it('links the demo in the footer only when a page of the video is set', () => {
+    const template = '{{demo}}'
+    expect(renderPage(template, testConfig.landing, apk)).toBe('')
+    const page = renderPage(template, { ...testConfig.landing, demoVideoUrl: 'https://video.example.test/watch' }, apk)
+    expect(page).toBe('<a href="https://video.example.test/watch">Watch the demo</a>')
+  })
+
   it('is served only for the landing host, and the API still answers there', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
     const app = createApp(testConfig)
@@ -75,8 +82,10 @@ describe('the market on the landing page', () => {
       ticker: 'NVDA',
       company: 'NVIDIA',
       logoUrl: null,
-      token: { logoUrl: null },
+      token: { logoUrl: null, symbol: 'nvdax', priceUsd: 128 },
       moveSinceLastClosePct: 0.5,
+      series: [],
+      allVenues: null,
     }
     const item = (title: string, publishedAt: string, moveSinceLastClosePct: number | null) => ({
       ticker: 'NVDA',
@@ -94,7 +103,7 @@ describe('the market on the landing page', () => {
           item('new', '2026-12-12T09:00:00Z', -1),
         ],
       } as unknown as Parameters<typeof toLandingMarket>[1],
-      { marqueeStocks: 1, alertCards: 2 },
+      { marqueeStocks: 1, alertCards: 2, plateRows: 1, quoteTicker: 'NVDA' },
     )
     expect(market.stocks.map((stock) => stock.ticker)).toEqual(['NVDA'])
     expect(market.alerts.map((alert) => alert.headline)).toEqual(['new', 'old'])

@@ -1,5 +1,8 @@
 import type { Config } from '../config'
 import type { LandingMarket } from './market'
+import { NO_PLATES } from './plates'
+import { platesHtml } from './plates-html'
+import { formatStars } from './stars'
 import type { LatestApk } from './release'
 import { alertStackHtml, escapeHtml, marqueeHtml } from './sections'
 
@@ -25,7 +28,12 @@ function videoBlock(videoUrl: string | undefined): string {
   return `<div class="video"><iframe src="${escapeHtml(videoUrl)}" title="Angler Pocket demo video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
 }
 
-const NO_MARKET: LandingMarket = { stocks: [], alerts: [] }
+/** "Watch the demo" in the footer, only when a page of the demo video is set. */
+function demoLink(url: string | undefined): string {
+  return url === undefined ? '' : `<a href="${escapeHtml(url)}">Watch the demo</a>`
+}
+
+const NO_MARKET: LandingMarket = { stocks: [], alerts: [], plates: NO_PLATES }
 
 /**
  * The page: the template with the links, the release line, the video block, the band of stocks and the alert cards put
@@ -36,7 +44,10 @@ export function renderPage(
   landing: Config['landing'],
   apk: LatestApk | null,
   market: LandingMarket = NO_MARKET,
+  stars: number | null = null,
+  nowIso: string = new Date().toISOString(),
 ): string {
+  const phones = platesHtml(market.plates, { ...landing, nowIso })
   const values: Record<string, string> = {
     origin: escapeHtml(`https://${landing.host}`),
     github: escapeHtml(landing.repoUrl),
@@ -46,7 +57,15 @@ export function renderPage(
     video: videoBlock(landing.videoUrl),
     marquee: marqueeHtml(market.stocks),
     alerts: alertStackHtml(market.alerts),
-    year: String(new Date().getUTCFullYear()),
+    year: String(new Date(nowIso).getUTCFullYear()),
+    stars: stars === null ? '' : `<span class="gh-count">${escapeHtml(formatStars(stars))}</span>`,
+    starsLabel: escapeHtml(stars === null ? 'Angler Pocket on GitHub' : `Angler Pocket on GitHub, ${stars} stars`),
+    demo: demoLink(landing.demoVideoUrl),
+    angler: escapeHtml(landing.links.angler),
+    coingecko: escapeHtml(landing.links.coingecko),
+    alertPhone: phones.alert,
+    quotePhone: phones.quote,
+    boardPhone: phones.board,
   }
   return template.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match)
 }

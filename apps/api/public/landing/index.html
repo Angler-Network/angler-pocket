@@ -253,12 +253,67 @@
       .nav-app-btn:hover {
         border-color: var(--hairline-3);
       }
+      /* The star button of open-source sites, in the nav button of the Angler landing: the mark, then the count. */
+      .gh-btn {
+        gap: 7px;
+        padding: 0 12px;
+      }
+      .gh-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .gh-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding-left: 8px;
+        border-left: 1px solid var(--hairline-2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .gh-count::before {
+        content: '\2605';
+        font-size: 11px;
+        color: var(--accent);
+      }
       @media (max-width: 520px) {
         .nav {
-          gap: 12px;
+          gap: 10px;
           padding-left: 16px;
         }
-        .nav-app-btn {
+        .gh-name {
+          display: none;
+        }
+      }
+      @media (max-width: 420px) {
+        .nav {
+          padding: 0 6px 0 14px;
+        }
+        .nav .logo {
+          gap: 8px;
+          font-size: 14px;
+        }
+        .nav .logo img {
+          width: 24px;
+          height: 24px;
+        }
+        .nav-right {
+          gap: 6px;
+        }
+        .gh-btn {
+          gap: 6px;
+          padding: 0 10px;
+        }
+        .gh-count {
+          padding-left: 6px;
+        }
+        .nav .btn-sm {
+          padding: 9px 12px;
+        }
+      }
+      @media (max-width: 380px) {
+        .nav .logo span {
           display: none;
         }
       }
@@ -838,9 +893,9 @@
         display: grid;
         gap: 18px;
       }
-      @media (min-width: 900px) {
+      @media (min-width: 1000px) {
         .tiles {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
       .tile {
@@ -848,8 +903,7 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        min-height: 520px;
-        padding: 32px 32px 0;
+        padding: 32px 28px 0;
         border: 1px solid var(--hairline-2);
         border-radius: 28px;
         background: linear-gradient(180deg, var(--card-top), var(--card-bottom));
@@ -884,69 +938,361 @@
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        margin-top: 32px;
+        margin: 28px 0 28px;
       }
-      .phone {
-        width: 250px;
-        aspect-ratio: 360/600;
+      /* ---------- Phones: Pocket's screens drawn in HTML from live data, in a frame of the 9:19.5 ratio ---------- */
+      .pp-device {
+        --z: 0.6833;
+        width: 264px;
+        aspect-ratio: 9 / 19.5;
+        padding: 9px;
+        border-radius: 42px;
+        background: linear-gradient(180deg, #1a2a3a, #0b1622);
+        box-shadow:
+          inset 0 0 0 1px rgba(182, 207, 241, 0.26),
+          0 40px 80px -36px rgba(0, 0, 0, 0.9);
+      }
+      .pp-screen {
+        position: relative;
+        height: 100%;
         overflow: hidden;
-        border-radius: 34px 34px 0 0;
-        padding: 8px 8px 0;
-        background: linear-gradient(180deg, #1a2a3a, #0e1b28);
-        border: 1px solid var(--hairline-3);
-        border-bottom: 0;
-        box-shadow: 0 -20px 60px -30px rgba(182, 207, 241, 0.25);
+        border-radius: 33px;
+        background: #070b11;
       }
-      .phone img {
-        width: 100%;
-        border-radius: 27px 27px 0 0;
-      }
-      .notif {
-        position: absolute;
-        top: 24px;
-        left: 50%;
-        z-index: 2;
-        width: min(330px, 92%);
-        transform: translateX(-50%);
-        padding: 14px 16px;
-        border: 1px solid var(--hairline-3);
-        border-radius: 18px;
-        background: rgba(14, 27, 40, 0.92);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+      .pp-plate {
+        width: 360px;
+        display: flex;
+        flex-direction: column;
+        height: 810px;
+        zoom: var(--z);
+        padding: 0 16px;
+        color: #eef2f8;
+        font-size: 15px;
+        line-height: 1.4;
         text-align: left;
+        font-variant-numeric: tabular-nums;
       }
-      .notif-top {
+      .pp-plate b {
+        font-weight: 600;
+      }
+      .pp-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 40px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pp-status-icons {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .pp-status-icons i {
+        display: block;
+        background: #eef2f8;
+        border-radius: 2px;
+      }
+      .pp-signal {
+        width: 14px;
+        height: 10px;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      }
+      .pp-wifi {
+        width: 13px;
+        height: 10px;
+        clip-path: polygon(50% 100%, 0 30%, 25% 0, 75% 0, 100% 30%);
+      }
+      .pp-battery {
+        width: 20px;
+        height: 10px;
+      }
+      .pp-mark {
+        width: 18px;
+        height: 18px;
+      }
+      .pp-logo {
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #151d28;
+      }
+      .pp-letter {
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9aa6b6;
+      }
+      .pp-appbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        font-size: 17px;
+      }
+      .pp-chip {
+        margin-left: auto;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: #151d28;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pp-clock {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0 16px;
+      }
+      .pp-moon {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        box-shadow: inset -7px -3px 0 0 #eef2f8;
+        transform: rotate(-20deg);
+      }
+      .pp-clock div {
+        display: grid;
+        gap: 2px;
+      }
+      .pp-clock b {
+        font-size: 20px;
+        letter-spacing: -0.025em;
+      }
+      .pp-clock span,
+      .pp-trade-head span {
+        font-size: 13px;
+        color: rgba(238, 242, 248, 0.85);
+      }
+      .pp-tabs {
+        display: flex;
+        gap: 22px;
+        margin: 0 -16px 14px;
+        padding: 0 16px;
+        border-bottom: 1px solid #1c2633;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9aa6b6;
+      }
+      .pp-tabs span {
+        padding: 12px 0 11px;
+      }
+      .pp-tabs .is-on {
+        color: #eef2f8;
+        box-shadow: inset 0 -2px 0 #6ea8ff;
+      }
+      .pp-card {
+        overflow: hidden;
+        margin-bottom: 12px;
+        border: 1px solid #1c2633;
+        border-radius: 16px;
+        background: #0e141c;
+      }
+      .pp-card-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid #1c2633;
+        font-size: 15px;
+      }
+      .pp-card-head span,
+      .pp-cap,
+      .pp-line {
+        font-size: 12px;
+        color: #9aa6b6;
+      }
+      .pp-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 68px;
+        padding: 0 16px;
+        border-bottom: 1px solid #1c2633;
+      }
+      .pp-row:last-child {
+        border-bottom: 0;
+      }
+      .pp-row-name,
+      .pp-row-price {
+        display: grid;
+        min-width: 0;
+      }
+      .pp-row-name {
+        flex: 1;
+      }
+      .pp-row-name b,
+      .pp-row-price b {
+        font-size: 16px;
+      }
+      .pp-row-name span {
+        overflow: hidden;
+        font-size: 13px;
+        color: #9aa6b6;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .pp-row-price {
+        justify-items: end;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pp-spark {
+        width: 64px;
+        height: 28px;
+        flex-shrink: 0;
+        fill: none;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .pp-spark.up {
+        stroke: #26a69a;
+      }
+      .pp-spark.down {
+        stroke: #ef5350;
+      }
+      .pp-spark.flat {
+        stroke: #9aa6b6;
+      }
+      .pp-plate .up {
+        color: #26a69a;
+      }
+      .pp-plate .down {
+        color: #ef5350;
+      }
+      .pp-empty {
+        padding: 16px;
+        font-size: 13px;
+        color: #9aa6b6;
+      }
+      .pp-stackbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 52px;
+        font-size: 17px;
+      }
+      .pp-back {
+        width: 10px;
+        height: 10px;
+        border-left: 2px solid #eef2f8;
+        border-bottom: 2px solid #eef2f8;
+        transform: rotate(45deg);
+      }
+      .pp-trade-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 4px 16px;
+      }
+      .pp-pad {
+        display: grid;
+        gap: 6px;
+        padding: 16px;
+      }
+      .pp-amount {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .pp-amount b {
+        font-size: 36px;
+        letter-spacing: -0.025em;
+      }
+      .pp-amount span {
+        font-size: 13px;
+        color: #9aa6b6;
+      }
+      .pp-chips {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .pp-chips span {
+        padding: 6px 12px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: #151d28;
+        font-size: 13px;
+        color: #9aa6b6;
+      }
+      .pp-chips .is-on {
+        border-color: #2a3646;
+        background: #1c2633;
+        color: #eef2f8;
+        font-weight: 600;
+      }
+      .pp-figure {
+        font-size: 20px;
+        letter-spacing: -0.025em;
+      }
+      .pp-button {
+        display: grid;
+        place-items: center;
+        height: 48px;
+        margin: auto 0 20px;
+        border-radius: 8px;
+        background: #b6cff1;
+        color: #070b11;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .pp-lock {
+        display: grid;
+        justify-items: center;
+        padding: 36px 0 40px;
+      }
+      .pp-lock span {
+        font-size: 15px;
+        color: rgba(238, 242, 248, 0.8);
+      }
+      .pp-lock b {
+        font-size: 84px;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .pp-notif {
+        padding: 14px 16px;
+        border-radius: 22px;
+        background: rgba(30, 41, 56, 0.92);
+        box-shadow: inset 0 0 0 1px rgba(182, 207, 241, 0.14);
+      }
+      .pp-notif-top {
         display: flex;
         align-items: center;
         gap: 8px;
         font-size: 12px;
-        color: var(--ink-soft);
+        color: #9aa6b6;
       }
-      .notif-top img {
-        width: 18px;
-        height: 18px;
-      }
-      .notif strong {
+      .pp-notif > b {
         display: block;
         margin-top: 8px;
         font-size: 15px;
-        font-weight: 600;
       }
-      .notif span.body {
-        display: block;
+      .pp-notif p {
+        display: -webkit-box;
         margin-top: 2px;
-        font-size: 13px;
-        color: var(--ink-mute);
+        overflow: hidden;
+        font-size: 14px;
+        color: rgba(238, 242, 248, 0.85);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
       }
-      .notif-actions {
+      .pp-notif-sub {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #9aa6b6;
+      }
+      .pp-notif-actions {
         display: flex;
-        gap: 18px;
-        margin-top: 10px;
-        font-size: 13px;
+        gap: 28px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(182, 207, 241, 0.12);
+        font-size: 14px;
         font-weight: 600;
-        color: var(--accent);
+        color: #b6cff1;
       }
       .video {
         position: relative;
@@ -963,12 +1309,12 @@
       }
       @media (max-width: 640px) {
         .tile {
-          min-height: 470px;
           padding: 24px 22px 0;
           border-radius: 24px;
         }
-        .phone {
-          width: 220px;
+        .pp-device {
+          --z: 0.6444;
+          width: 250px;
         }
       }
 
@@ -1028,101 +1374,43 @@
         }
       }
 
-      /* ---------- Footer: the card of the Angler landing ---------- */
+      /* ---------- Footer: one slim, muted row ---------- */
       .site-foot {
-        padding: 24px clamp(8px, 1.4vw, 24px) clamp(8px, 1.4vw, 24px);
+        margin-top: 24px;
+        border-top: 1px solid var(--hairline);
       }
-      .foot-card {
-        position: relative;
-        overflow: hidden;
-        max-width: 1600px;
-        margin: 0 auto;
-        padding: clamp(40px, 5vw, 64px) clamp(24px, 5vw, 72px) 28px;
-        border-radius: clamp(28px, 3.6vw, 56px);
-        background: linear-gradient(180deg, #0e1b28 0%, #13233a 100%);
-        box-shadow:
-          inset 0 0 0 1px rgba(182, 207, 241, 0.1),
-          inset 0 1px 0 rgba(182, 207, 241, 0.18);
-      }
-      .foot-card::before {
-        content: '';
-        position: absolute;
-        inset: -40% -10% auto auto;
-        width: 60%;
-        height: 120%;
-        background: radial-gradient(closest-side, rgba(182, 207, 241, 0.12), transparent);
-        pointer-events: none;
-      }
-      .foot-top {
-        position: relative;
-        display: grid;
-        gap: 40px;
-      }
-      @media (min-width: 900px) {
-        .foot-top {
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 64px;
-        }
-      }
-      .foot-brand .logo {
-        font-size: 20px;
-      }
-      .foot-brand p {
-        margin-top: 16px;
-        max-width: 36ch;
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--ink-mute);
-      }
-      .foot-cols {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, auto));
-        gap: 24px clamp(32px, 6vw, 88px);
-      }
-      @media (max-width: 520px) {
-        .foot-cols {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-      .foot-head {
-        margin-bottom: 14px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ink-soft);
-      }
-      .foot-cols ul {
-        display: grid;
-        gap: 10px;
-        list-style: none;
-      }
-      .foot-link {
-        font-size: 15px;
-        text-decoration: none;
-        opacity: 0.82;
-        transition: opacity 0.2s ease;
-      }
-      .foot-link:hover {
-        opacity: 1;
-      }
-      .foot-bottom {
-        position: relative;
+      .foot-row {
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 8px 24px;
-        margin-top: clamp(40px, 5vw, 64px);
-        padding-top: 20px;
-        border-top: 1px solid var(--hairline);
+        align-items: center;
+        justify-content: center;
+        gap: 10px 24px;
+        min-height: 64px;
+        padding-top: 18px;
+        padding-bottom: 18px;
         font-size: 13px;
         color: var(--ink-soft);
       }
-      .foot-bottom a {
-        text-decoration: none;
+      .foot-row a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         color: var(--ink-mute);
+        text-decoration: none;
+        transition: color 0.2s ease;
       }
-
+      .foot-row a:hover {
+        color: var(--ink);
+      }
+      .foot-row svg,
+      .foot-row img {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .foot-row .gh-count {
+        padding-left: 7px;
+      }
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -1156,7 +1444,10 @@
           <a href="#seeker">Seeker</a>
         </div>
         <div class="nav-right">
-          <a class="nav-app-btn" href="{{github}}">GitHub</a>
+          <a class="nav-app-btn gh-btn" href="{{github}}" aria-label="{{starsLabel}}"
+            ><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#github-mark" /></svg
+            ><span class="gh-name">GitHub</span>{{stars}}</a
+          >
           <a class="btn btn-primary btn-sm" href="/download">Download</a>
         </div>
       </nav>
@@ -1206,88 +1497,33 @@
               <h2 class="sec-title">From the alert to the trade, after the bell.</h2>
               <p class="sec-lede reveal">
                 News breaks at night and at the weekend. The tokenized stock on Solana is the only live price, and
-                Angler Pocket puts it next to the story. Screens of the release APK on live data.
+                Angler Pocket puts it next to the story. The screens below are drawn from live data.
               </p>
             </div>
             <div class="tiles">
               <article class="tile reveal">
-                <h3>From the alert to the quote</h3>
+                <h3>The alert</h3>
                 <p>
-                  An alert for a stock you follow or hold names the move since the close. Buy opens the trade with the
-                  quote asked; your wallet signs, never the notification.
+                  News about a stock you follow or hold breaks while Wall Street is closed: the move since the close,
+                  the headline, and Buy and Sell. Nothing is signed from a notification.
                 </p>
-                <div class="tile-visual">
-                  <div class="notif" aria-hidden="true">
-                    <div class="notif-top">
-                      <img src="/assets/mark.svg" alt="" width="18" height="18" />Angler Pocket · now
-                    </div>
-                    <strong>NVDA +1.20% since Fri close</strong>
-                    <span class="body">Wall Street closed · opens Mon 9:30 AM ET</span>
-                    <div class="notif-actions"><span>Buy</span><span>Sell</span></div>
-                  </div>
-                  <div class="phone">
-                    <img
-                      src="/assets/screen-3.webp"
-                      alt="Buy NVIDIA: the quote for 10 USDC"
-                      width="360"
-                      height="800"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
+                <div class="tile-visual">{{alertPhone}}</div>
               </article>
               <article class="tile reveal">
-                <h3>Tokenized stocks after hours</h3>
+                <h3>The quote</h3>
                 <p>
-                  Every tokenized stock with a real pool on Solana: its price and its move since the close. Deep pools
-                  first; a thin pool or a price gap is marked.
+                  Buy opens the trade with the amount set and the quote asked at the live price on Solana. Your wallet
+                  signs it, through Mobile Wallet Adapter.
                 </p>
-                <div class="tile-visual">
-                  <div class="phone">
-                    <img
-                      src="/assets/screen-1.webp"
-                      alt="Markets: Wall Street is closed, the movers since the close"
-                      width="360"
-                      height="800"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
+                <div class="tile-visual">{{quotePhone}}</div>
               </article>
               <article class="tile reveal">
-                <h3>The next open, estimated</h3>
+                <h3>After hours</h3>
                 <p>
-                  While Wall Street is closed, a stock shows where it is likely to open on Solana, with a range fitted
-                  on a year of prices, graded after the bell.
+                  Every tokenized stock with a real pool, its price and its move since the close, deep pools first. Live
+                  data, drawn when this page was served.
                 </p>
-                <div class="tile-visual">
-                  <div class="phone">
-                    <img
-                      src="/assets/screen-2.webp"
-                      alt="NVIDIA: the move since the close, the chart and the next open estimate"
-                      width="360"
-                      height="800"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-              </article>
-              <article class="tile reveal">
-                <h3>Your stocks and tokens</h3>
-                <p>
-                  Connect a Solana wallet: what your tokens are worth, your stocks after hours, and the news about them.
-                </p>
-                <div class="tile-visual">
-                  <div class="phone">
-                    <img
-                      src="/assets/screen-4.webp"
-                      alt="Portfolio: the total and your stocks after hours"
-                      width="360"
-                      height="800"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
+                <div class="tile-visual">{{boardPhone}}</div>
               </article>
             </div>
             {{video}}
@@ -1320,45 +1556,23 @@
     </main>
 
     <footer class="site-foot">
-      <div class="foot-card">
-        <div class="foot-top">
-          <div class="foot-brand">
-            <a class="logo" href="/"
-              ><img src="/assets/mark.svg" alt="" width="28" height="28" /><span>Angler Pocket</span></a
-            >
-            <p>Tokenized stocks after hours, on Solana Seeker. Data by CoinGecko.</p>
-          </div>
-          <nav class="foot-cols" aria-label="Footer">
-            <div>
-              <p class="foot-head">App</p>
-              <ul>
-                <li><a class="foot-link" href="/download">Download APK</a></li>
-                <li><a class="foot-link" href="{{releases}}">Releases</a></li>
-              </ul>
-            </div>
-            <div>
-              <p class="foot-head">Code</p>
-              <ul>
-                <li><a class="foot-link" href="{{github}}">GitHub</a></li>
-                <li><a class="foot-link" href="{{api}}">API</a></li>
-              </ul>
-            </div>
-            <div>
-              <p class="foot-head">Data</p>
-              <ul>
-                <li><a class="foot-link" href="https://www.coingecko.com/en/api">CoinGecko API</a></li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-        <div class="foot-bottom">
-          <span>© {{year}} Angler · Angler Pocket</span>
-          <a href="#">Back to top</a>
-        </div>
+      <div class="wrap foot-row">
+        <a href="{{github}}" aria-label="{{starsLabel}}"
+          ><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#github-mark" /></svg>GitHub{{stars}}</a
+        >
+        {{demo}}
+        <a href="{{angler}}"><img src="/assets/mark.svg" alt="" width="15" height="15" />by Angler</a>
+        <a href="{{coingecko}}">Data by CoinGecko</a>
       </div>
     </footer>
 
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="github-mark" viewBox="0 0 16 16">
+        <path
+          fill="currentColor"
+          d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+        />
+      </symbol>
       <symbol id="mark-outline" viewBox="0 0 582.9 582.8">
         <path
           fill="none"

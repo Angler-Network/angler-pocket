@@ -71,6 +71,18 @@ export const testConfig: Config = {
     marqueeStocks: 3,
     alertCards: 2,
     marketTimeoutMs: 50,
+    repoApiUrl: 'https://api.example.test/repos/pocket',
+    starsTtlSeconds: 3600,
+    demoVideoUrl: undefined,
+    links: {
+      angler: 'https://angler.example.test',
+      coingecko: 'https://coingecko.example.test',
+    },
+    exchangeTimeZone: 'America/New_York',
+    exchangeZoneLabel: 'ET',
+    quoteTicker: 'NVDA',
+    quoteUsdc: 10,
+    plateRows: 3,
   },
   news: {
     maxMints: 5,

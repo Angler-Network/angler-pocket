@@ -3,13 +3,13 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Linking, View } from 'react-native'
 
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { Text } from '@/components/text'
-import { app } from '@/config'
+import { app, links } from '@/config'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useRefreshAlertsStateOnFocus } from '@/features/alerts/data-access/use-alerts-state'
 import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setting'
 import { followingStatus } from '@/features/alerts/util/following-status'
 import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
+import { SettingsUiAbout } from '@/features/settings/ui/settings-ui-about'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { SeekerFeatureCard } from '@/features/seeker/seeker-feature-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -18,6 +18,15 @@ import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wall
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'
 import { WalletFeatureSignIn } from '@/features/wallet/wallet-feature-sign-in'
+
+// The address without its scheme: React Native's URL does not read the host of an address.
+const hostOf = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+
+/** What the About card links: the address shown is the host, the page opens in the browser of the app. */
+const ABOUT_LINKS = [
+  { label: 'Website', value: hostOf(links.website), url: links.website },
+  { label: 'Source code', value: 'GitHub', url: links.github },
+] as const
 
 export function SettingsFeatureEntry() {
   const { account, signIn } = useMobileWallet()
@@ -48,9 +57,9 @@ export function SettingsFeatureEntry() {
         status={followingStatus(followed.length, alerts.enabled, alerts.lastCheckedAt)}
       />
       <ShellUiThemeSwitcher />
-      <View className="items-center gap-1 pt-2">
+      <SettingsUiAbout links={ABOUT_LINKS} version={`${app.name} ${Constants.expoConfig?.version ?? ''}`.trim()} />
+      <View className="items-center pt-2">
         <CoingeckoAttribution />
-        <Text className="text-caption text-app-faint">{`${app.name} v${Constants.expoConfig?.version ?? ''}`}</Text>
       </View>
     </ShellUiPage>
   )
