@@ -19,6 +19,8 @@ export type GapSample = {
   movePct: number
   /** The move from the close to the bell, in percent: what the estimate is for. */
   gapPct: number
+  /** The stock the sample is of: the range of an estimate is scaled to how much the line misses on that stock. */
+  ticker?: string
 }
 
 export type GapSession = { closeAt: Date; openAt: Date }

@@ -1,14 +1,14 @@
 {
-  "version": "2026-12-11-29cebd3",
-  "fittedAt": "2026-12-12T19:58:08.284Z",
-  "codeVersion": "29cebd3",
+  "version": "2026-12-11-035605c",
+  "fittedAt": "2026-12-13T05:54:25.803Z",
+  "codeVersion": "035605c",
   "data": {
-    "from": "2025-12-15T14:30:00.000Z",
+    "from": "2025-12-16T14:30:00.000Z",
     "to": "2026-12-11T14:30:00.000Z",
     "tokens": 18,
-    "sessions": 250,
+    "sessions": 249,
     "trainSessions": 187,
-    "testSessions": 63,
+    "testSessions": 62,
     "leftOut": 1
   },
   "settings": {
@@ -27,137 +27,137 @@
     {
       "fromHours": 0,
       "toHours": 2,
-      "trainSamples": 3430,
+      "trainSamples": 3455,
       "trainSessions": 187,
-      "testSamples": 2136,
-      "testSessions": 63,
+      "testSamples": 2103,
+      "testSessions": 62,
       "line": {
-        "intercept": -0.07844467198357948,
-        "slope": 1.0220043082285633
+        "intercept": -0.07500514023633657,
+        "slope": 1.0214936483313608
       },
-      "residualLowPct": -1.0688052935178176,
-      "residualHighPct": 1.2928386425624836,
+      "residualLowPct": -0.9562001803660005,
+      "residualHighPct": 1.271186415600295,
       "hasEstimate": true,
       "scores": {
         "model": {
-          "mae": 0.7945631116015224,
-          "hitRate": 0.8459737827715356
+          "mae": 0.7991291948657097,
+          "hitRate": 0.8459343794579173
         },
         "noGap": {
-          "mae": 1.861126155165666,
+          "mae": 1.8686441375073666,
           "hitRate": null
         },
         "moveSoFar": {
-          "mae": 0.783230496314892,
-          "hitRate": 0.852996254681648
+          "mae": 0.7889074053958562,
+          "hitRate": 0.8521160247265811
         }
       }
     },
     {
       "fromHours": 2,
       "toHours": 8,
-      "trainSamples": 10285,
+      "trainSamples": 10367,
       "trainSessions": 187,
-      "testSamples": 6409,
-      "testSessions": 63,
+      "testSamples": 6316,
+      "testSessions": 62,
       "line": {
-        "intercept": -0.04542799152204535,
-        "slope": 0.9666526749463428
+        "intercept": -0.04379375482531549,
+        "slope": 0.9660115411363984
       },
-      "residualLowPct": -1.7385452342004715,
-      "residualHighPct": 1.642299698683029,
+      "residualLowPct": -1.3563556641648042,
+      "residualHighPct": 1.5386195249110237,
       "hasEstimate": true,
       "scores": {
         "model": {
-          "mae": 1.086296738723959,
-          "hitRate": 0.7734435949446091
+          "mae": 1.0939948199872451,
+          "hitRate": 0.7732742241925269
         },
         "noGap": {
-          "mae": 1.863985294875358,
+          "mae": 1.8716571681536038,
           "hitRate": null
         },
         "moveSoFar": {
-          "mae": 1.0832437198591638,
-          "hitRate": 0.7764081760024965
+          "mae": 1.091007926544372,
+          "hitRate": 0.775965801139962
         }
       }
     },
     {
       "fromHours": 8,
       "toHours": 24,
-      "trainSamples": 18002,
+      "trainSamples": 18106,
       "trainSessions": 187,
-      "testSamples": 11168,
-      "testSessions": 63,
+      "testSamples": 11015,
+      "testSessions": 62,
       "line": {
-        "intercept": -0.0012153564602317007,
-        "slope": 0.8761803213113049
+        "intercept": -0.0104898920796649,
+        "slope": 0.8802442643351662
       },
-      "residualLowPct": -2.345045087808874,
-      "residualHighPct": 2.5244894532924866,
+      "residualLowPct": -1.8256008362599712,
+      "residualHighPct": 2.139445017846894,
       "hasEstimate": true,
       "scores": {
         "model": {
-          "mae": 1.5660809119212424,
-          "hitRate": 0.6660100286532952
+          "mae": 1.5741148770535538,
+          "hitRate": 0.6639128461189288
         },
         "noGap": {
-          "mae": 1.9463104072813768,
+          "mae": 1.9554077723455763,
           "hitRate": null
         },
         "moveSoFar": {
-          "mae": 1.5525007675915496,
-          "hitRate": 0.6608166189111748
+          "mae": 1.5610228511947304,
+          "hitRate": 0.6597367226509305
         }
       }
     },
     {
       "fromHours": 24,
       "toHours": 48,
-      "trainSamples": 8847,
-      "trainSessions": 42,
-      "testSamples": 5157,
+      "trainSamples": 8825,
+      "trainSessions": 41,
+      "testSamples": 5160,
       "testSessions": 13,
       "line": {
-        "intercept": 0.1385051402532,
-        "slope": 0.46021231512060073
+        "intercept": 0.13305018104929067,
+        "slope": 0.46264617060086916
       },
-      "residualLowPct": -2.4220057150300938,
-      "residualHighPct": 4.297792268320105,
+      "residualLowPct": -1.6643477500692585,
+      "residualHighPct": 3.3455692432826387,
       "hasEstimate": true,
       "scores": {
         "model": {
-          "mae": 2.18486743843967,
-          "hitRate": 0.682955206515416
+          "mae": 2.1755435161688164,
+          "hitRate": 0.6813953488372093
         },
         "noGap": {
-          "mae": 2.4430138871807445,
+          "mae": 2.4330115601382527,
           "hitRate": null
         },
         "moveSoFar": {
-          "mae": 2.1085800341130496,
-          "hitRate": 0.6234244715920109
+          "mae": 2.0996022202645124,
+          "hitRate": 0.622093023255814
         }
       }
     },
     {
       "fromHours": 48,
       "toHours": null,
-      "trainSamples": 7881,
-      "trainSessions": 40,
+      "trainSamples": 7848,
+      "trainSessions": 39,
       "testSamples": 3522,
       "testSessions": 12,
       "line": {
-        "intercept": 0.1663127744335667,
-        "slope": 0.4465912286666537
+        "intercept": 0.16734529533296408,
+        "slope": 0.4459564696113918
       },
-      "residualLowPct": -2.832446162839944,
-      "residualHighPct": 4.287441903097175,
+      "residualLowPct": -1.9306413495148242,
+      "residualHighPct": 3.2416693520279267,
       "hasEstimate": true,
       "scores": {
         "model": {
-          "mae": 2.2561524883321415,
-          "hitRate": 0.6635434412265758
+          "mae": 2.2561173407047472,
+          "hitRate": 0.6629755820556502
         },
         "noGap": {
           "mae": 2.380479696124785,
@@ -169,5 +169,22 @@
         }
       }
     }
-  ]
+  ],
+  "stockScales": {
+    "SPCX": 1.388412444577592,
+    "NVDA": 0.8091696872442965,
+    "QQQ": 0.5272511532107435,
+    "CRCL": 1.9831933967513093,
+    "SKHY": 2.9634509544900363,
+    "TSLA": 0.9161872566791716,
+    "SPY": 0.39095690769656166,
+    "GOOGL": 0.7569161045239654,
+    "HOOD": 1.805552570521273,
+    "COIN": 1.8224661740382164,
+    "MSTR": 2.179194039518896,
+    "GLD": 0.7453685778823349,
+    "AMZN": 0.7256902917258699,
+    "AVGO": 1.5743123989124137,
+    "GME": 1.0256071632894754
+  }
 }

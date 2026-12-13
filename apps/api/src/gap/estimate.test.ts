@@ -33,6 +33,7 @@ const model: GapModel = {
   },
   settings: { bucketEdgesHours: [2, 8], minSamples: 200, testShare: 0.25, rangeLowPct: 10, maxAbsMovePct: 25 },
   buckets: [bucket(0, 2), bucket(2, 8, { hasEstimate: false, testSamples: 50 }), bucket(8, null)],
+  stockScales: { SPY: 0.5 },
 }
 const HOUR_MS = 3_600_000
 
@@ -48,7 +49,10 @@ describe('buckets', () => {
 describe('estimateGap', () => {
   it('is the line of the bucket at the move so far, with the range of its errors around it', () => {
     // 3% above the close, 10 hours before the open: 0.1 + 0.5 * 3 = 1.6, range -1.2 to +1.6 around it.
-    const result = estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * HOUR_MS }, model)
+    const result = estimateGap(
+      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * HOUR_MS, ticker: 'TSLA' },
+      model,
+    )
     expect(result.ok && result.estimate.movePct).toBeCloseTo(3, 12)
     expect(result.ok && result.estimate.gapPct).toBeCloseTo(1.6, 12)
     expect(result.ok && result.estimate).toMatchObject({
@@ -62,22 +66,36 @@ describe('estimateGap', () => {
     expect(result.ok && result.estimate.highPct).toBeCloseTo(3.2, 12)
   })
 
+  it('scales the range to the stock: a stock the line misses by half as much gets half the range', () => {
+    const result = estimateGap(
+      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * HOUR_MS, ticker: 'SPY' },
+      model,
+    )
+    expect(result.ok && result.estimate.gapPct).toBeCloseTo(1.6, 12)
+    expect(result.ok && result.estimate.lowPct).toBeCloseTo(1.0, 12)
+    expect(result.ok && result.estimate.highPct).toBeCloseTo(2.4, 12)
+  })
+
   it('says there is not enough data for a bucket without an estimate', () => {
-    expect(estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 5 * HOUR_MS }, model)).toEqual({
+    expect(
+      estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 5 * HOUR_MS, ticker: 'TSLA' }, model),
+    ).toEqual({
       ok: false,
       reason: 'not-enough-data',
     })
   })
 
   it('gives nothing once the exchange is open, and nothing for a price that is not a price', () => {
-    expect(estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 0 }, model)).toEqual({
+    expect(estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 0, ticker: 'TSLA' }, model)).toEqual({
       ok: false,
       reason: 'open',
     })
-    expect(estimateGap({ priceNowUsd: 0, priceAtLastCloseUsd: 100, msToOpen: HOUR_MS }, model)).toEqual({
-      ok: false,
-      reason: 'not-enough-data',
-    })
+    expect(estimateGap({ priceNowUsd: 0, priceAtLastCloseUsd: 100, msToOpen: HOUR_MS, ticker: 'TSLA' }, model)).toEqual(
+      {
+        ok: false,
+        reason: 'not-enough-data',
+      },
+    )
   })
 })
 

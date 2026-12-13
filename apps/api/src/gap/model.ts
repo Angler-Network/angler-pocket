@@ -59,6 +59,11 @@ export const gapModelSchema = z.object({
     maxAbsMovePct: z.number(),
   }),
   buckets: z.array(bucketSchema).min(2),
+  /**
+   * How much the line misses on each stock against the typical stock (1). The range of an estimate is the range of its
+   * bucket times the scale of the stock; a stock that is not listed has the scale 1.
+   */
+  stockScales: z.record(z.string(), z.number().positive()).default({}),
 })
 export type GapModel = z.infer<typeof gapModelSchema>
 export type GapBucket = GapModel['buckets'][number]

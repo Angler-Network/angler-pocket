@@ -44,3 +44,25 @@ export function dataSummary(model: GapModel): string {
     `${data.leftOut} opens left out for a move above ${model.settings.maxAbsMovePct}%. Version ${model.version}.`
   )
 }
+
+/**
+ * The share of the test samples of each stock that fell inside the range, with one range for every stock and with the
+ * range scaled to the stock. A share far from the target means the range was too wide (above) or too narrow (below).
+ */
+export function coverageTable(
+  pooled: Readonly<Record<string, number>>,
+  scaled: Readonly<Record<string, number>>,
+  scales: Readonly<Record<string, number>>,
+): string {
+  const head = ['Stock', 'Scale', 'Inside one range', 'Inside the scaled range']
+  const line = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
+  const rows = Object.keys(scaled)
+    .sort()
+    .map((ticker) => [
+      ticker,
+      (scales[ticker] ?? 1).toFixed(2),
+      pct(pooled[ticker] ?? null),
+      pct(scaled[ticker] ?? null),
+    ])
+  return [line(head), line(head.map(() => '---')), ...rows.map(line)].join('\n')
+}

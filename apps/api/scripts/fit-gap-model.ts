@@ -6,13 +6,14 @@ import { fileURLToPath } from 'node:url'
 import { createCoingeckoClient } from '../src/coingecko/client'
 import { createMarket } from '../src/coingecko/market'
 import { loadConfig } from '../src/config'
-import { fitBuckets } from '../src/gap/fit'
+import { fitBuckets, splitBySession } from '../src/gap/fit'
+import { coverageByStock } from '../src/gap/range-scale'
 import { GAP_MODEL_FILE, gapModelSchema, type GapModel } from '../src/gap/model'
 import { gapsBetween, gapSamples, indexQuarterHour, measureGap, type GapSample } from '../src/gap/samples'
 import { loadSessions } from '../src/market/sessions'
 import { createMintMultipliers } from '../src/solana/mint-multipliers'
 import type { Fetch } from '../src/upstream'
-import { dataSummary, scoreTable } from './gap-fit/report'
+import { coverageTable, dataSummary, scoreTable } from './gap-fit/report'
 import { deepPoolTokens } from './gap-fit/universe'
 import { cachedHistory, HOURLY, perUiToken, QUARTER_HOUR, readHistory, secondsAgo } from './gap-fit/history'
 import { retryingFetch } from './recording/retry'
@@ -103,7 +104,9 @@ async function main() {
     for (const session of gaps) {
       const measured = measureGap(session, series)
       if (measured !== null && Math.abs(measured.gapPct) > gap.maxAbsMovePct) leftOut += 1
-      samples.push(...gapSamples(session, series, gap.maxAbsMovePct))
+      samples.push(
+        ...gapSamples(session, series, gap.maxAbsMovePct).map((sample) => ({ ...sample, ticker: token.ticker })),
+      )
     }
     console.log(
       `[${index + 1}/${tokens.length}] ${token.ticker} ${token.symbol}: ${hourly.candles.length} hourly + ${quarterHour.candles.length} ` +
@@ -118,7 +121,7 @@ async function main() {
     rangeLowPct: gap.rangeLowPct,
     maxAbsMovePct: gap.maxAbsMovePct,
   }
-  const { buckets, trainSessions, testSessions } = fitBuckets(samples, settings)
+  const { buckets, stockScales, trainSessions, testSessions } = fitBuckets(samples, settings)
   const opens = [...new Set(samples.map((sample) => sample.openAtMs))].sort((a, b) => a - b)
   const first = opens[0]
   const last = opens.at(-1)
@@ -139,11 +142,22 @@ async function main() {
     },
     settings,
     buckets,
+    stockScales,
   })
   mkdirSync(dirname(GAP_MODEL_FILE), { recursive: true })
   writeFileSync(GAP_MODEL_FILE, `${JSON.stringify(model, null, 2)}\n`)
 
   console.log(`\n${scoreTable(model)}\n\n${dataSummary(model)}`)
+  // The same fit with one range for every stock, to show what the scale changes on the test sessions.
+  const pooled = fitBuckets(
+    samples.map(({ openAtMs, hoursToOpen, movePct, gapPct }) => ({ openAtMs, hoursToOpen, movePct, gapPct })),
+    settings,
+  )
+  const { test } = splitBySession(samples, settings.testShare)
+  const edges = settings.bucketEdgesHours
+  console.log(
+    `\n${coverageTable(coverageByStock(test, pooled.buckets, edges, {}), coverageByStock(test, buckets, edges, stockScales), stockScales)}`,
+  )
   console.log(`wrote ${GAP_MODEL_FILE}; ${calls} requests in ${Math.round((Date.now() - startedAt) / MS_PER_SECOND)} s`)
 }
 

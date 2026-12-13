@@ -33,7 +33,30 @@ Scores are only from the test set:
 - The baseline "the gap is the move so far" (`y = x`): its MAE and sign hit rate.
 
 The range of an estimate is the `GAP_RANGE_LOW_PCT`-th and the (100 minus it)-th percentile of the model errors on the test
-set, added to the estimate. So the range says what the model was off by on sessions that it had not seen. A bucket with
+set, added to the estimate. So the range says what the model was off by on sessions that it had not seen.
+
+The range is scaled to the stock. The line misses an index fund by much less than a crypto stock, so one range for every
+stock is too wide for SPY and too narrow for MSTR. On the fit sessions, the fit measures how much the line misses on each
+stock against the typical stock (`stockScales` in the model; each error is first divided by the median error of its
+bucket). On the test sessions, the percentiles are of the errors divided by that scale. An estimate multiplies the range
+of its bucket by the scale of the stock. A stock with fewer than `GAP_MIN_SAMPLES` fit samples has the scale 1.
+
+What the scale changes, on the test sessions of the fit of 13 December 2026 (target: 80% of the gaps inside the range):
+
+| Stock | Scale | Inside one range | Inside the scaled range |
+| ----- | ----- | ---------------- | ----------------------- |
+| SPY   | 0.39  | 96%              | 75%                     |
+| QQQ   | 0.53  | 95%              | 74%                     |
+| NVDA  | 0.81  | 78%              | 65%                     |
+| TSLA  | 0.92  | 86%              | 76%                     |
+| AVGO  | 1.57  | 70%              | 81%                     |
+| HOOD  | 1.81  | 61%              | 79%                     |
+| COIN  | 1.82  | 67%              | 82%                     |
+| MSTR  | 2.18  | 59%              | 84%                     |
+| SKHY  | 2.96  | 57%              | 91%                     |
+
+Over the 18 stocks, the share inside the range was 57% to 100% with one range (on average 12 points from 80%) and 65% to
+99% with the scaled range (on average 7 points from 80%). The fit script prints this table for every stock. A bucket with
 fewer than `GAP_MIN_SAMPLES` test samples has no estimate: the app says "Not enough data yet".
 
 A session whose gap or whose move is larger than `GAP_MAX_ABS_MOVE_PCT` is left out. At that size the cause is a
@@ -96,6 +119,7 @@ Commit the new `gap-model.json` and the README table together.
 | `apps/api/src/gap/bell.ts`              | The bell price from 15 minute candles                     |
 | `apps/api/src/gap/samples.ts`           | The samples of one session, from the candles              |
 | `apps/api/src/gap/fit.ts`               | Least squares, the split by time, the scores and ranges   |
+| `apps/api/src/gap/range-scale.ts`       | The scale of each stock, and the share inside the range   |
 | `apps/api/src/gap/estimate.ts`          | The estimate from the model, and the grade of an estimate |
 | `apps/api/src/gap/model.ts`             | The schema of `gap-model.json`                            |
 | `apps/api/scripts/fit-gap-model.ts`     | The script that reads the candles and writes the model    |

@@ -31,6 +31,7 @@ const model = {
       testSessions: 12,
     },
   ],
+  stockScales: {},
 } as unknown as GapModel
 
 function board(over: { isOpen?: boolean; deepPool?: boolean; asOf?: string; priceUsd?: number | null } = {}): Board {

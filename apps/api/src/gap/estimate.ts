@@ -27,6 +27,8 @@ export type EstimateInput = {
   priceAtLastCloseUsd: number
   /** The time from now to the next open, in ms. */
   msToOpen: number
+  /** The stock: its range is scaled to how much the line misses on it. */
+  ticker: string
 }
 
 /** `not-enough-data` is a bucket with too few test samples (or no fit); `open` is a time at or after the open. */
@@ -34,7 +36,8 @@ export type EstimateResult = { ok: true; estimate: GapEstimate } | { ok: false; 
 
 /**
  * The estimate of the next open gap from the move since the close and the hours to the open, on a fitted model:
- * `gap = intercept + slope x` of the bucket that the hours fall in, with the range of the errors of that bucket.
+ * `gap = intercept + slope x` of the bucket that the hours fall in, with the range of the errors of that bucket times the
+ * scale of the stock.
  */
 export function estimateGap(input: EstimateInput, model: GapModel): EstimateResult {
   const hoursToOpen = input.msToOpen / MS_PER_HOUR
@@ -54,12 +57,13 @@ export function estimateGap(input: EstimateInput, model: GapModel): EstimateResu
   }
   const movePct = (input.priceNowUsd / input.priceAtLastCloseUsd - 1) * PERCENT
   const gapPct = bucket.line.intercept + bucket.line.slope * movePct
+  const scale = model.stockScales[input.ticker] ?? 1
   return {
     ok: true,
     estimate: {
       gapPct,
-      lowPct: gapPct + bucket.residualLowPct,
-      highPct: gapPct + bucket.residualHighPct,
+      lowPct: gapPct + scale * bucket.residualLowPct,
+      highPct: gapPct + scale * bucket.residualHighPct,
       movePct,
       hoursToOpen,
       n: bucket.testSamples,
