@@ -32,6 +32,13 @@ describe('the landing page', () => {
     expect(page).toContain('<iframe src="https://video.example.test/embed/1?a=1&#38;b=2"')
   })
 
+  it('links the demo in the footer only when a page of the video is set', () => {
+    const template = '{{demo}}'
+    expect(renderPage(template, testConfig.landing, apk)).toBe('')
+    const page = renderPage(template, { ...testConfig.landing, demoVideoUrl: 'https://video.example.test/watch' }, apk)
+    expect(page).toBe('<a href="https://video.example.test/watch">Watch the demo</a>')
+  })
+
   it('is served only for the landing host, and the API still answers there', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
     const app = createApp(testConfig)

@@ -34,7 +34,7 @@ function LinkRow({ last, link }: { last: boolean; link: AboutLink }) {
   )
 }
 
-/** The About card of Settings: the version of the app, its website, its code and the Angler products it is part of. */
+/** The About card of Settings: the version of the app, its website and its code. */
 export function SettingsUiAbout({ links, version }: SettingsUiAboutProps) {
   return (
     <Card testID="about-card">

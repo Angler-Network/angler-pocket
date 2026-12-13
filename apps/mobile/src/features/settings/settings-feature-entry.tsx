@@ -26,7 +26,6 @@ const hostOf = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '
 const ABOUT_LINKS = [
   { label: 'Website', value: hostOf(links.website), url: links.website },
   { label: 'Source code', value: 'GitHub', url: links.github },
-  { label: 'Part of Angler', value: hostOf(links.angler), url: links.angler },
 ] as const
 
 export function SettingsFeatureEntry() {

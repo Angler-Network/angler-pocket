@@ -1374,100 +1374,43 @@
         }
       }
 
-      /* ---------- Footer: the card of the Angler landing ---------- */
+      /* ---------- Footer: one slim, muted row ---------- */
       .site-foot {
-        padding: 24px clamp(8px, 1.4vw, 24px) clamp(8px, 1.4vw, 24px);
+        margin-top: 24px;
+        border-top: 1px solid var(--hairline);
       }
-      .foot-card {
-        position: relative;
-        overflow: hidden;
-        max-width: 1600px;
-        margin: 0 auto;
-        padding: clamp(40px, 5vw, 64px) clamp(24px, 5vw, 72px) 28px;
-        border-radius: clamp(28px, 3.6vw, 56px);
-        background: linear-gradient(180deg, #0e1b28 0%, #13233a 100%);
-        box-shadow:
-          inset 0 0 0 1px rgba(182, 207, 241, 0.1),
-          inset 0 1px 0 rgba(182, 207, 241, 0.18);
-      }
-      .foot-card::before {
-        content: '';
-        position: absolute;
-        inset: -40% -10% auto auto;
-        width: 60%;
-        height: 120%;
-        background: radial-gradient(closest-side, rgba(182, 207, 241, 0.12), transparent);
-        pointer-events: none;
-      }
-      .foot-top {
-        position: relative;
-        display: grid;
-        gap: 40px;
-      }
-      @media (min-width: 900px) {
-        .foot-top {
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 64px;
-        }
-      }
-      .foot-brand .logo {
-        font-size: 20px;
-      }
-      .foot-brand p {
-        margin-top: 16px;
-        max-width: 36ch;
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--ink-mute);
-      }
-      .foot-cols {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, auto));
-        gap: 24px clamp(32px, 6vw, 88px);
-      }
-      @media (max-width: 520px) {
-        .foot-cols {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-      .foot-head {
-        margin-bottom: 14px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ink-soft);
-      }
-      .foot-cols ul {
-        display: grid;
-        gap: 10px;
-        list-style: none;
-      }
-      .foot-link {
-        font-size: 14px;
-        color: var(--ink-mute);
-        text-decoration: none;
-        opacity: 0.82;
-        transition: opacity 0.2s ease;
-      }
-      .foot-link:hover {
-        opacity: 1;
-      }
-      .foot-bottom {
-        position: relative;
+      .foot-row {
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 8px 24px;
-        margin-top: clamp(40px, 5vw, 64px);
-        padding-top: 20px;
-        border-top: 1px solid var(--hairline);
+        align-items: center;
+        justify-content: center;
+        gap: 10px 24px;
+        min-height: 64px;
+        padding-top: 18px;
+        padding-bottom: 18px;
         font-size: 13px;
         color: var(--ink-soft);
       }
-      .foot-bottom a {
-        text-decoration: none;
+      .foot-row a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         color: var(--ink-mute);
+        text-decoration: none;
+        transition: color 0.2s ease;
       }
-
+      .foot-row a:hover {
+        color: var(--ink);
+      }
+      .foot-row svg,
+      .foot-row img {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .foot-row .gh-count {
+        padding-left: 7px;
+      }
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -1502,11 +1445,7 @@
         </div>
         <div class="nav-right">
           <a class="nav-app-btn gh-btn" href="{{github}}" aria-label="{{starsLabel}}"
-            ><svg viewBox="0 0 16 16" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-              /></svg
+            ><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#github-mark" /></svg
             ><span class="gh-name">GitHub</span>{{stars}}</a
           >
           <a class="btn btn-primary btn-sm" href="/download">Download</a>
@@ -1617,49 +1556,23 @@
     </main>
 
     <footer class="site-foot">
-      <div class="foot-card">
-        <div class="foot-top">
-          <div class="foot-brand">
-            <a class="logo" href="{{angler}}"
-              ><img src="/assets/mark.svg" alt="" width="28" height="28" /><span>Part of Angler</span></a
-            >
-            <p>Angler Pocket shows tokenized stocks after hours, on Solana Seeker.</p>
-          </div>
-          <nav class="foot-cols" aria-label="Footer">
-            <div>
-              <p class="foot-head">Angler</p>
-              <ul>
-                <li><a class="foot-link" href="{{news}}">News by Angler</a></li>
-                <li><a class="foot-link" href="{{movers}}">Angler Movers</a></li>
-                <li><a class="foot-link" href="{{fills}}">Angler Fills</a></li>
-                <li><a class="foot-link" href="{{origin}}">Angler Pocket</a></li>
-              </ul>
-            </div>
-            <div>
-              <p class="foot-head">App</p>
-              <ul>
-                <li><a class="foot-link" href="/download">Download APK</a></li>
-                <li><a class="foot-link" href="{{releases}}">Releases</a></li>
-                {{demo}}
-              </ul>
-            </div>
-            <div>
-              <p class="foot-head">Code</p>
-              <ul>
-                <li><a class="foot-link" href="{{github}}">GitHub</a></li>
-                <li><a class="foot-link" href="{{api}}">API</a></li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-        <div class="foot-bottom">
-          <span>© {{year}} Angler · <a href="{{coingecko}}">Data by CoinGecko</a></span>
-          <a href="#">Back to top</a>
-        </div>
+      <div class="wrap foot-row">
+        <a href="{{github}}" aria-label="{{starsLabel}}"
+          ><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#github-mark" /></svg>GitHub{{stars}}</a
+        >
+        {{demo}}
+        <a href="{{angler}}"><img src="/assets/mark.svg" alt="" width="15" height="15" />by Angler</a>
+        <a href="{{coingecko}}">Data by CoinGecko</a>
       </div>
     </footer>
 
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="github-mark" viewBox="0 0 16 16">
+        <path
+          fill="currentColor"
+          d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+        />
+      </symbol>
       <symbol id="mark-outline" viewBox="0 0 582.9 582.8">
         <path
           fill="none"

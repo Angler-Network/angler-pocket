@@ -30,7 +30,7 @@ function videoBlock(videoUrl: string | undefined): string {
 
 /** "Watch the demo" in the footer, only when a page of the demo video is set. */
 function demoLink(url: string | undefined): string {
-  return url === undefined ? '' : `<li><a class="foot-link" href="${escapeHtml(url)}">Watch the demo</a></li>`
+  return url === undefined ? '' : `<a href="${escapeHtml(url)}">Watch the demo</a>`
 }
 
 const NO_MARKET: LandingMarket = { stocks: [], alerts: [], plates: NO_PLATES }
@@ -62,9 +62,6 @@ export function renderPage(
     starsLabel: escapeHtml(stars === null ? 'Angler Pocket on GitHub' : `Angler Pocket on GitHub, ${stars} stars`),
     demo: demoLink(landing.demoVideoUrl),
     angler: escapeHtml(landing.links.angler),
-    news: escapeHtml(landing.links.news),
-    movers: escapeHtml(landing.links.movers),
-    fills: escapeHtml(landing.links.fills),
     coingecko: escapeHtml(landing.links.coingecko),
     alertPhone: phones.alert,
     quotePhone: phones.quote,

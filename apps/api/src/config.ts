@@ -122,9 +122,6 @@ const envSchema = z
     LANDING_REPO_API_URL: z.url().default('https://api.github.com/repos/Angler-Network/angler-pocket'),
     LANDING_STARS_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     LANDING_ANGLER_URL: z.url().default('https://www.angler.network'),
-    LANDING_NEWS_URL: z.url().default('https://news.angler.network'),
-    LANDING_MOVERS_URL: z.url().default('https://movers.angler.network'),
-    LANDING_FILLS_URL: z.url().default('https://fills.angler.network'),
     LANDING_COINGECKO_URL: z.url().default('https://www.coingecko.com/en/api'),
     DEMO_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
     LANDING_EXCHANGE_TIME_ZONE: z.string().trim().min(1).default('America/New_York'),
@@ -292,8 +289,8 @@ export type Config = {
    * `/download`, which redirects to the arm64 APK of the latest release, read from `releaseApiUrl` every `releaseTtlSeconds`.
    * The video block shows only when `videoUrl` (an embed URL) is set. The page shows the `marqueeStocks` first stocks of
    * the board and the `alertCards` newest stories with a move, read at most `marketTimeoutMs` before the page goes without.
-   * The GitHub button shows the stars of `repoApiUrl`, kept for `starsTtlSeconds`. The footer links the Angler products in
-   * `links`, and "Watch the demo" goes to `demoVideoUrl` (a page, not an embed) when it is set. The phone plates draw the
+   * The GitHub button shows the stars of `repoApiUrl`, kept for `starsTtlSeconds`. The footer links Angler and the data
+   * source in `links`, and "Watch the demo" goes to `demoVideoUrl` (a page, not an embed) when it is set. The phone plates draw the
    * `plateRows` first stocks of the board, a quote of `quoteUsdc` USDC for `quoteTicker`, and the bells on the clock of
    * `exchangeTimeZone`, named `exchangeZoneLabel`.
    */
@@ -310,7 +307,7 @@ export type Config = {
     repoApiUrl: string
     starsTtlSeconds: number
     demoVideoUrl: string | undefined
-    links: { angler: string; news: string; movers: string; fills: string; coingecko: string }
+    links: { angler: string; coingecko: string }
     exchangeTimeZone: string
     exchangeZoneLabel: string
     quoteTicker: string
@@ -444,9 +441,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       demoVideoUrl: e.DEMO_VIDEO_URL,
       links: {
         angler: e.LANDING_ANGLER_URL,
-        news: e.LANDING_NEWS_URL,
-        movers: e.LANDING_MOVERS_URL,
-        fills: e.LANDING_FILLS_URL,
         coingecko: e.LANDING_COINGECKO_URL,
       },
       exchangeTimeZone: e.LANDING_EXCHANGE_TIME_ZONE,

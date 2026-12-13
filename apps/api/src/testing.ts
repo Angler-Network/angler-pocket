@@ -76,9 +76,6 @@ export const testConfig: Config = {
     demoVideoUrl: undefined,
     links: {
       angler: 'https://angler.example.test',
-      news: 'https://news.example.test',
-      movers: 'https://movers.example.test',
-      fills: 'https://fills.example.test',
       coingecko: 'https://coingecko.example.test',
     },
     exchangeTimeZone: 'America/New_York',

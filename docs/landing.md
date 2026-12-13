@@ -38,17 +38,17 @@ Every value from the board and the feed is escaped, and only an https logo URL g
   app and zoomed to the frame, so the type is sharp at any pixel density and the plate never stretches. They show the
   `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its
   live price and the gap of its pool to all venues, and the newest story about it. A missing value shows as a dash.
-- The footer links the Angler products: "Part of Angler" (`LANDING_ANGLER_URL`), News by Angler (`LANDING_NEWS_URL`),
-  Angler Movers (`LANDING_MOVERS_URL`), Angler Fills (`LANDING_FILLS_URL`), Angler Pocket, the code and the API, and
-  "Data by CoinGecko" (`LANDING_COINGECKO_URL`). "Watch the demo" shows only when `DEMO_VIDEO_URL` (a page to watch the
-  video) is set. The video block above it stays on `LANDING_VIDEO_URL`, an embed URL: a watch page cannot be embedded.
+- The footer is one slim, muted row: the GitHub repository with the same star count as the nav (no number when GitHub
+  cannot be read), "Watch the demo" only when `DEMO_VIDEO_URL` (a page to watch the video) is set, "by Angler" with the
+  Angler mark (`LANDING_ANGLER_URL`), and "Data by CoinGecko" (`LANDING_COINGECKO_URL`). The video block above stays on
+  `LANDING_VIDEO_URL`, an embed URL: a watch page cannot be embedded.
 
 ## Look and motion
 
 The page follows the Angler landing: the pill navigation with the mark, the centred headline with a rotating word, the
 glow and the outline of the mark behind the hero, the alert stack (the landing's news stack, with Pocket's alerts), the
 coverage band of logos in two drifting rows, a dark stage of tiles with the app in phone frames, the call to action card
-and the footer card.
+and the slim footer row.
 
 The motion copies the landing's timings and curves:
 

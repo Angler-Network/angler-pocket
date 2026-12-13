@@ -60,7 +60,6 @@ export const links = {
   // The About card of Settings.
   website: 'https://pocket.angler.network',
   github: 'https://github.com/Angler-Network/angler-pocket',
-  angler: 'https://www.angler.network',
 } as const
 
 export const fonts = {
