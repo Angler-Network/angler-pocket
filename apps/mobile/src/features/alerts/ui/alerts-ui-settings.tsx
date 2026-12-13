@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { Card, CardHeader } from '@/components/ui/card'
 import { TableRow } from '@/components/ui/table'
 import { Text } from '@/components/text'
+import { alerts } from '@/config'
 import type { AlertsNotice } from '@/features/alerts/data-access/use-alerts-setting'
 
 const noticeText: Record<AlertsNotice, string> = {
@@ -45,7 +46,7 @@ export function AlertsUiSettings({
             After-hours alerts
           </Text>
           <Text className="text-caption text-app-muted">
-            News on stocks you follow or hold, with the move on Solana.
+            {`News on stocks you follow or hold, with the move on Solana. The app checks in the background about every ${alerts.pollMinutes} minutes, so an alert can come that late.`}
           </Text>
           <Text className="text-caption text-app-muted" testID="following-status">
             {status}

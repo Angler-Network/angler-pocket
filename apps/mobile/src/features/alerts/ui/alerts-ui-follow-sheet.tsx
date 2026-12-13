@@ -3,6 +3,7 @@ import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/text'
+import { alerts } from '@/config'
 
 import type { AlertsNotice } from '../data-access/use-alerts-setting'
 
@@ -55,8 +56,8 @@ export function AlertsUiFollowSheet({
             </Text>
             <Text className="text-body text-app-muted">
               {enabled
-                ? 'You get an alert when news about a stock you follow breaks while its market is closed.'
-                : 'We tell you when news about it comes out while Wall Street is closed, with its move on Solana.'}
+                ? `The app checks about every ${alerts.pollMinutes} minutes. An alert can come that late after news about a stock you follow breaks while its market is closed.`
+                : `The app checks the news about every ${alerts.pollMinutes} minutes and alerts you when news about it comes out while Wall Street is closed, with its move on Solana.`}
             </Text>
           </View>
           {notice === null ? null : <Text className="text-label text-app-muted">{noticeText[notice] ?? ''}</Text>}
