@@ -313,3 +313,10 @@ Widgets: `react-native-android-widget` 0.26.1. Background work and local notific
 The look comes from Angler News and Angler Terminal: the `--app-*` color tokens (light and dark), the Sora type
 face, up and down colors `rgb(38 166 154)` and `rgb(239 83 80)`, and the chart style. They live in
 `apps/mobile/src/global.css` as Tailwind 4 theme variables. Components are rebuilt natively; nothing is a web view.
+
+The price charts of the stock and token screens take the theme values of the Angler chart library
+(`apps/mobile/src/components/price-chart-theme.ts`); the library itself draws with WebGL in a browser, so its values are
+ported, not the library. The line is the accent at 1.5 px with round caps and an accent area at 12 %, on the card. The
+grid is the library's (`rgba(255,255,255,0.045)` dark, `rgba(3,12,21,0.055)` light), the crosshair is the muted colour
+at 55 %, the close line is dashed `3 3` in the strong hairline, and the price under the finger sits in a chip of the
+strong hairline. Up and down colours mean a direction only: the move in the text and the row sparklines of Markets.

@@ -17,7 +17,7 @@ type Fallback = { priceUsd: number | null; change24hPct: number | null }
 export function useTokenPriceView(mint: string, fallback: Fallback) {
   const chart = useTokenChart(mint)
   const change = periodChangePct(chart.points)
-  const theme = useChartTheme(change !== null && change < 0 ? 'down' : 'up')
+  const theme = useChartTheme()
 
   // The price: the 24 h series, else the chart that is on screen, else the value the screen was opened with.
   const restingPriceUsd = chart.dayPoints.at(-1)?.close ?? chart.points.at(-1)?.close ?? fallback.priceUsd

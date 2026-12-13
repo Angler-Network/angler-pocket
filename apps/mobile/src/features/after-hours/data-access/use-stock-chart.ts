@@ -33,7 +33,7 @@ export function useStockChart(item: StockSubject) {
     /** Unix seconds; null while the price is the one of the feed item. */
     time: restingPoint?.time ?? null,
   }
-  const theme = useChartTheme(movePct !== null && movePct < 0 ? 'down' : 'up')
+  const theme = useChartTheme()
 
   return {
     isRefetching: chart.isRefetching,
