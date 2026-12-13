@@ -37,6 +37,10 @@ describe('the phone plates of the landing', () => {
     expect(html.quote).toContain('0.0778 NVDAx')
     expect(html.quote).toContain('Solana pool +0.07% against all venues')
     expect(html.board).toContain('54 stocks on Solana')
+    // The header of the app since v0.2.3: a status pill and the next bell with its countdown, no moon.
+    expect(html.board).toContain('<span class="pp-pill"><i aria-hidden="true"></i>Closed</span>')
+    expect(html.board).toContain('opens in 1d 5h · Mon 9:30 AM ET')
+    expect(html.board).not.toContain('pp-moon')
   })
 
   // A story about the quote stock with a near-zero move since the close must not lead the phone: the top pick does, with

@@ -33,10 +33,18 @@ function boardPlate(plates: Plates, clock: Clock): string {
   const open = market?.isOpen === true
   const bell = market === null ? '' : open ? market.nextCloseAt : market.nextOpenAt
   const left = bell === '' ? 0 : Date.parse(bell) - Date.parse(clock.nowIso)
+  const at = () =>
+    `${weekdayIn(bell, clock.exchangeTimeZone)} ${timeIn(bell, clock.exchangeTimeZone)} ${clock.exchangeZoneLabel}`
   const label =
     market === null
       ? 'Tokenized stocks on Solana'
-      : `${open ? 'Closes' : 'Opens'} ${weekdayIn(bell, clock.exchangeTimeZone)} ${timeIn(bell, clock.exchangeTimeZone)} ${clock.exchangeZoneLabel}${left > 0 ? ` · in ${formatCountdown(left)}` : ''}`
+      : left > 0
+        ? `${open ? 'closes' : 'opens'} in ${formatCountdown(left)} · ${at()}`
+        : `${open ? 'closes' : 'opens'} ${at()}`
+  const pill =
+    market === null
+      ? ''
+      : `<span class="pp-pill${open ? ' is-open' : ''}"><i aria-hidden="true"></i>${open ? 'Open' : 'Closed'}</span>`
   const rows = plates.rows
     .map((row) => {
       const direction = tone(row.movePct)
@@ -51,10 +59,10 @@ function boardPlate(plates: Plates, clock: Clock): string {
   return (
     statusBarHtml(timeIn(clock.nowIso, clock.exchangeTimeZone)) +
     `<div class="pp-appbar">${MARK}<b>Angler Pocket</b><span class="pp-chip">Connect</span></div>` +
-    `<div class="pp-clock"><span class="pp-moon" aria-hidden="true"></span><div>` +
-    `<b>Wall Street is ${open ? 'open' : 'closed'}</b><span>${escapeHtml(label)}</span>` +
+    `<div class="pp-clock"><b>Wall Street is ${open ? 'open' : 'closed'}</b>` +
+    `<div class="pp-bell">${pill}<span>${escapeHtml(label)}</span></div>` +
     (plates.stockCount > 0 ? `<span>${plates.stockCount} stocks on Solana</span>` : '') +
-    `</div></div>` +
+    `</div>` +
     `<div class="pp-tabs"><span class="is-on">Movers</span><span>News</span><span>Following</span></div>` +
     `<div class="pp-card"><div class="pp-card-head"><b>${escapeHtml(sinceClose(plates, clock).replace('since', 'Since'))}</b>` +
     `<span>${plates.rows.length}</span></div>${rows || '<p class="pp-empty">The board is loading.</p>'}</div>`

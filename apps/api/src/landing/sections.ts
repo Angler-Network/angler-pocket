@@ -58,7 +58,7 @@ export function marqueeHtml(stocks: readonly MarqueeStock[]): string {
     .join('')
   return (
     `<section class="section" id="coverage" data-reveal-group><div class="wrap">` +
-    `<p class="sec-label"><span class="sec-num">01</span>Coverage</p><div class="sec-head">` +
+    `<p class="sec-label"><span class="sec-num">02</span>Coverage</p><div class="sec-head">` +
     `<h2 class="sec-title">Every tokenized stock with a real pool, priced on Solana.</h2>` +
     `<p class="sec-lede reveal">The deepest pools first, with the move since the last close. Data by CoinGecko, read when this page was served.</p>` +
     `</div></div><div class="assets reveal"><ul class="sr-only">${list}</ul>${bands}</div></section>`

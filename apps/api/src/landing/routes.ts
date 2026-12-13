@@ -56,7 +56,8 @@ export function landingSite(
 
   return async (c, next) => {
     const host = (c.req.header('host') ?? '').split(':')[0]?.toLowerCase()
-    if (host !== landing.host || c.req.method !== 'GET') return next()
+    // HEAD gets the answer of GET without its body (Hono drops it), as link checkers ask with HEAD.
+    if (host !== landing.host || (c.req.method !== 'GET' && c.req.method !== 'HEAD')) return next()
     const { path } = c.req
     if (path === '/') {
       c.header('cache-control', PAGE_CACHE)
