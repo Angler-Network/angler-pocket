@@ -28,10 +28,16 @@ import { formatUsd } from '@/lib/format'
 import { amountKindOf, formatAmountWithSymbol } from '@/lib/amount-text'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
-type SwapFeatureTradeProps = { item: TradeStock; prepared: boolean; side: SwapSide; wallet: string }
+type SwapFeatureTradeProps = {
+  asOf: string | undefined
+  item: TradeStock
+  prepared: boolean
+  side: SwapSide
+  wallet: string
+}
 
 /** Buy or sell one tokenized stock for USDC: pick an amount, read the quote, confirm in the wallet. */
-export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTradeProps) {
+export function SwapFeatureTrade({ asOf, item, prepared, side, wallet }: SwapFeatureTradeProps) {
   const router = useRouter()
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
@@ -105,7 +111,13 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
         onContentSizeChange={onContentSizeChange}
         scrollRef={scrollRef}
       >
-        <SwapUiHeader logoUrl={item.token.logoUrl} marketOpen={marketOpen} priceUsd={shownPriceUsd} symbol={stock} />
+        <SwapUiHeader
+          asOf={asOf}
+          logoUrl={item.token.logoUrl}
+          marketOpen={marketOpen}
+          priceUsd={shownPriceUsd}
+          symbol={stock}
+        />
         {health?.demo === true ? (
           <Text className="px-1 text-caption text-app-faint">
             The news, the prices and the quote of this app are recorded data. No trade is sent in demo mode.

@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
+import { formatUtcClock } from './utc-clock'
 import { type ExchangeClock, formatTimeOnExchange, weekdayAt, withTimeOnPhone } from './exchange-time'
 import { isSinceClose } from './since-close'
 
@@ -61,7 +62,8 @@ type NotificationOptions = {
 
 /**
  * For example the title "NVDA -3.07% since Fri close", the body with the headline, and the sub-text "Wall Street closed ·
- * opens Mon 9:30 AM ET (5:30 PM GMT+3)" (or "Market open"). The number is the move since the last close of the exchange, as
+ * opens Mon 9:30 AM ET (5:30 PM GMT+3) · CoinGecko 18:05 UTC" (or "Market open"). The last part is the attribution and the
+ * time of the check that read the price. The number is the move since the last close of the exchange, as
  * on the card and the widget; a story with no such move says what the move is since.
  */
 export function toAfterHoursNotification(
@@ -72,7 +74,11 @@ export function toAfterHoursNotification(
   return {
     title: notificationTitle(item, exchangeClock),
     body: item.title,
-    subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, exchangeClock, localZone)]
+    subtitle: [
+      isTest ? TEST_ALERT_LABEL : null,
+      marketLine(market, marketName, nowMs, exchangeClock, localZone),
+      `CoinGecko ${formatUtcClock(nowMs)}`,
+    ]
       .filter(Boolean)
       .join(' · '),
     data: { storyId: item.id, mint: item.token.mint },
