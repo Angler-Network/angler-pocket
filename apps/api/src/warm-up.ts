@@ -4,7 +4,7 @@
  * kept answer instead of waiting for the build (which took over 10 s on 13 December 2026, long enough for the proxy in
  * front of the API to answer 502).
  */
-export const WARM_UP_PATHS = ['/after-hours/board', '/after-hours'] as const
+const WARM_UP_PATHS = ['/after-hours/board', '/after-hours'] as const
 
 type Requester = { request: (path: string) => Response | Promise<Response> }
 
