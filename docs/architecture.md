@@ -321,9 +321,9 @@ grid is the library's (`rgba(255,255,255,0.045)` dark, `rgba(3,12,21,0.055)` lig
 at 55 %, the close line is dashed `3 3` in the strong hairline, and the price under the finger sits in a chip of the
 strong hairline. A price scale runs down the right side: three to five round prices (steps of 1, 2, 2.5 or 5 times a
 power of ten, `apps/mobile/src/lib/price-scale.ts`) in faint 11 px Sora with tabular digits, and the grid lines run at
-the same prices. The last price sits in an accent chip on the scale; a scale price the chip would cover is left out. On
-the stock screen the close line carries its words at the right end ("Fri close $128.01"), above the line, or under it
-when the last-price chip is in the way (`apps/mobile/src/lib/price-chart-layout.ts`). The chart library draws the grid
-lines at the scale prices; the labels are drawn with Skia Paragraph in the chart's draw pass, where the position of the
-chip is known, so a label under the chip can be left out. Up and down
-colours mean a direction only: the move in the text and the row sparklines of Markets.
+the same prices. The last price sits in an accent chip on the scale. On the stock screen the close price sits in a chip
+of the strong hairline on the scale, at the height of its dashed line, or just past the last-price chip when the two
+would overlap (`apps/mobile/src/lib/price-chart-layout.ts`). A scale price a chip would cover is left out. The chart
+library draws the grid lines at the scale prices and clips what it draws for the plot to the plot, so the labels and
+chips are drawn with Skia Paragraph in its `renderOutside` pass, which covers the room at the right. Up and down colours
+mean a direction only: the move in the text and the row sparklines of Markets.

@@ -28,7 +28,7 @@ type PriceChartProps = {
   /** The time of the point under the finger, or null when the finger lifts. */
   onActiveTimeChange: (time: number | null) => void
   /** A price to mark with a dashed line across the chart, for example the close of the exchange. */
-  reference?: { priceUsd: number; label: string }
+  referencePriceUsd?: number
 }
 
 /** The prices the chart spans: the line and the reference price, widened a little when they are all the same. */
@@ -41,20 +41,19 @@ function priceDomain(points: ChartPoint[], referencePriceUsd: number | undefined
   return [low - flat, high + flat]
 }
 
-function PriceChartView({ onActiveTimeChange, points, reference, theme }: PriceChartProps) {
+function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }: PriceChartProps) {
   const { isActive, state } = useChartPressState({ x: 0, y: { close: 0 } })
   const [width, setWidth] = useState(0)
   // The chart is drawn at the width this view has now, not at the width its first layout had: a card that is capped
   // after the first pass (large screens) would otherwise keep a stale canvas.
   const size = useMemo(() => ({ width, height: PRICE_CHART_HEIGHT }), [width])
-  const referencePriceUsd = reference?.priceUsd
   const lastPrice = points[points.length - 1]?.close ?? 0
 
   // The scale takes the reference price in with the line, so the dashed line stays inside the chart.
   const domain = useMemo(() => priceDomain(points, referencePriceUsd), [points, referencePriceUsd])
   const chartDomain = useMemo(() => ({ y: domain }), [domain])
   const ticks = useMemo(() => priceTicks(domain[0], domain[1]), [domain])
-  const scale = usePriceScaleText({ lastPrice, referenceLabel: reference?.label, theme, ticks })
+  const scale = usePriceScaleText({ lastPrice, referencePrice: referencePriceUsd, theme, ticks })
 
   const xAxis = useMemo(
     () => ({ font: null, lineColor: theme.grid, lineWidth: GRID_WIDTH, tickCount: TIME_GRID_LINES }),
@@ -100,6 +99,20 @@ function PriceChartView({ onActiveTimeChange, points, reference, theme }: PriceC
           xKey="time"
           yAxis={yAxis}
           yKeys={['close']}
+          // The children are clipped to the plot; the scale lives in the room at its right.
+          renderOutside={({ canvasSize, chartBounds, yScale }) =>
+            scale === null ? null : (
+              <PriceScaleLayer
+                bounds={chartBounds}
+                canvasHeight={canvasSize.height}
+                lastPrice={lastPrice}
+                referencePrice={referencePriceUsd}
+                scale={scale}
+                theme={theme}
+                yScale={yScale}
+              />
+            )
+          }
         >
           {({ chartBounds, points: series, yScale }) => (
             <>
@@ -127,16 +140,6 @@ function PriceChartView({ onActiveTimeChange, points, reference, theme }: PriceC
                 strokeJoin="round"
                 strokeWidth={LINE_WIDTH}
               />
-              {scale === null ? null : (
-                <PriceScaleLayer
-                  bounds={chartBounds}
-                  lastPrice={lastPrice}
-                  referencePrice={referencePriceUsd}
-                  scale={scale}
-                  theme={theme}
-                  yScale={yScale}
-                />
-              )}
               {isActive ? (
                 <Crosshair
                   bottom={chartBounds.bottom}

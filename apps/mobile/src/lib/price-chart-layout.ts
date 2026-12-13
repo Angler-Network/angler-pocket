@@ -9,33 +9,36 @@ function overlaps(a: Band, b: Band): boolean {
   return a.top < b.bottom && b.top < a.bottom
 }
 
-function inside(band: Band, plot: Band): boolean {
-  return band.top >= plot.top && band.bottom <= plot.bottom
+function inside(band: Band, area: Band): boolean {
+  return band.top >= area.top && band.bottom <= area.bottom
 }
 
-/** The prices of the scale whose label stays clear of the last-price tag: the tag would cut a label under it in half. */
-export function ticksClearOf<Tick extends { y: number }>(ticks: Tick[], tag: Band, labelHeight: number): Tick[] {
-  return ticks.filter((tick) => !overlaps(bandAround(tick.y, labelHeight), tag))
+/** The prices of the scale whose label stays clear of the chips on the scale: a chip would cut a label under it in half. */
+export function ticksClearOf<Tick extends { y: number }>(ticks: Tick[], chips: Band[], labelHeight: number): Tick[] {
+  return ticks.filter((tick) => !chips.some((chip) => overlaps(bandAround(tick.y, labelHeight), chip)))
 }
 
-type CloseLabelInput = {
+type CloseChipInput = {
   /** The dashed line of the close. */
   lineY: number
-  labelHeight: number
-  /** Room between the line and the label. */
-  gap: number
-  /** The last-price tag: the price line ends at its height, at the same right edge as the label. */
+  chipHeight: number
+  /** The last-price tag, on the same scale. */
   tag: Band
-  plot: Band
+  /** The canvas: a chip may not leave it. */
+  canvas: Band
 }
 
 /**
- * Where the label of the dashed close line goes: just above the line, or just below it when the tag (and the end of the
- * price line) or the top of the chart is in the way. A label beside the tag would read as one with it.
+ * Where the close price sits on the scale: on its dashed line, or pushed just past the last-price tag when the two would
+ * overlap. It moves to the side of the tag the line is on, and to the other side when the canvas ends there. The tag
+ * never moves: it is the price now.
  */
-export function closeLabelBand({ gap, labelHeight, lineY, plot, tag }: CloseLabelInput): Band {
-  const above = { top: lineY - gap - labelHeight, bottom: lineY - gap }
-  const below = { top: lineY + gap, bottom: lineY + gap + labelHeight }
-  const fitting = [above, below].filter((band) => inside(band, plot))
-  return fitting.find((band) => !overlaps(band, tag)) ?? fitting[0] ?? above
+export function closeChipBand({ canvas, chipHeight, lineY, tag }: CloseChipInput): Band {
+  const centred = bandAround(lineY, chipHeight)
+  if (!overlaps(centred, tag)) return centred
+  const above = { top: tag.top - chipHeight, bottom: tag.top }
+  const below = { top: tag.bottom, bottom: tag.bottom + chipHeight }
+  const tagCentre = (tag.top + tag.bottom) / 2
+  const [preferred, other] = lineY <= tagCentre ? [above, below] : [below, above]
+  return inside(preferred, canvas) ? preferred : other
 }
