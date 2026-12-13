@@ -1,6 +1,7 @@
 import type { MarketState } from '@angler-pocket/shared'
 
 import { marketClock } from '@/config'
+import { formatTimeOnExchange, formatTimeOnPhone, timeAt, weekdayAt, withTimeOnPhone } from '../../../lib/exchange-time'
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
@@ -19,34 +20,14 @@ export function formatCountdown(ms: number): string {
   return `${minutes}m`
 }
 
-function weekdayAt(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(iso))
-}
-
-function timeAt(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(iso))
-}
-
-function zoneNameAt(iso: string, timeZone?: string): string {
-  const part = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short', timeZone })
-    .formatToParts(new Date(iso))
-    .find((p) => p.type === 'timeZoneName')
-  return part?.value ?? ''
-}
-
 /** An instant on the clock of the exchange, for example "Mon 9:30 AM ET". */
 export function formatExchangeTime(iso: string): string {
-  return `${weekdayAt(iso, marketClock.timeZone)} ${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}`
+  return formatTimeOnExchange(iso, marketClock)
 }
 
 /** The same instant on the clock of the phone, or null when it reads the same there: "2:30 PM GMT" or "Tue 1:30 AM GMT+3". */
 export function formatLocalTime(iso: string, localZone?: string): string | null {
-  const time = timeAt(iso, localZone)
-  const exchangeTime = timeAt(iso, marketClock.timeZone)
-  const sameDay = weekdayAt(iso, localZone) === weekdayAt(iso, marketClock.timeZone)
-  if (time === exchangeTime && sameDay) return null
-  const day = sameDay ? '' : `${weekdayAt(iso, localZone)} `
-  return `${day}${time} ${zoneNameAt(iso, localZone)}`.trim()
+  return formatTimeOnPhone(iso, marketClock, localZone)
 }
 
 /** The weekday of an instant on the clock of the exchange: the close of "Fri" is 4 PM in New York, whatever the phone says. */
@@ -75,9 +56,8 @@ function nextBellLabel(verb: 'Opens' | 'Closes', iso: string, nowMs: number, loc
   // A close is today's: its weekday would only be noise.
   const exchangeTime =
     verb === 'Closes' ? `${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}` : formatExchangeTime(iso)
-  const local = formatLocalTime(iso, localZone)
   const left = Date.parse(iso) - nowMs
-  return `${verb} ${exchangeTime}${local === null ? '' : ` (${local})`}${left > 0 ? ` · ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)}` : ''}`
+  return `${verb} ${withTimeOnPhone(exchangeTime, iso, marketClock, localZone)}${left > 0 ? ` · ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)}` : ''}`
 }
 
 /** The words of the header of the Markets screen for the state of the exchange at `nowMs`. */
