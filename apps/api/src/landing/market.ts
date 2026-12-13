@@ -1,13 +1,20 @@
 import type { AfterHoursFeed, Board } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
+import { pickStories } from './alert-pick'
 import { NO_PLATES, type Plates, toPlates } from './plates'
 
 /** A stock of the band of logos: its ticker, company, logo and move on Solana since the last close. */
 export type MarqueeStock = { ticker: string; company: string; logoUrl: string | null; movePct: number }
 
-/** A story as an alert card: the ticker, the headline and the move of the stock since the close. */
-export type AlertCard = { ticker: string; headline: string; source: string | null; movePct: number }
+/** A story as an alert card: the ticker, the headline and the move of the stock since the close or since the news. */
+export type AlertCard = {
+  ticker: string
+  headline: string
+  source: string | null
+  movePct: number
+  since: 'close' | 'news'
+}
 
 export type LandingMarket = { stocks: MarqueeStock[]; alerts: AlertCard[]; plates: Plates }
 
@@ -34,7 +41,10 @@ async function within<T>(read: () => Promise<T>, timeoutMs: number): Promise<T |
 export function toLandingMarket(
   board: Board | null,
   feed: AfterHoursFeed | null,
-  limits: Pick<Config['landing'], 'marqueeStocks' | 'alertCards' | 'plateRows' | 'quoteTicker'>,
+  limits: Pick<
+    Config['landing'],
+    'marqueeStocks' | 'alertCards' | 'plateRows' | 'quoteTicker' | 'alertMinMovePct' | 'alertSkipPatterns'
+  >,
 ): LandingMarket {
   const stocks = (board?.items ?? []).slice(0, limits.marqueeStocks).map((entry) => ({
     ticker: entry.ticker,
@@ -42,15 +52,25 @@ export function toLandingMarket(
     logoUrl: entry.logoUrl ?? entry.token.logoUrl,
     movePct: entry.moveSinceLastClosePct,
   }))
-  const alerts = [...(feed?.items ?? [])]
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-    .flatMap((item) =>
-      item.moveSinceLastClosePct === null
-        ? []
-        : [{ ticker: item.ticker, headline: item.title, source: item.source, movePct: item.moveSinceLastClosePct }],
-    )
-    .slice(0, limits.alertCards)
-  return { stocks, alerts, plates: toPlates(board, feed, limits) }
+  const stories = pickStories(feed?.items ?? [], limits)
+  const alerts = stories.slice(0, limits.alertCards).map(({ item, movePct, since }) => ({
+    ticker: item.ticker,
+    headline: item.title,
+    source: item.source,
+    movePct,
+    since,
+  }))
+  const market = board?.market ?? feed?.items[0]?.market ?? null
+  return {
+    stocks,
+    alerts,
+    plates: toPlates(
+      board,
+      market,
+      stories.map((story) => story.item),
+      limits,
+    ),
+  }
 }
 
 /** Reads the board and the feed the API already builds, each within the timeout of the page. */

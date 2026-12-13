@@ -17,10 +17,15 @@ describe('the GitHub button of the landing', () => {
     expect(formatStars(12_345)).toBe('12.3k')
   })
 
-  it('shows the count GitHub gives, 0 included', async () => {
-    const stars = createGithubStars(testConfig, json({ stargazers_count: 0 }))
-    const page = renderPage(TEMPLATE, testConfig.landing, null, undefined, await stars())
-    expect(page).toContain('<span class="gh-count">0</span>')
+  it('shows the count GitHub gives, and only "GitHub" while it is 0', async () => {
+    const five = createGithubStars(testConfig, json({ stargazers_count: 5 }))
+    const page = renderPage(TEMPLATE, testConfig.landing, null, undefined, await five())
+    expect(page).toContain('<span class="gh-count">5</span>')
+    expect(page).toContain('aria-label="Angler Pocket on GitHub, 5 stars"')
+    const none = createGithubStars(testConfig, json({ stargazers_count: 0 }))
+    const empty = renderPage(TEMPLATE, testConfig.landing, null, undefined, await none())
+    expect(empty).not.toContain('gh-count')
+    expect(empty).toContain('aria-label="Angler Pocket on GitHub"')
   })
 
   // A failed read must never pass for a repository with no stars.

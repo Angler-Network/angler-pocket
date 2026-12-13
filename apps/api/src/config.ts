@@ -15,6 +15,15 @@ const MAX_BPS = 10_000
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
 const DEFAULT_QUOTE_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+// Headlines that forecast or list instead of reporting: "can jump 84% by December 2027", "could", "top 5".
+const DEFAULT_ALERT_SKIP_PATTERNS = [
+  String.raw`\bcan (?:jump|soar|surge|rise|double)\b`,
+  String.raw`\bcould\b`,
+  String.raw`\bforecasts?\b`,
+  String.raw`\bprice predictions?\b`,
+  String.raw`\btop \d+\b`,
+  String.raw`\d+(?:\.\d+)?%.*\bby\b.*\b(?:19|20)\d\d\b`,
+].join(',')
 
 const COINGECKO_KEY_HEADERS = {
   demo: 'x-cg-demo-api-key',
@@ -118,6 +127,22 @@ const envSchema = z
     LANDING_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
     LANDING_MARQUEE_STOCKS: z.coerce.number().int().positive().default(24),
     LANDING_ALERT_CARDS: z.coerce.number().int().positive().default(4),
+    LANDING_ALERT_MIN_MOVE_PCT: z.coerce.number().nonnegative().default(1),
+    LANDING_ALERT_SKIP_PATTERNS: z
+      .string()
+      .default(DEFAULT_ALERT_SKIP_PATTERNS)
+      .transform((value, ctx) => {
+        try {
+          return value
+            .split(',')
+            .map((pattern) => pattern.trim())
+            .filter((pattern) => pattern !== '')
+            .map((pattern) => new RegExp(pattern, 'i'))
+        } catch (error) {
+          ctx.addIssue({ code: 'custom', message: `not a regular expression: ${String(error)}` })
+          return z.NEVER
+        }
+      }),
     LANDING_MARKET_TIMEOUT_MS: z.coerce.number().int().positive().default(1000),
     LANDING_REPO_API_URL: z.url().default('https://api.github.com/repos/Angler-Network/angler-pocket'),
     LANDING_STARS_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
@@ -303,6 +328,10 @@ export type Config = {
     videoUrl: string | undefined
     marqueeStocks: number
     alertCards: number
+    /** A story gets a card only when its token moved at least this much, in percent, since the close or the news. */
+    alertMinMovePct: number
+    /** Headlines that match one of these (forecasts, listicles) get no card. */
+    alertSkipPatterns: RegExp[]
     marketTimeoutMs: number
     repoApiUrl: string
     starsTtlSeconds: number
@@ -435,6 +464,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       videoUrl: e.LANDING_VIDEO_URL,
       marqueeStocks: e.LANDING_MARQUEE_STOCKS,
       alertCards: e.LANDING_ALERT_CARDS,
+      alertMinMovePct: e.LANDING_ALERT_MIN_MOVE_PCT,
+      alertSkipPatterns: e.LANDING_ALERT_SKIP_PATTERNS,
       marketTimeoutMs: e.LANDING_MARKET_TIMEOUT_MS,
       repoApiUrl: e.LANDING_REPO_API_URL,
       starsTtlSeconds: e.LANDING_STARS_TTL_SECONDS,

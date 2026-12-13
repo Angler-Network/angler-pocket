@@ -1,4 +1,4 @@
-import type { AfterHoursFeed, Board, MarketState } from '@angler-pocket/shared'
+import type { AfterHoursItem, Board, MarketState } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
 
@@ -46,10 +46,15 @@ export const NO_PLATES: Plates = { market: null, stockCount: 0, rows: [], quote:
 type PlateLimits = Pick<Config['landing'], 'plateRows' | 'quoteTicker'>
 
 /**
- * The data of the phone plates from the board and the feed: the first rows of the board, the quote stock (the configured
- * ticker, else the first row), and the newest story about it with a move (else the newest story with a move).
+ * The data of the phone plates: the first rows of the board, the quote stock (the configured ticker, else the first row),
+ * and the first of the picked stories about it (else the first picked story).
  */
-export function toPlates(board: Board | null, feed: AfterHoursFeed | null, limits: PlateLimits): Plates {
+export function toPlates(
+  board: Board | null,
+  market: Plates['market'],
+  stories: readonly AfterHoursItem[],
+  limits: PlateLimits,
+): Plates {
   const entries = board?.items ?? []
   const rows = entries.slice(0, limits.plateRows).map((entry) => ({
     ticker: entry.ticker,
@@ -72,11 +77,7 @@ export function toPlates(board: Board | null, feed: AfterHoursFeed | null, limit
           movePct: chosen.moveSinceLastClosePct,
           gapPct: chosen.allVenues?.poolGapPct ?? null,
         }
-  const stories = [...(feed?.items ?? [])]
-    .filter((item) => item.moveSinceLastClosePct !== null)
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const story = stories.find((item) => item.ticker === quote?.ticker) ?? stories[0]
-  const market = board?.market ?? feed?.items[0]?.market ?? null
   return {
     market,
     stockCount: entries.length,

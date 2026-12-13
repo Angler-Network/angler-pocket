@@ -16,6 +16,8 @@ const equityEntitySchema = z.object({
 export type EquityEntity = z.infer<typeof equityEntitySchema>
 
 export const equityNewsItemSchema = anglerItemBaseSchema.extend({
+  // Null in a recording made before the feed kept it.
+  importance_score: z.number().int().min(0).max(100).nullish(),
   // Entities of other types are not read; an equity entity that does not fit is dropped, not the item.
   entities: z
     .array(z.unknown())

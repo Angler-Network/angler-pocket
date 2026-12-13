@@ -22,8 +22,13 @@ within `LANDING_MARKET_TIMEOUT_MS`, so a slow read never holds the page:
 
 - The coverage band shows the first `LANDING_MARQUEE_STOCKS` stocks of the board (deep pools first): logo, company,
   ticker and the move on Solana since the last close. When the board cannot be read, the page has no coverage section.
-- The alert cards of the hero are the `LANDING_ALERT_CARDS` newest stories with a move. With none, one example card in
-  the words of the app stands in.
+- The alert cards of the hero are the first `LANDING_ALERT_CARDS` stories that `apps/api/src/landing/alert-pick.ts`
+  picks: the headline matches none of `LANDING_ALERT_SKIP_PATTERNS` (forecasts and listicles: "can jump", "could",
+  "forecast", "price prediction", "top 5", a percentage by a year), and the token moved at least
+  `LANDING_ALERT_MIN_MOVE_PCT` percent since the close (the card then shows that move) or else since the news (the card
+  says "since the news"). The most important story as Angler rates it comes first, then the largest move, then the
+  newest; one story per ticker. A feed read from a recording made before the feed carried the rating orders by move
+  alone. With no story picked, one example card in the words of the app stands in.
 
 Every value from the board and the feed is escaped, and only an https logo URL goes into the page.
 
@@ -31,13 +36,16 @@ Every value from the board and the feed is escaped, and only an https logo URL g
 
 - The GitHub button of the nav shows the stars of the repository, read from `LANDING_REPO_API_URL` without a token and
   kept for `LANDING_STARS_TTL_SECONDS` (an hour); a failed read keeps the last count. With no count at all the button shows
-  no number: a failed read never shows as 0. From a thousand up the count reads "1.2k".
+  no number: a failed read never shows as 0, and a count of 0 shows no number either, only "GitHub". From a thousand up
+  the count reads "1.2k".
 - The three phones are not screenshots: the alert, the trade screen and the Markets screen of the app are drawn in HTML
   from the board and the feed when the page is served (`apps/api/src/landing/plates-html.ts`), in the type sizes and
   colours of the app, in a frame of the 9:19.5 ratio of a modern phone. The plate is laid out at the 360 dp width of the
   app and zoomed to the frame, so the type is sharp at any pixel density and the plate never stretches. They show the
   `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its
-  live price and the gap of its pool to all venues, and the newest story about it. A missing value shows as a dash.
+  live price and the gap of its pool to all venues, and the first picked story about it (else the first picked story).
+  A missing value shows as a dash. From a 1400 px wide window the stage is wider and the phones are 1.3 times larger
+  (343 px); the frame, its padding and its corners grow with them, so the frame stays 9:19.5.
 - The footer is one slim, muted row: the GitHub repository with the same star count as the nav (no number when GitHub
   cannot be read), "Watch the demo" only when `DEMO_VIDEO_URL` (a page to watch the video) is set, "by Angler" with the
   Angler mark (`LANDING_ANGLER_URL`), and "Data by CoinGecko" (`LANDING_COINGECKO_URL`). The video block above stays on
@@ -54,9 +62,12 @@ The motion copies the landing's timings and curves:
 
 - Desktop intro: the mark lifts in and out of a loader (0.7 s, curve `0.7,0.2,0.2,1`) while the nav, the copy, the buttons
   and the alert stack enter (0.3 to 0.4 s, curve `0.44,0,0.56,1`; the stack with `back.out(1.1)`).
-- Each block enters 20 px from below as half of it comes on screen, siblings 0.1 s apart (0.4 s, `back.out(1.1)`).
+- Each block enters 20 px from below as its top comes on screen, siblings 0.1 s apart (0.4 s, `back.out(1.1)`). The block
+  is visible until then: the script sets the hidden start only when the entrance begins, and a timer 1 s after the
+  planned end shows the block as it is at rest. A trigger that never fires leaves the block visible.
 - The stage settles from 92 % to full size as it scrolls in; the nav hides on the way down and returns on the way up.
-- Section titles fill in letter by letter on desktop; the rotating word turns every 2.2 s and the alert stack every 3.4 s.
+- Section titles fill in letter by letter on desktop and reach full ink when the whole title is on screen; once a title
+  has been fully on screen it stays inked. The rotating word turns every 2.2 s and the alert stack every 3.4 s.
 
 `site.js` runs the rotating word and the alert stack, and loads GSAP once the first frame is on screen, so the page is
 complete and readable without it. With `prefers-reduced-motion`, nothing moves and every element is in place at once;

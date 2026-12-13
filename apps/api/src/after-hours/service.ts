@@ -214,6 +214,7 @@ function itemOf(
     url: item.url ?? null,
     source: publisherOf(item),
     publishedAt: new Date(item.published_at).toISOString(),
+    importance: item.importance_score ?? null,
     ticker: entity.canonical_id,
     company: entity.name,
     closedAtPublish: !atPublish.open,

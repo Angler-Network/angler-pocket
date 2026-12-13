@@ -70,6 +70,8 @@ export const testConfig: Config = {
     videoUrl: undefined,
     marqueeStocks: 3,
     alertCards: 2,
+    alertMinMovePct: 1,
+    alertSkipPatterns: [/\bcan jump\b/i, /\bforecasts?\b/i],
     marketTimeoutMs: 50,
     repoApiUrl: 'https://api.example.test/repos/pocket',
     starsTtlSeconds: 3600,
