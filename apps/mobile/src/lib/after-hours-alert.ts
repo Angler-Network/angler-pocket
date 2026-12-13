@@ -4,7 +4,7 @@ import { z } from 'zod'
 
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
-import { formatUtcClock } from './utc-clock'
+import { formatUtcClock, formatUtcMoment } from './utc-clock'
 import { type ExchangeClock, formatTimeOnExchange, weekdayAt, withTimeOnPhone } from './exchange-time'
 import { isSinceClose } from './since-close'
 
@@ -73,7 +73,8 @@ export function toAfterHoursNotification(
   const { market } = item
   return {
     title: notificationTitle(item, exchangeClock),
-    body: item.title,
+    // Published is the time of the article; seen is the check that found it. A local notification shows at once, so the check is also the delivery.
+    body: `${item.title}\nPublished ${formatUtcMoment(item.publishedAt)} · seen ${formatUtcClock(nowMs)}`,
     subtitle: [
       isTest ? TEST_ALERT_LABEL : null,
       marketLine(market, marketName, nowMs, exchangeClock, localZone),

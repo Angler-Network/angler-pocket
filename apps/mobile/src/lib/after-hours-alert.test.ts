@@ -111,7 +111,7 @@ describe('toAfterHoursNotification', () => {
   ])('%j gives the title %s', (overrides, title) => {
     const content = toAfterHoursNotification(item(overrides), options)
     expect(content.title).toBe(title)
-    expect(content.body).toBe('Nvidia unveils a new chip')
+    expect(content.body).toBe('Nvidia unveils a new chip\nPublished 2026-12-06 12:00 UTC · seen 12:00 UTC')
     expect(content.data).toEqual({ storyId: 'n1', mint: MINT })
   })
 

@@ -57,8 +57,8 @@ tickers (local storage) and the mints of the wallet (the portfolio of the wallet
 - its id has not alerted yet (one list of ids for both kinds of alert).
 
 The notification is `NVDA -3.07% since Fri close` (the move since the last close, as on the card; else `since the article`; else `NVDA news`),
-the body is the headline, and the sub-text is the state of the market at that moment: `Wall Street closed · opens Mon 9:30 AM ET (5:30 PM GMT+3)`, or `Market open`
-(a feed that says closed, read after its next open, counts as open). Days and times are on the clock of the exchange, as in the
+the body is the headline and a line with two times in UTC, `Published 2026-12-13 14:05 UTC · seen 18:05 UTC`, and the sub-text is the state of the market at that moment and the attribution of the price: `Wall Street closed · opens Mon 9:30 AM ET (5:30 PM GMT+3) · CoinGecko 18:05 UTC`, or `Market open · CoinGecko 18:05 UTC`
+(a feed that says closed, read after its next open, counts as open). `Published` is the time of the article. `seen` is the time of the background check that found it and read the price; the notification is local, so it is shown in the same moment, and there is no separate delivery time or push server. Days and times are on the clock of the exchange, as in the
 Markets header: the Friday close reads `Fri` on a phone where it is already Saturday. The local time in brackets shows only
 when the phone's clock reads differently. A tap opens the story (`/after-hours/<id>`). The two kinds of alert share the cap of 3 per poll
 and the one summary; a story that is both a token alert and an After Hours alert shows once, as the After Hours alert.
