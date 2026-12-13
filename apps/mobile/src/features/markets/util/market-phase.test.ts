@@ -62,7 +62,7 @@ describe('market phase', () => {
   })
 
   it('says what the Movers order is, and leaves the open state to its own sections', () => {
-    expect(moversLabel('closed', closed)).toBe('Since Fri close')
+    expect(moversLabel('closed', closed)).toBe('Solana price since Fri close')
     expect(moversLabel('just-closed', closed)).toBe('Deepest pools first')
     expect(moversLabel('open', open)).toBeNull()
   })

@@ -19,8 +19,8 @@ const token = { priceUsd: 127.68 }
 
 describe('story lines', () => {
   it('names the close by the weekday of the exchange, not of the device', () => {
-    expect(formatSinceCloseLabel(CLOSE)).toBe('Since Fri close')
-    expect(formatSinceCloseLabel(FRIDAY_NIGHT_NY)).toBe('Since Fri close')
+    expect(formatSinceCloseLabel(CLOSE)).toBe('Solana price since Fri close')
+    expect(formatSinceCloseLabel(FRIDAY_NIGHT_NY)).toBe('Solana price since Fri close')
   })
 
   it('writes the close, the price now and the move, then the move since the story', () => {
