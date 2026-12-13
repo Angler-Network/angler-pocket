@@ -42,7 +42,13 @@ export function AfterHoursFeatureDetail() {
   }
   return (
     <ShellUiPage>
-      <ApiUiPending error={feed.error?.error ?? null} label="Loading news" onRetry={() => void feed.refetch()} />
+      <ApiUiPending
+        error={feed.error?.error ?? null}
+        label="Loading the story"
+        layout="chart"
+        onRetry={() => void feed.refetch()}
+        subject="The story"
+      />
     </ShellUiPage>
   )
 }

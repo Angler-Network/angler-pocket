@@ -11,7 +11,7 @@ import { appCluster } from '@/features/wallet/data-access/app-cluster'
 import { useSignedIn } from '@/features/wallet/data-access/use-signed-in'
 import { useWalletSignIn } from '@/features/wallet/data-access/use-wallet-sign-in'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
-import { ellipsify } from '@/features/wallet/util/ellipsify'
+import { shortAddress } from '@/lib/short-address'
 import { formatError } from '@/features/wallet/util/format-error'
 
 export function WalletFeatureSignIn({
@@ -48,7 +48,7 @@ export function WalletFeatureSignIn({
       </View>
       {signedIn ? (
         <WalletUiStatusAlert
-          description={`${ellipsify(account.address.toString())} signed in.`}
+          description={`${shortAddress(account.address.toString())} signed in.`}
           status="success"
           testID="sign-in-status"
           title="Signed in"

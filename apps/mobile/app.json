@@ -62,7 +62,8 @@
           "fonts": [
             "./assets/fonts/Sora_400Regular.ttf",
             "./assets/fonts/Sora_500Medium.ttf",
-            "./assets/fonts/Sora_600SemiBold.ttf"
+            "./assets/fonts/Sora_600SemiBold.ttf",
+            "@expo-google-fonts/geist-mono/400Regular/GeistMono_400Regular.ttf"
           ]
         }
       ],

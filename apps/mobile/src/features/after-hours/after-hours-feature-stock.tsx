@@ -65,7 +65,9 @@ export function AfterHoursFeatureStock() {
         <ApiUiPending
           error={lookup.status === 'failed' ? lookup.error : null}
           label="Loading the stock"
+          layout="chart"
           onRetry={lookup.refetch}
+          subject="The stock"
         />
       )}
     </ShellUiPage>

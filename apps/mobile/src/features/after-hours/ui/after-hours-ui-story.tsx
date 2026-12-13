@@ -9,6 +9,9 @@ import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
 import { formatSourceAge } from '@/lib/time-ago'
 
+// A small button is 40 dp tall; this reaches the 44 dp tap target.
+const SMALL_BUTTON_HIT_SLOP = { top: 2, bottom: 2 } as const
+
 type AfterHoursUiStoryProps = {
   item: AfterHoursItem
   /** Epoch ms; a prop so the card stays pure. */
@@ -42,7 +45,13 @@ export function AfterHoursUiStory({ item, now }: AfterHoursUiStoryProps) {
           </Text>
         )}
         {url === null ? null : (
-          <Button className="mt-1 self-end" onPress={() => void openBrowserAsync(url)} size="sm" variant="outline">
+          <Button
+            className="mt-1 self-end"
+            hitSlop={SMALL_BUTTON_HIT_SLOP}
+            onPress={() => void openBrowserAsync(url)}
+            size="sm"
+            variant="outline"
+          >
             Read the article
           </Button>
         )}

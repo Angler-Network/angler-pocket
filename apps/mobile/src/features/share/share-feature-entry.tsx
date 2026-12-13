@@ -34,7 +34,7 @@ export function ShareFeatureEntry() {
         <StockChoice query={text} hits={outcome.hits} />
       ) : (
         <ShellUiPage>
-          <ApiUiPending error={error} label="Looking for the stock" onRetry={refetch} />
+          <ApiUiPending error={error} label="Looking for the stock" onRetry={refetch} subject="The stock" />
         </ShellUiPage>
       )}
     </>

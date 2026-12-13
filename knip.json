@@ -8,7 +8,7 @@
     },
     "apps/mobile": {
       "entry": ["src/**/*.test.{ts,tsx}", "plugins/*.js", "scripts/*.ts"],
-      "ignoreDependencies": ["expo-updates"]
+      "ignoreDependencies": ["expo-updates", "@expo-google-fonts/geist-mono"]
     },
     "packages/shared": {
       "entry": ["src/**/*.test.ts"]

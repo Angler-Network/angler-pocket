@@ -2,7 +2,9 @@
 
 Two Android widgets, drawn with `react-native-android-widget` (0.26.1, checked on 8 December 2026 with `npm view`; it needs
 Expo 54 or later). Both are declared in `apps/mobile/app.json` (the config plugin writes the widget providers and the
-Android classes at prebuild), and both show the dark Angler colors from `global.css` as hex (`widget-theme.ts`).
+Android classes at prebuild). Each update draws every widget twice, with the light and the dark Angler colors from
+`global.css` as hex (`widgetPalettes` in `widget-theme.ts`); Android shows the drawing that matches the night mode of the
+system and swaps it when the mode changes, without a new update.
 
 | Widget       | Size                       | Shows                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,8 +29,10 @@ The widget picker shows a preview image of each widget (`apps/mobile/assets/widg
 Make the images again after every re-recording of the demo fixtures. The market line of the After Hours preview must read
 "Market closed", as the product does; the recordings are made while the exchange is closed (`record-after-hours`).
 
-Every widget carries "Powered by CoinGecko API". Recorded data (demo mode) is marked in the footer ("Recorded Dec 9, 7:42 AM"),
-because the market state of a recording is the state of the recording.
+Every widget carries "Powered by CoinGecko API". The footer gives the time of the data on the clock of the phone with its
+zone ("Updated 9:14 PM GMT+3"), not a relative time: the widget is drawn at most every 30 minutes, so "5m ago" would soon be
+wrong. Recorded data (demo mode) is marked in the footer ("Recorded Dec 9, 7:42 AM GMT"), because the market state of a
+recording is the state of the recording.
 
 ## Data
 

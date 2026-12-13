@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
+import type { WidgetRepresentation, WidgetTaskHandlerProps } from 'react-native-android-widget'
 
 import { widget } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
@@ -8,14 +8,25 @@ import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-a
 import { refreshWidgetSnapshot } from '@/features/widget/data-access/widget-refresh'
 import { AfterHoursWidget } from '@/features/widget/ui/after-hours-widget'
 import { PortfolioWidget } from '@/features/widget/ui/portfolio-widget'
+import { type WidgetPalette, widgetPalettes } from '@/features/widget/ui/widget-theme'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
 
-export const widgetViews: Record<string, (snapshot: WidgetSnapshot | null, heightDp: number) => ReactElement> = {
-  [widget.portfolioName]: (snapshot, heightDp) => <PortfolioWidget heightDp={heightDp} snapshot={snapshot} />,
-  [widget.afterHoursName]: (snapshot, heightDp) => (
-    <AfterHoursWidget heightDp={heightDp} nowMs={Date.now()} snapshot={snapshot} />
-  ),
+/** Both drawings of a widget: Android shows the one that matches the night mode of the system, and swaps when it changes. */
+function inBothThemes(draw: (palette: WidgetPalette) => ReactElement): WidgetRepresentation {
+  return { light: draw(widgetPalettes.light), dark: draw(widgetPalettes.dark) }
 }
+
+export const widgetViews: Record<string, (snapshot: WidgetSnapshot | null, heightDp: number) => WidgetRepresentation> =
+  {
+    [widget.portfolioName]: (snapshot, heightDp) =>
+      inBothThemes((palette) => <PortfolioWidget heightDp={heightDp} palette={palette} snapshot={snapshot} />),
+    [widget.afterHoursName]: (snapshot, heightDp) => {
+      const nowMs = Date.now()
+      return inBothThemes((palette) => (
+        <AfterHoursWidget heightDp={heightDp} nowMs={nowMs} palette={palette} snapshot={snapshot} />
+      ))
+    },
+  }
 
 let refreshing: Promise<WidgetSnapshot | null> | null = null
 

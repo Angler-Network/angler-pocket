@@ -36,7 +36,7 @@ export function NewsUiContent({
   symbols,
 }: NewsUiContentProps) {
   if (holdings === undefined) {
-    return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
+    return <ApiUiPending error={error} label="Loading news" onRetry={onRetry} subject="News" />
   }
   const selected = chips.find((chip) => chip.mint === selectedMint) ?? null
 
@@ -45,7 +45,7 @@ export function NewsUiContent({
       {error !== null && items !== undefined ? <ApiUiStaleNote /> : null}
       <NewsUiFilterChips onSelect={onSelect} selected={selectedMint} tokens={chips} />
       {items === undefined ? (
-        <ApiUiPending error={error} label="Loading news" onRetry={onRetry} />
+        <ApiUiPending error={error} label="Loading news" onRetry={onRetry} subject="News" />
       ) : (
         <NewsUiList filterSymbol={selected?.symbol ?? null} items={items} now={now} symbols={symbols} />
       )}
