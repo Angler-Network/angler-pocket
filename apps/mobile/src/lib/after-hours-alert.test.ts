@@ -96,6 +96,42 @@ describe('matchAfterHoursAlerts', () => {
   })
 })
 
+describe('matchAfterHoursAlerts with the rule of a stock', () => {
+  const watch = { ...nobody, followed: new Set(['NVDA']) }
+  const ids = (items: AfterHoursItem[], extra: Partial<typeof watch> & Record<string, unknown>, since = SINCE) =>
+    matchAfterHoursAlerts(items, { ...watch, ...extra }, none, since).map((i) => i.id)
+  const move2 = { NVDA: { minMovePct: 2, minLiquidityUsd: null } }
+
+  it('is unchanged for a stock with no rule', () => {
+    expect(ids([item({ moveSinceLastClosePct: 0.01 })], { rules: { AAPL: move2.NVDA } })).toEqual(['n1'])
+    expect(ids([item({ moveSinceLastClosePct: 0.01 })], {})).toEqual(['n1'])
+  })
+
+  it('holds an alert back until the move reaches the threshold, in either direction', () => {
+    expect(ids([item({ moveSinceLastClosePct: 1.9 })], { rules: move2 })).toEqual([])
+    expect(ids([item({ moveSinceLastClosePct: 3.1 })], { rules: move2 })).toEqual(['n1'])
+    expect(ids([item({ moveSinceLastClosePct: -2.2 })], { rules: move2 })).toEqual(['n1'])
+    expect(ids([item({ moveSinceLastClosePct: null })], { rules: move2 })).toEqual([])
+  })
+
+  it('holds an alert back below the liquidity floor', () => {
+    const floor = { NVDA: { minMovePct: null, minLiquidityUsd: 1_000_000 } }
+    const pool = (liquidityUsd: number | null) => item({ token: { ...item().token, liquidityUsd } })
+    expect(ids([pool(500_000)], { rules: floor })).toEqual([])
+    expect(ids([pool(null)], { rules: floor })).toEqual([])
+    expect(ids([pool(2_000_000)], { rules: floor })).toEqual(['n1'])
+  })
+
+  // The move can cross the threshold in a later poll, after the overlap window has passed the story.
+  it('keeps a story of a stock with a rule eligible after the poll window, but never from before alerts were turned on', () => {
+    const story = item({ publishedAt: '2026-12-06T08:00:00.000Z', moveSinceLastClosePct: 3 })
+    const notBefore = new Date('2026-12-06T07:00:00.000Z')
+    expect(ids([story], { rules: move2, notBefore })).toEqual(['n1'])
+    expect(ids([story], { rules: move2, notBefore: new Date('2026-12-06T09:00:00.000Z') })).toEqual([])
+    expect(ids([story], {})).toEqual([])
+  })
+})
+
 describe('toAfterHoursNotification', () => {
   const closedNow = Date.parse('2026-12-05T12:00:00.000Z')
   const openNow = Date.parse('2026-12-07T15:00:00.000Z')
@@ -113,6 +149,13 @@ describe('toAfterHoursNotification', () => {
     expect(content.title).toBe(title)
     expect(content.body).toBe('Nvidia unveils a new chip\nPublished 2026-12-06 12:00 UTC · seen 12:00 UTC')
     expect(content.data).toEqual({ storyId: 'n1', mint: MINT })
+  })
+
+  it('adds the reason of a rule as a third line of the body, and nothing without one', () => {
+    const base = toAfterHoursNotification(item(), options)
+    const reasoned = toAfterHoursNotification(item(), { ...options, reason: 'Moved +3.10%, your threshold 2%' })
+    expect(reasoned.body).toBe(`${base.body}\nMoved +3.10%, your threshold 2%`)
+    expect(base.body.split('\n')).toHaveLength(2)
   })
 
   // The market state is the one of the moment, not the one the story was written in.

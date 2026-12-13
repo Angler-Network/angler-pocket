@@ -2,6 +2,7 @@ import type { AfterHoursItem, MarketState } from '@angler-pocket/shared'
 
 import { z } from 'zod'
 
+import { type AlertRules, passesRule } from '../features/alerts/util/alert-rules'
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
 import { formatUtcClock, formatUtcMoment } from './utc-clock'
@@ -16,6 +17,13 @@ export type AfterHoursWatch = {
   followed: ReadonlySet<string>
   /** Mints of the tokens the wallet holds. */
   heldMints: ReadonlySet<string>
+  /** What the user asked of the alerts of a stock; a stock with no rule alerts as it always did. */
+  rules?: AlertRules
+  /**
+   * When the user turned alerts on. A story of a stock with a rule stays eligible after `since` (its move may cross the
+   * threshold in a later poll), but never from before this.
+   */
+  notBefore?: Date
 }
 
 /**
@@ -33,11 +41,16 @@ export function matchAfterHoursAlerts(
       (item) =>
         item.closedAtPublish &&
         isSinceClose(item) &&
-        Date.parse(item.publishedAt) > since.getTime() &&
+        Date.parse(item.publishedAt) > eligibleFrom(watch, item.ticker, since).getTime() &&
         !alerted.has(item.id) &&
-        (watch.followed.has(item.ticker) || watch.heldMints.has(item.token.mint)),
+        (watch.followed.has(item.ticker) || watch.heldMints.has(item.token.mint)) &&
+        passesRule(item, watch.rules?.[item.ticker]),
     )
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+}
+
+function eligibleFrom(watch: AfterHoursWatch, ticker: string, since: Date): Date {
+  return watch.rules?.[ticker] === undefined ? since : (watch.notBefore ?? since)
 }
 
 export type AfterHoursNotificationContent = {
@@ -58,6 +71,8 @@ type NotificationOptions = {
   isTest?: boolean
   /** The time zone of the phone, for the local time in brackets; undefined is the zone of the device. */
   localZone?: string
+  /** Why the alert fired under the rule of the user: "Moved +3.10%, your threshold 2%". Null or absent: no rule. */
+  reason?: string | null
 }
 
 /**
@@ -68,13 +83,15 @@ type NotificationOptions = {
  */
 export function toAfterHoursNotification(
   item: AfterHoursItem,
-  { exchangeClock, isTest = false, localZone, marketName, nowMs }: NotificationOptions,
+  { exchangeClock, isTest = false, localZone, marketName, nowMs, reason = null }: NotificationOptions,
 ): AfterHoursNotificationContent {
   const { market } = item
   return {
     title: notificationTitle(item, exchangeClock),
     // Published is the time of the article; seen is the check that found it. A local notification shows at once, so the check is also the delivery.
-    body: `${item.title}\nPublished ${formatUtcMoment(item.publishedAt)} · seen ${formatUtcClock(nowMs)}`,
+    body: [item.title, `Published ${formatUtcMoment(item.publishedAt)} · seen ${formatUtcClock(nowMs)}`, reason]
+      .filter(Boolean)
+      .join('\n'),
     subtitle: [
       isTest ? TEST_ALERT_LABEL : null,
       marketLine(market, marketName, nowMs, exchangeClock, localZone),

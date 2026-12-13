@@ -184,6 +184,15 @@ export const following = {
   alertsPromptKey: 'angler-pocket.follow-alerts-asked',
 } as const
 
+// The rules a user sets per stock for its After Hours alerts: the choices on the stock screen, and where they are saved.
+export const alertRules = {
+  storageKey: 'angler-pocket.alert-rules',
+  // Percent of move since the last close that an alert waits for.
+  moveChoicesPct: [1, 2, 3, 5],
+  // The least liquidity of the top pool, in USD, that an alert waits for.
+  liquidityChoicesUsd: [100_000, 1_000_000, 5_000_000],
+} as const
+
 export const widget = {
   storageKey: 'angler-pocket.widget-snapshot',
   // The rows of the After Hours widget; more would not fit the size the widget is declared with.
