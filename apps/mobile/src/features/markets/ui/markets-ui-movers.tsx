@@ -16,6 +16,11 @@ type MarketsUiMoversProps = {
   onToggleFollow: (ticker: string) => void
 }
 
+const MOVER_COLUMNS = [
+  { label: 'Stock', className: 'flex-1' },
+  { label: 'Price and move', align: 'right' },
+] as const
+
 /** While the exchange is open the overnight stories come first, then the rest of the board by today's move. */
 export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: MarketsUiMoversProps) {
   if (phase !== 'open') {
@@ -27,12 +32,12 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
     return (
       <View>
         {deep.length === 0 ? null : (
-          <ListCard count={deep.length} title={label ?? 'Movers'}>
+          <ListCard columns={MOVER_COLUMNS} count={deep.length} title={label ?? 'Movers'}>
             {deep.map(renderRow)}
           </ListCard>
         )}
         {smaller.length === 0 ? null : (
-          <ListCard count={smaller.length} title="Smaller pools and price gaps">
+          <ListCard columns={MOVER_COLUMNS} count={smaller.length} title="Smaller pools and price gaps">
             {smaller.map(renderRow)}
           </ListCard>
         )}
@@ -45,14 +50,14 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
   return (
     <View>
       {lastNight.length === 0 ? null : (
-        <ListCard count={lastNight.length} title="Last night on Solana">
+        <ListCard columns={MOVER_COLUMNS} count={lastNight.length} title="Last night on Solana">
           {lastNight.map((row) => (
             <MarketsUiLastNightRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
           ))}
         </ListCard>
       )}
       {today.length === 0 ? null : (
-        <ListCard count={today.length} title="Today">
+        <ListCard columns={MOVER_COLUMNS} count={today.length} title="Today">
           {today.map((row) => (
             <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
           ))}
