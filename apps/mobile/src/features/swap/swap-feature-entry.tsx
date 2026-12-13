@@ -55,7 +55,7 @@ function SwapByTicker() {
     )
   }
   const item = version ? { ...lookup.subject, token: version.token } : lookup.subject
-  return <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
+  return <SwapWithWallet asOf={lookup.asOf} item={item} prepared={prepared === '1'} side={side.data} />
 }
 
 /** The story comes from the cached feed, by id. */
@@ -102,11 +102,22 @@ function SwapByStory() {
       </ShellUiPage>
     )
   }
-  return <SwapWithWallet item={item} prepared={prepared === '1'} side={side.data} />
+  return <SwapWithWallet asOf={feed.data?.asOf} item={item} prepared={prepared === '1'} side={side.data} />
 }
 
 /** A trade is signed by the connected wallet. A sample wallet is only an address, and it does not replace the connected wallet. */
-function SwapWithWallet({ item, prepared, side }: { item: TradeStock; prepared: boolean; side: SwapSide }) {
+function SwapWithWallet({
+  asOf,
+  item,
+  prepared,
+  side,
+}: {
+  /** The moment of the price on screen; undefined while the feed has not said. */
+  asOf: string | undefined
+  item: TradeStock
+  prepared: boolean
+  side: SwapSide
+}) {
   const connect = useConnectWallet()
   const { connectedAddress: address } = useActiveWallet()
   if (address === null) {
@@ -124,6 +135,7 @@ function SwapWithWallet({ item, prepared, side }: { item: TradeStock; prepared: 
   // other side (the Sell button of an alert while the Buy screen is open) starts a new trade.
   return (
     <SwapFeatureTrade
+      asOf={asOf}
       item={item}
       key={`${address}:${item.ticker}:${item.token.mint}:${side}`}
       prepared={prepared}

@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { formatPrice } from '@/lib/format'
+import { formatUtcClock } from '@/lib/utc-clock'
 
 type SwapUiHeaderProps = {
   logoUrl: string | null
@@ -10,10 +11,12 @@ type SwapUiHeaderProps = {
   symbol: string
   priceUsd: number | null
   marketOpen: boolean
+  /** The moment of that price; null while it is not known. */
+  asOf: string | undefined
 }
 
-/** Under the title: which token it is, the price on the stock screen and whether Wall Street is trading. */
-export function SwapUiHeader({ logoUrl, marketOpen, priceUsd, symbol }: SwapUiHeaderProps) {
+/** Under the title: which token it is, the price on the stock screen and whether Wall Street is trading, with the source of that price and the time it is from. */
+export function SwapUiHeader({ asOf, logoUrl, marketOpen, priceUsd, symbol }: SwapUiHeaderProps) {
   const parts = [
     symbol,
     priceUsd === null ? null : formatPrice(priceUsd),
@@ -23,9 +26,16 @@ export function SwapUiHeader({ logoUrl, marketOpen, priceUsd, symbol }: SwapUiHe
   return (
     <View className="flex-row items-center gap-3 px-1">
       <TokenLogo logoUrl={logoUrl} size="sm" symbol={symbol} />
-      <Text className="flex-1 text-label text-app-muted" weight="medium">
-        {parts.filter((part) => part !== null).join(' · ')}
-      </Text>
+      <View className="min-w-0 flex-1">
+        <Text className="text-label text-app-muted" weight="medium">
+          {parts.filter((part) => part !== null).join(' · ')}
+        </Text>
+        <Text className="text-caption text-app-faint" testID="price-source">
+          {asOf === undefined
+            ? 'Price data by CoinGecko'
+            : `Price data by CoinGecko, ${formatUtcClock(Date.parse(asOf))}`}
+        </Text>
+      </View>
     </View>
   )
 }
