@@ -14,13 +14,22 @@ export type PriceChartTheme = {
   areaTo: string
   /** A dashed reference across the chart, for example the close of the exchange. */
   reference: string
+  /** The label of the reference line, at its right end. */
+  referenceText: string
+  /** The prices of the scale at the right. */
+  scaleText: string
+  /** The chip at the last price on the scale, and its text. */
+  tagFill: string
+  tagText: string
 }
 
 /** The colour tokens of the app the chart is built from, as `useCSSVariable` reads them. */
 export type ChartTokens = {
   card: string
   muted: string
+  faint: string
   accent: string
+  onAccent: string
   hairlineStrong: string
 }
 
@@ -45,5 +54,9 @@ export function priceChartTheme(scheme: 'dark' | 'light', tokens: ChartTokens): 
     areaFrom: withAlpha(tokens.accent, AREA_ALPHA),
     areaTo: withAlpha(tokens.accent, TRANSPARENT),
     reference: withAlpha(tokens.hairlineStrong, OPAQUE),
+    referenceText: withAlpha(tokens.muted, OPAQUE),
+    scaleText: withAlpha(tokens.faint, OPAQUE),
+    tagFill: withAlpha(tokens.accent, OPAQUE),
+    tagText: withAlpha(tokens.onAccent, OPAQUE),
   }
 }
