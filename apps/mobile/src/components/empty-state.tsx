@@ -14,8 +14,8 @@ type EmptyStateProps = {
 export function EmptyState({ action, description, icon, title }: EmptyStateProps) {
   return (
     <View className="items-center gap-3 px-6 py-10">
-      <View className="size-14 items-center justify-center rounded-full bg-app-chip">
-        <Icon colorClassName="accent-app-muted" name={icon} size={26} />
+      <View className="size-11 items-center justify-center rounded-inset bg-app-chip">
+        <Icon colorClassName="accent-app-muted" name={icon} size={20} />
       </View>
       <Text className="text-center text-title" weight="semibold">
         {title}

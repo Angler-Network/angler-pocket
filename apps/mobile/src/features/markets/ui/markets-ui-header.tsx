@@ -44,7 +44,7 @@ export function MarketsUiHeader({
           <Pressable
             accessibilityLabel="Search stocks"
             accessibilityRole="button"
-            className="size-12 items-center justify-center rounded-full active:bg-app-chip"
+            className="size-12 items-center justify-center rounded-control active:bg-app-chip"
             onPress={onSearch}
             testID="search-button"
           >
