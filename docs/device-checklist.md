@@ -1,12 +1,12 @@
 # Device checklist
 
-For a real Seeker or Android phone with the release APK `v0.1.0` or later. It lists only what an emulator cannot show.
+For a real Seeker or Android phone with the release APK `v0.1.0` or later. It lists mostly what an emulator cannot show; the first run of it, on an emulator, is at the end.
 Everything else (screens, charts, demo mode) is covered by the tests and the emulator. Tick one box for each line. Write
 down the phone, the Android version, the APK tag and the date.
 
-| Phone | Android | APK tag | Date | Tester |
-| ----- | ------- | ------- | ---- | ------ |
-|       |         |         |      |        |
+| Phone                                                        | Android     | APK tag | Date       | Tester                                                            |
+| ------------------------------------------------------------ | ----------- | ------- | ---------- | ----------------------------------------------------------------- |
+| Android emulator, Pixel 8 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.5  | 2026-12-13 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
 
 **Before you start**
 
@@ -75,6 +75,32 @@ Connect the wallet. On an After Hours story, tap **Follow** for one stock.
 
 ## Result
 
+### Run of 13 December 2026: release APK v0.2.5 on a fresh emulator
+
+Device: Android emulator, Pixel 8 profile (1080 x 2400), Android 16 (API 36), x86_64 image with Google APIs, wiped before the run, no other app installed. Wallet: the Solana Mobile Fake Wallet 1.0 (Mobile Wallet Adapter release v2.2.1). The APKs were installed with `adb install` from the release: SHA-256 of the x86_64 file `ad7986172d91dfbfe608652009b08f32b9d6da3d8186db7919906a183edcc15f`. The backend was the live one (`/health` said `demo:false`, commit `5611a58`).
+
+The screen recording (3 minutes: Connect wallet, the sign-in sheet, the signed-in chip, Settings, a stock, the quote) and the stills are on the [evidence branch](https://github.com/Angler-Network/angler-pocket/tree/evidence/round2/r4/clean-install).
+
+| Line             | Result                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1              | Pass. `/health` answered `"status":"ok"`, `"demo":false`, with the commit of the release.                                                                                                                                                                                                                                                                                                                       |
+| 1.2              | Pass. Markets showed "Wall Street is closed" with the movers and the News and Following segments; no "Demo data" label.                                                                                                                                                                                                                                                                                         |
+| 1.3              | Pass. The newest story of `/after-hours` was in the feed of the app.                                                                                                                                                                                                                                                                                                                                            |
+| 1.4              | Not run.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2.0              | Pass. The sheet showed the icon of Angler Pocket, the name, the host `pocket-api.angler.network` and the status **Verification successful**. On the first run of the day, with the release APK v0.2.4 and the server of that time, it said "Verification failed": the identity file had a wrong fingerprint (fixed in #359, see [identity](identity.md)); the sheet with both states is in the evidence folder. |
+| 2.1              | Pass. One sheet connected and signed in; the app came back with the chip (short address and a check).                                                                                                                                                                                                                                                                                                           |
+| 2.2, 2.3, 2.6    | Not run: they need a Seeker wallet, or a wallet with tokens.                                                                                                                                                                                                                                                                                                                                                    |
+| 2.4              | Pass. The chip opened Settings; the Sign-In card said **Signed in**.                                                                                                                                                                                                                                                                                                                                            |
+| 2.5              | Pass, with v0.2.4 earlier the same day. Disconnect brought back **Connect wallet**.                                                                                                                                                                                                                                                                                                                             |
+| 3.1              | Pass. **Send test alert** (after allowing notifications) showed `ANT -1.58% since Fri close`, the headline, `Published 2026-12-12 01:00 UTC · seen 21:06 UTC` and a **Buy** button.                                                                                                                                                                                                                             |
+| 3.2              | Pass. Tap on **Buy** opened the swap screen with 10 USDC and the quote loaded ("You get, about 0.083 ANTx", at least 0.0826, slippage 0.50%). The wallet did not open.                                                                                                                                                                                                                                          |
+| 3.3              | Not reachable: the Fake Wallet holds no funds, so the button reads "Needs 10.00 USDC" and stops at the quote.                                                                                                                                                                                                                                                                                                   |
+| 3.4, 3.6 to 3.10 | Not run (need a held token, real news, or an earnings night).                                                                                                                                                                                                                                                                                                                                                   |
+| 3.5              | Pass. The alert had **Buy** only, no **Sell**: the wallet holds none.                                                                                                                                                                                                                                                                                                                                           |
+| 4.1 to 4.8       | Not run: widgets are for a phone.                                                                                                                                                                                                                                                                                                                                                                               |
+
+What did not work: nothing failed after the fix. The wallet cannot confirm a swap on this run (no funds), so the on-chain part of a trade is not covered here.
+
 Lines that failed, with the line number and what you saw:
 
--
+- 2.0, before #359: "Verification failed" (fixed, see above).
