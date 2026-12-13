@@ -15,6 +15,8 @@ import type { ChartPoint } from '@/lib/chart-points'
 type AfterHoursUiChartProps = {
   onActiveTimeChange: (time: number | null) => void
   onRangeChange: (range: StockRange) => void
+  /** Asks for the candles again after they failed. */
+  onRetry: () => void
   options: typeof stockRanges
   points: ChartPoint[]
   problem: ChartProblem | null
@@ -30,6 +32,7 @@ export function AfterHoursUiChart({
   closePriceUsd,
   onActiveTimeChange,
   onRangeChange,
+  onRetry,
   options,
   points,
   problem,
@@ -53,7 +56,7 @@ export function AfterHoursUiChart({
             />
           </View>
         ) : (
-          <ChartPlaceholder problem={problem ?? 'no_market'} />
+          <ChartPlaceholder onRetry={onRetry} problem={problem ?? 'no_market'} />
         )}
         {first === undefined || !drawn ? null : (
           <View className="flex-row justify-between px-4 pt-2">

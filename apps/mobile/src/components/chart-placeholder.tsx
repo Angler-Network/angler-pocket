@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 
+import { Button } from '@/components/button'
 import { PRICE_CHART_HEIGHT } from '@/components/price-chart'
 import { ChartAreaSkeleton, SkeletonPulse } from '@/components/skeleton'
 import { Text } from '@/components/text'
@@ -8,11 +9,17 @@ type ChartProblemKind = 'loading' | 'no_market' | 'unavailable'
 
 const problemText: Record<Exclude<ChartProblemKind, 'loading'>, string> = {
   no_market: 'No market data for this token yet.',
-  unavailable: 'The chart is unavailable. Pull down to try again.',
+  unavailable: 'The chart did not load.',
+}
+
+type ChartPlaceholderProps = {
+  problem: ChartProblemKind
+  /** Asks for the candles again; offered when they failed to load. */
+  onRetry: () => void
 }
 
 /** What takes the place of a price chart that cannot draw: its outline while the candles load, else why it is missing. */
-export function ChartPlaceholder({ problem }: { problem: ChartProblemKind }) {
+export function ChartPlaceholder({ onRetry, problem }: ChartPlaceholderProps) {
   if (problem === 'loading') {
     return (
       <SkeletonPulse label="Loading chart">
@@ -23,8 +30,13 @@ export function ChartPlaceholder({ problem }: { problem: ChartProblemKind }) {
     )
   }
   return (
-    <View className="items-center justify-center" style={{ height: PRICE_CHART_HEIGHT }}>
+    <View className="items-center justify-center gap-3" style={{ height: PRICE_CHART_HEIGHT }}>
       <Text className="px-6 text-center text-label text-app-muted">{problemText[problem]}</Text>
+      {problem === 'unavailable' ? (
+        <Button onPress={onRetry} size="sm" variant="outline">
+          Try again
+        </Button>
+      ) : null}
     </View>
   )
 }

@@ -16,13 +16,17 @@ type Fallback = { priceUsd: number | null; change24hPct: number | null }
  */
 export function useTokenPriceView(mint: string, fallback: Fallback) {
   const chart = useTokenChart(mint)
-  const change = periodChangePct(chart.points)
   const theme = useChartTheme()
 
   // The price: the 24 h series, else the chart that is on screen, else the value the screen was opened with.
   const restingPriceUsd = chart.dayPoints.at(-1)?.close ?? chart.points.at(-1)?.close ?? fallback.priceUsd
-  // While another range loads, the points are still those of the old one: no number is better than the wrong one.
-  const rangeMove = chart.timeframe === DAY_TIMEFRAME ? change24hOf(fallback.change24hPct, chart.dayPoints) : change
+  // One move for the number in the header and the row, from the range on screen.
+  const rangeMove =
+    chart.timeframe === DAY_TIMEFRAME
+      ? change24hOf(fallback.change24hPct, chart.dayPoints)
+      : periodChangePct(chart.points)
+  // While another range loads, the points are still those of the old one: the row stays, with no number rather than the
+  // wrong one.
   const movePct = chart.isSwitching ? null : rangeMove
 
   return {
@@ -31,6 +35,8 @@ export function useTokenPriceView(mint: string, fallback: Fallback) {
     section: {
       caption: timeframePhrase[chart.timeframe],
       movePct,
+      moveLoading: chart.isSwitching,
+      onRetry: chart.refetch,
       onTimeframeChange: chart.setTimeframe,
       points: chart.points,
       problem: chart.problem,

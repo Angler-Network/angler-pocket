@@ -12,6 +12,15 @@ export function marketPhase(market: MarketState, nowMs: number, justClosedMs: nu
   return nowMs - Date.parse(market.lastCloseAt) < justClosedMs ? 'just-closed' : 'closed'
 }
 
+/**
+ * Whether the exchange trades at `nowMs`, for a state that was computed earlier: an open session ends at its close, and a
+ * closed exchange opens at its next open, until the close after it.
+ */
+export function isMarketOpenAt(market: MarketState, nowMs: number): boolean {
+  if (market.isOpen) return nowMs < Date.parse(market.nextCloseAt)
+  return nowMs >= Date.parse(market.nextOpenAt) && nowMs < Date.parse(market.nextCloseAt)
+}
+
 function formatMinutes(ms: number): string {
   const minutes = Math.floor(ms / MINUTE_MS)
   if (minutes < 1) return 'less than a minute'

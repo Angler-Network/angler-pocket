@@ -21,8 +21,13 @@ type QuotePriceInput = {
 export type QuotePrice = {
   /** "1 NVDAx = $127.88 · 0.05% above the pool price". */
   priceLine: string
-  /** The trade costs more than the price shown, by more than the threshold. The only warning: it is the cost the user pays. */
+  /** The trade costs more than the price shown, by more than the threshold: the cost the user pays. */
   gapWarning: string | null
+  /**
+   * The router says this amount moves the pool price a lot, and the gap warning does not already say so: "This amount moves
+   * the pool price by 2.7%. A smaller amount moves it less."
+   */
+  impactWarning: string | null
 }
 
 /**
@@ -46,10 +51,10 @@ function gapText(gapPct: number): string {
 }
 
 /**
- * What the user pays per share, and how far that is from the price on the stock screen. One warning, built from that gap only:
- * the router's price impact is not the cost against the price the user sees (a $10 trade can report 1.7% on a pool that it
- * cannot move). "A smaller amount costs less" is added only when the impact explains the whole gap, because a spread costs the
- * same at every size.
+ * What the user pays per share, and how far that is from the price on the stock screen. The gap warning is built from that
+ * gap only: the router's price impact is not the cost against the price the user sees. "A smaller amount costs less" is
+ * added only when the impact explains the whole gap, because a spread costs the same at every size. A high router impact
+ * that the gap warning does not cover warns on its own, about the pool and not about the cost.
  */
 export function describeQuotePrice({
   marketOpen,
@@ -72,8 +77,14 @@ export function describeQuotePrice({
   const closedAdvice = marketOpen ? '' : ' Spreads are wider while the market is closed.'
   const gapWarning = costPct >= warnGapPct ? `${costText} than the price shown.${sizeAdvice}${closedAdvice}` : null
 
+  const impactWarning =
+    gapWarning === null && quote.highPriceImpact && quote.priceImpactPct !== null
+      ? `This amount moves the pool price by ${formatGap(quote.priceImpactPct)}. A smaller amount moves it less.`
+      : null
+
   return {
     priceLine: gapPct === null ? priceText : `${priceText} · ${gapText(gapPct)}`,
     gapWarning,
+    impactWarning,
   }
 }

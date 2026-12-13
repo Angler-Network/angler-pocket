@@ -15,6 +15,8 @@ import { formatPrice } from '@/lib/format'
 type TokenUiChartProps = {
   onActiveTimeChange: (time: number | null) => void
   onTimeframeChange: (timeframe: OhlcvTimeframe) => void
+  /** Asks for the candles again after they failed. */
+  onRetry: () => void
   /** Why there is no chart, when there is none. */
   problem: 'loading' | 'no_market' | 'unavailable' | null
   points: ChartPoint[]
@@ -27,6 +29,7 @@ const timeframeOptions = ohlcvTimeframeSchema.options.map((id) => ({ id, label: 
 function TokenUiChartView({
   onActiveTimeChange,
   onTimeframeChange,
+  onRetry,
   points,
   problem,
   theme,
@@ -40,7 +43,7 @@ function TokenUiChartView({
         {problem === null && points.length > 1 ? (
           <PriceChart onActiveTimeChange={onActiveTimeChange} points={points} theme={theme} />
         ) : (
-          <ChartPlaceholder problem={problem ?? 'no_market'} />
+          <ChartPlaceholder onRetry={onRetry} problem={problem ?? 'no_market'} />
         )}
         {range === null ? null : (
           <View className="flex-row justify-between px-4 pt-2">

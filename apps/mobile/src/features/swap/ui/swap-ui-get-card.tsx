@@ -3,7 +3,7 @@ import type { SwapQuote } from '@angler-pocket/shared'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { StatTile } from '@/components/ui/stat-tile'
-import { formatAmount } from '@/lib/format'
+import { formatAmountWithSymbol } from '@/lib/amount-text'
 import type { QuotePrice } from '@/features/swap/util/quote-price'
 
 type SwapUiGetCardProps = {
@@ -26,13 +26,14 @@ const MEASURE_GAP = { marginRight: -1 } as const
 export function SwapUiGetCard({ price, quote, secondsLeft, symbol }: SwapUiGetCardProps) {
   return (
     <Card className="gap-3 p-4" testID="quote-summary">
-      <StatTile label="You get, about" value={`${formatAmount(quote.receiveAmount)} ${symbol}`} />
+      <StatTile label="You get, about" value={formatAmountWithSymbol(quote.receiveAmount, symbol)} />
       {price === null ? null : (
         <Text className="text-caption text-app-muted" style={MEASURE_GAP}>
           {price.priceLine}
         </Text>
       )}
       {price?.gapWarning == null ? null : <Text className="text-caption text-app-warn">{price.gapWarning}</Text>}
+      {price?.impactWarning == null ? null : <Text className="text-caption text-app-warn">{price.impactWarning}</Text>}
       {secondsLeft === null || secondsLeft === 0 ? null : (
         <Text className="text-caption text-app-faint">{`Valid for ${secondsLeft}s. Your wallet shows it again.`}</Text>
       )}

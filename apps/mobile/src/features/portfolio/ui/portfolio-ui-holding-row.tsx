@@ -6,6 +6,7 @@ import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { TableRow } from '@/components/ui/table'
+import { amountKindOf } from '@/lib/amount-text'
 import { formatAmount, formatUsd, UNPRICED } from '@/lib/format'
 
 /** The value and move columns, the same width in the header and the rows. */
@@ -43,7 +44,7 @@ export function PortfolioUiHoldingRow({ holding, last, movePct }: PortfolioUiHol
             </Text>
           </View>
           <Text className="text-caption text-app-faint" numberOfLines={1}>
-            {formatAmount(holding.amount)}
+            {formatAmount(holding.amount, amountKindOf(holding.symbol))}
           </Text>
         </View>
         <Text className={`${HOLDING_COLUMNS.value} text-caption`} numberOfLines={1} weight="medium">

@@ -7,7 +7,7 @@ import { Text } from '@/components/text'
 import { Card } from '@/components/ui/card'
 import { DetailBox, DetailRow } from '@/components/ui/detail-row'
 import { formatPercent } from '@/lib/change'
-import { formatAmount } from '@/lib/format'
+import { formatAmountWithSymbol } from '@/lib/amount-text'
 
 const BPS_PER_PERCENT = 100
 
@@ -37,7 +37,7 @@ export function SwapUiDetails({ quote, receiveSymbol }: SwapUiDetailsProps) {
       {open ? (
         <View className="px-4 pb-3">
           <DetailBox>
-            <DetailRow label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
+            <DetailRow label="At least" value={formatAmountWithSymbol(quote.minReceiveAmount, receiveSymbol)} />
             <DetailRow
               label="Route price impact"
               tone={quote.priceImpactPct === null ? 'muted' : 'ink'}

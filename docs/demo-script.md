@@ -38,7 +38,7 @@ the notification.
 
 - The market is open: the header says "Wall Street is open" and the list shows what happened last night and today. Run the
   script when the exchange is closed.
-- The wallet holds too little USDC: the button reads "Needs 10 USDC" and nothing is offered. That is by design. Fund the
+- The wallet holds too little USDC: the button reads "Needs 10.00 USDC" and nothing is offered. That is by design. Fund the
   wallet.
 - The quote is more than 0.5% from the price on screen: use another stock.
 - The widget shows an older time: Android refreshes it at most every 30 minutes. Open the app once first.
