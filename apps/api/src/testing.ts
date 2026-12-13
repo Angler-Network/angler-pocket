@@ -60,6 +60,7 @@ export const testConfig: Config = {
   },
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
+  nativeCoin: { maxPoolGapPct: 1, poolTtlSeconds: 600 },
   news: {
     maxMints: 5,
     minEntityConfidence: 0.95,
