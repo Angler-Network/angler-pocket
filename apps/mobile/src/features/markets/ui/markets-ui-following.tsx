@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { ListCard } from '@/components/ui/list-card'
 import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow, FollowingList } from '@/features/markets/util/market-board'
@@ -27,7 +28,7 @@ export function MarketsUiFollowing({
 }: MarketsUiFollowingProps) {
   if (list.rows.length > 0 || list.missing.length > 0) {
     return (
-      <View>
+      <ListCard count={list.rows.length + list.missing.length} title="Following">
         {list.rows.map((row) => (
           <MarketsUiRow
             key={row.ticker}
@@ -40,7 +41,7 @@ export function MarketsUiFollowing({
         {list.missing.map((ticker) => (
           <MarketsUiMissingRow isFollowed key={ticker} onToggle={onToggleFollow} ticker={ticker} />
         ))}
-      </View>
+      </ListCard>
     )
   }
 
@@ -52,15 +53,17 @@ export function MarketsUiFollowing({
           Tap the star to follow a stock. Stocks you follow or hold are listed here.
         </Text>
       </View>
-      {suggestions.map((row) => (
-        <MarketsUiRow
-          key={row.ticker}
-          onPress={onOpen}
-          phase={phase}
-          row={row}
-          star={{ isFollowed: followed.includes(row.ticker), onToggle: onToggleFollow }}
-        />
-      ))}
+      <ListCard title="Suggested">
+        {suggestions.map((row) => (
+          <MarketsUiRow
+            key={row.ticker}
+            onPress={onOpen}
+            phase={phase}
+            row={row}
+            star={{ isFollowed: followed.includes(row.ticker), onToggle: onToggleFollow }}
+          />
+        ))}
+      </ListCard>
     </View>
   )
 }
