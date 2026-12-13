@@ -26,7 +26,7 @@ export function WalletUiIdentity({ address, domain, isDemo, isSeekerVerified }: 
       {isDemo ? (
         <DemoChip />
       ) : isSeekerVerified ? (
-        <Chip color="success" size="sm" variant="soft">
+        <Chip className="rounded-md" color="success" size="sm" variant="soft">
           Seeker verified
         </Chip>
       ) : null}
