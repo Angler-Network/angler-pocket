@@ -2,7 +2,7 @@ import type { AfterHoursItem, Alert, EarningsEvent } from '@angler-pocket/shared
 import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 
-import { alerts } from '@/config'
+import { alerts, marketClock } from '@/config'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
 import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
 import { TRADE_ACTIONS } from '@/lib/notification-route'
@@ -62,6 +62,7 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
 export async function presentAfterHoursAlert(item: AfterHoursItem, held: boolean, isTest = false): Promise<void> {
   await ensureChannel()
   const { body, data, subtitle, title } = toAfterHoursNotification(item, {
+    exchangeClock: marketClock,
     isTest,
     marketName: alerts.marketName,
     nowMs: Date.now(),

@@ -106,6 +106,8 @@ const envSchema = z
       )
       .pipe(z.array(z.string()).min(1)),
     STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+    NATIVE_COIN_MAX_POOL_GAP_PCT: z.coerce.number().positive().default(1),
+    NATIVE_COIN_POOL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     NEWS_MIN_ENTITY_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.95),
     NEWS_LANGUAGES: z
@@ -256,6 +258,11 @@ export type Config = {
   }
   tickerMap: { ttlSeconds: number }
   stablecoins: { categories: string[]; ttlSeconds: number }
+  /**
+   * SOL is priced over all its markets; its candles come from the deepest pool of wrapped SOL whose price is within
+   * `maxPoolGapPct` of that price. The pool is chosen again after `poolTtlSeconds`.
+   */
+  nativeCoin: { maxPoolGapPct: number; poolTtlSeconds: number }
   news: {
     maxMints: number
     /** An item is kept for a coin or a ticker only when Angler is at least this sure that the item is about it. */
@@ -367,6 +374,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     },
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },
+    nativeCoin: { maxPoolGapPct: e.NATIVE_COIN_MAX_POOL_GAP_PCT, poolTtlSeconds: e.NATIVE_COIN_POOL_TTL_SECONDS },
     news: {
       maxMints: e.NEWS_MAX_MINTS,
       minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE,

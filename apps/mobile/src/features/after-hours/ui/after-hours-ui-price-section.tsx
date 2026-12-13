@@ -32,7 +32,7 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
         caption={
           touched === undefined
             ? rangeCaption(chart.range, item.market.lastCloseAt, marketClock.timeZone)
-            : formatChartTime(touched.time, chart.range)
+            : formatChartTime(touched.time, chart.range, marketClock)
         }
         movePct={chart.movePct}
         priceUsd={touched?.close ?? chart.restingPrice.priceUsd}
