@@ -5,7 +5,9 @@ import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../upstream'
 import { coingeckoCalls } from './usage'
 import {
+  assetPlatformsSchema,
   candleFromRow,
+  coinPricesSchema,
   categoryCoinsSchema,
   coinPlatformsSchema,
   ohlcvResponseSchema,
@@ -14,6 +16,7 @@ import {
   rwaMarketsSchema,
   rwaTickersSchema,
   tokenPriceResponseSchema,
+  tokenPoolsSchema,
   tokensMultiResponseSchema,
 } from './schemas'
 
@@ -156,6 +159,32 @@ export function createCoingeckoClient(config: Config, fetchImpl: Fetch) {
         if (mint) mints.set(coin.id, mint)
       }
       return mints
+    },
+
+    /** The Coingecko coin id of the native coin of the network (`solana`), or null when Coingecko names none. */
+    async nativeCoinId(): Promise<string | null> {
+      const platforms = await get('/asset_platforms', assetPlatformsSchema)
+      return platforms.find((platform) => platform.id === NETWORK)?.native_coin_id ?? null
+    },
+
+    /** The price in USD of a coin over all its markets and its change over 24 hours in percent. */
+    async coinPrice(id: string): Promise<{ priceUsd: number; change24hPct: number | null } | null> {
+      const prices = await get('/simple/price', coinPricesSchema, {
+        ids: id,
+        vs_currencies: 'usd',
+        include_24hr_change: 'true',
+      })
+      const price = prices[id]
+      if (price?.usd === undefined) return null
+      return { priceUsd: price.usd, change24hPct: price.usd_24h_change ?? null }
+    },
+
+    /** The pools of a token with the most volume over 24 hours: the first page. */
+    async tokenPools(mint: string) {
+      const response = await get(`/onchain/networks/${NETWORK}/tokens/${mint}/pools`, tokenPoolsSchema, {
+        sort: 'h24_volume_usd_desc',
+      })
+      return response.data
     },
 
     async poolOhlcv({ pool, mint, unit, aggregate, limit, beforeTimestamp }: OhlcvQuery): Promise<OhlcvCandle[]> {

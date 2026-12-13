@@ -39,6 +39,32 @@ export const tokensMultiResponseSchema = z.object({
 })
 
 /** A pool OHLCV row: [time in s, open, high, low, close, volume]. The recorded fixtures keep the same rows. */
+/** The chains of Coingecko; the native coin of a chain is a Coingecko coin id (SOL is `solana`). */
+export const assetPlatformsSchema = z.array(z.object({ id: z.string(), native_coin_id: z.string().nullish() }))
+
+/** `/simple/price`: the price of a coin over all its markets, by coin id. */
+export const coinPricesSchema = z.record(
+  z.string(),
+  z.object({ usd: z.number().positive().optional(), usd_24h_change: z.number().nullish() }),
+)
+
+const tokenRef = z.object({ data: z.object({ id: z.string() }) })
+
+/** The pools of one token on one network, with the price of each side and the reserve. */
+export const tokenPoolsSchema = z.object({
+  data: z.array(
+    z.object({
+      id: z.string(),
+      attributes: z.object({
+        base_token_price_usd: optionalDecimal.optional(),
+        quote_token_price_usd: optionalDecimal.optional(),
+        reserve_in_usd: optionalDecimal.optional(),
+      }),
+      relationships: z.object({ base_token: tokenRef, quote_token: tokenRef }),
+    }),
+  ),
+})
+
 export const ohlcvRowSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])
 export type OhlcvRow = z.infer<typeof ohlcvRowSchema>
 
