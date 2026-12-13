@@ -126,7 +126,7 @@ const envSchema = z
       .default('https://api.github.com/repos/Angler-Network/angler-pocket/releases/latest'),
     LANDING_REPO_URL: z.url().default('https://github.com/Angler-Network/angler-pocket'),
     LANDING_API_URL: z.url().default('https://pocket-api.angler.network'),
-    LANDING_RELEASE_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    LANDING_RELEASE_TTL_SECONDS: z.coerce.number().int().positive().default(120),
     LANDING_MARQUEE_STOCKS: z.coerce.number().int().positive().default(24),
     LANDING_ALERT_CARDS: z.coerce.number().int().positive().default(4),
     LANDING_ALERT_MIN_MOVE_PCT: z.coerce.number().nonnegative().default(1),

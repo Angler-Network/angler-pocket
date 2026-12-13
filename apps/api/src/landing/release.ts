@@ -51,6 +51,10 @@ export function createLatestApk(
       }
     },
   })
-  /** Null when GitHub cannot be read and nothing is kept yet: the page then links the releases page. */
-  return async (): Promise<LatestApk | null> => latest.get().catch(() => null)
+  /**
+   * Null when GitHub cannot be read and nothing is kept yet: the page then links the releases page. The page may show a
+   * release up to one lookup old; a download (`fresh`) waits for the lookup of an expired value, so it follows a new release.
+   */
+  return async ({ fresh = false }: { fresh?: boolean } = {}): Promise<LatestApk | null> =>
+    (fresh ? latest.fresh() : latest.get()).catch(() => null)
 }
