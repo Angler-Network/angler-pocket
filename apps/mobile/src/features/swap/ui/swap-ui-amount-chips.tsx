@@ -26,7 +26,7 @@ export function SwapUiAmountChips({ chips, disabled }: SwapUiAmountChipsProps) {
           accessibilityState={{ disabled, selected: chip.selected }}
           className={cn(
             'min-h-12 flex-1 items-center justify-center rounded-control border',
-            chip.selected ? 'border-app-brand bg-app-selected' : 'border-app-hairline bg-app-chip',
+            chip.selected ? 'border-app-accent bg-app-selected' : 'border-app-hairline bg-app-chip',
             disabled && 'opacity-60',
           )}
           disabled={disabled}

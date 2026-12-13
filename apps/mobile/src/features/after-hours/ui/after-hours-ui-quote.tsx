@@ -16,7 +16,7 @@ type AfterHoursUiQuoteProps = {
 export function AfterHoursUiQuote({ caption, movePct, priceUsd }: AfterHoursUiQuoteProps) {
   return (
     <View className="gap-1 px-1">
-      <Text className="text-display" weight="bold">
+      <Text className="text-display" weight="semibold">
         {priceUsd === null ? UNPRICED : formatPrice(priceUsd)}
       </Text>
       <View className="flex-row flex-wrap items-baseline gap-x-2">

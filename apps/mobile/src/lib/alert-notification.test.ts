@@ -25,7 +25,7 @@ describe('toNotificationContent', () => {
   })
 
   it('signs a fall', () => {
-    expect(toNotificationContent({ ...alert, changePct: -1.5 }).title).toBe('SOL -1.50%')
+    expect(toNotificationContent({ ...alert, changePct: -1.5 }).title).toBe('SOL −1.50%')
   })
 })
 

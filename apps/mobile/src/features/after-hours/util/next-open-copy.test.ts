@@ -7,7 +7,7 @@ const none = { n: 0, hitRate: null, meanAbsErrorPct: null, inRangeRate: null }
 describe('the copy of the next open card', () => {
   it('signs the gap and the range, and gives a gap that rounds to zero no sign', () => {
     expect(formatEstimatePct(1.84)).toBe('+1.8%')
-    expect(formatEstimatePct(-0.44)).toBe('-0.4%')
+    expect(formatEstimatePct(-0.44)).toBe('−0.4%')
     expect(formatEstimatePct(-0.04)).toBe('0.0%')
     expect(formatEstimatePct(0)).toBe('0.0%')
   })

@@ -105,7 +105,7 @@ describe('toAfterHoursNotification', () => {
   // The title is the number the user reads first: the move since the last close, as on the card, else since the article.
   it.each([
     [{}, 'NVDA +1.20% since Fri close'],
-    [{ moveSinceLastClosePct: -3.07 }, 'NVDA -3.07% since Fri close'],
+    [{ moveSinceLastClosePct: -3.07 }, 'NVDA −3.07% since Fri close'],
     [{ moveSinceLastClosePct: null }, 'NVDA +0.40% since the article'],
     [{ moveSinceLastClosePct: null, moveSincePublishPct: null }, 'NVDA news'],
   ])('%j gives the title %s', (overrides, title) => {

@@ -45,7 +45,7 @@ export function MarketsUiMissingRow({
         onPress={() => onToggle(ticker)}
         testID={`follow-${ticker}`}
       >
-        <Icon colorClassName="accent-app-brand" name={isFollowed ? 'star' : 'star-outline'} size={22} />
+        <Icon colorClassName="accent-app-ink" name={isFollowed ? 'star' : 'star-outline'} size={22} />
       </Pressable>
     </View>
   )

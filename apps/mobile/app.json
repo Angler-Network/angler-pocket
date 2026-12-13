@@ -62,8 +62,7 @@
           "fonts": [
             "./assets/fonts/Sora_400Regular.ttf",
             "./assets/fonts/Sora_500Medium.ttf",
-            "./assets/fonts/Sora_600SemiBold.ttf",
-            "./assets/fonts/Sora_700Bold.ttf"
+            "./assets/fonts/Sora_600SemiBold.ttf"
           ]
         }
       ],
