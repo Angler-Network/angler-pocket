@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { Card, CardHeader } from '@/components/ui/card'
+import { ListCard } from '@/components/ui/list-card'
 import { MarketsUiLastNightRow } from '@/features/markets/ui/markets-ui-last-night-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow } from '@/features/markets/util/market-board'
@@ -17,21 +16,6 @@ type MarketsUiMoversProps = {
   onToggleFollow: (ticker: string) => void
 }
 
-/**
- * One group of the board as an Angler list card: its title and its count on top, the rows under it. The rows bring their
- * own hairline; the last one lies on the border of the card.
- */
-function Group({ children, count, title }: { children: ReactNode; count: number; title: string }) {
-  return (
-    <View className="px-4 pb-4">
-      <Card>
-        <CardHeader meta={String(count)} title={title} />
-        <View className="-mb-px">{children}</View>
-      </Card>
-    </View>
-  )
-}
-
 /** While the exchange is open the overnight stories come first, then the rest of the board by today's move. */
 export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: MarketsUiMoversProps) {
   if (phase !== 'open') {
@@ -43,14 +27,14 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
     return (
       <View>
         {deep.length === 0 ? null : (
-          <Group count={deep.length} title={label ?? 'Movers'}>
+          <ListCard count={deep.length} title={label ?? 'Movers'}>
             {deep.map(renderRow)}
-          </Group>
+          </ListCard>
         )}
         {smaller.length === 0 ? null : (
-          <Group count={smaller.length} title="Smaller pools and price gaps">
+          <ListCard count={smaller.length} title="Smaller pools and price gaps">
             {smaller.map(renderRow)}
-          </Group>
+          </ListCard>
         )}
       </View>
     )
@@ -61,18 +45,18 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
   return (
     <View>
       {lastNight.length === 0 ? null : (
-        <Group count={lastNight.length} title="Last night on Solana">
+        <ListCard count={lastNight.length} title="Last night on Solana">
           {lastNight.map((row) => (
             <MarketsUiLastNightRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
           ))}
-        </Group>
+        </ListCard>
       )}
       {today.length === 0 ? null : (
-        <Group count={today.length} title="Today">
+        <ListCard count={today.length} title="Today">
           {today.map((row) => (
             <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
           ))}
-        </Group>
+        </ListCard>
       )}
     </View>
   )

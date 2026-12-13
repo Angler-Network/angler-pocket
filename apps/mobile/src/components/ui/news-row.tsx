@@ -44,10 +44,10 @@ export function NewsRow(props: NewsRowProps) {
     >
       <View className="flex-row items-center gap-2">
         {leading}
-        <Text className="min-w-0 flex-1 text-caption text-app-muted" numberOfLines={1}>
+        <Text className="min-w-0 flex-1 text-caption text-app-ink/80" numberOfLines={1} weight="medium">
           {source ?? ''}
         </Text>
-        <Text className="text-caption text-app-muted">{formatAge(publishedAt, now)}</Text>
+        <Text className="text-caption text-app-faint">{formatAge(publishedAt, now)}</Text>
       </View>
       <Text className="mt-1.5 text-body" numberOfLines={3} style={TITLE_MEASURE_SLACK} weight="semibold">
         {title}

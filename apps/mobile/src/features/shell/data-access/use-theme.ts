@@ -15,6 +15,8 @@ const themes: ThemeOption[] = [
 
 // Colors for props that cannot take a className (navigation, icons). The values come from the tokens in global.css.
 export interface UseThemeResult {
+  /** Angler Navy: the icon of the selected tab, as in the Angler Trade tab bar. */
+  accentColor: string
   activeTheme: Theme
   backgroundColor: string
   cardColor: string
@@ -49,12 +51,14 @@ export function useTheme(): UseThemeResult {
   const foregroundColor = asColor(useCSSVariable('--color-app-ink'))
   const hairlineColor = asColor(useCSSVariable('--color-app-hairline'))
   const mutedColor = asColor(useCSSVariable('--color-app-muted'))
+  const accentColor = asColor(useCSSVariable('--color-app-accent'))
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
   }, [backgroundColor])
 
   return {
+    accentColor,
     activeTheme: hasAdaptiveThemes ? 'system' : theme,
     backgroundColor,
     cardColor,
