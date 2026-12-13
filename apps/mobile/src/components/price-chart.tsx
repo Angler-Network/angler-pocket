@@ -1,16 +1,28 @@
 import { Circle, DashPathEffect, Line as SkiaLine, LinearGradient, vec } from '@shopify/react-native-skia'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { runOnJS, type SharedValue, useAnimatedReaction, useDerivedValue } from 'react-native-reanimated'
+import Animated, {
+  runOnJS,
+  type SharedValue,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useDerivedValue,
+} from 'react-native-reanimated'
 import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
 
 import type { PriceChartTheme } from '@/components/price-chart-theme'
+import { Text } from '@/components/text'
 import type { ChartPoint } from '@/lib/chart-points'
+import { formatPrice } from '@/lib/format'
 
 export const PRICE_CHART_HEIGHT = 200
-const DASH_INTERVALS = [4, 4]
-const LINE_WIDTH = 2
+// The line, the dashes and the label of the Angler chart library.
+const DASH_INTERVALS = [3, 3]
+const LINE_WIDTH = 1.5
 const GRID_WIDTH = 1
+// The price label on the crosshair: 20 dp high (h-5), centred on the line, a little in from the right edge.
+const LABEL_HALF_HEIGHT = 10
+const LABEL_INSET = 4
 const GRID_TICKS = { x: 4, y: 4 }
 const DOT_RADIUS = 4
 const DOT_RING_RADIUS = 6
@@ -46,6 +58,37 @@ function Crosshair({ bottom, theme, top, x, y }: CrosshairProps) {
       <Circle color={theme.background} cx={x} cy={y} r={DOT_RING_RADIUS} />
       <Circle color={theme.line} cx={x} cy={y} r={DOT_RADIUS} />
     </>
+  )
+}
+
+type CrosshairLabelProps = {
+  price: SharedValue<number>
+  y: SharedValue<number>
+}
+
+/**
+ * The price under the finger in a chip on the crosshair, as the chart library draws it. It is a view over the canvas with
+ * its own state, so a step of the finger redraws the chip and not the chart.
+ */
+function CrosshairLabel({ price, y }: CrosshairLabelProps) {
+  const [shown, setShown] = useState<number | null>(null)
+  useAnimatedReaction(
+    () => price.value,
+    (value, previous) => {
+      if (value !== previous) runOnJS(setShown)(value)
+    },
+  )
+  const position = useAnimatedStyle(() => ({ transform: [{ translateY: y.value - LABEL_HALF_HEIGHT }] }))
+  if (shown === null) return null
+
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, right: LABEL_INSET }, position]}>
+      <View className="h-5 justify-center rounded-control bg-app-hairline-strong px-1.5">
+        <Text className="text-caption" weight="medium">
+          {formatPrice(shown)}
+        </Text>
+      </View>
+    </Animated.View>
   )
 }
 
@@ -98,7 +141,7 @@ function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }
             <>
               {referencePriceUsd === undefined ? null : (
                 <SkiaLine
-                  color={theme.crosshair}
+                  color={theme.reference}
                   p1={vec(chartBounds.left, yScale(referencePriceUsd))}
                   p2={vec(chartBounds.right, yScale(referencePriceUsd))}
                   strokeWidth={GRID_WIDTH}
@@ -108,12 +151,18 @@ function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }
               )}
               <Area points={series.close} y0={chartBounds.bottom}>
                 <LinearGradient
-                  colors={[theme.lineFadeFrom, theme.lineFadeTo]}
+                  colors={[theme.areaFrom, theme.areaTo]}
                   end={vec(0, chartBounds.bottom)}
                   start={vec(0, chartBounds.top)}
                 />
               </Area>
-              <Line color={theme.line} points={series.close} strokeWidth={LINE_WIDTH} />
+              <Line
+                color={theme.line}
+                points={series.close}
+                strokeCap="round"
+                strokeJoin="round"
+                strokeWidth={LINE_WIDTH}
+              />
               {isActive ? (
                 <Crosshair
                   bottom={chartBounds.bottom}
@@ -127,6 +176,7 @@ function PriceChartView({ onActiveTimeChange, points, referencePriceUsd, theme }
           )}
         </CartesianChart>
       ) : null}
+      {isActive ? <CrosshairLabel price={state.y.close.value} y={state.y.close.position} /> : null}
     </View>
   )
 }

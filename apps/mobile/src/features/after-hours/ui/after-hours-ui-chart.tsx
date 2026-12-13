@@ -57,8 +57,8 @@ export function AfterHoursUiChart({
         )}
         {first === undefined || !drawn ? null : (
           <View className="flex-row justify-between px-4 pt-2">
-            <Text className="text-caption text-app-muted">{formatChartTime(first.time, range, marketClock)}</Text>
-            <Text className="text-caption text-app-muted">Now</Text>
+            <Text className="text-caption text-app-faint">{formatChartTime(first.time, range, marketClock)}</Text>
+            <Text className="text-caption text-app-faint">Now</Text>
           </View>
         )}
       </Card>
