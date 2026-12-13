@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { View } from 'react-native'
 
 import { Card } from '@/components/ui/card'
@@ -11,6 +12,7 @@ import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
 import { formatChartTime } from '@/features/after-hours/util/chart-time'
 import { type StockRange, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
 import type { ChartPoint } from '@/lib/chart-points'
+import { formatPrice } from '@/lib/format'
 
 type AfterHoursUiChartProps = {
   onActiveTimeChange: (time: number | null) => void
@@ -23,6 +25,8 @@ type AfterHoursUiChartProps = {
   range: StockRange
   /** The price of the last exchange close, marked with a dashed line. */
   closePriceUsd: number
+  /** The weekday of that close, for example "Fri", in the label of the line. */
+  closeWeekday: string
   /** True while the line is that of the range before and the new one is on its way: the old line is dimmed. */
   switching: boolean
   theme: PriceChartTheme
@@ -30,6 +34,7 @@ type AfterHoursUiChartProps = {
 
 export function AfterHoursUiChart({
   closePriceUsd,
+  closeWeekday,
   onActiveTimeChange,
   onRangeChange,
   onRetry,
@@ -42,18 +47,17 @@ export function AfterHoursUiChart({
 }: AfterHoursUiChartProps) {
   const first = points[0]
   const drawn = problem === null && points.length > 1
+  const reference = useMemo(
+    () => ({ priceUsd: closePriceUsd, label: `${closeWeekday} close ${formatPrice(closePriceUsd)}` }),
+    [closePriceUsd, closeWeekday],
+  )
 
   return (
     <View className="gap-3">
       <Card className="overflow-hidden py-3">
         {drawn ? (
           <View style={{ opacity: switching ? 0.4 : 1 }}>
-            <PriceChart
-              onActiveTimeChange={onActiveTimeChange}
-              points={points}
-              referencePriceUsd={closePriceUsd}
-              theme={theme}
-            />
+            <PriceChart onActiveTimeChange={onActiveTimeChange} points={points} reference={reference} theme={theme} />
           </View>
         ) : (
           <ChartPlaceholder onRetry={onRetry} problem={problem ?? 'no_market'} />
