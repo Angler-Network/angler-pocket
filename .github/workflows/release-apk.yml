@@ -65,6 +65,17 @@ jobs:
           APP_VERSION: ${{ inputs.tag }}
         run: pnpm --filter @angler-pocket/mobile android:release
 
+      # A wallet shows "Verification failed" when the certificate of the APK is not in the file that the API serves.
+      - name: Check the certificate against the app identity file
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          digest=$("$apksigner" verify --print-certs apps/mobile/android/app/build/outputs/apk/release/app-release.apk \
+            | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)
+          fingerprint=$(echo "$digest" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          jq -e --arg fp "$fingerprint" '[.[].target.sha256_cert_fingerprints[]] | index($fp) != null' \
+            apps/api/public/assetlinks.json >/dev/null \
+            || { echo "The certificate $fingerprint is not in apps/api/public/assetlinks.json" >&2; exit 1; }
+
       - name: Attach the APK to a draft release
         env:
           GH_TOKEN: ${{ github.token }}

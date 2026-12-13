@@ -84,7 +84,11 @@ curl -sI https://pocket-api.angler.network//app-icon.png | head -n 1   # 404: th
 On a device: connect the app to the Fake Wallet, Phantom or the Seeker wallet. The sheet shows the icon, the name and the
 host `pocket-api.angler.network` (`docs/device-checklist.md`, 2.0). Read `adb logcat -s ClientTrustUseCase` for the
 verdict of the Fake Wallet: an emulator with no network, or with a wrong clock (the TLS handshake fails), fails the same
-way as a wrong fingerprint. On 12 December 2026 the Fake Wallet said "Verification failed" for the release APK of v0.2.0
-with the network on and the clock right, while the statement passed the check below and matched the certificate (see
-`docs/limits.md`).
+way as a wrong fingerprint. "App-scoped authorization failed" with no "Package verification failed" before it means that
+the file loaded and no fingerprint in it matched the certificate of the installed app.
+
+On 13 December 2026 the Fake Wallet said "Verification failed" for the release APK of v0.2.4 while Google's check
+confirmed the statement. Google's check only echoes the file; it does not compare it with the APK. The file had two
+bytes swapped (`83:0C:3D` and `8D:4B:E1` instead of `83:0D:3C` and `8B:E4:D1`). The `release-apk` workflow now compares
+the certificate of the APK it built with the file and stops when they differ.
 Google also offers a check: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://pocket-api.angler.network&relation=delegate_permission/common.handle_all_urls`.
