@@ -48,7 +48,6 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
       )}
       <AfterHoursUiChart
         closePriceUsd={item.priceAtLastCloseUsd}
-        closeWeekday={closeWeekday}
         onActiveTimeChange={setActiveTime}
         onRangeChange={chart.select}
         onRetry={chart.refetch}

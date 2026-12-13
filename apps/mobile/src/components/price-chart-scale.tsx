@@ -5,7 +5,7 @@ import type { ChartBounds } from 'victory-native'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { type ChartText, chartText, useChartFonts } from '@/components/price-chart-text'
 import { formatPrice } from '@/lib/format'
-import { type Band, bandAround, closeLabelBand, ticksClearOf } from '@/lib/price-chart-layout'
+import { type Band, bandAround, closeChipBand, ticksClearOf } from '@/lib/price-chart-layout'
 import { formatTick, type PriceTicks } from '@/lib/price-scale'
 
 // The scale and its chips, in dp. The chip is the 20 dp chip of the crosshair price (h-5, px-1.5, rounded-control).
@@ -17,9 +17,6 @@ const CHIP_RADIUS = 8
 /** Room between the end of the price line and the scale. */
 export const SCALE_GAP = 4
 const SCALE_END_INSET = 8
-const CLOSE_LABEL_GAP = 2
-const CLOSE_LABEL_PADDING = 4
-const CLOSE_LABEL_RADIUS = 4
 
 type PriceScaleText = {
   ticks: { value: number; text: ChartText }[]
@@ -34,13 +31,13 @@ type PriceScaleText = {
 type PriceScaleInput = {
   ticks: PriceTicks
   lastPrice: number
-  /** The words on the dashed reference line, for example "Fri close $128.01". */
-  referenceLabel?: string
+  /** The price of the dashed reference line, for example the close of the exchange. */
+  referencePrice?: number
   theme: PriceChartTheme
 }
 
 /** The text of the price scale, measured. Null while the font loads. */
-export function usePriceScaleText({ lastPrice, referenceLabel, theme, ticks }: PriceScaleInput): PriceScaleText | null {
+export function usePriceScaleText({ lastPrice, referencePrice, theme, ticks }: PriceScaleInput): PriceScaleText | null {
   const fonts = useChartFonts()
 
   return useMemo(() => {
@@ -56,17 +53,22 @@ export function usePriceScaleText({ lastPrice, referenceLabel, theme, ticks }: P
       weight: 'medium',
     })
     const close =
-      referenceLabel === undefined
+      referencePrice === undefined
         ? null
-        : chartText(fonts, referenceLabel, { color: theme.referenceText, size: SCALE_TEXT_SIZE, weight: 'regular' })
-    const textWidth = Math.max(tag.width, ...tickTexts.map((tick) => tick.text.width))
+        : chartText(fonts, formatPrice(referencePrice), {
+            color: theme.referenceText,
+            size: CHIP_TEXT_SIZE,
+            weight: 'medium',
+          })
+    const textWidth = Math.max(tag.width, close?.width ?? 0, ...tickTexts.map((tick) => tick.text.width))
     const chipWidth = textWidth + 2 * CHIP_PADDING
     return { ticks: tickTexts, tag, close, chipWidth, width: SCALE_GAP + chipWidth + SCALE_END_INSET }
-  }, [fonts, lastPrice, referenceLabel, theme, ticks])
+  }, [fonts, lastPrice, referencePrice, theme, ticks])
 }
 
 type PriceScaleLayerProps = {
   bounds: ChartBounds
+  canvasHeight: number
   lastPrice: number
   referencePrice?: number
   scale: PriceScaleText
@@ -75,70 +77,59 @@ type PriceScaleLayerProps = {
 }
 
 /**
- * The prices at the right of the chart, the tag at the last price and the label of the dashed close line, drawn on the
- * chart canvas. A scale label the tag would cover is left out.
+ * The prices at the right of the chart, the chip of the close price at its dashed line and the tag at the last price.
+ * It is drawn outside the plot, where the chart does not clip. A scale label under a chip is left out.
  */
-export function PriceScaleLayer({ bounds, lastPrice, referencePrice, scale, theme, yScale }: PriceScaleLayerProps) {
+export function PriceScaleLayer({
+  bounds,
+  canvasHeight,
+  lastPrice,
+  referencePrice,
+  scale,
+  theme,
+  yScale,
+}: PriceScaleLayerProps) {
   const chipLeft = bounds.right + SCALE_GAP
   const textLeft = chipLeft + CHIP_PADDING
-  const tagY = yScale(lastPrice)
-  const tagBand = bandAround(tagY, CHIP_HEIGHT)
+  const tagBand = bandAround(yScale(lastPrice), CHIP_HEIGHT)
+  const closeBand =
+    referencePrice === undefined
+      ? null
+      : closeChipBand({
+          canvas: { top: 0, bottom: canvasHeight },
+          chipHeight: CHIP_HEIGHT,
+          lineY: yScale(referencePrice),
+          tag: tagBand,
+        })
+  const chips = closeBand === null ? [tagBand] : [tagBand, closeBand]
   const ticks = scale.ticks.map((tick) => ({ ...tick, y: yScale(tick.value) }))
   const tickHeight = scale.ticks[0]?.text.height ?? 0
 
   return (
     <>
-      {ticks.length === 0
-        ? null
-        : ticksClearOf(ticks, tagBand, tickHeight).map(({ text, value, y }) => (
-            <Paragraph key={value} paragraph={text.paragraph} width={text.width} x={textLeft} y={y - text.height / 2} />
-          ))}
-      {scale.close === null || referencePrice === undefined ? null : (
-        <CloseLabel bounds={bounds} lineY={yScale(referencePrice)} tagBand={tagBand} text={scale.close} theme={theme} />
+      {ticksClearOf(ticks, chips, tickHeight).map(({ text, value, y }) => (
+        <Paragraph key={value} paragraph={text.paragraph} width={text.width} x={textLeft} y={y - text.height / 2} />
+      ))}
+      {scale.close === null || closeBand === null ? null : (
+        <Chip band={closeBand} fill={theme.reference} left={chipLeft} text={scale.close} width={scale.chipWidth} />
       )}
-      <RoundedRect
-        color={theme.tagFill}
-        height={CHIP_HEIGHT}
-        r={CHIP_RADIUS}
-        width={scale.chipWidth}
-        x={chipLeft}
-        y={tagBand.top}
-      />
-      <Paragraph paragraph={scale.tag.paragraph} width={scale.tag.width} x={textLeft} y={tagY - scale.tag.height / 2} />
+      <Chip band={tagBand} fill={theme.tagFill} left={chipLeft} text={scale.tag} width={scale.chipWidth} />
     </>
   )
 }
 
-type CloseLabelProps = {
-  bounds: ChartBounds
-  lineY: number
-  tagBand: Band
-  text: ChartText
-  theme: PriceChartTheme
-}
+type ChipProps = { band: Band; fill: string; left: number; text: ChartText; width: number }
 
-/** The words of the close line at its right end, on the card colour so the price line does not run through them. */
-function CloseLabel({ bounds, lineY, tagBand, text, theme }: CloseLabelProps) {
-  const band = closeLabelBand({
-    gap: CLOSE_LABEL_GAP,
-    labelHeight: text.height,
-    lineY,
-    plot: { top: bounds.top, bottom: bounds.bottom },
-    tag: tagBand,
-  })
-  const left = bounds.right - text.width - CLOSE_LABEL_PADDING
-
+function Chip({ band, fill, left, text, width }: ChipProps) {
   return (
     <>
-      <RoundedRect
-        color={theme.background}
-        height={text.height}
-        r={CLOSE_LABEL_RADIUS}
-        width={text.width + 2 * CLOSE_LABEL_PADDING}
-        x={left - CLOSE_LABEL_PADDING}
-        y={band.top}
+      <RoundedRect color={fill} height={band.bottom - band.top} r={CHIP_RADIUS} width={width} x={left} y={band.top} />
+      <Paragraph
+        paragraph={text.paragraph}
+        width={text.width}
+        x={left + CHIP_PADDING}
+        y={(band.top + band.bottom - text.height) / 2}
       />
-      <Paragraph paragraph={text.paragraph} width={text.width} x={left} y={band.top} />
     </>
   )
 }
