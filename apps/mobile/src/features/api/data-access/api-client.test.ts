@@ -78,7 +78,7 @@ describe('api client getPortfolio', () => {
         }),
     )
     const client = createApiClient({ baseUrl: 'http://api.test', timeoutMs: 10, fetchImpl })
-    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'network' } })
+    expect(await client.getPortfolio(WALLET)).toEqual({ ok: false, error: { kind: 'timeout' } })
   })
 })
 
@@ -131,6 +131,11 @@ describe('unwrap and isRetryable', () => {
     expect(isRetryableFailure(new ApiFailure({ kind: 'invalid_wallet' }))).toBe(false)
     expect(isRetryableFailure(new ApiFailure({ kind: 'network' }))).toBe(true)
     expect(isRetryableFailure(new ApiFailure({ kind: 'upstream_unavailable' }))).toBe(true)
+  })
+
+  // A dead server answers nothing: a retry after the timeout kept the loading state up for twice the timeout.
+  it('does not retry a request that timed out', () => {
+    expect(isRetryableFailure(new ApiFailure({ kind: 'timeout' }))).toBe(false)
   })
 
   it('does not retry an error that is not a typed API failure', () => {

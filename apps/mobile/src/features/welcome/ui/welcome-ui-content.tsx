@@ -33,9 +33,7 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
           </Text>
         </View>
         <View className="gap-3">
-          <WalletUiConnectButton connect={onConnect} size="lg">
-            Connect wallet
-          </WalletUiConnectButton>
+          <WalletUiConnectButton connect={onConnect} size="lg" />
           <Button onPress={onSkip} size="lg" variant="outline">
             Look around first
           </Button>

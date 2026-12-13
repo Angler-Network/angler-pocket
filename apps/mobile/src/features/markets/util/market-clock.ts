@@ -51,13 +51,18 @@ export type MarketHeaderText = {
   label: string
 }
 
-/** The next bell with a countdown: "Closes 4:00 PM ET · in 3h 12m", or "Opens Mon 9:30 AM ET (3:30 PM GMT+3) · in 2d 17h". */
+/**
+ * The next bell with a countdown: "Closes 4:00 PM ET · in 3h 12m", or "Opens Mon 9:30 AM ET · in 2d 17h". The countdown
+ * reads the same in every zone, so the time of the phone is added only when there is none (a recorded state, past its
+ * bell): one line at 393 dp.
+ */
 function nextBellLabel(verb: 'Opens' | 'Closes', iso: string, nowMs: number, localZone?: string): string {
   // A close is today's: its weekday would only be noise.
   const exchangeTime =
     verb === 'Closes' ? `${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}` : formatExchangeTime(iso)
   const left = Date.parse(iso) - nowMs
-  return `${verb} ${withTimeOnPhone(exchangeTime, iso, marketClock, localZone)}${left > 0 ? ` · ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)}` : ''}`
+  if (left <= 0) return `${verb} ${withTimeOnPhone(exchangeTime, iso, marketClock, localZone)}`
+  return `${verb} ${exchangeTime} · ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)}`
 }
 
 /** The words of the header of the Markets screen for the state of the exchange at `nowMs`. */

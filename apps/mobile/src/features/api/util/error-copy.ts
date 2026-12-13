@@ -2,11 +2,12 @@ import type { ApiError } from '@/features/api/data-access/api-client'
 
 type ErrorCopy = { title: string; description: string }
 
-type LoadKind = 'network' | 'upstream_unavailable' | 'invalid_response' | 'http'
+type LoadKind = 'network' | 'timeout' | 'upstream_unavailable' | 'invalid_response' | 'http'
 
 // A failure to get data: the title names what did not load, the line says what to do next.
 const loadSteps: Record<LoadKind, string> = {
   network: 'Cannot reach the server. Check your connection and try again.',
+  timeout: 'The server did not answer in time. Check your connection and try again.',
   upstream_unavailable: 'Our data provider did not answer. Try again in a moment.',
   invalid_response: 'The server sent data the app does not understand. Try again in a moment.',
   http: 'The server could not send it. Try again in a moment.',

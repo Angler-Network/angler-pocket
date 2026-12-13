@@ -1,7 +1,7 @@
 # News alerts
 
 The phone shows a notification when news about a token in the wallet arrives. It has the symbol, the price move since
-publication, and the news title: `SOL +3.20%`, then `since: <title>`. A tap opens the token screen.
+publication, and the news title: `SOL +3.20% since the news`, then the headline. A tap opens the token screen.
 
 ## Flow
 

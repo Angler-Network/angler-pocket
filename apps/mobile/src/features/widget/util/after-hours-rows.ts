@@ -94,6 +94,7 @@ export function toAfterHoursRows({ board, feed, followed, heldMints, limit }: Ro
 export function afterHoursRowsLabel(rows: readonly Pick<AfterHoursRow, 'followed'>[]): string {
   const following = rows.some((row) => row.followed)
   const movers = rows.some((row) => !row.followed)
-  if (following && movers) return 'Following + top movers'
+  // Short, so it fits beside the attribution and the time in the 12 sp footer of a 4-column widget.
+  if (following && movers) return 'Following + movers'
   return following ? 'Following' : 'Top movers'
 }

@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { BackHandler, View } from 'react-native'
 
 import { stockSearch } from '@/config'
 import { useStockSearch } from '@/features/markets/data-access/use-stock-search'
@@ -34,6 +35,16 @@ export function MarketsFeatureSearch({
   const [text, setText] = useState(initialText ?? '')
   const search = useStockSearch(text)
   const { mutedColor } = useTheme()
+  // Android back closes the search first, while Markets is the screen on top; a second back leaves the screen.
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        onClose()
+        return true
+      })
+      return () => subscription.remove()
+    }, [onClose]),
+  )
 
   return (
     <View>

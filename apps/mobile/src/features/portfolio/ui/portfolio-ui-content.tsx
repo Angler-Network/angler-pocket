@@ -9,6 +9,7 @@ import { PortfolioUiEmpty } from '@/features/portfolio/ui/portfolio-ui-empty'
 import { PortfolioUiHoldingsList } from '@/features/portfolio/ui/portfolio-ui-holdings-list'
 import { PortfolioUiSummary } from '@/features/portfolio/ui/portfolio-ui-summary'
 import type { HeldStock } from '@/features/portfolio/util/split-holdings'
+import type { StocksFailure } from '@/features/portfolio/ui/portfolio-ui-holdings-list'
 
 type PortfolioUiContentProps = {
   /** The last good portfolio; it stays on screen when a refresh fails. */
@@ -24,6 +25,8 @@ type PortfolioUiContentProps = {
   onBrowseStocks: () => void
   /** The Seeker row, shown under the total of a wallet that has holdings. */
   seekerCard: ReactNode
+  /** Set when the stock prices did not load, so the holdings cannot be split into stocks and crypto. */
+  stocksFailure: StocksFailure | null
 }
 
 export function PortfolioUiContent({
@@ -35,6 +38,7 @@ export function PortfolioUiContent({
   portfolio,
   seekerCard,
   stocks,
+  stocksFailure,
 }: PortfolioUiContentProps) {
   if (portfolio === undefined) {
     return <ApiUiPending error={error} label="Loading portfolio" onRetry={onRetry} subject="Your portfolio" />
@@ -48,7 +52,7 @@ export function PortfolioUiContent({
       {error === null ? null : <ApiUiStaleNote />}
       <PortfolioUiSummary portfolio={portfolio} />
       {seekerCard}
-      <PortfolioUiHoldingsList crypto={crypto} stocks={stocks} />
+      <PortfolioUiHoldingsList crypto={crypto} stocks={stocks} stocksFailure={stocksFailure} />
     </View>
   )
 }

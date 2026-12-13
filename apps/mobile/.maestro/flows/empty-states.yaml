@@ -4,5 +4,5 @@ appId: network.angler.pocket
 - runFlow: ../subflows/open-app.yaml
 - tapOn: Portfolio
 - assertVisible: No wallet connected
-- assertVisible: Connect Wallet
+- assertVisible: Connect wallet
 - takeScreenshot: empty-states
