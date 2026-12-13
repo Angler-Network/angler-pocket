@@ -1,6 +1,6 @@
 # Angler Pocket: After Hours for tokenized stocks
 
-Wall Street closes at 4. Solana does not. News breaks on a Saturday, your broker shows Friday's close, and the only live price of Nvidia is on chain. Angler Pocket puts that price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
+The regular US session ends at 4 PM ET. Solana does not close. News breaks on a Saturday, your broker shows Friday's close, and the tokenized Nvidia on Solana still trades. Angler Pocket puts its price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
 
 [Website](https://pocket.angler.network) · [Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Try it in 60 seconds](#try-it-in-60-seconds) · [Honest limits](docs/limits.md) · [Project description](docs/project-description.md)
 
