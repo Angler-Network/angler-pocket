@@ -43,7 +43,11 @@ describe('the landing page', () => {
     const app = createApp(testConfig)
     const onLanding = await app.request('/', { headers: { host: testConfig.landing.host } })
     expect(onLanding.headers.get('content-type')).toContain('text/html')
-    expect(await onLanding.text()).toContain('Download APK')
+    const html = await onLanding.text()
+    expect(html).toContain('Download APK')
+    // Every asset URL carries the hash of its file, so a deploy is never hidden behind a cached old script.
+    expect(html).toMatch(/src="\/assets\/site\.js\?v=[0-9a-f]{12}"/)
+    expect(html).not.toMatch(/\/assets\/[\w.-]+"/)
     expect((await app.request('/')).headers.get('content-type')).toContain('application/json')
     const health = await app.request('/health', { headers: { host: testConfig.landing.host } })
     expect(health.status).toBe(200)
