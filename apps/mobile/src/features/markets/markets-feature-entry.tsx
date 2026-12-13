@@ -9,11 +9,14 @@ import { MarketsUiFooter } from '@/features/markets/ui/markets-ui-footer'
 import { MarketsUiPhaseNote } from '@/features/markets/ui/markets-ui-phase-note'
 import { MarketsUiHeader } from '@/features/markets/ui/markets-ui-header'
 import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-ui-segments'
+import { MarketsUiStatusBackdrop } from '@/features/markets/ui/markets-ui-status-backdrop'
 import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
 import { usePullRefresh } from '@/features/shell/data-access/use-pull-refresh'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 
 const REFRESH_KEYS = [['after-hours']] as const
+// One scroll event a frame is enough to know whether the board has left its top.
+const SCROLL_EVENT_THROTTLE_MS = 16
 
 export function MarketsFeatureEntry() {
   const router = useRouter()
@@ -22,6 +25,7 @@ export function MarketsFeatureEntry() {
   // Text shared into the app that names no stock opens the search with the text in it.
   const { search: sharedSearch } = useLocalSearchParams<{ search?: string }>()
   const [searchOpened, setSearchOpened] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const searching = searchOpened || sharedSearch !== undefined
   useRefreshOnFocus(REFRESH_KEYS)
   const pull = usePullRefresh(board.refresh, board.isRefreshing)
@@ -32,7 +36,9 @@ export function MarketsFeatureEntry() {
       <ScrollView
         className="flex-1"
         keyboardShouldPersistTaps="handled"
+        onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > 0)}
         refreshControl={<RefreshControl onRefresh={pull.onRefresh} refreshing={pull.refreshing} />}
+        scrollEventThrottle={SCROLL_EVENT_THROTTLE_MS}
       >
         <MarketsUiHeader
           asOfLabel={board.asOfLabel}
@@ -84,6 +90,7 @@ export function MarketsFeatureEntry() {
           <MarketsUiFooter />
         </View>
       </ScrollView>
+      <MarketsUiStatusBackdrop shown={scrolled} />
     </View>
   )
 }
