@@ -35,7 +35,7 @@ appId: network.angler.pocket
           start: 50%, 0%
           end: 50%, 70%
           duration: 800
-      - assertVisible: '.*Test alert · (US market closed|Market open).*'
+      - assertVisible: '.*Test alert · (Wall Street closed|Market open).*'
 - assertNotVisible: 'Test: .*'
 - takeScreenshot: notification
 # The Buy button of the alert opens the swap screen with a quote and stops one tap before the wallet: the app never opens
