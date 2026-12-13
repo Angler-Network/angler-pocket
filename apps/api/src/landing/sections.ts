@@ -42,7 +42,7 @@ function chip(stock: MarqueeStock): string {
  * The coverage section: its heading and the band of logos of the stocks Pocket covers, in two rows that drift in opposite
  * directions, as on the Angler landing. Empty when the board could not be read: the page then has no such section.
  */
-export function marqueeHtml(stocks: readonly MarqueeStock[]): string {
+export function marqueeHtml(stocks: readonly MarqueeStock[], coingeckoUrl: string): string {
   if (stocks.length === 0) return ''
   const half = Math.ceil(stocks.length / 2)
   const rows = [stocks.slice(0, half), stocks.slice(half)].filter((row) => row.length > 0)
@@ -60,7 +60,7 @@ export function marqueeHtml(stocks: readonly MarqueeStock[]): string {
     `<section class="section" id="coverage" data-reveal-group><div class="wrap">` +
     `<p class="sec-label"><span class="sec-num">02</span>Coverage</p><div class="sec-head">` +
     `<h2 class="sec-title">Every tokenized stock with a real pool, priced on Solana.</h2>` +
-    `<p class="sec-lede reveal">The deepest pools first, with the move since the last close. Data by CoinGecko, read when this page was served.</p>` +
+    `<p class="sec-lede reveal">The deepest pools first, with the move since the last close. <a class="attrib" href="${escapeHtml(coingeckoUrl)}">Data by CoinGecko</a>, read when this page was served.</p>` +
     `</div></div><div class="assets reveal"><ul class="sr-only">${list}</ul>${bands}</div></section>`
   )
 }
