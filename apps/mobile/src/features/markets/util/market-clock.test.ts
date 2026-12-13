@@ -33,39 +33,39 @@ const weekend: MarketState = {
 const fridayNight = Date.parse('2026-12-11T21:00:00.000Z')
 
 describe('marketHeaderText', () => {
-  it('counts down to Monday on a weekend and names the open on the exchange clock', () => {
+  it('counts down to Monday on a weekend, then names the open on the exchange clock', () => {
     expect(marketHeaderText(weekend, fridayNight, 'America/New_York')).toEqual({
       isOpen: false,
       title: 'Wall Street is closed',
-      label: 'Opens Mon 9:30 AM ET · in\u00a02d\u00a017h',
+      label: 'opens in\u00a02d\u00a017h · Mon 9:30 AM ET',
     })
   })
 
   // The countdown is the same in every zone; with the time of the phone too the line wrapped twice at 393 dp.
   it('keeps one line with a countdown on a phone in another zone', () => {
     expect(marketHeaderText(weekend, fridayNight, 'Asia/Istanbul').label).toBe(
-      'Opens Mon 9:30 AM ET · in\u00a02d\u00a017h',
+      'opens in\u00a02d\u00a017h · Mon 9:30 AM ET',
     )
   })
 
   it('adds the clock of the phone when there is no countdown and it reads differently', () => {
     const later = Date.parse('2026-12-14T15:00:00.000Z')
-    expect(marketHeaderText(weekend, later, 'Asia/Istanbul').label).toBe('Opens Mon 9:30 AM ET (5:30 PM GMT+3)')
+    expect(marketHeaderText(weekend, later, 'Asia/Istanbul').label).toBe('opens Mon 9:30 AM ET (5:30 PM GMT+3)')
   })
 
   it('counts the last hours before the open to the minute', () => {
     const early = Date.parse('2026-12-14T11:18:00.000Z')
     expect(marketHeaderText(weekend, early, 'America/New_York').label).toBe(
-      'Opens Mon 9:30 AM ET · in\u00a03h\u00a012m',
+      'opens in\u00a03h\u00a012m · Mon 9:30 AM ET',
     )
   })
 
   it('drops the countdown when the open has passed (a recorded state)', () => {
     const later = Date.parse('2026-12-14T15:00:00.000Z')
-    expect(marketHeaderText(weekend, later, 'America/New_York').label).toBe('Opens Mon 9:30 AM ET')
+    expect(marketHeaderText(weekend, later, 'America/New_York').label).toBe('opens Mon 9:30 AM ET')
   })
 
-  it('says open with the close and the time left, without a weekday', () => {
+  it('says open with the time left and the close, without a weekday', () => {
     const open: MarketState = {
       ...weekend,
       isOpen: true,
@@ -75,7 +75,7 @@ describe('marketHeaderText', () => {
     expect(marketHeaderText(open, Date.parse('2026-12-14T17:48:00.000Z'), 'America/New_York')).toEqual({
       isOpen: true,
       title: 'Wall Street is open',
-      label: 'Closes 4:00 PM ET · in\u00a03h\u00a012m',
+      label: 'closes in\u00a03h\u00a012m · 4:00 PM ET',
     })
   })
 })

@@ -38,7 +38,7 @@ export function TokenUiPriceSection({ restingPriceUsd, ...props }: TokenUiPriceS
   const touched = activeTime === null ? undefined : props.points.find((point) => point.time === activeTime)
 
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       <TokenUiHeader
         caption={props.caption}
         holding={props.holding}

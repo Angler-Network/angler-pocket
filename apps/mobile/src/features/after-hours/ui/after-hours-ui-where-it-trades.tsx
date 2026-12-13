@@ -47,7 +47,7 @@ export function AfterHoursUiWhereItTrades({
   if (!hasVenues && versions === null) return null
 
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       {hasVenues ? (
         <Card testID="where-it-trades">
           <CardHeader meta={venues === null ? undefined : venueSummary(venues)} title="Where it trades" />

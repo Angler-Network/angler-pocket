@@ -48,7 +48,7 @@ export function PortfolioUiContent({
   }
 
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       {error === null ? null : <ApiUiStaleNote />}
       <PortfolioUiSummary portfolio={portfolio} />
       {seekerCard}

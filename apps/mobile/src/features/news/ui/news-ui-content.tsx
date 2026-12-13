@@ -54,7 +54,7 @@ export function NewsUiContent(props: NewsUiContentProps) {
         ) : (
           <StateFrame
             action={
-              <Button onPress={onRetry} size="lg" variant="outline">
+              <Button onPress={onRetry} variant="outline">
                 Try again
               </Button>
             }

@@ -94,7 +94,7 @@ also after a cold start (the same wait for the navigator as for a plain tap):
 | Sell                        | `/swap/<id>?side=sell&prepared=1` |
 | An alert about a held token | The token, `/token/<mint>`        |
 
-`prepared=1` makes the swap screen set the amount and ask the backend for the quote once (`usePreparedQuote`). A Buy spends
+`prepared=1` makes the swap screen set the amount; the quote then comes as for a typed amount (`useSwapFlow`). A Buy spends
 `swap.quickBuyAmount` USDC (10, in `apps/mobile/src/config.ts`); a Sell sells the whole position (the balance of the wallet,
 rounded down). The amount is taken once, when the balance is known, so a later refresh of the balance does not change the amount
 of a quote that is on screen. The user reads the quote and the price-impact warning, and signs with **Confirm in wallet**;

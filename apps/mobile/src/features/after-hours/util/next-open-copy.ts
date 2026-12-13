@@ -1,6 +1,7 @@
 import type { GapTrackRecord, NextOpen } from '@angler-pocket/shared'
 
 import { signOf } from '../../../lib/change'
+import { weekdayAt } from '../../../lib/exchange-time'
 
 const ESTIMATE_DIGITS = 1
 const PERCENT = 100
@@ -36,9 +37,18 @@ function describe(record: GapTrackRecord): string {
   return `${opens}${hit}${error}`
 }
 
-/** The track record of the stock; when it has none yet, the one over all stocks; else that no open is graded yet. */
-export function trackRecordLine(own: GapTrackRecord, all: GapTrackRecord): string {
+/**
+ * The track record of the stock; when it has none yet, the one over all stocks. Before any open is graded it says when the
+ * first grade lands: after the next open, named by its weekday on the clock of the exchange ("First grade after the Mon
+ * open"), whatever the zone of the phone.
+ */
+export function trackRecordLine(
+  own: GapTrackRecord,
+  all: GapTrackRecord,
+  nextOpenAt: string,
+  exchangeTimeZone: string,
+): string {
   if (own.n > 0) return `Track record: ${describe(own)}`
   if (all.n > 0) return `Track record, all stocks: ${describe(all)}`
-  return 'Track record: no graded opens yet'
+  return `First grade after the ${weekdayAt(nextOpenAt, exchangeTimeZone)} open`
 }

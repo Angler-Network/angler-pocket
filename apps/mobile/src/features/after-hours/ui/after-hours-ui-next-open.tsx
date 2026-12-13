@@ -2,6 +2,7 @@ import type { NextOpen } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { marketClock } from '@/config'
 import { Card, CardHeader } from '@/components/ui/card'
 import { StatTile } from '@/components/ui/stat-tile'
 import {
@@ -23,7 +24,7 @@ function toneOf(gapPct: number): keyof typeof toneClass {
 
 /**
  * Where the stock is likely to open on Solana, as an estimate with the range of its past errors and how many past opens
- * that range is from, the track record, and a line that it is no advice. While the exchange is open, or for a pool too
+ * that range is from, the track record (or when the first grade lands), and a line that it is no advice. While the exchange is open, or for a pool too
  * small for the model, there is no card. With too few past opens at this many hours it says so.
  */
 export function AfterHoursUiNextOpen({ nextOpen }: AfterHoursUiNextOpenProps) {
@@ -55,7 +56,7 @@ export function AfterHoursUiNextOpen({ nextOpen }: AfterHoursUiNextOpenProps) {
         <View className="gap-1">
           {estimate === null ? null : <Text className="text-caption text-app-muted">{rangeBasis(estimate)}</Text>}
           <Text className="text-caption text-app-muted" testID="next-open-track-record">
-            {trackRecordLine(trackRecord.ticker, trackRecord.all)}
+            {trackRecordLine(trackRecord.ticker, trackRecord.all, nextOpen.market.nextOpenAt, marketClock.timeZone)}
           </Text>
           <Text className="text-caption text-app-faint">
             Measured on Solana against the last close; an estimate, not advice. Data by CoinGecko.

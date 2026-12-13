@@ -44,13 +44,12 @@ export function SwapUiSent({ onDone, paid, received, signature }: SwapUiSentProp
           </View>
           <Button
             onPress={() => void Linking.openURL(`${links.explorerTransaction}${signature}`)}
-            size="lg"
             testID="view-transaction"
             variant="outline"
           >
             View transaction
           </Button>
-          <Button onPress={onDone} size="lg" testID="trade-done">
+          <Button onPress={onDone} testID="trade-done">
             Done
           </Button>
         </View>

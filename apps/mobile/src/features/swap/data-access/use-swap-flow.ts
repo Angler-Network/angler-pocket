@@ -1,5 +1,5 @@
 import type { SwapSide } from '@angler-pocket/shared'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { SWAP_CLOCK_MS, swap } from '@/config'
 import type { TradeStock } from '@/features/after-hours/util/stock-subject'
@@ -7,15 +7,19 @@ import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
 import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
 import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
 import { useSwapQuote } from '@/features/swap/data-access/use-swap-quote'
+import { autoQuoteAmount } from '@/features/swap/util/auto-quote'
 import { cleanAmountInput, isSwapAmount } from '@/features/swap/util/amount-input'
 import { quoteSecondsLeft } from '@/features/swap/util/quote-clock'
 import { presetAmountText } from '@/features/swap/util/preset-amount'
 import { exceedsBalance } from '@/features/swap/util/sell-limit'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 /**
- * The steps of one trade: type or pick an amount, get a quote, sign it in the wallet. `wallet` is the address that signs;
- * the screen is keyed by it, so another wallet starts a new flow and an old quote never reaches it. `prepared` is a trade
- * that comes from a notification button: its amount is set until the user types another.
+ * The steps of one trade: type or pick an amount, read the quote, sign it in the wallet. The quote is asked for by itself
+ * once the typed amount stops changing; a chip asks at once. `wallet` is the address that signs; the screen is keyed by
+ * it, so another wallet starts a new flow and an old quote never reaches it. `prepared` is a trade that comes from a
+ * notification button: its amount is set until the user types another, and its quote comes the same way. The wallet is
+ * never opened from here without a tap on the confirm button.
  */
 export function useSwapFlow(item: TradeStock, side: SwapSide, wallet: string, prepared = false) {
   // What the wallet holds of what it spends: the stock of a sell, the quote token of a buy. A sell cannot be more than the
@@ -44,6 +48,10 @@ export function useSwapFlow(item: TradeStock, side: SwapSide, wallet: string, pr
   const short = refused !== null || (spendAmount !== null && exceedsBalance(String(spendAmount), held.balance))
 
   const overBalance = side === 'sell' && exceedsBalance(amountText, held.balance)
+  const canQuote = isSwapAmount(amountText) && !overBalance && !limitLoading && !quote.isPending
+  const settledText = useDebouncedValue(amountText, swap.quoteDebounceMs)
+  // A new amount resets the quote, so this is the amount of the quote on screen, on its way or refused.
+  const askedFor = quote.variables?.amount
   const secondsLeft = quote.data === undefined ? 0 : quoteSecondsLeft(quote.data.ttlSeconds, quote.data.arrivedAt, now)
 
   const ask = (amount: string) => {
@@ -55,6 +63,11 @@ export function useSwapFlow(item: TradeStock, side: SwapSide, wallet: string, pr
     quote.reset()
     send.reset()
   }
+
+  useEffect(() => {
+    const amount = autoQuoteAmount({ amountText, askedFor, canQuote, settledText })
+    if (amount !== null) ask(amount)
+  })
 
   // A chip sets the amount and asks for the quote in the same tap, so the amount is passed on: the state has not changed yet.
   const quoteAmount = (amount: string) => {
@@ -70,10 +83,11 @@ export function useSwapFlow(item: TradeStock, side: SwapSide, wallet: string, pr
       clear()
       setTyped(cleanAmountInput(text))
     },
-    canQuote: isSwapAmount(amountText) && !overBalance && !limitLoading && !quote.isPending,
     // The chips ask for the quote at once: not while the balance of a sell is unknown, nor while a quote is on its way.
     chipsReady: !limitLoading && !quote.isPending,
     isRefused: refused !== null,
+    // A quote is on its way, or will be once the amount settles.
+    isQuoting: quote.isPending || (canQuote && amountText !== askedFor),
     overBalance,
     quote,
     quoteAmount,

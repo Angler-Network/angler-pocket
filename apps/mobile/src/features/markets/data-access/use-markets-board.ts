@@ -22,8 +22,8 @@ import { useNow } from '@/features/shell/data-access/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { formatTimeAgo } from '@/lib/time-ago'
 
-const NO_STATE: MarketHeaderText = { isOpen: false, title: 'Markets', label: 'No stock news right now' }
-const NO_ANSWER: MarketHeaderText = { isOpen: false, title: 'Markets', label: 'Could not load the market' }
+const NO_STATE: MarketHeaderText = { isOpen: null, title: 'Markets', label: 'No stock news right now' }
+const NO_ANSWER: MarketHeaderText = { isOpen: null, title: 'Markets', label: 'Could not load the market' }
 
 /** The header text; null while the first answer is on its way. An empty feed has no market state to name. */
 function headerClock(market: MarketState | null, loaded: boolean, failed: boolean, clockMs: number) {

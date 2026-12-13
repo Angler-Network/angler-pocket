@@ -45,24 +45,25 @@ export function refreshDelayMs(market: MarketState, nowMs: number, retryMs: numb
 }
 
 export type MarketHeaderText = {
-  isOpen: boolean
+  /** Open or closed, for the status pill; null when there is no market state to name (an empty or failed feed). */
+  isOpen: boolean | null
   title: string
-  /** The next event with its countdown. */
+  /** After the pill: the next bell with its countdown. */
   label: string
 }
 
 /**
- * The next bell with a countdown: "Closes 4:00 PM ET · in 3h 12m", or "Opens Mon 9:30 AM ET · in 2d 17h". The countdown
- * reads the same in every zone, so the time of the phone is added only when there is none (a recorded state, past its
- * bell): one line at 393 dp.
+ * The next bell, countdown first: "opens in 2d 17h · Mon 9:30 AM ET" or "closes in 3h 12m · 4:00 PM ET". It follows the
+ * status pill, so it starts in lower case. The countdown reads the same in every zone, so the time of the phone is added
+ * only when there is none (a recorded state, past its bell): one line at 393 dp.
  */
-function nextBellLabel(verb: 'Opens' | 'Closes', iso: string, nowMs: number, localZone?: string): string {
+function nextBellLabel(verb: 'opens' | 'closes', iso: string, nowMs: number, localZone?: string): string {
   // A close is today's: its weekday would only be noise.
   const exchangeTime =
-    verb === 'Closes' ? `${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}` : formatExchangeTime(iso)
+    verb === 'closes' ? `${timeAt(iso, marketClock.timeZone)} ${marketClock.zoneLabel}` : formatExchangeTime(iso)
   const left = Date.parse(iso) - nowMs
   if (left <= 0) return `${verb} ${withTimeOnPhone(exchangeTime, iso, marketClock, localZone)}`
-  return `${verb} ${exchangeTime} · ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)}`
+  return `${verb} ${`in ${formatCountdown(left)}`.replaceAll(' ', NO_BREAK_SPACE)} · ${exchangeTime}`
 }
 
 /** The words of the header of the Markets screen for the state of the exchange at `nowMs`. */
@@ -71,12 +72,12 @@ export function marketHeaderText(market: MarketState, nowMs: number, localZone?:
     return {
       isOpen: true,
       title: 'Wall Street is open',
-      label: nextBellLabel('Closes', market.nextCloseAt, nowMs, localZone),
+      label: nextBellLabel('closes', market.nextCloseAt, nowMs, localZone),
     }
   }
   return {
     isOpen: false,
     title: 'Wall Street is closed',
-    label: nextBellLabel('Opens', market.nextOpenAt, nowMs, localZone),
+    label: nextBellLabel('opens', market.nextOpenAt, nowMs, localZone),
   }
 }

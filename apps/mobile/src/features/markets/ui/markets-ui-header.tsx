@@ -6,6 +6,7 @@ import { BrandLockup } from '@/components/brand-mark'
 import { GradientBackdrop } from '@/components/gradient-backdrop'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { MarketsUiStatusPill } from '@/features/markets/ui/markets-ui-status-pill'
 import type { MarketHeaderText } from '@/features/markets/util/market-clock'
 
 type MarketsUiHeaderProps = {
@@ -22,7 +23,7 @@ type MarketsUiHeaderProps = {
   onSearch: () => void
 }
 
-/** The market clock: night when the exchange is closed, day when it is open. */
+/** The market clock: night when the exchange is closed, day when it is open, with a status pill and the next bell. */
 export function MarketsUiHeader({
   asOfLabel,
   clock,
@@ -52,36 +53,34 @@ export function MarketsUiHeader({
           </Pressable>
           {trailing}
         </View>
-        <View className="flex-row items-start gap-3">
-          {clock === null ? (
-            <HeaderSkeleton />
-          ) : (
-            <>
-              <Icon colorClassName="accent-app-ink" name={clock.isOpen ? 'sunny' : 'moon'} size={28} />
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text className="text-title" numberOfLines={1} weight="semibold">
-                  {clock.title}
-                </Text>
-                <Text className="text-label text-app-ink/85" weight="medium">
-                  {clock.label}
-                </Text>
-                {countLine === null ? null : (
-                  <Text className="text-label text-app-ink/85" weight="medium">
-                    {countLine}
-                  </Text>
-                )}
-                {asOfLabel === null ? null : (
-                  <Text className="text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
-                )}
-                {updatedLine === null ? null : (
-                  <Text className="text-caption text-app-faint" testID="board-updated">
-                    {updatedLine}
-                  </Text>
-                )}
-              </View>
-            </>
-          )}
-        </View>
+        {clock === null ? (
+          <HeaderSkeleton />
+        ) : (
+          <View className="gap-1">
+            <Text className="text-title" numberOfLines={1} weight="semibold">
+              {clock.title}
+            </Text>
+            <View className="flex-row items-center gap-2">
+              {clock.isOpen === null ? null : <MarketsUiStatusPill isOpen={clock.isOpen} />}
+              <Text className="min-w-0 flex-1 text-label text-app-ink/85" testID="market-next-bell" weight="medium">
+                {clock.label}
+              </Text>
+            </View>
+            {countLine === null ? null : (
+              <Text className="text-label text-app-ink/85" weight="medium">
+                {countLine}
+              </Text>
+            )}
+            {asOfLabel === null ? null : (
+              <Text className="text-caption text-app-faint">Recorded data, as of {asOfLabel}</Text>
+            )}
+            {updatedLine === null ? null : (
+              <Text className="text-caption text-app-faint" testID="board-updated">
+                {updatedLine}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
     </View>
   )
@@ -89,12 +88,9 @@ export function MarketsUiHeader({
 
 function HeaderSkeleton() {
   return (
-    <>
-      <View className="size-7 rounded-full bg-app-chip" />
-      <View className="flex-1 gap-2 pt-1" testID="header-skeleton">
-        <View className="h-5 w-52 rounded-control bg-app-chip" />
-        <View className="h-4 w-64 rounded-control bg-app-chip" />
-      </View>
-    </>
+    <View className="gap-2 pt-1" testID="header-skeleton">
+      <View className="h-5 w-52 rounded-control bg-app-chip" />
+      <View className="h-4 w-64 rounded-control bg-app-chip" />
+    </View>
   )
 }

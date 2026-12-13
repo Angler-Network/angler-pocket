@@ -13,7 +13,7 @@ export function WalletFeatureGate({ children }: PropsWithChildren) {
 
   if (address === null) {
     const sampleButton = canTrySample ? (
-      <Button onPress={trySample} size="lg" variant="outline">
+      <Button onPress={trySample} variant="outline">
         Try a sample wallet
       </Button>
     ) : null
