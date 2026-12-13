@@ -1,0 +1,56 @@
+# The landing page
+
+https://pocket.angler.network is one page about the app. The API serves it: a request whose host is `LANDING_HOST` gets
+the page, and every other request is the API. One container serves both, and the tunnel sends both host names to it.
+
+| Path        | What                                                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`         | The page: `apps/api/public/landing/index.html` with the links, the release line, the video block, the band of stocks and the alert cards put in                |
+| `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                                              |
+| `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image, four screens of the APK and the scripts |
+
+The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from the GitHub REST API
+(`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
+point to the releases page instead.
+
+The demo video block is empty until `LANDING_VIDEO_URL` is set to an embed URL.
+
+## Live data on the page
+
+The page reads the board and the After Hours feed that the API already builds (`apps/api/src/landing/market.ts`), each
+within `LANDING_MARKET_TIMEOUT_MS`, so a slow read never holds the page:
+
+- The coverage band shows the first `LANDING_MARQUEE_STOCKS` stocks of the board (deep pools first): logo, company,
+  ticker and the move on Solana since the last close. When the board cannot be read, the page has no coverage section.
+- The alert cards of the hero are the `LANDING_ALERT_CARDS` newest stories with a move. With none, one example card in
+  the words of the app stands in.
+
+Every value from the board and the feed is escaped, and only an https logo URL goes into the page.
+
+## Look and motion
+
+The page follows the Angler landing: the pill navigation with the mark, the centred headline with a rotating word, the
+glow and the outline of the mark behind the hero, the alert stack (the landing's news stack, with Pocket's alerts), the
+coverage band of logos in two drifting rows, a dark stage of tiles with the app in phone frames, the call to action card
+and the footer card.
+
+The motion copies the landing's timings and curves:
+
+- Desktop intro: the mark lifts in and out of a loader (0.7 s, curve `0.7,0.2,0.2,1`) while the nav, the copy, the buttons
+  and the alert stack enter (0.3 to 0.4 s, curve `0.44,0,0.56,1`; the stack with `back.out(1.1)`).
+- Each block enters 20 px from below as half of it comes on screen, siblings 0.1 s apart (0.4 s, `back.out(1.1)`).
+- The stage settles from 92 % to full size as it scrolls in; the nav hides on the way down and returns on the way up.
+- Section titles fill in letter by letter on desktop; the rotating word turns every 2.2 s and the alert stack every 3.4 s.
+
+`site.js` runs the rotating word and the alert stack, and loads GSAP once the first frame is on screen, so the page is
+complete and readable without it. With `prefers-reduced-motion`, nothing moves and every element is in place at once;
+without scripts, the loader clears itself after 3 s.
+
+GSAP 3.15.1 (`gsap.min.js`, `ScrollTrigger.min.js`, `CustomEase.min.js`, `SplitText.min.js`) is served from our own copy in
+`apps/api/public/landing/`, taken from the `gsap` npm package. It is used under the GSAP Standard "no charge" licence,
+https://gsap.com/standard-license; the copyright notice stays at the top of each file.
+
+The page without the screenshots is about 230 KB with GSAP (60 KB of HTML and CSS, 133 KB of GSAP). The hero text is the
+largest paint: about 0.3 s at 390 px with the CPU slowed four times on a local server.
+
+The QR code encodes `https://pocket.angler.network/download`. Regenerate it only if the host changes.

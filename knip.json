@@ -4,7 +4,8 @@
   "workspaces": {
     ".": { "ignoreDependencies": ["tsx"] },
     "apps/api": {
-      "entry": ["scripts/*.ts", "src/**/*.test.ts", "scripts/**/*.test.ts", "system-test/*.system.ts"]
+      "entry": ["scripts/*.ts", "src/**/*.test.ts", "scripts/**/*.test.ts", "system-test/*.system.ts"],
+      "ignore": ["public/**"]
     },
     "apps/mobile": {
       "entry": ["src/**/*.test.{ts,tsx}", "plugins/*.js", "scripts/*.ts"],

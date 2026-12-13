@@ -108,6 +108,17 @@ const envSchema = z
     STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NATIVE_COIN_MAX_POOL_GAP_PCT: z.coerce.number().positive().default(1),
     NATIVE_COIN_POOL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+    LANDING_HOST: z.string().trim().min(1).default('pocket.angler.network'),
+    LANDING_RELEASE_API_URL: z
+      .url()
+      .default('https://api.github.com/repos/Angler-Network/angler-pocket/releases/latest'),
+    LANDING_REPO_URL: z.url().default('https://github.com/Angler-Network/angler-pocket'),
+    LANDING_API_URL: z.url().default('https://pocket-api.angler.network'),
+    LANDING_RELEASE_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    LANDING_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
+    LANDING_MARQUEE_STOCKS: z.coerce.number().int().positive().default(24),
+    LANDING_ALERT_CARDS: z.coerce.number().int().positive().default(4),
+    LANDING_MARKET_TIMEOUT_MS: z.coerce.number().int().positive().default(1000),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     NEWS_MIN_ENTITY_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.95),
     NEWS_LANGUAGES: z
@@ -263,6 +274,23 @@ export type Config = {
    * `maxPoolGapPct` of that price. The pool is chosen again after `poolTtlSeconds`.
    */
   nativeCoin: { maxPoolGapPct: number; poolTtlSeconds: number }
+  /**
+   * The one-page site of the app, served by this API to requests for `host`. The download button and its QR code point to
+   * `/download`, which redirects to the arm64 APK of the latest release, read from `releaseApiUrl` every `releaseTtlSeconds`.
+   * The video block shows only when `videoUrl` (an embed URL) is set. The page shows the `marqueeStocks` first stocks of
+   * the board and the `alertCards` newest stories with a move, read at most `marketTimeoutMs` before the page goes without.
+   */
+  landing: {
+    host: string
+    releaseApiUrl: string
+    repoUrl: string
+    apiUrl: string
+    releaseTtlSeconds: number
+    videoUrl: string | undefined
+    marqueeStocks: number
+    alertCards: number
+    marketTimeoutMs: number
+  }
   news: {
     maxMints: number
     /** An item is kept for a coin or a ticker only when Angler is at least this sure that the item is about it. */
@@ -375,6 +403,17 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     tickerMap: { ttlSeconds: e.TICKER_MAP_TTL_SECONDS },
     stablecoins: { categories: e.STABLECOIN_CATEGORIES, ttlSeconds: e.STABLECOIN_TTL_SECONDS },
     nativeCoin: { maxPoolGapPct: e.NATIVE_COIN_MAX_POOL_GAP_PCT, poolTtlSeconds: e.NATIVE_COIN_POOL_TTL_SECONDS },
+    landing: {
+      host: e.LANDING_HOST.toLowerCase(),
+      releaseApiUrl: e.LANDING_RELEASE_API_URL,
+      repoUrl: e.LANDING_REPO_URL.replace(/\/$/, ''),
+      apiUrl: e.LANDING_API_URL.replace(/\/$/, ''),
+      releaseTtlSeconds: e.LANDING_RELEASE_TTL_SECONDS,
+      videoUrl: e.LANDING_VIDEO_URL,
+      marqueeStocks: e.LANDING_MARQUEE_STOCKS,
+      alertCards: e.LANDING_ALERT_CARDS,
+      marketTimeoutMs: e.LANDING_MARKET_TIMEOUT_MS,
+    },
     news: {
       maxMints: e.NEWS_MAX_MINTS,
       minEntityConfidence: e.NEWS_MIN_ENTITY_CONFIDENCE,
