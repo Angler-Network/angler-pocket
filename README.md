@@ -69,7 +69,7 @@ While Wall Street is closed, the stock screen shows where a stock is likely to o
 open" is measured on chain: the price of the tokenized stock on Solana in the first minutes after the bell (the open of the
 15 minute candle that starts at the bell), because no free source of equity prices allows us to show the official open. The
 estimate is a line fitted on past closes for each number of hours before the open, with a range from the errors on sessions that
-the line was not fitted on. The model, the fit and its settings are in [docs/gap-model.md](docs/gap-model.md). Each estimate is
+the line was not fitted on, scaled to how much the line misses on that stock. The model, the fit and its settings are in [docs/gap-model.md](docs/gap-model.md). Each estimate is
 appended to a log before the open and graded after it: [docs/gap-log.md](docs/gap-log.md).
 
 | Hours to the open | Test samples     | Model error | No-gap error | Move-so-far error | Model direction | Move-so-far direction |
@@ -164,7 +164,7 @@ The code in this repository was written from 8 December 2026 for the hackathon, 
 Reused from our existing Angler apps:
 
 - News data comes from the Angler API, our existing crypto and finance news product, used as an external data source.
-- The visual design is ported from our Angler News and Angler Terminal web apps: the `--app-*` color tokens (light and dark theme), the up and down colors, the radius scale, the Sora type face and the Angler logo mark, which became the app icon and splash. The tokens live in `apps/mobile/src/global.css`. The components are rebuilt natively; no web code or view came along.
+- The visual design is ported from our Angler News and Angler Terminal web apps: the `--app-*` color tokens (light and dark theme), the up and down colors, the radius scale, the Sora type face and the Angler logo mark, which became the app icon and splash. The tokens live in `apps/mobile/src/global.css`. The components follow the anatomy of the Angler Trade terminal and Angler News (cards with a title row, tables, news feed rows, chips, state frames, the tab bar and the chart theme), rebuilt in React Native in `apps/mobile/src/components/ui`; no web code or view came along.
 - The recipe that makes a swap transaction one that Phantom and Seeker sign and send (Jupiter Swap V2 without the JupiterZ market makers, simulation on our RPC, explicit compute and loaded-accounts limits sized from it, a priority fee from the recent fees) is ported from the Angler Terminal (`lib/solana/simulate-server.ts`, `lib/venues/titan/server.ts` and `docs/venues/jupiter.md`). It is rewritten here in TypeScript on `@solana/kit` for this backend: `apps/api/src/swap/wallet-transaction.ts`.
 
 Everything else is new: the ticker map, the market state, the After Hours feed, the Token-2022 price correction, earnings from SEC EDGAR, the swap route, the alerts, the widgets and the app screens.
