@@ -170,4 +170,12 @@ describe('pickTestStory', () => {
   it('has no story for an empty feed', () => {
     expect(pickTestStory([], ['NVDA'], none)).toBeUndefined()
   })
+
+  it('names news that came out since the close before an older story of the same stock', () => {
+    // The fixture market closed on 4 December at 21:00 UTC; one story is from before it, one from after.
+    const before = item({ id: 'before-close', publishedAt: '2026-12-04T12:00:00.000Z' })
+    const after = item({ id: 'after-close', publishedAt: '2026-12-05T12:00:00.000Z' })
+    expect(pickTestStory([before, after], ['NVDA'], none)?.id).toBe('after-close')
+    expect(pickTestStory([before, after], [], new Set([MINT]))?.id).toBe('after-close')
+  })
 })

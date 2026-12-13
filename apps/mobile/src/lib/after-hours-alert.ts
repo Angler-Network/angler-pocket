@@ -102,9 +102,15 @@ function marketLine(
   return `${marketName} closed · opens ${withTimeOnPhone(opens, market.nextOpenAt, exchangeClock, localZone)}`
 }
 
+/** The first of the stories that came out since the close, else the first of all: news the exchange has not traded on yet. */
+function newestNews(stories: readonly AfterHoursItem[]): AfterHoursItem | undefined {
+  return stories.find(isSinceClose) ?? stories[0]
+}
+
 /**
- * The story the test alert shows: the newest story of the first stock the user follows that has one, else of a stock the
- * wallet holds, else the story with the biggest move since the close. Undefined when the feed is empty.
+ * The story the test alert shows: a story of the first stock the user follows that has one, else of a stock the wallet
+ * holds, else the story with the biggest move since the close. In each case a story that came out since the close comes
+ * before an older one, so the alert names news that the move can be a reaction to. Undefined when the feed is empty.
  */
 export function pickTestStory(
   items: readonly AfterHoursItem[],
@@ -112,13 +118,14 @@ export function pickTestStory(
   heldMints: ReadonlySet<string>,
 ): AfterHoursItem | undefined {
   for (const ticker of followed) {
-    const story = items.find((item) => item.ticker === ticker)
+    const story = newestNews(items.filter((item) => item.ticker === ticker))
     if (story !== undefined) return story
   }
-  const held = items.find((item) => heldMints.has(item.token.mint))
+  const held = newestNews(items.filter((item) => heldMints.has(item.token.mint)))
   if (held !== undefined) return held
+  const sinceClose = items.filter(isSinceClose)
   const size = (item: AfterHoursItem) => Math.abs(item.moveSinceLastClosePct ?? item.moveSincePublishPct ?? 0)
-  return items.reduce<AfterHoursItem | undefined>(
+  return (sinceClose.length > 0 ? sinceClose : items).reduce<AfterHoursItem | undefined>(
     (top, item) => (top === undefined || size(item) > size(top) ? item : top),
     undefined,
   )

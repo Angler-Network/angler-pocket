@@ -15,8 +15,18 @@ the notification.
   `curl -s https://pocket-api.angler.network/after-hours | jq '.items[0].market.isOpen'` must print `false`.
 - Phone: the release APK, a wallet with about 20 USDC for the buy and a little SOL for the network fee, notifications
   allowed for Angler Pocket.
-- Use a stock whose quote agrees with the price on screen. NVDA is the usual choice. Open its Buy screen first: the gap
-  line under the quote must be under 0.5%. If it is not, use another stock.
+- Pick the stock from the news of the day, not from habit. The best stock has a story that came out **since the close**
+  and a real move. List them:
+  `curl -s https://pocket-api.angler.network/after-hours | jq -r '.items[] | select(.publishedAt >= .market.lastCloseAt) | "\(.ticker) \(.moveSinceLastClosePct) \(.title)"'`.
+  Follow that stock. The test alert then names that story (a story since the close comes before an older one). If no
+  story came out since the close, use the biggest mover of the board and say that the alert is a test.
+- Use a stock whose quote agrees with the price on screen. Open its Buy screen first: the gap line under the quote must be
+  under 0.5%. If it is not, use another stock. Prefer a stock whose close line ("$X on Solana at the Fri close") is near
+  the exchange close: the pool price at 21:00 UTC can differ from the exchange close by a percent or more.
+- Warm the backend up after a deploy, a minute before you record. The first call after a start reads every upstream and
+  can take seconds:
+  `for p in after-hours/board after-hours stocks/NVDA stocks/NVDA/next-open tokens/So11111111111111111111111111111111111111112/news; do curl -s -o /dev/null -w "%{http_code} %{time_total}s $p\n" https://pocket-api.angler.network/$p; done`.
+  Run it twice: the second run must answer 200 in well under a second. Do not deploy the API on the day.
 - In the app, before you start: Connect wallet and sign in (one wallet sheet). Follow NVDA and allow alerts when the sheet
   asks. Add both widgets (Portfolio and After Hours) to the home screen.
 - Screen recording on, Do Not Disturb off, a clean home screen.
