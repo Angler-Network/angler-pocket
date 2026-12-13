@@ -33,7 +33,7 @@ export function AfterHoursUiNextOpen({ nextOpen }: AfterHoursUiNextOpenProps) {
 
   return (
     <Card testID="next-open">
-      <CardHeader meta="Estimate" title="Next open on Solana" />
+      <CardHeader meta="Experimental" title="Next open on Solana" />
       <View className="gap-3 px-4 py-4">
         {estimate === null || inputs === null ? (
           <Text className="text-label" testID="next-open-none">
@@ -59,7 +59,8 @@ export function AfterHoursUiNextOpen({ nextOpen }: AfterHoursUiNextOpenProps) {
             {trackRecordLine(trackRecord.ticker, trackRecord.all, nextOpen.market.nextOpenAt, marketClock.timeZone)}
           </Text>
           <Text className="text-caption text-app-faint">
-            Measured on Solana against the last close; an estimate, not advice. Data by CoinGecko.
+            An experiment, not a quote: measured on Solana against the pool price at the last close, and graded after
+            each open. Not advice. Data by CoinGecko.
           </Text>
         </View>
       </View>

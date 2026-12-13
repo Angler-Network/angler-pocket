@@ -152,7 +152,6 @@ export function AfterHoursStock({
         }}
       />
       <AfterHoursUiPriceSection asOfLabel={asOfLabel} chart={chart} item={subject} onInfo={() => setInfoOpen(true)} />
-      {nextOpen === null ? null : <AfterHoursUiNextOpen nextOpen={nextOpen} />}
       {story === null ? noNews ? <AfterHoursUiNoNews /> : null : <AfterHoursUiStory item={story} now={now} />}
       <AfterHoursUiWhereItTrades
         allVenues={subject.allVenues}
@@ -162,6 +161,7 @@ export function AfterHoursStock({
         versions={versions.versions}
       />
       <AfterHoursUiRelated items={related} now={now} onSelect={onOpenStory} ticker={subject.ticker} />
+      {nextOpen === null ? null : <AfterHoursUiNextOpen nextOpen={nextOpen} />}
       <CoingeckoLogoAttribution />
       {infoOpen ? (
         <AfterHoursUiInfoSheet
