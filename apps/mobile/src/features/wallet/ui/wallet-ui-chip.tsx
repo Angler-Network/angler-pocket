@@ -28,7 +28,7 @@ export function WalletUiChip({ label, onPress, signedIn }: WalletUiChipProps) {
       <Text className="text-label" numberOfLines={1} weight="medium">
         {label ?? 'Connect'}
       </Text>
-      {signedIn ? <Icon colorClassName="accent-app-up" name="checkmark-circle" size={16} /> : null}
+      {signedIn ? <Icon colorClassName="accent-app-status-ok" name="checkmark-circle" size={16} /> : null}
     </Pressable>
   )
 }

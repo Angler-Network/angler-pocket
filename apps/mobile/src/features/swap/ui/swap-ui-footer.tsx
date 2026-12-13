@@ -10,7 +10,7 @@ type SwapUiFooterProps = {
   onRefresh: () => void
 }
 
-/** Pinned under the page, so the money action is in reach on a small phone. The filled blue is for the money action only. */
+/** Pinned under the page, so the money action is in reach on a small phone. It is the one primary (accent) button of the screen. */
 export function SwapUiFooter({ button, onRefresh, onSign }: SwapUiFooterProps) {
   const { bottom } = useSafeAreaInsets()
 

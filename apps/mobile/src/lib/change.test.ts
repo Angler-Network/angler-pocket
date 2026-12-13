@@ -5,7 +5,7 @@ import { formatChange, formatPercent, getChangeDirection } from './change'
 describe('change', () => {
   it('signs gains and losses', () => {
     expect(formatChange(3.456)).toBe('+3.46%')
-    expect(formatChange(-0.5)).toBe('-0.50%')
+    expect(formatChange(-0.5)).toBe('−0.50%')
   })
 
   it('writes a size as an unsigned percent', () => {

@@ -9,6 +9,7 @@ import {
   rangeBasis,
   trackRecordLine,
 } from '@/features/after-hours/util/next-open-copy'
+import { MINUS } from '@/lib/change'
 import { cn } from '@/lib/cn'
 
 type AfterHoursUiNextOpenProps = { nextOpen: NextOpen }
@@ -17,7 +18,7 @@ const toneClass = { up: 'text-app-up', down: 'text-app-down', flat: 'text-app-mu
 
 function toneOf(gapPct: number): keyof typeof toneClass {
   const text = formatEstimatePct(gapPct)
-  return text.startsWith('+') ? 'up' : text.startsWith('-') ? 'down' : 'flat'
+  return text.startsWith('+') ? 'up' : text.startsWith(MINUS) ? 'down' : 'flat'
 }
 
 /**
@@ -44,7 +45,7 @@ export function AfterHoursUiNextOpen({ nextOpen }: AfterHoursUiNextOpenProps) {
             <Text
               className={cn('text-display', toneClass[toneOf(estimate.gapPct)])}
               testID="next-open-gap"
-              weight="bold"
+              weight="semibold"
             >
               {formatEstimatePct(estimate.gapPct)}
             </Text>

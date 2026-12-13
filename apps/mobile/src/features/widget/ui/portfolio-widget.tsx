@@ -44,7 +44,7 @@ export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
       <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
       <FlexWidget style={{ flexDirection: 'column', flexGap: 2, width: 'match_parent' }}>
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 24, fontWeight: '700' }}
+          style={{ color: widgetTheme.ink, fontSize: 24, fontWeight: '600' }}
           text={portfolio.priced ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
         />
         {portfolio.priced && portfolio.change24hPct !== null ? (

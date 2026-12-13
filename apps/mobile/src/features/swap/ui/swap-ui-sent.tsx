@@ -28,7 +28,7 @@ export function SwapUiSent({ onDone, paid, received, signature }: SwapUiSentProp
           testID="trade-sent-sheet"
         >
           <View className="flex-row items-center gap-3">
-            <Icon colorClassName="accent-app-up" name="checkmark-circle" size={32} />
+            <Icon colorClassName="accent-app-status-ok" name="checkmark-circle" size={32} />
             <Text className="text-title" weight="semibold">
               Trade sent
             </Text>

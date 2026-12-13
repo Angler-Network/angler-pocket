@@ -1,13 +1,12 @@
 import { cn } from '@/lib/cn'
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native'
 
-type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold'
+type TextWeight = 'regular' | 'medium' | 'semibold'
 
 const weightClass: Record<TextWeight, string> = {
   regular: 'font-sora',
   medium: 'font-sora-medium',
   semibold: 'font-sora-semibold',
-  bold: 'font-sora-bold',
 }
 
 type TextProps = RNTextProps & {
