@@ -2,7 +2,7 @@
 appId: network.angler.pocket
 ---
 - tapOn: Portfolio
-- tapOn: Connect Wallet
+- tapOn: Connect wallet
 - extendedWaitUntil:
     visible: Sign in
     timeout: 30000

@@ -10,7 +10,7 @@ appId: network.angler.pocket
 # The Fake Wallet has no .skr name, no Genesis Token and no SKR: the card is one quiet row, on every device. The SKR
 # balance waits for the portfolio, so the row reads "Checking" until then.
 - extendedWaitUntil:
-    visible: 'On a Seeker: your .skr name.*'
+    visible: 'This wallet has no .skr name.*'
     timeout: 60000
 - assertNotVisible:
     id: seeker-skr

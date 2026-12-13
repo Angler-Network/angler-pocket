@@ -23,6 +23,7 @@ export function WalletFeatureConnectCard({
   return (
     <Card>
       <StateFrame
+        framed={false}
         action={
           <View className="gap-2">
             <WalletUiConnectButton connect={connect} size="lg" />

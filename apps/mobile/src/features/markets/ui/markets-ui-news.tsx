@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { StateFrame } from '@/components/ui/state-frame'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { Card, CardHeader } from '@/components/ui/card'
@@ -27,6 +28,19 @@ export function MarketsUiNews({ earlier, now, onOpen, phase, recent }: MarketsUi
   const quiet = recent.length < QUIET_NEWS_BELOW
   const [chosen, setChosen] = useState<boolean | null>(null)
   const showEarlier = chosen ?? quiet
+
+  if (recent.length === 0 && earlier.length === 0) {
+    return (
+      <Card className="mx-4">
+        <StateFrame
+          framed={false}
+          description="Stories about a stock with a token on Solana show here as they come out."
+          icon="newspaper-outline"
+          title="No news this week"
+        />
+      </Card>
+    )
+  }
 
   return (
     <View className="px-4 pb-4">

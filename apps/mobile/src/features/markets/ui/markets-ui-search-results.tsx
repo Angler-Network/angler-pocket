@@ -1,6 +1,9 @@
 import type { StockHit } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
+import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
+import { LoadingState } from '@/components/loading-state'
 import { Text } from '@/components/text'
 import type { ApiError } from '@/features/api/data-access/api-client'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
@@ -43,7 +46,13 @@ export function MarketsUiSearchResults({
 }: MarketsUiSearchResultsProps) {
   if (query === '') return <Note>Search by ticker or company, for example AAPL or Tesla.</Note>
   if (hits.length === 0) {
-    if (isSearching) return <Note>Searching</Note>
+    if (isSearching) {
+      return (
+        <View className="px-4 pt-2">
+          <LoadingState label="Searching" />
+        </View>
+      )
+    }
     if (error !== null) {
       return (
         <View className="px-4 pt-2">
@@ -51,7 +60,16 @@ export function MarketsUiSearchResults({
         </View>
       )
     }
-    return <Note>{`No stock found for “${query}”.`}</Note>
+    return (
+      <Card className="mx-4 mt-2">
+        <StateFrame
+          framed={false}
+          description={`Nothing matches “${query}”. Try a ticker such as AAPL, or a company name.`}
+          icon="search"
+          title="No stock found"
+        />
+      </Card>
+    )
   }
 
   return (

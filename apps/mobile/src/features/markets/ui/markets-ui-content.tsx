@@ -69,6 +69,7 @@ export function MarketsUiContent({
     return (
       <Card className="mx-4">
         <StateFrame
+          framed={false}
           description="No news about a stock with a token on Solana right now. Check again later."
           icon="moon-outline"
           title="Nothing after hours"

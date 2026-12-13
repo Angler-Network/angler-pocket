@@ -12,7 +12,7 @@ type SeekerUiCardProps = {
 }
 
 const QUIET_TEXT = {
-  empty: 'On a Seeker: your .skr name, the Genesis badge and SKR show here.',
+  empty: 'This wallet has no .skr name, Seeker Genesis badge or SKR.',
   checking: 'Checking for Seeker items...',
   unreadable: 'Could not check for Seeker items right now.',
 } as const

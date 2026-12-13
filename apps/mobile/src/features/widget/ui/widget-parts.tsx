@@ -38,9 +38,8 @@ function toneColor(palette: WidgetPalette, direction: ChangeDirection): ThemeCol
 }
 
 const ICON_SIZE = 16
-// The smallest text of a phone screen; the footer is the one exception, as the attribution must fit beside the time.
+// The smallest text of a phone screen, the footer included.
 const CAPTION_FONT = 12
-const FOOTER_FONT = 10
 
 // Feather "moon" and "sun", drawn as strokes in the muted color.
 const icons = {
@@ -132,8 +131,8 @@ export function WidgetQuoteRow({ label, note, palette, percent, uri, value }: Wi
 export function WidgetAttribution({ note, palette }: { note?: string; palette: WidgetPalette }) {
   return (
     <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-      <WidgetLabel palette={palette} size={FOOTER_FONT} text="Powered by CoinGecko API" tone="faint" />
-      {note ? <WidgetLabel palette={palette} size={FOOTER_FONT} text={note} tone="faint" /> : null}
+      <WidgetLabel palette={palette} text="Data by CoinGecko" tone="faint" />
+      {note ? <WidgetLabel palette={palette} text={note} tone="faint" /> : null}
     </FlexWidget>
   )
 }

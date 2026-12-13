@@ -23,7 +23,7 @@ export function PortfolioFeatureEntry() {
   const portfolio = usePortfolio(address)
   const stockMoves = useStockMoves()
   const holdings = portfolio.data?.holdings
-  const split = useMemo(() => splitHoldings(holdings ?? [], stockMoves), [holdings, stockMoves])
+  const split = useMemo(() => splitHoldings(holdings ?? [], stockMoves.moves), [holdings, stockMoves.moves])
   useRefreshOnFocus(REFRESH_KEYS)
 
   return (
@@ -46,6 +46,7 @@ export function PortfolioFeatureEntry() {
           portfolio={portfolio.data}
           seekerCard={address ? <SeekerFeatureCard address={address} variant="compact" /> : null}
           stocks={split.stocks}
+          stocksFailure={stockMoves.failure === null ? null : { error: stockMoves.failure, onRetry: stockMoves.retry }}
         />
         {address && holdings !== undefined ? (
           <View className="mt-5">

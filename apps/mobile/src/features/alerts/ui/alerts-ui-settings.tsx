@@ -13,6 +13,7 @@ const noticeText: Record<AlertsNotice, string> = {
   failed: 'That did not work. Check your connection and try again.',
   test_sent: 'Test alert sent. Look at your notifications.',
   test_none: 'No news yet, so there is nothing to alert on.',
+  test_unloaded: 'The news did not load, so no test alert was sent. Try again in a moment.',
 }
 
 type AlertsUiSettingsProps = {

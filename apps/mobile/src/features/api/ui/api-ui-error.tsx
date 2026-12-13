@@ -18,6 +18,7 @@ export function ApiUiError({ error, onRetry, subject }: ApiUiErrorProps) {
   return (
     <Card>
       <StateFrame
+        framed={false}
         action={
           <Button onPress={onRetry} size="lg" variant="outline">
             Try again

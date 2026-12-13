@@ -13,6 +13,7 @@ import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useOpenSharedText } from '@/features/share/data-access/use-open-shared-text'
 import { applyInitialTheme, useSavedTheme } from '@/features/shell/data-access/use-saved-theme'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { ShellUiErrorBoundary } from '@/features/shell/ui/shell-ui-error-boundary'
 import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
 
@@ -23,6 +24,9 @@ void SplashScreen.preventAutoHideAsync()
 
 // A link, or a notification, that opens a story, a token or a swap directly still has the tabs under it: back goes there.
 export const unstable_settings = { initialRouteName: '(tabs)' }
+
+// expo-router shows this in place of any screen that throws while it draws, instead of its own developer screen.
+export const ErrorBoundary = ShellUiErrorBoundary
 
 export default function Layout() {
   return (

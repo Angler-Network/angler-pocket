@@ -235,7 +235,7 @@ describe('toAfterHoursRows with a board', () => {
       ['HOOD', false],
     ])
     expect(result[0]?.id).toBeNull()
-    expect(afterHoursRowsLabel(result)).toBe('Following + top movers')
+    expect(afterHoursRowsLabel(result)).toBe('Following + movers')
   })
 
   it('links a followed stock with a story to its newest story', () => {

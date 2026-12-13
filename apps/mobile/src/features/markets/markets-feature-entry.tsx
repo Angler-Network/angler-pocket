@@ -10,6 +10,7 @@ import { MarketsUiPhaseNote } from '@/features/markets/ui/markets-ui-phase-note'
 import { MarketsUiHeader } from '@/features/markets/ui/markets-ui-header'
 import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-ui-segments'
 import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
+import { usePullRefresh } from '@/features/shell/data-access/use-pull-refresh'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 
 const REFRESH_KEYS = [['after-hours']] as const
@@ -23,6 +24,7 @@ export function MarketsFeatureEntry() {
   const [searchOpened, setSearchOpened] = useState(false)
   const searching = searchOpened || sharedSearch !== undefined
   useRefreshOnFocus(REFRESH_KEYS)
+  const pull = usePullRefresh(board.refresh, board.isRefreshing)
   const openStock = (ticker: string) => router.push({ pathname: '/stock/[ticker]', params: { ticker } })
 
   return (
@@ -30,7 +32,7 @@ export function MarketsFeatureEntry() {
       <ScrollView
         className="flex-1"
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl onRefresh={board.refresh} refreshing={board.isRefreshing} />}
+        refreshControl={<RefreshControl onRefresh={pull.onRefresh} refreshing={pull.refreshing} />}
       >
         <MarketsUiHeader
           asOfLabel={board.asOfLabel}

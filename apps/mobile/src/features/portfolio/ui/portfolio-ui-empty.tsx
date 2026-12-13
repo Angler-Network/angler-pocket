@@ -14,6 +14,7 @@ export function PortfolioUiEmpty({ onBrowseStocks, onSeeSample }: PortfolioUiEmp
   return (
     <Card>
       <StateFrame
+        framed={false}
         action={
           <View className="gap-2">
             {onSeeSample === null ? null : (
