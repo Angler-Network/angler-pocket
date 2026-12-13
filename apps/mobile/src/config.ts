@@ -204,8 +204,9 @@ export const swap = {
 } as const
 
 export const alerts = {
-  // Every tokenized stock is a US listing; the backend has the sessions of XNYS only, which Nasdaq shares.
-  marketName: 'US market',
+  // Every tokenized stock is a US listing; the backend has the sessions of XNYS only, which Nasdaq shares. The Markets
+  // header and the trade screen name it the same way.
+  marketName: 'Wall Street',
   // Android WorkManager runs periodic work at most every 15 minutes.
   pollMinutes: 15,
   // A poll asks this far before its last check, so news that reached the backend late is still found; ids stop repeats.

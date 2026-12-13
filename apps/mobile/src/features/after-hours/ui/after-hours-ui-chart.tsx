@@ -6,6 +6,7 @@ import { PriceChart } from '@/components/price-chart'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { Text } from '@/components/text'
 import { TimeframeChips } from '@/components/timeframe-chips'
+import { marketClock } from '@/config'
 import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
 import { formatChartTime } from '@/features/after-hours/util/chart-time'
 import { type StockRange, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
@@ -56,7 +57,7 @@ export function AfterHoursUiChart({
         )}
         {first === undefined || !drawn ? null : (
           <View className="flex-row justify-between px-4 pt-2">
-            <Text className="text-caption text-app-muted">{formatChartTime(first.time, range)}</Text>
+            <Text className="text-caption text-app-muted">{formatChartTime(first.time, range, marketClock)}</Text>
             <Text className="text-caption text-app-muted">Now</Text>
           </View>
         )}

@@ -1,0 +1,514 @@
+{
+  "recordedAt": "2026-12-13T06:00:00Z",
+  "coinPriceUsd": 58.3,
+  "pools": {
+    "data": [
+      {
+        "id": "solana_7Bqxw8DRkHJc1iGcxbXJFqH9NPtJABetRSFQJsPEYaJp",
+        "attributes": {
+          "name": "MONERO / SOL",
+          "base_token_price_usd": "259.847213391661209015425849079752754267809174",
+          "quote_token_price_usd": "57.620053573314034016259436018",
+          "reserve_in_usd": "1703437057.6041"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_AXyGp7yPYbgrngARnKTp9rapzxLJgDRMbKrfo1wXkGJE",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+        "attributes": {
+          "name": "MONERO / SOL",
+          "base_token_price_usd": "283.211142052654629088543804385345783018165252",
+          "quote_token_price_usd": "57.683611948294516840947958628",
+          "reserve_in_usd": "1856644040.1641"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_2HeAfXbSTiEhbW4ENtScdwYonXzf1CMt3NJQv4ZVtUg7",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+        "attributes": {
+          "name": "SOL / USDC",
+          "base_token_price_usd": "58.2701655498",
+          "quote_token_price_usd": "1.00122646216304059025005996139586757842542682",
+          "reserve_in_usd": "14350765.3215"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_F11E44wCw9WxSieYu62NRkDVdPusgnDXSiLTgH464Fnf",
+        "attributes": {
+          "name": "SirCat / SOL",
+          "base_token_price_usd": "0.0000000399327606",
+          "quote_token_price_usd": "57.61277410421733550414591830729993288123599132",
+          "reserve_in_usd": "0.001740225429"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_83MnLY51JsTwT6P4X73SE8rYpSCMNEV6Y1WGiGnCJnVi",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_67YdAQamTn3ttTZZ3RU8dnet3edbQ1Z8mAQNU9QQRT2z",
+        "attributes": {
+          "name": "UOF / SOL",
+          "base_token_price_usd": "0.005751569856",
+          "quote_token_price_usd": "57.659650736027974890353592929674477326759089545",
+          "reserve_in_usd": "122.1918"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_4QDz5A3mUWkXdBjHNA5tThHVWgAz3bCm6ASiUQN6Fm5p",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_5hDQW86UhYkaxjLA3zjvQ8iSsZzYAe2e9yU71RHhmC2Z",
+        "attributes": {
+          "name": "QRL / SOL",
+          "base_token_price_usd": "0.000102909521",
+          "quote_token_price_usd": "58.157364571172256344051148006683937777034738023",
+          "reserve_in_usd": "0.0008306198644"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_DdJ8BFHzfDmGji7nMof4k2i9Mhjj3HxmXSNQ3CEvyviX",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_BPUXEyM5mtGUYSMTSBEVYtEK5a4hhxdHkck2L8S8dJvb",
+        "attributes": {
+          "name": "USOI / SOL",
+          "base_token_price_usd": "0.005790733311",
+          "quote_token_price_usd": "58.052270308790504865961234297672787902550189406",
+          "reserve_in_usd": "53.1666"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_HBdxqMHFNJmEjqRh8Sd1aAMTwy5Lw6DxQd9jCuLi53Yp",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_9WUCCdtwwx5tEY24wN4CujxfkxAwyZLwgwxDEVUt57Lm",
+        "attributes": {
+          "name": "CURSE / SOL",
+          "base_token_price_usd": "0.00009318663385",
+          "quote_token_price_usd": "57.925090723558159687726883130321755986010318261",
+          "reserve_in_usd": "0.002404074115"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_F9iiPP1n2eUsKeC6aHfNt1MbhScG6wW9g1riQdSKaMch",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_9vA8ASg8jrE7RfjYg3D5cvmmVGdb6f7tUYwCNMGtxP5H",
+        "attributes": {
+          "name": "NBR / SOL",
+          "base_token_price_usd": "0.00009549038727",
+          "quote_token_price_usd": "58.015047787520122589228888169960461376456938847",
+          "reserve_in_usd": "0.0058"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_EXTGNgyxZqh562KRZCnbUCgjPS7feqDvsRbEkp4X9wpj",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
+        "attributes": {
+          "name": "SOL / USDC",
+          "base_token_price_usd": "58.3689082959",
+          "quote_token_price_usd": "1.0018300120990597969919652411198244433574613636876493328110466",
+          "reserve_in_usd": "92993.986"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_FzbwqPLGCn6Pa49hzaQPzsUoKMHVMjvhxdnhAbbaikQy",
+        "attributes": {
+          "name": "BEAT / SOL",
+          "base_token_price_usd": "0.0001016991691",
+          "quote_token_price_usd": "57.869344153357306338441584309890857643444708929",
+          "reserve_in_usd": "163619.9555"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_Hrk7z2xTbgqRbacP127d3qRNz4ehFjNinoaNJaGvZjEQ",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_4VNtNxeWzJuQBdBaw1SmmfkEjBPtJyRagMA2abcMmAfW",
+        "attributes": {
+          "name": "NBR / SOL",
+          "base_token_price_usd": "0.02958306078",
+          "quote_token_price_usd": "57.503553537204615352047885190161370400331089953",
+          "reserve_in_usd": "0.002317477535"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_HERVaXU15H8Nyq4U3G2f8k3D3kKEczKXEJKNsEAm78s9",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_4P1nKjnW8enijMRD7r9ueJT4ZuKrfRddC7K5boqTdyUy",
+        "attributes": {
+          "name": "PREDICT / SOL",
+          "base_token_price_usd": "0.0000003948288269",
+          "quote_token_price_usd": "58.289738518885231622300354075144431240461747125",
+          "reserve_in_usd": "0.0058"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_7x7gRqz2khJiixmJHwo5VhrKZ3CRHRfLhY9DXrWg17RS",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_DN8PzMU77soY5cCMKDy52pfgxzS2nCzZkYDUTt6EMjho",
+        "attributes": {
+          "name": "Optimus / SOL",
+          "base_token_price_usd": "0.000000884015268",
+          "quote_token_price_usd": "58.426956744027730354839037946338981976205391588",
+          "reserve_in_usd": "0.001613343632924"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_Ccd6qTVP4rFqYwjUVEMhccFYW5aFt1wxQGixnZrQH8WL",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_5ybdNPttaJ6WGHY24bMDv4U33FHpQNa1hrZgKaMNm5Wi",
+        "attributes": {
+          "name": "ZETA / SOL",
+          "base_token_price_usd": "0.0001312532341",
+          "quote_token_price_usd": "57.860750692613011064108335334711262036946441956",
+          "reserve_in_usd": "0.0005257479878"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_G45Gtw52f5xEBD5S2ha1vJ967xz29YXdCsApDGMBeTe1",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_WscWqfEyaLVbEiLdmv2Yqj5TQWD4FAyDK1LVLubjUU3",
+        "attributes": {
+          "name": "GORF / SOL",
+          "base_token_price_usd": "0.00008738517753",
+          "quote_token_price_usd": "57.805707372877604103110125086811189675123557431",
+          "reserve_in_usd": "0.0292"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_4rB3suzuCn1JfDC4UpQFfWDdTTk7ZJC3gtUtKrxbrqkz",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_6nrkJwa6H96dfLGhy2Y6RRW6EMrrdUDUz5njerEJxwJb",
+        "attributes": {
+          "name": "UOF / SOL",
+          "base_token_price_usd": "0.00009785551465",
+          "quote_token_price_usd": "57.921249856872316574799056527517155924795473914",
+          "reserve_in_usd": "0.001214478123"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_3nzmD7DYd3bhXCnngheusLkhwa7GFaai2ymTir8WHRVn",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_6G7nPnN9JbvwHi9E7uJraMXueUDhQD3mA4b2SkEKfUx2",
+        "attributes": {
+          "name": "PARTNER / SOL",
+          "base_token_price_usd": "0.005790704054",
+          "quote_token_price_usd": "58.051981838869116057492771551318044131873656944",
+          "reserve_in_usd": "0.0117"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_8wFaUQ1mKoTusLqza7gn6HKJfDgiRVeNhEDnekFkCmMW",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+        "attributes": {
+          "name": "BEAT / SOL",
+          "base_token_price_usd": "0.001466778857",
+          "quote_token_price_usd": "58.321650074822521208737654929078369875847611162",
+          "reserve_in_usd": "108680.8242"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_9ebX29ELeiDDLRL5T1piTtxbnduNs86YgZ5AfKiUCMCe",
+        "attributes": {
+          "name": "QRL / SOL",
+          "base_token_price_usd": "0.00007916220864",
+          "quote_token_price_usd": "58.039640150826190637356512159018629800944973346",
+          "reserve_in_usd": "0.0117"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_Hiy7aqCnRKHCEAD3sBVVNQdkWvwLZUxtMRdsEbFffvW5",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_3TBWEUjEu8d5Y8PZTZeYznVjNeSKdzgBqwTLUCH6wGMN",
+        "attributes": {
+          "name": "UOF / SOL",
+          "base_token_price_usd": "0.00000001995383586",
+          "quote_token_price_usd": "57.700926252653994615898362276417303152712739191",
+          "reserve_in_usd": "24.9585"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_AnkkXZVFgVRdKpS9TnFySosEAQmB4tVZ8hSb8ziXgGcD",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_7m6wdEkPFuzN3GUEq2H9jzKirPW8SzqCkjbbC5utq1o4",
+        "attributes": {
+          "name": "UOF / SOL",
+          "base_token_price_usd": "0.00009588863046",
+          "quote_token_price_usd": "58.022037754428942205471033459549435431514095748",
+          "reserve_in_usd": "0.0058"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_5Sjq2bWkJBbLaPrFpLFaMm4e1Aybv5dicTcUQVMbXBKe",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

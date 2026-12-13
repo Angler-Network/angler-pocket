@@ -7,6 +7,7 @@ import type { Config } from '../config'
 import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 import type { MintMultipliers } from '../solana/mint-multipliers'
 import { MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
+import type { NativeCoin } from './native-coin'
 import { adjustCandles, adjustChange24h, adjustPrice, multiplierOf } from './scaled-prices'
 import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
@@ -33,6 +34,7 @@ async function fetchSnapshots(
   multipliers: MintMultipliers,
   mints: readonly string[],
   nowMs: number,
+  nativeCoin: NativeCoin | null,
 ): Promise<Map<string, TokenSnapshot | null>> {
   const [prices, { pools, tokens }, scaledByMint] = await Promise.all([
     client.tokenPrices(mints),
@@ -69,12 +71,20 @@ async function fetchSnapshots(
       volume24hUsd: info?.attributes.volume_usd?.h24 ?? null,
     })
   }
+  const native = nativeCoin === null ? undefined : result.get(nativeCoin.mint)
+  if (nativeCoin !== null && native) result.set(nativeCoin.mint, await nativeCoin.snapshot(native))
   return result
 }
 
 export type Market = ReturnType<typeof createMarket>
 
-export function createMarket(config: Config, client: CoingeckoClient, multipliers: MintMultipliers, now = Date.now) {
+export function createMarket(
+  config: Config,
+  client: CoingeckoClient,
+  multipliers: MintMultipliers,
+  now = Date.now,
+  nativeCoin: NativeCoin | null = null,
+) {
   const ttlMs = config.cacheTtlSeconds * MS_PER_SECOND
   const snapshotCache = new TtlCache<TokenSnapshot | null>(ttlMs, now)
   const candleCache = new TtlCache<OhlcvCandle[]>(ttlMs, now)
@@ -84,7 +94,7 @@ export function createMarket(config: Config, client: CoingeckoClient, multiplier
   const pending = new Map<string, Promise<TokenSnapshot | null | undefined>>()
 
   function startBatch(batch: readonly string[]): Promise<Map<string, TokenSnapshot | null> | undefined> {
-    const loading = fetchSnapshots(client, multipliers, batch, now()).then(
+    const loading = fetchSnapshots(client, multipliers, batch, now(), nativeCoin).then(
       (fetched) => {
         for (const [mint, snapshot] of fetched) snapshotCache.set(mint, snapshot)
         return fetched

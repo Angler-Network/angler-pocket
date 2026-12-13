@@ -2,9 +2,9 @@ import type { AfterHoursItem, MarketState } from '@angler-pocket/shared'
 
 import { z } from 'zod'
 
-import { formatNextOpen, weekdayOf } from '../features/after-hours/util/market-label'
 import { TEST_ALERT_LABEL } from './alert-notification'
 import { formatChange } from './change'
+import { type ExchangeClock, formatTimeOnExchange, weekdayAt, withTimeOnPhone } from './exchange-time'
 import { isSinceClose } from './since-close'
 
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
@@ -48,37 +48,40 @@ export type AfterHoursNotificationContent = {
 }
 
 type NotificationOptions = {
-  /** What the alert calls the exchange, for example "US market". */
+  /** What the alert calls the exchange, for example "Wall Street". */
   marketName: string
+  /** Days and times are on this clock, as in the app: the Friday close is "Fri" on a phone where it is already Saturday. */
+  exchangeClock: ExchangeClock
   nowMs: number
   /** The alert of the Settings test button: it is the same alert, with "Test alert" in the sub-text. */
   isTest?: boolean
-  timeZone?: string
+  /** The time zone of the phone, for the local time in brackets; undefined is the zone of the device. */
+  localZone?: string
 }
 
 /**
- * For example the title "NVDA -3.07% since Fri close", the body with the headline, and the sub-text "US market closed ·
- * opens Mon, 2:30 PM GMT" (or "Market open"). The number is the move since the last close of the exchange, as on the card
- * and the widget; a story with no such move says what the move is since.
+ * For example the title "NVDA -3.07% since Fri close", the body with the headline, and the sub-text "Wall Street closed ·
+ * opens Mon 9:30 AM ET (5:30 PM GMT+3)" (or "Market open"). The number is the move since the last close of the exchange, as
+ * on the card and the widget; a story with no such move says what the move is since.
  */
 export function toAfterHoursNotification(
   item: AfterHoursItem,
-  { isTest = false, marketName, nowMs, timeZone }: NotificationOptions,
+  { exchangeClock, isTest = false, localZone, marketName, nowMs }: NotificationOptions,
 ): AfterHoursNotificationContent {
   const { market } = item
   return {
-    title: notificationTitle(item, timeZone),
+    title: notificationTitle(item, exchangeClock),
     body: item.title,
-    subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, timeZone)]
+    subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, exchangeClock, localZone)]
       .filter(Boolean)
       .join(' · '),
     data: { storyId: item.id, mint: item.token.mint },
   }
 }
 
-function notificationTitle(item: AfterHoursItem, timeZone?: string): string {
+function notificationTitle(item: AfterHoursItem, exchangeClock: ExchangeClock): string {
   if (item.moveSinceLastClosePct !== null) {
-    return `${item.ticker} ${formatChange(item.moveSinceLastClosePct)} since ${weekdayOf(item.market.lastCloseAt, timeZone)} close`
+    return `${item.ticker} ${formatChange(item.moveSinceLastClosePct)} since ${weekdayAt(item.market.lastCloseAt, exchangeClock.timeZone)} close`
   }
   if (item.moveSincePublishPct !== null) {
     return `${item.ticker} ${formatChange(item.moveSincePublishPct)} since the article`
@@ -87,9 +90,16 @@ function notificationTitle(item: AfterHoursItem, timeZone?: string): string {
 }
 
 /** The state of the market at `nowMs`: a market that was closed when the feed was made and has since passed its open is open. */
-function marketLine(market: MarketState, marketName: string, nowMs: number, timeZone?: string): string {
+function marketLine(
+  market: MarketState,
+  marketName: string,
+  nowMs: number,
+  exchangeClock: ExchangeClock,
+  localZone?: string,
+): string {
   if (market.isOpen || nowMs >= Date.parse(market.nextOpenAt)) return 'Market open'
-  return `${marketName} closed · opens ${formatNextOpen(market.nextOpenAt, timeZone)}`
+  const opens = formatTimeOnExchange(market.nextOpenAt, exchangeClock)
+  return `${marketName} closed · opens ${withTimeOnPhone(opens, market.nextOpenAt, exchangeClock, localZone)}`
 }
 
 /**
