@@ -28,8 +28,8 @@ export function AfterHoursUiCloseLine({
   return (
     <View className="flex-row items-center gap-1 px-1">
       <View className="min-w-0 shrink">
-        <Text className="text-label text-app-muted" numberOfLines={1}>
-          {`${formatPrice(closePriceUsd)} on Solana at the ${closeWeekday} close`}
+        <Text className="text-label text-app-muted" numberOfLines={2}>
+          {`${formatPrice(closePriceUsd)} · Solana pool price at the ${closeWeekday} market close`}
         </Text>
         {pool === null ? null : (
           <Text className="text-label text-app-muted" numberOfLines={1}>

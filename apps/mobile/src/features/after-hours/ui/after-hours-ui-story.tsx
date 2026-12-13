@@ -1,11 +1,15 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { openBrowserAsync } from 'expo-web-browser'
+import { Pressable } from 'react-native'
 
+import { Icon } from '@/components/icon'
+import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { Card, CardHeader } from '@/components/ui/card'
 import { NewsRow } from '@/components/ui/news-row'
 import { PriceSince } from '@/components/ui/price-since'
 import { SymbolChip } from '@/components/ui/symbol-chip'
+import { articleHost, formatPublishedUtc } from '@/features/after-hours/util/story-source'
 
 type AfterHoursUiStoryProps = {
   item: AfterHoursItem
@@ -42,6 +46,22 @@ export function AfterHoursUiStory({ item, now }: AfterHoursUiStoryProps) {
         summary={item.summary}
         title={item.title}
       />
+      <Text className="border-t border-app-hairline px-4 pt-3 text-caption text-app-muted" testID="story-published">
+        {`Published ${formatPublishedUtc(item.publishedAt)}`}
+      </Text>
+      {url === null ? null : (
+        <Pressable
+          accessibilityRole="link"
+          className="min-h-12 flex-row items-center gap-1 px-4 active:bg-app-selected"
+          onPress={() => void openBrowserAsync(url)}
+          testID="story-article-link"
+        >
+          <Text className="text-label text-app-accent" weight="semibold">
+            {`Read the original article${articleHost(url) === null ? '' : ` at ${articleHost(url)}`}`}
+          </Text>
+          <Icon colorClassName="accent-app-accent" name="open-outline" size={16} />
+        </Pressable>
+      )}
     </Card>
   )
 }

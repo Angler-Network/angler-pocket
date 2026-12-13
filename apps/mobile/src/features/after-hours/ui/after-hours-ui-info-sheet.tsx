@@ -55,6 +55,10 @@ export function AfterHoursUiInfoSheet({ feedAsOf, item, onClose, price }: AfterH
                   </Text>
                 </View>
               ))}
+              <Text className="text-caption text-app-muted">
+                Every “since close” move is measured from the pool price on Solana at the market close: the hourly price
+                of the largest pool that ends at the close. It is not the official closing price of the exchange.
+              </Text>
               {feedNote === null ? null : <Text className="text-caption text-app-muted">{feedNote}</Text>}
               {isScaled(item.token) ? (
                 <Text className="text-caption text-app-muted">
