@@ -1,4 +1,4 @@
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 
 /** In place of the story card of a stock that has no story: the screen is the price, the chart and the trade. */

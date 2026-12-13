@@ -1,7 +1,7 @@
 import type { Portfolio } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { getPricingStatus } from '@/features/portfolio/util/pricing-status'

@@ -2,7 +2,7 @@ import type { Account } from '@wallet-ui/react-native-kit'
 import { Button } from '@/components/button'
 import { useToast } from 'heroui-native/toast'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { useWalletDisconnect } from '@/features/wallet/data-access/use-wallet-disconnect'
 import { useSeekerIdentity } from '@/features/wallet/data-access/use-seeker-identity'

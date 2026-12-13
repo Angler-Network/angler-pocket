@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { ChartPlaceholder } from '@/components/chart-placeholder'
 import { PriceChart } from '@/components/price-chart'
 import type { PriceChartTheme } from '@/components/price-chart-theme'

@@ -3,7 +3,7 @@ import { openBrowserAsync } from 'expo-web-browser'
 import { View } from 'react-native'
 
 import { Button } from '@/components/button'
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { ChangeText } from '@/components/change-text'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'

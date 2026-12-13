@@ -3,7 +3,7 @@ import { Button } from '@/components/button'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { signIn as signInConfig } from '@/config'
 import { classifyWalletError } from '@/features/swap/util/wallet-error'

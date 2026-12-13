@@ -6,12 +6,12 @@ import { cn } from '@/lib/cn'
 
 type TokenLogoProps = {
   logoUrl: string | null
-  /** 40 dp by default; `sm` is 36 dp, for a row of a list. */
-  size?: 'sm' | 'md'
+  /** 40 dp by default; `sm` is 36 dp, for a row of a list; `xs` is 18 dp, beside the source of a headline. */
+  size?: 'xs' | 'sm' | 'md'
   symbol: string
 }
 
-const sizeClass = { sm: 'size-9', md: 'size-10' } as const
+const sizeClass = { xs: 'size-[18px]', sm: 'size-9', md: 'size-10' } as const
 
 export function TokenLogo({ logoUrl, size = 'md', symbol }: TokenLogoProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
@@ -27,7 +27,7 @@ export function TokenLogo({ logoUrl, size = 'md', symbol }: TokenLogoProps) {
           source={{ uri: logoUrl }}
         />
       ) : (
-        <Text className="text-label text-app-muted" weight="semibold">
+        <Text className={size === 'xs' ? 'text-[10px] text-app-muted' : 'text-label text-app-muted'} weight="semibold">
           {symbol.slice(0, 1).toUpperCase()}
         </Text>
       )}

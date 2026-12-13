@@ -1,8 +1,8 @@
 import type { NewsItem } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
+import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
 import { NewsUiItem } from '@/features/news/ui/news-ui-item'
 
 type NewsUiListProps = {
@@ -18,7 +18,7 @@ export function NewsUiList({ filterSymbol, items, now, symbols }: NewsUiListProp
   if (items.length === 0) {
     return (
       <Card>
-        <EmptyState
+        <StateFrame
           description={filterSymbol ? `No recent news about ${filterSymbol}.` : 'No recent news about your tokens.'}
           icon="newspaper-outline"
           title="No news"

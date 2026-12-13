@@ -2,7 +2,7 @@ import { Button } from '@/components/button'
 import { Switch } from 'heroui-native/switch'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import type { AlertsNotice } from '@/features/alerts/data-access/use-alerts-setting'
 

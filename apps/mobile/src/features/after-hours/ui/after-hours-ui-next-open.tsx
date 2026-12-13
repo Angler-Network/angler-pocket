@@ -1,7 +1,7 @@
 import type { NextOpen } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import {
   formatEstimatePct,

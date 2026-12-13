@@ -2,7 +2,7 @@ import type { SwapQuote } from '@angler-pocket/shared'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { formatPercent } from '@/lib/change'

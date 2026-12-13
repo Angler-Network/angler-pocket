@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { EmptyState } from '@/components/empty-state'
-import { Card } from '@/components/card'
+import { StateFrame } from '@/components/ui/state-frame'
+import { Card } from '@/components/ui/card'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 type WalletFeatureConnectCardProps = {
@@ -22,7 +22,7 @@ export function WalletFeatureConnectCard({
 }: WalletFeatureConnectCardProps) {
   return (
     <Card>
-      <EmptyState
+      <StateFrame
         action={
           <View className="gap-2">
             <WalletUiConnectButton connect={connect} size="lg" />

@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Card, CardHeader } from '@/components/ui/card'
 import { MarketsUiLastNightRow } from '@/features/markets/ui/markets-ui-last-night-row'
 import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
 import type { BoardRow } from '@/features/markets/util/market-board'
@@ -16,11 +17,18 @@ type MarketsUiMoversProps = {
   onToggleFollow: (ticker: string) => void
 }
 
-function ListLabel({ children }: { children: string }) {
+/**
+ * One group of the board as an Angler list card: its title and its count on top, the rows under it. The rows bring their
+ * own hairline; the last one lies on the border of the card.
+ */
+function Group({ children, count, title }: { children: ReactNode; count: number; title: string }) {
   return (
-    <Text className="px-4 pb-2 pt-1 text-label text-app-muted" weight="medium">
-      {children}
-    </Text>
+    <View className="px-4 pb-4">
+      <Card>
+        <CardHeader meta={String(count)} title={title} />
+        <View className="-mb-px">{children}</View>
+      </Card>
+    </View>
   )
 }
 
@@ -34,14 +42,16 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
     )
     return (
       <View>
-        {label === null ? null : <ListLabel>{label}</ListLabel>}
-        {deep.map(renderRow)}
-        {deep.length === 0 || smaller.length === 0 ? null : (
-          <View className="pt-4">
-            <ListLabel>Smaller pools and price gaps</ListLabel>
-          </View>
+        {deep.length === 0 ? null : (
+          <Group count={deep.length} title={label ?? 'Movers'}>
+            {deep.map(renderRow)}
+          </Group>
         )}
-        {smaller.map(renderRow)}
+        {smaller.length === 0 ? null : (
+          <Group count={smaller.length} title="Smaller pools and price gaps">
+            {smaller.map(renderRow)}
+          </Group>
+        )}
       </View>
     )
   }
@@ -51,20 +61,18 @@ export function MarketsUiMovers({ label, onOpen, onToggleFollow, phase, rows }: 
   return (
     <View>
       {lastNight.length === 0 ? null : (
-        <>
-          <ListLabel>Last night on Solana</ListLabel>
+        <Group count={lastNight.length} title="Last night on Solana">
           {lastNight.map((row) => (
             <MarketsUiLastNightRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} row={row} />
           ))}
-        </>
+        </Group>
       )}
       {today.length === 0 ? null : (
-        <>
-          <ListLabel>Today</ListLabel>
+        <Group count={today.length} title="Today">
           {today.map((row) => (
             <MarketsUiRow key={row.ticker} onLongPress={onToggleFollow} onPress={onOpen} phase={phase} row={row} />
           ))}
-        </>
+        </Group>
       )}
     </View>
   )

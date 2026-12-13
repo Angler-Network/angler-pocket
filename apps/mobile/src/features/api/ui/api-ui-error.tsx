@@ -1,6 +1,6 @@
 import { Button } from '@/components/button'
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
+import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
 import type { ApiError } from '@/features/api/data-access/api-client'
 import { errorCopy, isLoadFailure } from '@/features/api/util/error-copy'
 
@@ -17,7 +17,7 @@ export function ApiUiError({ error, onRetry, subject }: ApiUiErrorProps) {
 
   return (
     <Card>
-      <EmptyState
+      <StateFrame
         action={
           <Button onPress={onRetry} size="lg" variant="outline">
             Try again

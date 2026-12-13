@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
+import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/state-frame'
 import type { ApiError } from '@/features/api/data-access/api-client'
 import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { ApiUiStaleNote } from '@/features/api/ui/api-ui-stale-note'
@@ -68,7 +68,7 @@ export function MarketsUiContent({
   if (rows.length === 0 && newsLoaded && news.recent.length === 0 && news.earlier.length === 0) {
     return (
       <Card className="mx-4">
-        <EmptyState
+        <StateFrame
           description="No news about a stock with a token on Solana right now. Check again later."
           icon="moon-outline"
           title="Nothing after hours"
