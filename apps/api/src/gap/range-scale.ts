@@ -11,11 +11,7 @@ function median(values: readonly number[]): number | null {
 }
 
 /** What the gap was above the line of the bucket of the sample, in percent; null when the bucket has no line. */
-export function residualOf(
-  sample: GapSample,
-  lines: readonly (Line | null)[],
-  edges: readonly number[],
-): number | null {
+function residualOf(sample: GapSample, lines: readonly (Line | null)[], edges: readonly number[]): number | null {
   const index = bucketIndex(sample.hoursToOpen, edges)
   const line = index === null ? null : lines[index]
   if (line === null || line === undefined) return null
