@@ -2,6 +2,7 @@ import type { AfterHoursFeed, AfterHoursItem, Alert, Alerts } from '@angler-pock
 
 import type { ApiResult } from '@/features/api/data-access/api-client'
 import { matchAfterHoursAlerts } from '../../../lib/after-hours-alert'
+import { type AlertRules, ruleReason } from '../util/alert-rules'
 
 import type { AlertsState } from './alerts-state'
 
@@ -23,8 +24,13 @@ export type AlertsPollDeps = {
     loadFollowed: () => Promise<readonly string[]>
     /** The mints the wallet holds; rejects when they cannot be read. */
     loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
-    /** `held` is true when the wallet holds the token of the story, so the alert can offer Sell. */
-    present: (item: AfterHoursItem, held: boolean) => Promise<void>
+    /** The rules the user set per stock; rejects when storage cannot be read, like the followed tickers. */
+    loadRules: () => Promise<AlertRules>
+    /**
+     * `held` is true when the wallet holds the token of the story, so the alert can offer Sell. `reason` says why it fired
+     * under the rule of the user, or is null when the stock has none.
+     */
+    present: (item: AfterHoursItem, held: boolean, reason: string | null) => Promise<void>
     /** The tickers with an earnings night under way: their news is in that notification, so no second alert. */
     loadNightTickers: () => Promise<ReadonlySet<string>>
   }
@@ -52,21 +58,34 @@ async function afterHoursAlerts(
   wallet: string | null,
   alerted: ReadonlySet<string>,
   since: Date,
-): Promise<{ items: AfterHoursItem[]; silenced: string[]; heldMints: ReadonlySet<string> } | null> {
+  enabledAt: Date,
+): Promise<{
+  items: AfterHoursItem[]
+  silenced: string[]
+  heldMints: ReadonlySet<string>
+  rules: AlertRules
+} | null> {
   try {
-    const [feed, followed, heldMints, nights] = await Promise.all([
+    const [feed, followed, heldMints, nights, rules] = await Promise.all([
       deps.afterHours.fetchFeed(),
       deps.afterHours.loadFollowed(),
       wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
       deps.afterHours.loadNightTickers().catch(() => new Set<string>()),
+      deps.afterHours.loadRules(),
     ])
     if (!feed.ok) return null
-    const matched = matchAfterHoursAlerts(feed.data.items, { followed: new Set(followed), heldMints }, alerted, since)
+    const matched = matchAfterHoursAlerts(
+      feed.data.items,
+      { followed: new Set(followed), heldMints, rules, notBefore: enabledAt },
+      alerted,
+      since,
+    )
     return {
       items: matched.filter((item) => !nights.has(item.ticker)),
       // Remembered like an alert that was shown, so that the story does not alert later, when the night is over.
       silenced: matched.filter((item) => nights.has(item.ticker)).map((item) => item.id),
       heldMints,
+      rules,
     }
   } catch {
     return null
@@ -86,10 +105,11 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
   const startedAt = deps.now()
   const since = pollSince(state, deps.limits.overlapMinutes)
   const alerted = new Set(state.alertedIds)
+  const enabledAt = new Date(Date.parse(state.enabledAt ?? '') || 0)
   const [tokenResult, afterHours] = await Promise.all([
     // News about held tokens needs a wallet; the After Hours alerts of followed stocks do not.
     state.wallet === null ? Promise.resolve(NO_TOKEN_ALERTS) : deps.fetchAlerts(state.wallet, since),
-    afterHoursAlerts(deps, state.wallet, alerted, since),
+    afterHoursAlerts(deps, state.wallet, alerted, since, enabledAt),
   ])
   if (!tokenResult.ok && afterHours === null) return 'failed'
 
@@ -103,7 +123,12 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
     ...afterHoursItems.map((item) => ({
       id: item.id,
       publishedAt: item.publishedAt,
-      show: () => deps.afterHours.present(item, afterHours?.heldMints.has(item.token.mint) ?? false),
+      show: () =>
+        deps.afterHours.present(
+          item,
+          afterHours?.heldMints.has(item.token.mint) ?? false,
+          ruleReason(item, afterHours?.rules[item.ticker]),
+        ),
     })),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const shown = candidates.slice(0, deps.limits.maxPerPoll)

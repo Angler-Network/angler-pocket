@@ -68,13 +68,19 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
 }
 
 /** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
-export async function presentAfterHoursAlert(item: AfterHoursItem, held: boolean, isTest = false): Promise<void> {
+export async function presentAfterHoursAlert(
+  item: AfterHoursItem,
+  held: boolean,
+  reason: string | null,
+  isTest = false,
+): Promise<void> {
   await ensureChannel()
   const { body, data, subtitle, title } = toAfterHoursNotification(item, {
     exchangeClock: marketClock,
     isTest,
     marketName: alerts.marketName,
     nowMs: Date.now(),
+    reason,
   })
   await Notifications.scheduleNotificationAsync({
     identifier: item.id,

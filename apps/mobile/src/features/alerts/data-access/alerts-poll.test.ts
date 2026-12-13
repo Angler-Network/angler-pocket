@@ -2,6 +2,7 @@ import type { AfterHoursItem, Alert } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type AlertsPollDeps, runAlertsPoll } from './alerts-poll'
+import type { AlertRules } from '../util/alert-rules'
 import type { AlertsState } from './alerts-state'
 
 const WALLET = '11111111111111111111111111111111'
@@ -26,11 +27,13 @@ function setup(
   followed: string[] = [],
   heldMints: () => Promise<ReadonlySet<string>> = () => Promise.resolve(new Set<string>()),
   nights: string[] = [],
+  rules: AlertRules = {},
 ) {
   const saved: AlertsState[] = []
   const shown: string[] = []
   const summaries: number[] = []
   const heldFlags: boolean[] = []
+  const reasons: (string | null)[] = []
   const fetchAlerts = vi.fn<AlertsPollDeps['fetchAlerts']>(() =>
     Promise.resolve(items === null ? { ok: false, error: { kind: 'network' } } : { ok: true, data: { items } }),
   )
@@ -59,16 +62,18 @@ function setup(
             : { ok: true as const, data: { items: stories, unreliable: [], asOf: NOW.toISOString() } },
         ),
       loadFollowed: () => Promise.resolve(followed),
+      loadRules: () => Promise.resolve(rules),
       loadHeldMints: heldMints,
       loadNightTickers: () => Promise.resolve(new Set(nights)),
-      present: (item, held) => {
+      present: (item, held, reason) => {
         shown.push(item.id)
         heldFlags.push(held)
+        reasons.push(reason)
         return Promise.resolve()
       },
     },
   }
-  return { deps, fetchAlerts, heldFlags, saved, shown, summaries }
+  return { deps, fetchAlerts, heldFlags, reasons, saved, shown, summaries }
 }
 
 const enabled: AlertsState = {
@@ -192,6 +197,23 @@ describe('runAlertsPoll', () => {
       expect(await runAlertsPoll(run.deps)).toBe('done')
       expect(run.shown).toEqual([])
       expect(run.saved[0]?.alertedIds).toEqual(['s1'])
+    })
+
+    it('holds back a story below the rule of its stock, without remembering it, and says why when it fires', async () => {
+      const rules = { NVDA: { minMovePct: 2, minLiquidityUsd: null } }
+      const small = setup(enabled, [], [fresh], ['NVDA'], undefined, [], rules)
+      expect(await runAlertsPoll(small.deps)).toBe('done')
+      expect(small.shown).toEqual([])
+      expect(small.saved[0]?.alertedIds).toEqual([])
+
+      const big = setup(enabled, [], [{ ...fresh, moveSinceLastClosePct: 3.1 }], ['NVDA'], undefined, [], rules)
+      await runAlertsPoll(big.deps)
+      expect(big.shown).toEqual(['s1'])
+      expect(big.reasons).toEqual(['Moved +3.10%, your threshold 2%'])
+
+      const noRule = setup(enabled, [], [fresh], ['NVDA'])
+      await runAlertsPoll(noRule.deps)
+      expect(noRule.reasons).toEqual([null])
     })
 
     it('offers Sell only for a stock whose token the wallet holds', async () => {

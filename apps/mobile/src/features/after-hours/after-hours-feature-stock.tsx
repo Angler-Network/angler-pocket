@@ -6,6 +6,8 @@ import { RefreshControl } from 'react-native'
 import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
+import { useAlertRule } from '@/features/alerts/data-access/use-alert-rule'
+import { AlertsUiRuleCard } from '@/features/alerts/ui/alerts-ui-rule-card'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useNextOpen } from '@/features/after-hours/data-access/use-next-open'
 import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
@@ -112,6 +114,7 @@ export function AfterHoursStock({
   const venues = useStockVenues(subject.ticker)
   const versions = useStockVersions(subject.ticker)
   const nextOpen = useNextOpen(subject.ticker)
+  const alertRule = useAlertRule(subject.ticker)
   const [infoOpen, setInfoOpen] = useState(false)
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
@@ -161,6 +164,12 @@ export function AfterHoursStock({
         versions={versions.versions}
       />
       <AfterHoursUiRelated items={related} now={now} onSelect={onOpenStory} ticker={subject.ticker} />
+      <AlertsUiRuleCard
+        loaded={alertRule.loaded}
+        onChange={(patch) => void alertRule.change(patch)}
+        rule={alertRule.rule}
+        ticker={subject.ticker}
+      />
       {nextOpen === null ? null : <AfterHoursUiNextOpen nextOpen={nextOpen} />}
       <CoingeckoLogoAttribution />
       {infoOpen ? (

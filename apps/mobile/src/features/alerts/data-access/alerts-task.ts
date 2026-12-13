@@ -8,6 +8,7 @@ import { readFollowedTickers } from '@/features/after-hours/data-access/followin
 import { apiClient } from '@/features/api/data-access/api'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
+import { readAlertRules } from './alert-rules-store'
 import { runAlertsPoll } from './alerts-poll'
 import { expireEarningsNights, runEarningsPoll } from './earnings-poll'
 import {
@@ -77,6 +78,7 @@ const pollAlerts = () =>
     afterHours: {
       fetchFeed: () => apiClient.getAfterHours(),
       loadFollowed: readFollowedTickers,
+      loadRules: readAlertRules,
       loadHeldMints,
       loadNightTickers: () => loadRunningNightTickers(new Date()),
       present: presentAfterHoursAlert,
