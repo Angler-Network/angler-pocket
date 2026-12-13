@@ -9,28 +9,29 @@ import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
 
 import { WidgetAttribution, WidgetChange, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
 import { formatClock, formatRecorded } from './widget-time'
-import { widgetTheme } from './widget-theme'
+import type { WidgetPalette } from './widget-theme'
 
 type PortfolioWidgetProps = {
   /** The height the launcher gives the widget, in dp; 0 when it is not known. */
   heightDp: number
+  palette: WidgetPalette
   snapshot: WidgetSnapshot | null
 }
 
 /** The portfolio total, its 24 h change and the largest holdings, from the last snapshot of the app. */
-export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
+export function PortfolioWidget({ heightDp, palette, snapshot }: PortfolioWidgetProps) {
   const compact = isCompact(heightDp)
   const portfolio = snapshot?.portfolio ?? null
 
   if (snapshot === null || snapshot.wallet === null || portfolio === null) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
-        <WidgetLabel text="Portfolio" />
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(palette, compact)}>
+        <WidgetLabel palette={palette} text="Portfolio" />
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 18, fontWeight: '600' }}
+          style={{ color: palette.ink, fontSize: 18, fontWeight: '600' }}
           text="Connect a wallet or follow a stock"
         />
-        <WidgetAttribution />
+        <WidgetAttribution palette={palette} />
       </FlexWidget>
     )
   }
@@ -40,21 +41,21 @@ export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
   const holdings = portfolio.holdings.slice(0, visibleRows(heightDp, portfolio.holdings.length))
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
-      <WidgetLabel text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(palette, compact)}>
+      <WidgetLabel palette={palette} text={snapshot.sample ? 'Sample wallet' : 'Portfolio'} />
       <FlexWidget style={{ flexDirection: 'column', flexGap: 2, width: 'match_parent' }}>
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 24, fontWeight: '600' }}
+          style={{ color: palette.ink, fontSize: 24, fontWeight: '600' }}
           text={portfolio.priced ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
         />
         {portfolio.priced && portfolio.change24hPct !== null ? (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-            <WidgetChange percent={portfolio.change24hPct} size={13} />
-            <WidgetLabel size={12} text={`${formatUsdChange(portfolio.change24hUsd)} in 24h`} />
+            <WidgetChange palette={palette} percent={portfolio.change24hPct} size={13} />
+            <WidgetLabel palette={palette} text={`${formatUsdChange(portfolio.change24hUsd)} in 24h`} />
           </FlexWidget>
         ) : (
           <WidgetLabel
-            size={12}
+            palette={palette}
             text={
               portfolio.holdings.length === 0
                 ? 'This wallet is empty. Follow a stock to see it here.'
@@ -68,12 +69,13 @@ export function PortfolioWidget({ heightDp, snapshot }: PortfolioWidgetProps) {
           <WidgetQuoteRow
             key={holding.symbol}
             label={holding.symbol}
+            palette={palette}
             percent={holding.change24hPct}
             value={formatUsd(holding.valueUsd)}
           />
         ))}
       </FlexWidget>
-      <WidgetAttribution note={note} />
+      <WidgetAttribution note={note} palette={palette} />
     </FlexWidget>
   )
 }

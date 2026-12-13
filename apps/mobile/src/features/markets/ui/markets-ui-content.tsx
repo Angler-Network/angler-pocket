@@ -61,7 +61,7 @@ export function MarketsUiContent({
       <MarketsUiSkeleton />
     ) : (
       <View className="px-4 pt-2">
-        <ApiUiError error={error} onRetry={onRetry} />
+        <ApiUiError error={error} onRetry={onRetry} subject="Stocks" />
       </View>
     )
   }
@@ -98,7 +98,7 @@ export function MarketsUiContent({
           <MarketsUiSkeleton />
         ) : (
           <View className="px-4 pt-2">
-            <ApiUiError error={error} onRetry={onRetry} />
+            <ApiUiError error={error} onRetry={onRetry} subject="News" />
           </View>
         )
       ) : null}

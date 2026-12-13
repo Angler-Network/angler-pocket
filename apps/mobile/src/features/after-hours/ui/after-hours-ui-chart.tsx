@@ -1,7 +1,8 @@
-import { ActivityIndicator, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Card } from '@/components/card'
-import { PRICE_CHART_HEIGHT, PriceChart } from '@/components/price-chart'
+import { ChartPlaceholder } from '@/components/chart-placeholder'
+import { PriceChart } from '@/components/price-chart'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { Text } from '@/components/text'
 import { TimeframeChips } from '@/components/timeframe-chips'
@@ -20,15 +21,9 @@ type AfterHoursUiChartProps = {
   range: StockRange
   /** The price of the last exchange close, marked with a dashed line. */
   closePriceUsd: number
-  /** True while the line is that of the range before and the new one is on its way. */
+  /** True while the line is that of the range before and the new one is on its way: the old line is dimmed. */
   switching: boolean
   theme: PriceChartTheme
-}
-
-const problemText: Record<ChartProblem, string> = {
-  loading: 'Loading chart',
-  no_market: 'No market data for this token yet.',
-  unavailable: 'The chart is unavailable. Pull down to try again.',
 }
 
 export function AfterHoursUiChart({
@@ -58,16 +53,8 @@ export function AfterHoursUiChart({
             />
           </View>
         ) : (
-          <View className="items-center justify-center gap-3" style={{ height: PRICE_CHART_HEIGHT }}>
-            {problem === 'loading' ? <ActivityIndicator /> : null}
-            <Text className="px-6 text-center text-label text-app-muted">{problemText[problem ?? 'no_market']}</Text>
-          </View>
+          <ChartPlaceholder problem={problem ?? 'no_market'} />
         )}
-        {switching && drawn ? (
-          <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            <ActivityIndicator />
-          </View>
-        ) : null}
         {first === undefined || !drawn ? null : (
           <View className="flex-row justify-between px-4 pt-2">
             <Text className="text-caption text-app-muted">{formatChartTime(first.time, range, marketClock)}</Text>

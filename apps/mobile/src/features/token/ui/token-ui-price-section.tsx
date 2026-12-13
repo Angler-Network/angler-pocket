@@ -22,7 +22,9 @@ type TokenUiPriceSectionProps = {
   problem: ChartProblem | null
   /** The price shown while no finger is on the chart. */
   restingPriceUsd: number | null
-  symbol: string
+  mint: string
+  /** The symbol of the token; null for a token the wallet does not hold, which the header names by its mint. */
+  symbol: string | null
   theme: PriceChartTheme
   timeframe: OhlcvTimeframe
 }
@@ -40,6 +42,7 @@ export function TokenUiPriceSection({ restingPriceUsd, ...props }: TokenUiPriceS
         movePct={props.movePct}
         note={props.note}
         priceUsd={touched?.close ?? restingPriceUsd}
+        mint={props.mint}
         symbol={props.symbol}
       />
       <TokenUiChart

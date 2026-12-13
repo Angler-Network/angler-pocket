@@ -47,7 +47,9 @@ function SwapByTicker() {
         <ApiUiPending
           error={lookup.status === 'failed' ? lookup.error : null}
           label="Loading the trade"
+          layout="chart"
           onRetry={lookup.refetch}
+          subject="The trade"
         />
       </ShellUiPage>
     )
@@ -90,7 +92,13 @@ function SwapByStory() {
   if (item === undefined) {
     return (
       <ShellUiPage>
-        <ApiUiPending error={feed.error?.error ?? null} label="Loading the trade" onRetry={() => void feed.refetch()} />
+        <ApiUiPending
+          error={feed.error?.error ?? null}
+          label="Loading the trade"
+          layout="chart"
+          onRetry={() => void feed.refetch()}
+          subject="The trade"
+        />
       </ShellUiPage>
     )
   }

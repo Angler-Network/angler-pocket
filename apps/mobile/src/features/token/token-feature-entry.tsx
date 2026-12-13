@@ -13,13 +13,7 @@ import { TokenUiNews } from '@/features/token/ui/token-ui-news'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
 import { holdingLine } from '@/features/token/util/holding-line'
 
-const MINT_PREFIX_LENGTH = 4
-
 type TokenParams = { mint?: string }
-
-function shortMint(mint: string): string {
-  return `${mint.slice(0, MINT_PREFIX_LENGTH)}…${mint.slice(-MINT_PREFIX_LENGTH)}`
-}
 
 export function TokenFeatureEntry() {
   const params = useLocalSearchParams<TokenParams>()
@@ -67,7 +61,8 @@ function TokenScreen({ mint }: { mint: string }) {
       <TokenUiPriceSection
         {...price.section}
         holding={holding === undefined ? null : holdingLine(holding)}
-        symbol={holding?.symbol ?? shortMint(mint)}
+        mint={mint}
+        symbol={holding?.symbol ?? null}
       />
       <TokenUiNews items={newsItems} now={now} status={newsStatus} />
     </ShellUiPage>

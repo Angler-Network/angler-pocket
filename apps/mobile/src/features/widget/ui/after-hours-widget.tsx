@@ -13,12 +13,13 @@ import { formatPrice, UNPRICED } from '@/lib/format'
 
 import { WidgetAttribution, WidgetIcon, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
 import { formatClock, formatRecorded } from './widget-time'
-import { widgetTheme } from './widget-theme'
+import type { WidgetPalette } from './widget-theme'
 
 type AfterHoursWidgetProps = {
   /** The height the launcher gives the widget, in dp; 0 when it is not known. */
   heightDp: number
   nowMs: number
+  palette: WidgetPalette
   snapshot: WidgetSnapshot | null
 }
 
@@ -35,7 +36,7 @@ function rowUri(row: AfterHoursRow): string {
 }
 
 /** The stocks the user follows or holds, filled up with the top movers: price and move since the close of the exchange. */
-export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidgetProps) {
+export function AfterHoursWidget({ heightDp, nowMs, palette, snapshot }: AfterHoursWidgetProps) {
   const compact = isCompact(heightDp)
   const rows = snapshot?.afterHours ?? []
   const [first] = rows
@@ -44,15 +45,15 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
 
   if (snapshot === null || first === undefined) {
     return (
-      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
-        <WidgetLabel text="After Hours" />
+      <FlexWidget clickAction="OPEN_APP" style={widgetFrame(palette, compact)}>
+        <WidgetLabel palette={palette} text="After Hours" />
         <TextWidget
-          style={{ color: widgetTheme.ink, fontSize: 15 }}
+          style={{ color: palette.ink, fontSize: 15 }}
           text={
             snapshot === null ? 'Open Angler Pocket to set this up.' : 'No stock prices yet. Open the app to load them.'
           }
         />
-        <WidgetAttribution />
+        <WidgetAttribution palette={palette} />
       </FlexWidget>
     )
   }
@@ -61,10 +62,13 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
     snapshot.demo === true && snapshot.asOf !== null ? formatRecorded(snapshot.asOf) : formatClock(snapshot.savedAt)
 
   return (
-    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(compact)}>
+    <FlexWidget clickAction="OPEN_APP" style={widgetFrame(palette, compact)}>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-        <WidgetIcon name={first.market.isOpen ? 'sun' : 'moon'} />
-        <WidgetLabel size={12} text={widgetMarketLine(first.market, stateMs, formatExchangeTime, formatCountdown)} />
+        <WidgetIcon name={first.market.isOpen ? 'sun' : 'moon'} palette={palette} />
+        <WidgetLabel
+          palette={palette}
+          text={widgetMarketLine(first.market, stateMs, formatExchangeTime, formatCountdown)}
+        />
       </FlexWidget>
       <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', width: 'match_parent' }}>
         {rows.slice(0, visibleRows(heightDp, rows.length)).map((row) => (
@@ -72,13 +76,14 @@ export function AfterHoursWidget({ heightDp, nowMs, snapshot }: AfterHoursWidget
             key={row.ticker}
             label={row.ticker}
             note={nextOpenNote(row)}
+            palette={palette}
             percent={row.market.isOpen && row.moveSessionPct !== null ? row.moveSessionPct : row.moveSinceLastClosePct}
             uri={rowUri(row)}
             value={row.priceUsd === null ? UNPRICED : formatPrice(row.priceUsd)}
           />
         ))}
       </FlexWidget>
-      <WidgetAttribution note={`${afterHoursRowsLabel(rows)} · ${stamp}`} />
+      <WidgetAttribution note={`${afterHoursRowsLabel(rows)} · ${stamp}`} palette={palette} />
     </FlexWidget>
   )
 }

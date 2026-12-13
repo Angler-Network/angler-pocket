@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 
+import { AddressText } from '@/components/address-text'
 import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
 import { formatPrice, UNPRICED } from '@/lib/format'
@@ -14,15 +15,21 @@ type TokenUiHeaderProps = {
   /** A line under the price, for example the multiplier that the price was divided by. */
   note?: string | null
   priceUsd: number | null
-  symbol: string
+  mint: string
+  /** Null for a token with no known symbol: the header shows its mint instead. */
+  symbol: string | null
 }
 
-export function TokenUiHeader({ caption, holding, movePct, note = null, priceUsd, symbol }: TokenUiHeaderProps) {
+export function TokenUiHeader({ caption, holding, mint, movePct, note = null, priceUsd, symbol }: TokenUiHeaderProps) {
   return (
     <View className="gap-1 px-1">
-      <Text className="text-label text-app-muted" weight="medium">
-        {symbol}
-      </Text>
+      {symbol === null ? (
+        <AddressText address={mint} className="text-label" />
+      ) : (
+        <Text className="text-label text-app-muted" weight="medium">
+          {symbol}
+        </Text>
+      )}
       <Text className="text-display" weight="semibold">
         {priceUsd === null ? UNPRICED : formatPrice(priceUsd)}
       </Text>

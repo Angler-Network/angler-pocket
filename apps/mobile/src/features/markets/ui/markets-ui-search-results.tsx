@@ -47,7 +47,7 @@ export function MarketsUiSearchResults({
     if (error !== null) {
       return (
         <View className="px-4 pt-2">
-          <ApiUiError error={error} onRetry={onRetry} />
+          <ApiUiError error={error} onRetry={onRetry} subject="Search results" />
         </View>
       )
     }

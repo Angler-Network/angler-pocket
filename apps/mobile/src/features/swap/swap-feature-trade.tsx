@@ -126,7 +126,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
           worthText={worthText}
         />
         {flow.quote.error === null || flow.isRefused ? null : (
-          <ApiUiError error={flow.quote.error.error} onRetry={requestQuote} />
+          <ApiUiError error={flow.quote.error.error} onRetry={requestQuote} subject="The quote" />
         )}
         {shownQuote === null ? null : (
           <>

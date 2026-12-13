@@ -1,19 +1,22 @@
 import { Pressable } from 'react-native'
 
+import { AddressText } from '@/components/address-text'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 
 type WalletUiChipProps = {
-  /** The .skr name or the short address; null while no wallet is connected. */
-  label: string | null
   onPress: () => void
   signedIn: boolean
+  /** The connected wallet, with its .skr name when it has one; null while no wallet is connected. */
+  wallet: { address: string; name: string | null } | null
 }
 
 /** Connect, or the wallet with a check once it has signed in. It is the way into the wallet section from the home screen. */
-export function WalletUiChip({ label, onPress, signedIn }: WalletUiChipProps) {
+export function WalletUiChip({ onPress, signedIn, wallet }: WalletUiChipProps) {
   const accessibilityLabel =
-    label === null ? 'Connect a wallet' : `Wallet ${label}, ${signedIn ? 'signed in' : 'not signed in'}`
+    wallet === null
+      ? 'Connect a wallet'
+      : `Wallet ${wallet.name ?? wallet.address}, ${signedIn ? 'signed in' : 'not signed in'}`
 
   return (
     <Pressable
@@ -24,10 +27,14 @@ export function WalletUiChip({ label, onPress, signedIn }: WalletUiChipProps) {
       onPress={onPress}
       testID="wallet-chip"
     >
-      {label === null ? <Icon colorClassName="accent-app-muted" name="wallet-outline" size={16} /> : null}
-      <Text className="text-label" numberOfLines={1} weight="medium">
-        {label ?? 'Connect'}
-      </Text>
+      {wallet === null ? <Icon colorClassName="accent-app-muted" name="wallet-outline" size={16} /> : null}
+      {wallet === null || wallet.name !== null ? (
+        <Text className="text-label" numberOfLines={1} weight="medium">
+          {wallet?.name ?? 'Connect'}
+        </Text>
+      ) : (
+        <AddressText address={wallet.address} className="text-label text-app-ink" />
+      )}
       {signedIn ? <Icon colorClassName="accent-app-status-ok" name="checkmark-circle" size={16} /> : null}
     </Pressable>
   )

@@ -27,6 +27,8 @@
   --font-sora: 'Sora_400Regular';
   --font-sora-medium: 'Sora_500Medium';
   --font-sora-semibold: 'Sora_600SemiBold';
+  /* Addresses, mints and signatures only. */
+  --font-mono: 'GeistMono_400Regular';
 
   --container-content: 42rem;
 

@@ -142,6 +142,15 @@ export const marketClock = {
 // Stocks the empty Following list offers to follow, the most liquid first.
 export const FOLLOW_SUGGESTIONS = 5
 
+// Loading states draw the shape of what is coming in chip-coloured blocks, pulsing slowly, instead of a spinner.
+export const skeleton = {
+  pulseDuration: '1.4s',
+  pulseOpacity: 0.5,
+  // Rows of a list that has not loaded; a news card shows fewer, as its rows are taller.
+  listRows: 4,
+  newsRows: 3,
+} as const
+
 export const board = {
   // The last board is kept here, so the screen shows it at once on the next start.
   storageKey: 'angler-pocket.board',

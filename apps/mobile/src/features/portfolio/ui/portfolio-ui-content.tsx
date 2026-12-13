@@ -37,7 +37,7 @@ export function PortfolioUiContent({
   stocks,
 }: PortfolioUiContentProps) {
   if (portfolio === undefined) {
-    return <ApiUiPending error={error} label="Loading portfolio" onRetry={onRetry} />
+    return <ApiUiPending error={error} label="Loading portfolio" onRetry={onRetry} subject="Your portfolio" />
   }
   if (portfolio.holdings.length === 0) {
     return <PortfolioUiEmpty onBrowseStocks={onBrowseStocks} onSeeSample={onSeeSample} />
