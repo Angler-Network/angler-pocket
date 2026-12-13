@@ -1,7 +1,6 @@
 import type { Holding } from '@angler-pocket/shared'
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
-import { View } from 'react-native'
 
 import { JUST_CLOSED_MS, NEWS_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
@@ -10,7 +9,6 @@ import { marketPhase } from '@/features/markets/util/market-phase'
 import { useHeldNews } from '@/features/news/data-access/use-held-news'
 import { NewsUiContent } from '@/features/news/ui/news-ui-content'
 import { PortfolioUiFollowedNews } from '@/features/portfolio/ui/portfolio-ui-followed-news'
-import { SectionHeader } from '@/components/section-header'
 import { useNow } from '@/features/shell/data-access/use-now'
 
 function HeldNews({ wallet }: { wallet: string }) {
@@ -62,11 +60,5 @@ type PortfolioFeatureNewsProps = {
 
 /** The news under the holdings: about the tokens of the wallet, and for a wallet with none about the followed stocks. */
 export function PortfolioFeatureNews({ holdings, wallet }: PortfolioFeatureNewsProps) {
-  const held = holdings.length > 0
-  return (
-    <View className="gap-2">
-      <SectionHeader title={held ? 'News about your tokens' : 'News about stocks you follow'} />
-      {held ? <HeldNews wallet={wallet} /> : <FollowedNews />}
-    </View>
-  )
+  return holdings.length > 0 ? <HeldNews wallet={wallet} /> : <FollowedNews />
 }

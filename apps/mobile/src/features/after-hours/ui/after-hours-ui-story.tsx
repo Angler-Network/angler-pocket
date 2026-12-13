@@ -1,16 +1,11 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { openBrowserAsync } from 'expo-web-browser'
-import { View } from 'react-native'
 
-import { Button } from '@/components/button'
-import { Card } from '@/components/ui/card'
-import { ChangeText } from '@/components/change-text'
-import { SectionHeader } from '@/components/section-header'
-import { Text } from '@/components/text'
-import { formatSourceAge } from '@/lib/time-ago'
-
-// A small button is 40 dp tall; this reaches the 44 dp tap target.
-const SMALL_BUTTON_HIT_SLOP = { top: 2, bottom: 2 } as const
+import { TokenLogo } from '@/components/token-logo'
+import { Card, CardHeader } from '@/components/ui/card'
+import { NewsRow } from '@/components/ui/news-row'
+import { PriceSince } from '@/components/ui/price-since'
+import { SymbolChip } from '@/components/ui/symbol-chip'
 
 type AfterHoursUiStoryProps = {
   item: AfterHoursItem
@@ -18,44 +13,35 @@ type AfterHoursUiStoryProps = {
   now: number
 }
 
-/** The story the user came for: headline, who said it and when, the move since, and the way to the article. */
+/**
+ * The story the user came for, as a row of the Angler news feed in a list card: source and age, the headline, the summary,
+ * then the stock and its move since the story. A tap opens the article.
+ */
 export function AfterHoursUiStory({ item, now }: AfterHoursUiStoryProps) {
   const { url } = item
 
   return (
-    <View className="gap-2">
-      <SectionHeader title="What happened" />
-      <Card className="gap-2 p-4" testID="story-card">
-        <Text className="text-row" weight="semibold">
-          {item.title}
-        </Text>
-        <View className="flex-row flex-wrap items-baseline gap-x-1.5">
-          <Text className="text-label text-app-muted">{formatSourceAge(item.source, item.publishedAt, now)}</Text>
-          {item.moveSincePublishPct === null ? null : (
-            <>
-              <Text className="text-label text-app-muted">·</Text>
-              <ChangeText className="text-label" percent={item.moveSincePublishPct} />
-              <Text className="text-label text-app-muted">since this story</Text>
-            </>
-          )}
-        </View>
-        {item.summary === null ? null : (
-          <Text className="text-body text-app-muted" numberOfLines={2}>
-            {item.summary}
-          </Text>
-        )}
-        {url === null ? null : (
-          <Button
-            className="mt-1 self-end"
-            hitSlop={SMALL_BUTTON_HIT_SLOP}
-            onPress={() => void openBrowserAsync(url)}
-            size="sm"
-            variant="outline"
-          >
-            Read the article
-          </Button>
-        )}
-      </Card>
-    </View>
+    <Card testID="story-card">
+      <CardHeader title="What happened" />
+      <NewsRow
+        chips={
+          <>
+            <SymbolChip symbol={item.ticker} />
+            {item.moveSincePublishPct === null ? null : (
+              <PriceSince changePct={item.moveSincePublishPct} since="since the news" />
+            )}
+          </>
+        }
+        last
+        leading={<TokenLogo logoUrl={item.token.logoUrl} size="xs" symbol={item.ticker} />}
+        now={now}
+        onPress={url === null ? undefined : () => void openBrowserAsync(url)}
+        publishedAt={item.publishedAt}
+        role="link"
+        source={item.source ?? item.company}
+        summary={item.summary}
+        title={item.title}
+      />
+    </Card>
   )
 }

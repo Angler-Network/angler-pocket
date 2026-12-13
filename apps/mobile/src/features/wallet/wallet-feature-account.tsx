@@ -1,9 +1,10 @@
 import type { Account } from '@wallet-ui/react-native-kit'
 import { Button } from '@/components/button'
 import { useToast } from 'heroui-native/toast'
+import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
-import { Text } from '@/components/text'
+import { Card, CardHeader } from '@/components/ui/card'
+import { TableRow } from '@/components/ui/table'
 import { useWalletDisconnect } from '@/features/wallet/data-access/use-wallet-disconnect'
 import { useSeekerIdentity } from '@/features/wallet/data-access/use-seeker-identity'
 import { WalletUiIdentity } from '@/features/wallet/ui/wallet-ui-identity'
@@ -31,14 +32,24 @@ export function WalletFeatureAccount({ account }: { account: Account }) {
   }
 
   return (
-    <Card className="gap-3 p-4">
-      <Text className="text-title" weight="semibold">
-        {account.label ?? 'Mobile wallet'}
-      </Text>
-      <WalletUiIdentity address={account.address} {...identity} />
-      <Button isDisabled={isDisconnecting} onPress={handleDisconnect} testID="disconnect-button" variant="outline">
-        Disconnect
-      </Button>
+    <Card>
+      <CardHeader meta={account.label ?? 'Mobile wallet'} title="Wallet" />
+      <TableRow>
+        <View className="flex-1">
+          <WalletUiIdentity address={account.address} {...identity} />
+        </View>
+      </TableRow>
+      <TableRow last>
+        <Button
+          className="flex-1"
+          isDisabled={isDisconnecting}
+          onPress={handleDisconnect}
+          testID="disconnect-button"
+          variant="outline"
+        >
+          Disconnect
+        </Button>
+      </TableRow>
     </Card>
   )
 }

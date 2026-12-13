@@ -19,8 +19,3 @@ export function formatAge(publishedAt: string, now: number): string {
   if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h`
   return `${Math.floor(elapsed / DAY_MS)}d`
 }
-
-/** The line under a story headline, for example "Reuters · 5m ago". A story without a source shows only its age. */
-export function formatSourceAge(source: string | null, publishedAt: string, now: number): string {
-  return [source, formatTimeAgo(publishedAt, now)].filter((part) => part !== null).join(' · ')
-}

@@ -151,6 +151,9 @@ export const skeleton = {
   newsRows: 3,
 } as const
 
+// Rows of a holdings card before its "Show all" row, as the wallet table of Angler Trade folds the rest away.
+export const PORTFOLIO_VISIBLE_ROWS = 8
+
 export const board = {
   // The last board is kept here, so the screen shows it at once on the next start.
   storageKey: 'angler-pocket.board',

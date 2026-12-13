@@ -1,9 +1,9 @@
 import type { Portfolio } from '@angler-pocket/shared'
-import { View } from 'react-native'
 
 import { Card } from '@/components/ui/card'
 import { ChangeText } from '@/components/change-text'
 import { Text } from '@/components/text'
+import { StatTile } from '@/components/ui/stat-tile'
 import { getPricingStatus } from '@/features/portfolio/util/pricing-status'
 import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
 
@@ -15,6 +15,7 @@ function unpricedNote(count: number): string {
   return `Excludes ${count} unpriced ${count === 1 ? 'token' : 'tokens'}`
 }
 
+/** The total of the wallet as an Angler stat tile: label, the figure, the 24 h move under it. */
 export function PortfolioUiSummary({ portfolio }: PortfolioUiSummaryProps) {
   const status = getPricingStatus(portfolio.holdings)
   const hasTotal = status.kind !== 'none'
@@ -22,25 +23,26 @@ export function PortfolioUiSummary({ portfolio }: PortfolioUiSummaryProps) {
 
   return (
     <Card className="gap-2 p-4">
-      <Text className="text-label text-app-muted" weight="medium">
-        Total value
-      </Text>
-      <Text className="text-display" weight="semibold">
-        {hasTotal ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
-      </Text>
-      {showChange && portfolio.change24hPct !== null ? (
-        <View className="flex-row items-center gap-2">
-          <ChangeText className="text-label" percent={portfolio.change24hPct} />
-          <Text className="text-label text-app-muted">{formatUsdChange(portfolio.change24hUsd)} in 24h</Text>
-        </View>
-      ) : null}
+      <StatTile
+        delta={
+          showChange && portfolio.change24hPct !== null ? (
+            <>
+              <ChangeText className="text-label" percent={portfolio.change24hPct} />
+              <Text className="text-label text-app-muted">{formatUsdChange(portfolio.change24hUsd)} in 24h</Text>
+            </>
+          ) : undefined
+        }
+        label="Total value"
+        size="display"
+        value={hasTotal ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
+      />
       {status.kind === 'none' ? (
-        <Text className="text-label text-app-muted">
+        <Text className="text-caption text-app-muted">
           Prices are unavailable right now. Balances are shown without value.
         </Text>
       ) : null}
       {status.kind === 'partial' ? (
-        <Text className="text-label text-app-muted">{unpricedNote(status.unpriced)}</Text>
+        <Text className="text-caption text-app-muted">{unpricedNote(status.unpriced)}</Text>
       ) : null}
     </Card>
   )

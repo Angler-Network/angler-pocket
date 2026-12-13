@@ -5,7 +5,7 @@ import { ChartPlaceholder } from '@/components/chart-placeholder'
 import { PriceChart } from '@/components/price-chart'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { Text } from '@/components/text'
-import { TimeframeChips } from '@/components/timeframe-chips'
+import { Segmented } from '@/components/ui/segmented'
 import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
 import { formatChartTime } from '@/features/after-hours/util/chart-time'
 import { type StockRange, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
@@ -61,7 +61,7 @@ export function AfterHoursUiChart({
           </View>
         )}
       </Card>
-      <TimeframeChips onChange={onRangeChange} options={options} value={stockRange(range).id} />
+      <Segmented label="Range" onChange={onRangeChange} options={options} value={stockRange(range).id} />
     </View>
   )
 }
