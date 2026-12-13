@@ -20,7 +20,7 @@ export function NewsUiItem({ item, now, reactionSymbol }: NewsUiItemProps) {
       {item.coins.length > 0 ? (
         <View className="flex-row flex-wrap gap-2 px-4 pb-3">
           {item.coins.map((coin) => (
-            <Chip color="default" key={coin} size="sm" variant="soft">
+            <Chip className="rounded-md" color="default" key={coin} size="sm" variant="soft">
               {coin}
             </Chip>
           ))}

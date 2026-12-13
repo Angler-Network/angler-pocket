@@ -10,7 +10,7 @@ const MARK_SIZE = 24
 type BrandMarkProps = { size?: number }
 
 /** The Angler mark: the light fill on the dark theme, the dark fill on the light theme. */
-export function BrandMark({ size = MARK_SIZE }: BrandMarkProps) {
+function BrandMark({ size = MARK_SIZE }: BrandMarkProps) {
   const fill = useCSSVariable('--color-app-mark')
   return (
     <Svg accessible={false} height={size} viewBox={MARK_VIEW_BOX} width={size}>
