@@ -50,6 +50,12 @@ describe('the landing page', () => {
     // GitHub cannot be read: the button falls back to the releases page.
     const download = await app.request('/download', { headers: { host: testConfig.landing.host } })
     expect(download.headers.get('location')).toBe(`${testConfig.landing.repoUrl}/releases/latest`)
+    // A link checker asks with HEAD: the same answer, without a body.
+    const head = await app.request('/download', { method: 'HEAD', headers: { host: testConfig.landing.host } })
+    expect(head.status).toBe(302)
+    expect(head.headers.get('location')).toBe(`${testConfig.landing.repoUrl}/releases/latest`)
+    const headPage = await app.request('/', { method: 'HEAD', headers: { host: testConfig.landing.host } })
+    expect(headPage.headers.get('content-type')).toContain('text/html')
     vi.unstubAllGlobals()
   })
 })

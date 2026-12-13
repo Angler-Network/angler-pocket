@@ -4,8 +4,6 @@
   'use strict'
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // How long after its planned end an entrance may still be running before the element is shown as it is at rest.
-  var REVEAL_GRACE_MS = 1000
   var desktop = window.matchMedia('(min-width: 768px)').matches
 
   // Runs fn once a frame is painted (two animation frames, then a task); a timer backs it up for a page with no frame.
@@ -208,8 +206,8 @@
     })
 
     // ---------- Entrances: each element on its own trigger; siblings that enter together arrive a beat apart ----------
-    // An element stays visible until its entrance starts: the hidden state is set only then, and a timer shows it again
-    // if the tween does not finish, so a trigger that never fires or a stalled frame loop never leaves it hidden.
+    // Only the position moves, never the opacity: a block is readable at every moment, also when a resize or a
+    // full-page capture fires many triggers at once.
     gsap.utils.toArray('[data-reveal-group]').forEach(function (group) {
       group.querySelectorAll('.reveal').forEach(function (el, i) {
         var delay = (i % 4) * 0.1
@@ -219,13 +217,7 @@
           once: true,
           onEnter: function () {
             if (el.getBoundingClientRect().bottom < 0) return
-            gsap.fromTo(el, { y: 20, opacity: 0 }, Object.assign({ y: 0, opacity: 1, delay: delay }, settle))
-            setTimeout(
-              function () {
-                gsap.set(el, { clearProps: 'opacity,transform' })
-              },
-              (delay + settle.duration) * 1000 + REVEAL_GRACE_MS,
-            )
+            gsap.fromTo(el, { y: 20 }, Object.assign({ y: 0, delay: delay, clearProps: 'transform' }, settle))
           },
         })
       })
@@ -253,53 +245,6 @@
         hidden = shouldHide
         gsap.to('.nav-wrap', { y: hidden ? -100 : 0, duration: 0.4, ease: C, overwrite: true })
       },
-    })
-
-    // ---------- Headings fill in letter by letter (desktop), split once the browser is idle ----------
-    if (!desktop) return
-    var idle =
-      window.requestIdleCallback ||
-      function (fn) {
-        return setTimeout(fn, 300)
-      }
-    idle(function () {
-      loadScript('/assets/SplitText.min.js').then(function () {
-        gsap.registerPlugin(window.SplitText)
-        gsap.utils.toArray('.sec-title').forEach(function (heading) {
-          var split = window.SplitText.create(heading, { type: 'words,chars' })
-          var chars = split.chars.filter(function (c) {
-            return c.textContent.trim()
-          })
-          // Full ink by the time the whole heading is on screen; clamp() keeps both ends inside the scroll range.
-          var tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: heading,
-              start: 'clamp(top bottom)',
-              end: 'clamp(bottom bottom)',
-              scrub: 0.3,
-            },
-          })
-          chars.forEach(function (char, i) {
-            tl.fromTo(
-              char,
-              { opacity: 0.12 },
-              { opacity: 1, duration: 1 / chars.length, ease: 'none' },
-              i / chars.length,
-            )
-          })
-          // Once the heading has been fully on screen it stays inked, even if the trigger was measured on another layout.
-          var seen = new IntersectionObserver(
-            function (entries) {
-              if (!entries[0].isIntersecting || entries[0].intersectionRatio < 0.99) return
-              seen.disconnect()
-              tl.scrollTrigger.kill()
-              gsap.to(tl, { progress: 1, duration: 0.3, ease: 'none' })
-            },
-            { threshold: [0.99] },
-          )
-          seen.observe(heading)
-        })
-      })
     })
   }
 })()

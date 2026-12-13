@@ -75,18 +75,17 @@ The motion copies the landing's timings and curves:
 
 - Desktop intro: the mark lifts in and out of a loader (0.7 s, curve `0.7,0.2,0.2,1`) while the nav, the copy, the buttons
   and the alert stack enter (0.3 to 0.4 s, curve `0.44,0,0.56,1`; the stack with `back.out(1.1)`).
-- Each block enters 20 px from below as its top comes on screen, siblings 0.1 s apart (0.4 s, `back.out(1.1)`). The block
-  is visible until then: the script sets the hidden start only when the entrance begins, and a timer 1 s after the
-  planned end shows the block as it is at rest. A trigger that never fires leaves the block visible.
+- Each block slides 20 px up into place as its top comes on screen, siblings 0.1 s apart (0.4 s, `back.out(1.1)`). Only
+  the position moves, never the opacity, so every block and every title is readable at every moment, also in a resize or
+  a full-page capture.
 - The stage settles from 92 % to full size as it scrolls in; the nav hides on the way down and returns on the way up.
-- Section titles fill in letter by letter on desktop and reach full ink when the whole title is on screen; once a title
-  has been fully on screen it stays inked. The rotating word turns every 2.2 s and the alert stack every 3.4 s.
+- Section titles are always at full ink. The rotating word turns every 2.2 s and the alert stack every 3.4 s.
 
 `site.js` runs the rotating word and the alert stack, and loads GSAP once the first frame is on screen, so the page is
 complete and readable without it. With `prefers-reduced-motion`, nothing moves and every element is in place at once;
 without scripts, the loader clears itself after 3 s.
 
-GSAP 3.15.1 (`gsap.min.js`, `ScrollTrigger.min.js`, `CustomEase.min.js`, `SplitText.min.js`) is served from our own copy in
+GSAP 3.15.1 (`gsap.min.js`, `ScrollTrigger.min.js`, `CustomEase.min.js`) is served from our own copy in
 `apps/api/public/landing/`, taken from the `gsap` npm package. It is used under the GSAP Standard "no charge" licence,
 https://gsap.com/standard-license; the copyright notice stays at the top of each file.
 

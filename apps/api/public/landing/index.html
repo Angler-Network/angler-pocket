@@ -1146,21 +1146,35 @@
         font-weight: 600;
       }
       .pp-clock {
-        display: flex;
-        gap: 12px;
+        display: grid;
+        gap: 6px;
         padding: 10px 0 16px;
       }
-      .pp-moon {
-        width: 26px;
-        height: 26px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        box-shadow: inset -7px -3px 0 0 #eef2f8;
-        transform: rotate(-20deg);
+      .pp-bell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .pp-clock div {
-        display: grid;
-        gap: 2px;
+      .pp-clock .pp-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: rgba(238, 242, 248, 0.08);
+        font-size: 12px;
+        font-weight: 600;
+        color: #eef2f8;
+      }
+      .pp-clock .pp-pill i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(238, 242, 248, 0.5);
+      }
+      .pp-clock .pp-pill.is-open i {
+        background: var(--accent);
       }
       .pp-clock b {
         font-size: 20px;
@@ -1617,8 +1631,9 @@
         </div>
       </section>
 
-      <section class="hero-alerts">
+      <section class="hero-alerts" aria-labelledby="alerts-title">
         <div class="wrap">
+          <p class="sec-label" id="alerts-title"><span class="sec-num">01</span>Latest after-hours news</p>
           <div class="hero-media nf" role="region" aria-label="Alerts from the feed">
             <div class="nf-stack">{{alerts}}</div>
           </div>
@@ -1630,7 +1645,7 @@
       <section class="section section-stage" id="app">
         <div class="stage" data-stage>
           <div class="wrap" data-reveal-group>
-            <p class="sec-label"><span class="sec-num">02</span>The app</p>
+            <p class="sec-label"><span class="sec-num">03</span>The app</p>
             <div class="sec-head">
               <h2 class="sec-title">From the alert to the trade, after the bell.</h2>
               <p class="sec-lede reveal">
