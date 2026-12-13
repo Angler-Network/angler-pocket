@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,17 +27,33 @@ const ASSET_CACHE = 'public, max-age=86400'
 const FOUND = 302
 const PARTIAL_CONTENT = 206
 const RANGE_NOT_SATISFIABLE = 416
+const VERSION_LENGTH = 12
+const ASSET_URL = /\/assets\/([\w.-]+)/g
 
-type Asset = { body: Uint8Array<ArrayBuffer>; type: string }
+type Asset = { body: Uint8Array<ArrayBuffer>; type: string; version: string }
 
 function loadAssets(dir: URL): Map<string, Asset> {
   const assets = new Map<string, Asset>()
   for (const name of readdirSync(fileURLToPath(dir))) {
     const type = TYPES[extname(name)]
-    if (type !== undefined)
-      assets.set(name, { body: new Uint8Array(readFileSync(fileURLToPath(new URL(name, dir)))), type })
+    if (type !== undefined) {
+      const body = new Uint8Array(readFileSync(fileURLToPath(new URL(name, dir))))
+      const version = createHash('sha256').update(body).digest('hex').slice(0, VERSION_LENGTH)
+      assets.set(name, { body, type, version })
+    }
   }
   return assets
+}
+
+/**
+ * Each asset URL of the page with the hash of the file's content, `/assets/site.js?v=…`: a deploy that changes a file
+ * changes its URL, so neither the edge cache nor a browser keeps serving the old file for the day it may cache it.
+ */
+function versionAssetUrls(html: string, assets: Map<string, Asset>): string {
+  return html.replace(ASSET_URL, (url, name: string) => {
+    const asset = assets.get(name)
+    return asset === undefined ? url : `${url}?v=${asset.version}`
+  })
 }
 
 /**
@@ -62,7 +79,7 @@ export function landingSite(
     if (path === '/') {
       c.header('cache-control', PAGE_CACHE)
       const [apk, onSolana, starCount] = await Promise.all([latestApk(), market(), stars()])
-      return c.html(renderPage(template, landing, apk, onSolana, starCount))
+      return c.html(versionAssetUrls(renderPage(template, landing, apk, onSolana, starCount), assets))
     }
     if (path === '/download') {
       const apk = await latestApk()

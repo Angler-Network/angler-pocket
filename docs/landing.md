@@ -13,6 +13,10 @@ The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
 point to the releases page instead.
 
+Every route answers `HEAD` as it answers `GET`, without the body. The assets may be cached for a day, by the edge and by
+the browser, so the page links each one with the hash of its content (`/assets/site.js?v=3f9c…`): a deploy that changes a
+file changes its URL, and nobody is served the old file.
+
 ## The hero loop and the demo video
 
 The hero shows the app itself: a loop of 8 to 15 seconds, recorded on a phone screen at its native 1080 x 2340 (9:19.5),
