@@ -77,8 +77,8 @@ type NotificationOptions = {
 
 /**
  * For example the title "NVDA -3.07% since Fri close", the body with the headline, and the sub-text "Wall Street closed ·
- * opens Mon 9:30 AM ET (5:30 PM GMT+3) · CoinGecko 18:05 UTC" (or "Market open"). The last part is the attribution and the
- * time of the check that read the price. The number is the move since the last close of the exchange, as
+ * opens Mon 9:30 AM ET (5:30 PM GMT+3)" (or "Market open"). The body ends with the attribution of the price and the time
+ * of the check that read it, where a collapsed notification does not cut it. The number is the move since the last close of the exchange, as
  * on the card and the widget; a story with no such move says what the move is since.
  */
 export function toAfterHoursNotification(
@@ -89,14 +89,14 @@ export function toAfterHoursNotification(
   return {
     title: notificationTitle(item, exchangeClock),
     // Published is the time of the article; seen is the check that found it. A local notification shows at once, so the check is also the delivery.
-    body: [item.title, `Published ${formatUtcMoment(item.publishedAt)} · seen ${formatUtcClock(nowMs)}`, reason]
+    body: [
+      item.title,
+      `Published ${formatUtcMoment(item.publishedAt)} · seen ${formatUtcClock(nowMs)} · Price data by CoinGecko`,
+      reason,
+    ]
       .filter(Boolean)
       .join('\n'),
-    subtitle: [
-      isTest ? TEST_ALERT_LABEL : null,
-      marketLine(market, marketName, nowMs, exchangeClock, localZone),
-      `CoinGecko ${formatUtcClock(nowMs)}`,
-    ]
+    subtitle: [isTest ? TEST_ALERT_LABEL : null, marketLine(market, marketName, nowMs, exchangeClock, localZone)]
       .filter(Boolean)
       .join(' · '),
     data: { storyId: item.id, mint: item.token.mint },

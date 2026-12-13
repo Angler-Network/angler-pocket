@@ -141,6 +141,7 @@ export function SwapFeatureTrade({ asOf, item, prepared, side, wallet }: SwapFea
           <>
             <SwapUiGetCard
               price={price}
+              quotedAtMs={flow.quote.submittedAt}
               quote={shownQuote}
               secondsLeft={flow.isRefused || quoteData === undefined ? null : flow.secondsLeft}
               symbol={receiveSymbol}
