@@ -16,9 +16,9 @@ appId: network.angler.pocket
 - scrollUntilVisible:
     element: News about your tokens
     timeout: 60000
-# The heading shows before the stories do: wait for them.
+# The heading shows before the stories do: wait for the age of a feed row ("5m", "3h", "2d").
 - extendedWaitUntil:
-    visible: .*[mhd] ago.*
+    visible: '[0-9]+[mhd]'
     timeout: 60000
 - assertNotVisible: No recent news about your tokens.
 - takeScreenshot: news

@@ -2,9 +2,12 @@ import type { StockVersion, StockVersions } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/text'
+import { Badge, type BadgeTone } from '@/components/ui/badge'
+import { Card, CardHeader } from '@/components/ui/card'
+import { TableHeader, TableRow } from '@/components/ui/table'
 import { formatGapPct } from '@/features/after-hours/util/format-gap'
 import { cheapestWithLiquidity } from '@/features/after-hours/util/stock-versions'
-import { formatPrice, formatUsdCompact } from '@/lib/format'
+import { formatPrice, formatUsdCompact, UNPRICED } from '@/lib/format'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type AfterHoursUiVersionsProps = {
@@ -15,87 +18,101 @@ type AfterHoursUiVersionsProps = {
   onOpen: (mint: string) => void
 }
 
-const NO_VALUE = '–'
-// Short enough for the line under the issuer; the info sheet and docs explain the rule.
+// Short enough for a badge; the info sheet and docs explain the rule. Both are warnings: the version is not quoted.
 const UNRELIABLE_NOTE = { thin_pool: 'Thin pool', price_gap: 'Price off' } as const
+const UNRELIABLE_TONE: BadgeTone = 'warn'
 const PRICE_COLUMN = 'w-20 text-right'
-const GAP_COLUMN = 'w-16 text-right'
+const GAP_COLUMN = 'w-14 text-right'
 const VOLUME_COLUMN = 'w-14 text-right'
+// A price of four digits and cents can be wider than its column: it shrinks this far instead of wrapping.
+const PRICE_MIN_SCALE = 0.8
 
-function Header() {
-  return (
-    <View className="h-8 flex-row items-center gap-1">
-      <Text className="min-w-0 flex-1 text-caption text-app-faint">Issuer</Text>
-      <Text className={`${PRICE_COLUMN} text-caption text-app-faint`}>Price</Text>
-      <Text className={`${GAP_COLUMN} text-caption text-app-faint`}>Gap</Text>
-      <Text className={`${VOLUME_COLUMN} text-caption text-app-faint`}>24h vol</Text>
-    </View>
-  )
+const columns = [
+  { label: 'Issuer', className: 'min-w-0 flex-1' },
+  { label: 'Price', align: 'right', className: PRICE_COLUMN },
+  { label: 'Gap', align: 'right', className: GAP_COLUMN },
+  { label: '24h vol', align: 'right', className: VOLUME_COLUMN },
+] as const
+
+type RowProps = {
+  version: StockVersion
+  ticker: string
+  isCheapest: boolean
+  last: boolean
+  onOpen: (mint: string) => void
 }
 
-type RowProps = { version: StockVersion; ticker: string; isCheapest: boolean; onOpen: (mint: string) => void }
-
-function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
+function Row({ isCheapest, last, onOpen, ticker, version }: RowProps) {
   const { token } = version
   // A version with no reliable price is listed for completeness, but it shows no price and cannot be quoted.
   const reliable = version.unreliable === null && token.priceUsd !== null
-  const tappable = reliable
   return (
     <Pressable
       accessibilityLabel={`${version.issuerName} ${token.symbol}`}
-      accessibilityRole={tappable ? 'button' : 'text'}
-      className="min-h-12 flex-row items-center gap-1 border-t border-app-hairline py-1.5 active:bg-app-chip"
-      disabled={!tappable}
+      accessibilityRole={reliable ? 'button' : 'text'}
+      className="active:bg-app-selected"
+      disabled={!reliable}
       onPress={() => onOpen(token.mint)}
       testID="stock-version"
     >
-      <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} weight="semibold">
-          {version.issuerName}
-        </Text>
-        <Text className="text-caption text-app-faint" numberOfLines={1}>
-          {formatStockSymbol(token.symbol, ticker)}
-          {version.unreliable === null ? null : ` · ${UNRELIABLE_NOTE[version.unreliable]}`}
-          {isCheapest ? (
-            <Text className="text-caption text-app-accent" weight="medium">
-              {' · Cheapest'}
+      <TableRow last={last}>
+        <View className="min-w-0 flex-1 gap-1">
+          <Text className="text-label" numberOfLines={1} weight="semibold">
+            {version.issuerName}
+          </Text>
+          <View className="flex-row flex-wrap items-center gap-1.5">
+            <Text className="text-caption text-app-muted" numberOfLines={1}>
+              {formatStockSymbol(token.symbol, ticker)}
             </Text>
-          ) : null}
+            {version.unreliable === null ? null : (
+              <Badge label={UNRELIABLE_NOTE[version.unreliable]} tone={UNRELIABLE_TONE} />
+            )}
+            {isCheapest ? <Badge label="Cheapest" tone="accent" /> : null}
+          </View>
+        </View>
+        <Text
+          adjustsFontSizeToFit
+          className={`${PRICE_COLUMN} text-label`}
+          minimumFontScale={PRICE_MIN_SCALE}
+          numberOfLines={1}
+          weight="medium"
+        >
+          {!reliable || token.priceUsd === null ? UNPRICED : formatPrice(token.priceUsd)}
         </Text>
-      </View>
-      <Text className={PRICE_COLUMN} weight="medium">
-        {!reliable || token.priceUsd === null ? NO_VALUE : formatPrice(token.priceUsd)}
-      </Text>
-      <Text className={`${GAP_COLUMN} text-label text-app-muted`}>
-        {!reliable || version.gapPct === null ? NO_VALUE : formatGapPct(version.gapPct)}
-      </Text>
-      <Text className={`${VOLUME_COLUMN} text-label text-app-muted`}>
-        {version.volume24hUsd === null ? NO_VALUE : formatUsdCompact(version.volume24hUsd)}
-      </Text>
+        <Text className={`${GAP_COLUMN} text-label text-app-muted`} numberOfLines={1}>
+          {!reliable || version.gapPct === null ? UNPRICED : formatGapPct(version.gapPct)}
+        </Text>
+        <Text className={`${VOLUME_COLUMN} text-label text-app-muted`} numberOfLines={1}>
+          {version.volume24hUsd === null ? UNPRICED : formatUsdCompact(version.volume24hUsd)}
+        </Text>
+      </TableRow>
     </Pressable>
   )
 }
 
 /**
- * Every tokenized version of the stock on Solana: issuer, price, the pool's gap to the all-venue price and the 24 hour
- * volume. The cheapest version with enough liquidity is marked. A stock with one version has its one row, with no header.
+ * Every tokenized version of the stock on Solana, as an Angler table in a list card: issuer, price, the pool's gap to the
+ * all-venue price and the 24 hour volume. The cheapest version with enough liquidity has a badge.
  */
 export function AfterHoursUiVersions({ minLiquidityUsd, onOpen, versions }: AfterHoursUiVersionsProps) {
-  if (versions.versions.length === 0) return null
+  const count = versions.versions.length
+  if (count === 0) return null
   const cheapest = cheapestWithLiquidity(versions.versions, minLiquidityUsd)
 
   return (
-    <View testID="stock-versions">
-      {versions.versions.length > 1 ? <Header /> : null}
-      {versions.versions.map((version) => (
+    <Card testID="stock-versions">
+      <CardHeader meta={String(count)} title="Versions on Solana" />
+      <TableHeader columns={columns} />
+      {versions.versions.map((version, index) => (
         <Row
           isCheapest={version.token.mint === cheapest}
           key={version.token.mint}
+          last={index === count - 1}
           onOpen={onOpen}
           ticker={versions.ticker}
           version={version}
         />
       ))}
-    </View>
+    </Card>
   )
 }

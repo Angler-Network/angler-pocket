@@ -1,43 +1,50 @@
 import type { NewsItem } from '@angler-pocket/shared'
 import { openBrowserAsync } from 'expo-web-browser'
-import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
-import { formatReactionDetail } from '@/lib/reaction'
-import { formatSourceAge } from '@/lib/time-ago'
+import { CoinChip } from '@/components/ui/coin-chip'
+import { NewsRow } from '@/components/ui/news-row'
+import { PriceSince } from '@/components/ui/price-since'
+import { SymbolChip } from '@/components/ui/symbol-chip'
+
+// As many coins as the terminal news card shows under a headline.
+const MAX_COINS = 4
 
 type NewsReactionRowProps = {
   item: NewsItem
-  /** The token the reaction is measured for, when the caller knows it. */
+  /** The token the reaction is measured for, when the caller knows it: its move follows its symbol. */
   reactionSymbol?: string
   /** Epoch ms; a prop so the row stays pure. */
   now: number
+  last?: boolean
 }
 
-export function NewsReactionRow({ item, now, reactionSymbol }: NewsReactionRowProps) {
-  const { url } = item
-  const meta = formatSourceAge(item.source, item.publishedAt, now)
+/**
+ * A news item about a token as a row of the Angler news feed: source and age, the headline, then the token with its move
+ * since the news and the other coins the story names, each on a coin chip. A tap opens the article.
+ */
+export function NewsReactionRow({ item, last, now, reactionSymbol }: NewsReactionRowProps) {
+  const { reaction, url } = item
+  const coins = item.coins.filter((coin) => coin !== reactionSymbol).slice(0, MAX_COINS)
 
   return (
-    <Pressable
-      accessibilityRole={url === null ? undefined : 'link'}
-      className="gap-2 px-4 py-3 active:bg-app-chip"
-      disabled={url === null}
+    <NewsRow
+      chips={
+        <>
+          {reactionSymbol === undefined ? null : <SymbolChip symbol={reactionSymbol} />}
+          {reaction === null ? null : <PriceSince changePct={reaction.changePct} since="since the news" />}
+          {coins.map((coin) => (
+            <CoinChip key={coin} symbol={coin} />
+          ))}
+        </>
+      }
+      last={last}
+      now={now}
       onPress={url === null ? undefined : () => void openBrowserAsync(url)}
-    >
-      <Text numberOfLines={3} weight="medium">
-        {item.title}
-      </Text>
-      <Text className="text-caption text-app-faint">{meta}</Text>
-      {item.reaction === null ? null : (
-        <View className="flex-row items-center gap-2">
-          <ChangeText className="text-label" percent={item.reaction.changePct} />
-          <Text className="flex-1 text-caption text-app-muted">
-            {formatReactionDetail(item.reaction, reactionSymbol)}
-          </Text>
-        </View>
-      )}
-    </Pressable>
+      publishedAt={item.publishedAt}
+      role="link"
+      source={item.source}
+      summary={item.summary}
+      title={item.title}
+    />
   )
 }

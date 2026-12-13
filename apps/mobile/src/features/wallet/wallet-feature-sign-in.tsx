@@ -3,7 +3,7 @@ import { Button } from '@/components/button'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
+import { Card, CardHeader } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { signIn as signInConfig } from '@/config'
 import { classifyWalletError } from '@/features/swap/util/wallet-error'
@@ -37,32 +37,30 @@ export function WalletFeatureSignIn({
   }
 
   return (
-    <Card className="gap-3 p-4">
-      <View className="gap-1">
-        <Text className="text-title" weight="semibold">
-          Sign-In with Solana
-        </Text>
-        <Text className="text-body text-app-muted">
+    <Card>
+      <CardHeader title="Sign-In with Solana" />
+      <View className="gap-3 px-4 py-3">
+        <Text className="text-label text-app-muted">
           Prove you own this wallet. The wallet asks you to approve a message. Nothing is sent on chain.
         </Text>
+        {signedIn ? (
+          <WalletUiStatusAlert
+            description={`${shortAddress(account.address.toString())} signed in.`}
+            status="success"
+            testID="sign-in-status"
+            title="Signed in"
+          />
+        ) : (
+          <>
+            {failure === null ? null : (
+              <WalletUiStatusAlert description={failure} status="danger" title="Sign-in failed" />
+            )}
+            <Button isDisabled={isPending} onPress={() => void handleSignIn()} variant="outline">
+              {isPending ? 'Waiting for wallet...' : 'Sign in'}
+            </Button>
+          </>
+        )}
       </View>
-      {signedIn ? (
-        <WalletUiStatusAlert
-          description={`${shortAddress(account.address.toString())} signed in.`}
-          status="success"
-          testID="sign-in-status"
-          title="Signed in"
-        />
-      ) : (
-        <>
-          {failure === null ? null : (
-            <WalletUiStatusAlert description={failure} status="danger" title="Sign-in failed" />
-          )}
-          <Button isDisabled={isPending} onPress={() => void handleSignIn()} variant="outline">
-            {isPending ? 'Waiting for wallet...' : 'Sign in'}
-          </Button>
-        </>
-      )}
     </Card>
   )
 }

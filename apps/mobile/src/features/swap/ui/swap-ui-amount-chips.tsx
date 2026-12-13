@@ -1,6 +1,6 @@
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { FilterChip } from '@/components/ui/filter-chip'
 import { cn } from '@/lib/cn'
 
 export type AmountChip = {
@@ -16,28 +16,22 @@ type SwapUiAmountChipsProps = {
   disabled: boolean
 }
 
-/** One tap sets the amount and asks for the quote. Equal widths: no label wraps at a large font. */
+/** One tap sets the amount and asks for the quote: the Angler filter chips, the chosen one raised. */
 export function SwapUiAmountChips({ chips, disabled }: SwapUiAmountChipsProps) {
   return (
-    <View className="flex-row gap-2">
+    <View
+      accessibilityState={{ disabled }}
+      className={cn('flex-row flex-wrap gap-2', disabled && 'opacity-60')}
+      pointerEvents={disabled ? 'none' : 'auto'}
+    >
       {chips.map((chip) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled, selected: chip.selected }}
-          className={cn(
-            'min-h-12 flex-1 items-center justify-center rounded-control border',
-            chip.selected ? 'border-app-accent bg-app-selected' : 'border-app-hairline bg-app-chip',
-            disabled && 'opacity-60',
-          )}
-          disabled={disabled}
+        <FilterChip
           key={chip.label}
+          label={chip.label}
           onPress={chip.onPress}
+          pressed={chip.selected}
           testID={`amount-chip-${chip.id}`}
-        >
-          <Text className="text-label" weight="semibold">
-            {chip.label}
-          </Text>
-        </Pressable>
+        />
       ))}
     </View>
   )

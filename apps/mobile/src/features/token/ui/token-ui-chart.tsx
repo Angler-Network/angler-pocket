@@ -8,7 +8,7 @@ import { ChartPlaceholder } from '@/components/chart-placeholder'
 import { PriceChart } from '@/components/price-chart'
 import type { PriceChartTheme } from '@/components/price-chart-theme'
 import { Text } from '@/components/text'
-import { TimeframeChips } from '@/components/timeframe-chips'
+import { Segmented } from '@/components/ui/segmented'
 import { type ChartPoint, priceRange } from '@/lib/chart-points'
 import { formatPrice } from '@/lib/format'
 
@@ -49,7 +49,7 @@ function TokenUiChartView({
           </View>
         )}
       </Card>
-      <TimeframeChips onChange={onTimeframeChange} options={timeframeOptions} value={timeframe} />
+      <Segmented label="Range" onChange={onTimeframeChange} options={timeframeOptions} value={timeframe} />
       <CoingeckoAttribution />
     </View>
   )

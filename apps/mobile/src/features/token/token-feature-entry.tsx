@@ -64,7 +64,7 @@ function TokenScreen({ mint }: { mint: string }) {
         mint={mint}
         symbol={holding?.symbol ?? null}
       />
-      <TokenUiNews items={newsItems} now={now} status={newsStatus} />
+      <TokenUiNews items={newsItems} now={now} status={newsStatus} symbol={holding?.symbol ?? null} />
     </ShellUiPage>
   )
 }

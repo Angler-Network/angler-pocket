@@ -3,7 +3,6 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Linking, View } from 'react-native'
 
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
 import { app } from '@/config'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
@@ -30,7 +29,6 @@ export function SettingsFeatureEntry() {
 
   return (
     <ShellUiPage>
-      <SectionHeader title="Wallet" />
       {account ? (
         <>
           <WalletFeatureAccount account={account} />
@@ -40,7 +38,6 @@ export function SettingsFeatureEntry() {
         <WalletFeatureConnectCard connect={connect} />
       )}
       {address ? <SeekerFeatureCard address={address} variant="full" /> : null}
-      <SectionHeader title="Alerts" />
       <AlertsUiSettings
         busy={alerts.busy || !alerts.loaded}
         enabled={alerts.enabled}
@@ -50,7 +47,6 @@ export function SettingsFeatureEntry() {
         onToggle={(enabled) => void alerts.setEnabled(enabled)}
         status={followingStatus(followed.length, alerts.enabled, alerts.lastCheckedAt)}
       />
-      <SectionHeader title="Appearance" />
       <ShellUiThemeSwitcher />
       <View className="items-center gap-1 pt-2">
         <CoingeckoAttribution />
