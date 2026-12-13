@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Angler Pocket</title>
+    <meta name="description" content="What Angler Pocket keeps on your phone and what it sends to its backend." />
+    <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: Sora;
+        font-weight: 400;
+        src: url(/assets/sora-400.woff2) format('woff2');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Sora;
+        font-weight: 600;
+        src: url(/assets/sora-600.woff2) format('woff2');
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #030c15;
+        color: rgba(243, 247, 253, 0.82);
+        font:
+          400 16px/1.7 Sora,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 56px 24px 96px;
+      }
+      a {
+        color: #b6cff1;
+      }
+      h1 {
+        color: #f3f7fd;
+        font-size: 34px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 24px 0 8px;
+      }
+      h2 {
+        color: #f3f7fd;
+        font-size: 20px;
+        font-weight: 600;
+        margin: 36px 0 8px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #f3f7fd;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .brand img {
+        height: 28px;
+      }
+      .date {
+        color: rgba(243, 247, 253, 0.5);
+        font-size: 14px;
+      }
+      ul {
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="28" height="28" />Angler Pocket</a>
+      <h1>Privacy policy</h1>
+      <p class="date">Last changed 13 December 2026</p>
+      <p>
+        Angler Pocket is an Android app for tokenized stocks on Solana. This page says what the app keeps, what it
+        sends, and who else sees it. The source is public:
+        <a href="https://github.com/Angler-Network/angler-pocket">github.com/Angler-Network/angler-pocket</a>.
+      </p>
+
+      <h2>No account, no key</h2>
+      <p>
+        There is no account and no password. The app never sees the private key of your wallet. It asks your wallet app
+        (through Mobile Wallet Adapter) to connect, to sign you in and to sign each trade, and the wallet asks you every
+        time.
+      </p>
+
+      <h2>What stays on your phone</h2>
+      <ul>
+        <li>The address of the connected wallet and whether you signed in.</li>
+        <li>The stocks you follow, your alert settings and the time of the last check.</li>
+        <li>The last data the app showed, so that it opens at once.</li>
+      </ul>
+      <p>
+        Alerts are local notifications made by the phone from a background check. There is no push server, and no device
+        token is sent to us. Disconnecting the wallet in Settings removes the stored address.
+      </p>
+
+      <h2>What the app sends to our backend</h2>
+      <ul>
+        <li>The wallet address, to read its token balances and the news about them.</li>
+        <li>A stock or token you open, a search text you type or share, and the amount of a quote you ask for.</li>
+        <li>
+          The usual data of any web request: the IP address and the time. The backend keeps them in its logs for
+          operation and abuse control only.
+        </li>
+      </ul>
+      <p>
+        We do not sell this data and we do not use it for advertising. The app has no advertising or analytics software.
+      </p>
+
+      <h2>Who else is involved</h2>
+      <ul>
+        <li>
+          <strong>CoinGecko</strong> supplies prices and on-chain data. Our backend asks for it; the app does not.
+        </li>
+        <li>
+          <strong>Jupiter</strong> supplies the quote and the transaction of a trade through our backend. Your wallet
+          signs and sends it, and the transaction is public on Solana.
+        </li>
+        <li><strong>Angler News</strong> supplies the news.</li>
+        <li><strong>Solana RPC nodes</strong> are read through our backend, so no node key is in the app.</li>
+        <li><strong>Cloudflare</strong> carries the traffic to our servers.</li>
+      </ul>
+
+      <h2>Your choices</h2>
+      <p>
+        You can use the app without a wallet (Look around first). You can disconnect the wallet, turn alerts off,
+        unfollow stocks, or remove the app, which removes everything it keeps on the phone. To ask about data on our
+        servers, open an issue at
+        <a href="https://github.com/Angler-Network/angler-pocket/issues"
+          >github.com/Angler-Network/angler-pocket/issues</a
+        >.
+      </p>
+    </main>
+  </body>
+</html>

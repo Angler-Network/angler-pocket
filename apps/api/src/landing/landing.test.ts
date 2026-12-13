@@ -66,6 +66,23 @@ describe('the landing page', () => {
   })
 })
 
+describe('the legal pages of the landing', () => {
+  it.each([
+    ['/privacy', 'Privacy policy'],
+    ['/terms', 'Terms of service'],
+  ])('serves %s on the landing host as a public page', async (path, title) => {
+    const app = createApp(testConfig)
+    const response = await app.request(path, { headers: { host: testConfig.landing.host } })
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/html')
+    const html = await response.text()
+    expect(html).toContain(`<h1>${title}</h1>`)
+    expect(html).toMatch(/\/assets\/mark\.svg\?v=[0-9a-f]{12}/)
+    // Not on the API host: there it is a route that does not exist.
+    expect((await app.request(path)).status).toBe(404)
+  })
+})
+
 describe('the market on the landing page', () => {
   it('writes a move with a true minus, and a move that rounds to zero with no sign', () => {
     expect(formatMove(1.204)).toBe('+1.20%')
