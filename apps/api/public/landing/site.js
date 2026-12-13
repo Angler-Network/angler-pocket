@@ -120,6 +120,33 @@
     }, STACK_MS)
   })
 
+  // ---------- Hero loop: the files load only when the phone nears the screen; with reduced motion it waits for a tap ----------
+  document.querySelectorAll('video[data-lazy]').forEach(function (video) {
+    function load() {
+      video.querySelectorAll('source[data-src]').forEach(function (source) {
+        source.src = source.getAttribute('data-src')
+      })
+      video.load()
+    }
+    if (reduced) {
+      video.removeAttribute('autoplay')
+      video.preload = 'none'
+      video.controls = true
+      load()
+      return
+    }
+    if (!('IntersectionObserver' in window)) return load()
+    var observer = new IntersectionObserver(
+      function (entries) {
+        if (!entries[0].isIntersecting) return
+        observer.disconnect()
+        load()
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(video)
+  })
+
   // ---------- Nav: a stronger edge once the page is scrolled (not motion, so it applies with reduced motion too) ----------
   var nav = document.querySelector('.nav')
   function onScroll() {

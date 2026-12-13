@@ -67,7 +67,6 @@ export const testConfig: Config = {
     repoUrl: 'https://github.example.test/pocket',
     apiUrl: 'https://api.pocket.example.test',
     releaseTtlSeconds: 600,
-    videoUrl: undefined,
     marqueeStocks: 3,
     alertCards: 2,
     alertMinMovePct: 1,
@@ -76,6 +75,7 @@ export const testConfig: Config = {
     repoApiUrl: 'https://api.example.test/repos/pocket',
     starsTtlSeconds: 3600,
     demoVideoUrl: undefined,
+    embeds: { youtube: 'https://youtube.example.test/embed/', vimeo: 'https://vimeo.example.test/video/' },
     links: {
       angler: 'https://angler.example.test',
       coingecko: 'https://coingecko.example.test',

@@ -3,17 +3,30 @@
 https://pocket.angler.network is one page about the app. The API serves it: a request whose host is `LANDING_HOST` gets
 the page, and every other request is the API. One container serves both, and the tunnel sends both host names to it.
 
-| Path        | What                                                                                                                                            |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`         | The page: `apps/api/public/landing/index.html` with the links, the release line, the video block, the band of stocks and the alert cards put in |
-| `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                               |
-| `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image and the scripts           |
+| Path        | What                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`         | The page: `apps/api/public/landing/index.html` with the links, the release line, the band of stocks, the alert cards and the demo section put in |
+| `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                                |
+| `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image and the scripts            |
 
 The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from the GitHub REST API
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
 point to the releases page instead.
 
-The demo video block is empty until `LANDING_VIDEO_URL` is set to an embed URL.
+## The hero loop and the demo video
+
+The hero shows the app itself: a loop of 8 to 15 seconds, recorded on a phone screen at its native 1080 x 2340 (9:19.5),
+of an alert for NVDA, the quote that Buy opens and the after-hours board. It plays muted in a phone frame of the same
+ratio, so it never stretches. The files are `demo-loop.webm` (VP9), `demo-loop.mp4` (H.264, faststart) and
+`demo-loop-poster.webp`, 720 px wide, sharp at 2x. `site.js` puts the sources in only when the phone nears the screen,
+so the page does not load the video up front; with `prefers-reduced-motion` the poster stays and the video waits for a
+tap. Files are served with byte ranges, which Safari needs to play a video. The alert cards sit just below the hero.
+
+"Watch the demo" is for the full demo video. It shows only when `DEMO_VIDEO_URL`, a page to watch the video, is set:
+the footer links to it, and a section under the app plays it at 16:9. The page cannot put a watch page in a frame, so the
+server turns a YouTube link (`youtube.com/watch?v=`, `youtu.be/`) or a Vimeo link into the player URL
+(`LANDING_YOUTUBE_EMBED_URL`, `LANDING_VIMEO_EMBED_URL`, then the video id). A link to any other host shows as a 16:9 card
+that opens it.
 
 ## Live data on the page
 
@@ -48,9 +61,8 @@ Every value from the board and the feed is escaped, and only an https logo URL g
   A missing value shows as a dash. From a 1400 px wide window the stage is wider and the phones are 1.3 times larger
   (343 px); the frame, its padding and its corners grow with them, so the frame stays 9:19.5.
 - The footer is one slim, muted row: the GitHub repository with the same star count as the nav (no number when GitHub
-  cannot be read), "Watch the demo" only when `DEMO_VIDEO_URL` (a page to watch the video) is set, "by Angler" with the
-  Angler mark (`LANDING_ANGLER_URL`), and "Data by CoinGecko" (`LANDING_COINGECKO_URL`). The video block above stays on
-  `LANDING_VIDEO_URL`, an embed URL: a watch page cannot be embedded.
+  cannot be read), "Watch the demo" only when `DEMO_VIDEO_URL` is set, "by Angler" with the Angler mark
+  (`LANDING_ANGLER_URL`), and "Data by CoinGecko" (`LANDING_COINGECKO_URL`).
 
 ## Look and motion
 
@@ -78,8 +90,9 @@ GSAP 3.15.1 (`gsap.min.js`, `ScrollTrigger.min.js`, `CustomEase.min.js`, `SplitT
 `apps/api/public/landing/`, taken from the `gsap` npm package. It is used under the GSAP Standard "no charge" licence,
 https://gsap.com/standard-license; the copyright notice stays at the top of each file.
 
-The page has no screenshots. It is about 245 KB with GSAP (75 KB of HTML and CSS with the phones and the band, 133 KB of
+The page has no screenshots. Without the hero loop it is about 245 KB with GSAP (75 KB of HTML and CSS with the phones and the band, 133 KB of
 GSAP), plus the logos of the band. The hero text is the largest paint: about 0.3 s at 390 px with the CPU slowed four times
-on a local server.
+on a local server. The hero loop comes on top only when the phone nears the screen: 530 KB as WebM, or 800 KB as MP4
+where WebM does not play, after a 28 KB poster.
 
 The QR code encodes `https://pocket.angler.network/download`. Regenerate it only if the host changes.
