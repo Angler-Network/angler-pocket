@@ -132,8 +132,9 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
               quote={shownQuote}
               secondsLeft={flow.isRefused || quoteData === undefined ? null : flow.secondsLeft}
               symbol={receiveSymbol}
+              ttlSeconds={flow.isRefused || quoteData === undefined ? null : quoteData.ttlSeconds}
             />
-            <SwapUiDetails quote={shownQuote} receiveSymbol={receiveSymbol} />
+            <SwapUiDetails quote={shownQuote} />
           </>
         )}
         {walletMessage === null ? null : <SwapUiWalletError message={walletMessage} />}
