@@ -2,7 +2,7 @@ import type { Holding } from '@angler-pocket/shared'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { SectionHeader } from '@/components/section-header'
 import { PortfolioUiHoldingRow } from '@/features/portfolio/ui/portfolio-ui-holding-row'
 import type { HeldStock } from '@/features/portfolio/util/split-holdings'

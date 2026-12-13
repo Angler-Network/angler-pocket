@@ -1,7 +1,7 @@
 import type { AllVenues, StockVenues, StockVersions } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { STOCK_VERSION_MIN_LIQUIDITY_USD } from '@/config'
 import { AfterHoursUiVersions } from '@/features/after-hours/ui/after-hours-ui-versions'

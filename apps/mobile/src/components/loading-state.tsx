@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { ChartAreaSkeleton, SkeletonBlock, SkeletonPulse } from '@/components/skeleton'
 import { skeleton } from '@/config'
 import { cn } from '@/lib/cn'

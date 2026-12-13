@@ -2,7 +2,7 @@ import { ohlcvTimeframeSchema, type OhlcvTimeframe } from '@angler-pocket/shared
 import { memo } from 'react'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { CoingeckoAttribution } from '@/components/coingecko-attribution'
 import { ChartPlaceholder } from '@/components/chart-placeholder'
 import { PriceChart } from '@/components/price-chart'

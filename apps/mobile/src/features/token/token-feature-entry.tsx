@@ -2,7 +2,7 @@ import { solanaAddressSchema } from '@angler-pocket/shared'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
-import { EmptyState } from '@/components/empty-state'
+import { StateFrame } from '@/components/ui/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useCachedHolding } from '@/features/token/data-access/use-cached-holding'
@@ -22,7 +22,7 @@ export function TokenFeatureEntry() {
   if (!mint.success) {
     return (
       <ShellUiPage>
-        <EmptyState
+        <StateFrame
           description="This link does not point to a Solana token."
           icon="alert-circle-outline"
           title="Unknown token"

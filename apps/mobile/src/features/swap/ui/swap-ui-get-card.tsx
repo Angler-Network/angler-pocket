@@ -1,6 +1,6 @@
 import type { SwapQuote } from '@angler-pocket/shared'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { formatAmount } from '@/lib/format'
 import type { QuotePrice } from '@/features/swap/util/quote-price'

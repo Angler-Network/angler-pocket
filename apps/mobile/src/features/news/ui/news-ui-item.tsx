@@ -2,7 +2,7 @@ import type { NewsItem } from '@angler-pocket/shared'
 import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { NewsReactionRow } from '@/components/news-reaction-row'
 
 type NewsUiItemProps = {

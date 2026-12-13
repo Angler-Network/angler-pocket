@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatSourceAge, formatTimeAgo } from './time-ago'
+import { formatAge, formatSourceAge, formatTimeAgo } from './time-ago'
 
 const NOW = Date.parse('2026-12-08T12:00:00.000Z')
 
@@ -24,5 +24,14 @@ describe('formatSourceAge', () => {
 
   it('shows only the age when the story has no source', () => {
     expect(formatSourceAge(null, '2026-12-08T09:00:00.000Z', NOW)).toBe('3h ago')
+  })
+})
+
+describe('formatAge', () => {
+  it('prints the compact age of a feed row, with no "ago"', () => {
+    expect(formatAge('2026-12-08T11:59:30.000Z', NOW)).toBe('now')
+    expect(formatAge('2026-12-08T11:52:00.000Z', NOW)).toBe('8m')
+    expect(formatAge('2026-12-08T09:00:00.000Z', NOW)).toBe('3h')
+    expect(formatAge('2026-12-06T12:00:00.000Z', NOW)).toBe('2d')
   })
 })

@@ -2,7 +2,7 @@ import { swapSideSchema, type SwapSide } from '@angler-pocket/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 
-import { EmptyState } from '@/components/empty-state'
+import { StateFrame } from '@/components/ui/state-frame'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useStockSubject } from '@/features/after-hours/data-access/use-stock-subject'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
@@ -37,7 +37,7 @@ function SwapByTicker() {
   if (!side.success || lookup.status === 'unpriced' || (mint !== undefined && !versions.isLoading && !version)) {
     return (
       <ShellUiPage>
-        <EmptyState description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
+        <StateFrame description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
       </ShellUiPage>
     )
   }
@@ -85,7 +85,7 @@ function SwapByStory() {
   if (!side.success || (feed.data !== undefined && item === undefined && feedIsFresh)) {
     return (
       <ShellUiPage>
-        <EmptyState description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
+        <StateFrame description="This link is not valid." icon="alert-circle-outline" title="Cannot trade" />
       </ShellUiPage>
     )
   }

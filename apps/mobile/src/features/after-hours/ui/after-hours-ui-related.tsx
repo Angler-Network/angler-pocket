@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
-import { Card } from '@/components/card'
+import { Card } from '@/components/ui/card'
 import { SectionHeader } from '@/components/section-header'
 import { Text } from '@/components/text'
 import { formatTimeAgo } from '@/lib/time-ago'
