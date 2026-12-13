@@ -565,10 +565,12 @@
       .nf-inner {
         padding: 22px 24px;
       }
+      /* The front card is not clipped: while its height eases to a taller story, the text must not be cut. */
       .nf-card[data-slot='front'] {
         z-index: 5;
         transform: none;
         opacity: 1;
+        overflow: visible;
       }
       .nf-card[data-slot='d1'] {
         z-index: 4;
@@ -941,10 +943,13 @@
         margin: 28px 0 28px;
       }
       /* ---------- Phones: Pocket's screens drawn in HTML from live data, in a frame of the 9:19.5 ratio ---------- */
+      /* overflow: hidden drops the automatic minimum height of an aspect-ratio box: without it WebKit lets the zoomed
+         plate grow the frame past 9:19.5. */
       .pp-device {
         --z: 0.6833;
         width: 264px;
         aspect-ratio: 9 / 19.5;
+        overflow: hidden;
         padding: 9px;
         border-radius: 42px;
         background: linear-gradient(180deg, #1a2a3a, #0b1622);
