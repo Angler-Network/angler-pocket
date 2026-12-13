@@ -14,9 +14,14 @@ export const indexSchema = z.object({
   openapi: z.string(),
   attribution: z.string(),
   routes: z.array(z.object({ method: z.string(), path: z.string(), summary: z.string() })),
+  /** The routes that only the app uses (the swap, the RPC relay, the app link files): in the OpenAPI document only. */
+  appRoutes: z.array(z.string()),
 })
 
-/** The JSON that `GET /` answers: where the documents are, and every route that a client of the data uses, with one line. */
+/**
+ * The JSON that `GET /` answers: where the documents are, every route that a client of the data uses with one line, and
+ * the names of the routes that only the app uses.
+ */
 export function buildIndex(table: readonly RouteDoc[]): z.infer<typeof indexSchema> {
   return {
     name: 'Angler Pocket API',
@@ -28,5 +33,11 @@ export function buildIndex(table: readonly RouteDoc[]): z.infer<typeof indexSche
     routes: table
       .filter((route) => route.plumbing !== true)
       .map(({ method, path, summary }) => ({ method, path: openApiPath(path), summary })),
+    appRoutes: appRoutesOf(table),
   }
+}
+
+/** "POST /swap" and the like: the routes that only the app uses. */
+export function appRoutesOf(table: readonly RouteDoc[]): string[] {
+  return table.filter((route) => route.plumbing === true).map((route) => `${route.method} ${openApiPath(route.path)}`)
 }
