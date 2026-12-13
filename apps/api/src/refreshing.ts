@@ -46,5 +46,10 @@ export function createRefreshing<T>({
       if (now() >= expiresAt) void refresh()
       return Promise.resolve(current.value)
     },
+    /** Never a value older than `ttlMs`: an expired one waits for the new build (the last good value if that fails). */
+    fresh(): Promise<T> {
+      if (current !== undefined && now() < expiresAt) return Promise.resolve(current.value)
+      return refresh()
+    },
   }
 }

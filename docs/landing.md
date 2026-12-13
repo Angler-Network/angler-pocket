@@ -11,7 +11,9 @@ the page, and every other request is the API. One container serves both, and the
 
 The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from the GitHub REST API
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
-point to the releases page instead.
+point to the releases page instead. The page may show a release up to one lookup old (two minutes); `/download` waits for
+the lookup once it has expired and is never cached (`cache-control: no-store`), so the first download after a new release
+already gets the new APK.
 
 Every route answers `HEAD` as it answers `GET`, without the body. The assets may be cached for a day, by the edge and by
 the browser, so the page links each one with the hash of its content (`/assets/site.js?v=3f9c…`): a deploy that changes a

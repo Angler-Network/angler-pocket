@@ -63,7 +63,7 @@ function versionAssetUrls(html: string, assets: Map<string, Asset>): string {
  */
 export function landingSite(
   landing: Config['landing'],
-  latestApk: () => Promise<LatestApk | null>,
+  latestApk: (options?: { fresh?: boolean }) => Promise<LatestApk | null>,
   market: () => Promise<LandingMarket>,
   stars: () => Promise<number | null>,
   dir: URL = LANDING_DIR,
@@ -82,7 +82,9 @@ export function landingSite(
       return c.html(versionAssetUrls(renderPage(template, landing, apk, onSolana, starCount), assets))
     }
     if (path === '/download') {
-      const apk = await latestApk()
+      // Never cached on the way: the link must follow the next release, not the one of an hour ago.
+      c.header('cache-control', 'no-store')
+      const apk = await latestApk({ fresh: true })
       return c.redirect(apk?.url ?? `${landing.repoUrl}/releases/latest`, FOUND)
     }
     const asset = path.startsWith('/assets/') ? assets.get(path.slice('/assets/'.length)) : undefined
