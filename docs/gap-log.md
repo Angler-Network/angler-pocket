@@ -51,6 +51,6 @@ API_URL=<api url> GAP_LOG_DIR=<a checkout of gap-log> DRY_RUN=true pnpm --filter
 
 `GET /stocks/{ticker}/next-open` answers with the estimate (or the reason there is none), its inputs, the price at the latest
 bell and the track record of the stock and of all stocks. The API reads the raw files of the branch from `GAP_LOG_URL`
-(`https://raw.githubusercontent.com/<owner>/<repo>/gap-log`), the dates of the last `GAP_LOG_LOOKBACK_DAYS` days, and keeps the
+(by default `https://raw.githubusercontent.com/Angler-Network/angler-pocket/gap-log`, the public branch of this repository), the dates of the last `GAP_LOG_LOOKBACK_DAYS` days, and keeps the
 result for `GAP_LOG_TTL_SECONDS`. If the branch cannot be read the track record is empty for that time; the estimate does not
 depend on it. Demo mode has no track record.
