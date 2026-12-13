@@ -16,5 +16,7 @@ export function followingStatus(
 ): string {
   const followed = count === 0 ? 'Following no stocks' : `Following ${count} ${count === 1 ? 'stock' : 'stocks'}`
   if (!alertsOn) return `${followed} · alerts are off`
-  return lastCheckedAt === null ? followed : `${followed} · last checked ${formatClock(lastCheckedAt, timeZone)}`
+  return lastCheckedAt === null
+    ? `${followed} · not checked yet`
+    : `${followed} · last checked ${formatClock(lastCheckedAt, timeZone)}`
 }

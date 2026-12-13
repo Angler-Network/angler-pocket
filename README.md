@@ -45,7 +45,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **Buy and sell.** Buy or sell a tokenized stock from your wallet. The backend asks Jupiter for the quote and the transaction; the app shows the amount, the price per share against the price on the stock screen (a warning when you pay more than the screen price) and, under Details, the route price impact; you tap "Confirm in wallet" and Mobile Wallet Adapter signs and sends. The app checks that the fee payer is your wallet first. Only tokenized stocks, paid for or sold into USDC. In demo mode the backend gives a quote at the recorded price and no transaction.
 
-**Notifications.** Local notifications from a background task that Android runs about every 15 minutes. You turn them on in Settings.
+**Notifications.** Local notifications from a background task that Android runs about every 15 minutes, so an alert follows the news by minutes, not seconds; there is no push server. Settings shows the time of the last check. You turn them on in Settings.
 
 - After Hours: a followed or held stock has news while its exchange is closed. The notification has the move on Solana and the headline, and Buy and Sell buttons (Sell only when you hold the token). A button opens the swap screen with the amount and the quote ready; it never opens the wallet by itself.
 - Held tokens: news about a token you hold, with the price move since the article.
