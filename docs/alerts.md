@@ -25,6 +25,14 @@ poll goes on for the followed stocks; it drops the wallet and stops asking about
 account asynchronously, so a missing wallet at app start drops nothing; only a wallet that goes away while the app runs is
 dropped.
 
+## Notification channel
+
+News alerts (token alerts, After Hours alerts and their summary) use the Android channel "News alerts" with high
+importance, so an alert pops up as a banner over the screen and not only as an icon in the status bar. Android keeps the
+importance a channel was made with: an app update cannot raise it. So the channel has a new id (`alerts.channelId` in
+`apps/mobile/src/config.ts`), and at start-up the app deletes the channel of the old id (`alerts.retiredChannelId`) that
+an older install made with default importance.
+
 ## Held tokenized stocks
 
 For a held coin, `GET /alerts` matches the news that Angler tags with the coin. Angler tags a company as an equity, not as a
@@ -100,7 +108,7 @@ before it calls the link invalid.
 ## Earnings night
 
 For the stocks the user follows or holds, a company that reports earnings while its exchange is closed gets one ongoing
-notification: "NVDA reported after the close", with the price of the tokenized stock on Solana (and "(x8 adj.)" after it when the
+notification: "NVDA reported while Wall Street is closed" (after the close, before the open or at the weekend), with the price of the tokenized stock on Solana (and "(x8 adj.)" after it when the
 price was divided by a Token-2022 multiplier that is not 1, `formatScalingCompact`), the move since the release,
 and under it the title of the latest news of the ticker (from the After Hours feed). The data is `GET /earnings-events` of the
 backend (SEC EDGAR 8-K item 2.02 filings, see `docs/architecture.md`). The app asks for the followed tickers, the tickers of the

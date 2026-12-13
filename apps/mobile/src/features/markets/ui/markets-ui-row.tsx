@@ -4,9 +4,10 @@ import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
+import { MarketsUiRowNotes } from '@/features/markets/ui/markets-ui-row-notes'
 import { MarketsUiSparkline } from '@/features/markets/ui/markets-ui-sparkline'
 import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
-import { poolSizeText, rowAccessibilityLabel } from '@/features/markets/util/row-notes'
+import { rowAccessibilityLabel } from '@/features/markets/util/row-notes'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
@@ -22,21 +23,17 @@ type MarketsUiRowProps = {
   star?: { isFollowed: boolean; onToggle: (ticker: string) => void }
 }
 
-function formatStories(count: number): string {
-  return `${count} ${count === 1 ? 'story' : 'stories'}`
-}
-
 /** The amber dot of a pool price that is away from the other venues; the stock screen shows the full line. */
 function GapDot() {
   return <View className="size-1.5 rounded-full bg-app-warn" testID="gap-dot" />
 }
 
 /**
- * A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. A smaller pool
- * names its depth after the company, and the company name is the part that is cut when the line is too long.
+ * A stock of the board: ticker over company, its line since the close, price over its move. 68 dp high. The stories since
+ * the close and the depth of a smaller pool get a third, smaller line under the company, so neither cuts the company name;
+ * that line is cut at its end on a narrow row.
  */
 export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: MarketsUiRowProps) {
-  const poolSize = poolSizeText(row)
   return (
     <View className="h-17 flex-row items-center border-b border-app-hairline">
       <Pressable
@@ -52,26 +49,10 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           <Text className="text-row" weight="semibold">
             {row.ticker}
           </Text>
-          <View className="flex-row">
-            <Text
-              className="shrink text-label text-app-muted"
-              numberOfLines={1}
-              style={TITLE_MEASURE_SLACK}
-              weight="medium"
-            >
-              {row.company}
-            </Text>
-            {poolSize === null ? null : (
-              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
-                {`· ${poolSize}`}
-              </Text>
-            )}
-            {row.stories > 0 ? (
-              <Text className="pl-1 text-label text-app-brand-ink" numberOfLines={1} weight="medium">
-                {`· ${formatStories(row.stories)}`}
-              </Text>
-            ) : null}
-          </View>
+          <Text className="text-label text-app-muted" numberOfLines={1} style={TITLE_MEASURE_SLACK} weight="medium">
+            {row.company}
+          </Text>
+          <MarketsUiRowNotes row={row} />
         </View>
         <MarketsUiSparkline movePct={phase === 'just-closed' ? null : rowMove(row, phase)} series={row.series} />
         <View className={star === undefined ? 'items-end pr-4' : 'items-end'}>

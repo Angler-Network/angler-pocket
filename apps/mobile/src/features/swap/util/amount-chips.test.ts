@@ -22,6 +22,14 @@ describe('amountChips', () => {
     ])
   })
 
+  it('prints no float dust on the chips of a balance such as 4.35', () => {
+    expect(amountChips({ ...config, balance: 4.35, side: 'sell' }).map((chip) => chip.amount)).toEqual([
+      '1.0875',
+      '2.175',
+      '4.35',
+    ])
+  })
+
   it.each([0, null])('offers nothing to sell when the balance is %s', (balance) => {
     expect(amountChips({ ...config, balance, side: 'sell' })).toEqual([])
   })

@@ -21,6 +21,10 @@ describe('maxAmountText', () => {
     [3, '3'],
     [0.123456789, '0.12345678'],
     [0.00000001, '0.00000001'],
+    // The float product of these is a hair under a whole unit: the floor must not turn it into dust.
+    [4.35, '4.35'],
+    [0.29, '0.29'],
+    [4.349999999, '4.34999999'],
   ])('%s becomes %s', (balance, text) => {
     expect(maxAmountText(balance)).toBe(text)
   })
