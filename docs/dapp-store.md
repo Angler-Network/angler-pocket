@@ -1,41 +1,39 @@
 # Solana dApp Store readiness
 
-Angler Pocket is not in the Solana dApp Store yet. This page lists what is ready and what is missing, against the
-requirements of the dApp Store publishing guide ([prepare your dApp](https://docs.solanamobile.com/dapp-publishing/prepare),
-[submit a new app](https://docs.solanamobile.com/dapp-publishing/submit-new-app)). The guide is the source: check it again
-before a submission, because it changes.
+Angler Pocket is not in the Solana dApp Store yet. This page lists what is ready and what is missing, against the current
+publishing guide ([submit a new app](https://docs.solanamobile.com/dapp-store/submit-new-app), [listing page
+guidelines](https://docs.solanamobile.com/dapp-store/listing-page-guidelines)). The store is published through the
+[Publisher Portal](https://publish.solanamobile.com), a web form: there is no config file to write. The guide is the source;
+check it again before a submission, because it changes.
 
 ## Ready
 
-| Requirement                                    | State                                                                                                                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A release APK signed with its own key          | Every release is built by the `release-apk` workflow and signed with one release key. The certificate is listed in the app identity file ([identity](identity.md)). |
-| A stable package name                          | `network.angler.pocket`.                                                                                                                                            |
-| Connect and sign through Mobile Wallet Adapter | Connect and Sign-In With Solana in one wallet sheet, checked with the Fake Wallet on a clean emulator ([device checklist](device-checklist.md)).                    |
-| App identity a wallet can verify               | `/.well-known/assetlinks.json` and `app-icon.png` on the API origin; the release workflow compares the APK certificate with the file.                               |
-| Screenshots: at least 4, one orientation       | Four portrait stills of 1080 x 2400, the same aspect ratio ([screenshots](screenshots.md)).                                                                         |
-| A preview video of at least 720 p              | The demo loop of the website is 720 x 1560 `.mp4` (8 s).                                                                                                            |
-| Icon source                                    | `apps/mobile/assets/images/icon.png` is 1024 x 1024; the store takes 512 x 512.                                                                                     |
-| Source and a license                           | This repository, with a `LICENSE`.                                                                                                                                  |
-| A download that does not need a key            | The APK talks to the hosted backend only; no API key is in the APK (the unzipped release APKs were scanned for secrets on 13 December 2026: none).                  |
+| Requirement                                                      | State                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A release APK signed with its own key, `arm64-v8a`, at most 2 GB | Every release is built by the `release-apk` workflow and signed with one release key (not used for any other store). The arm64 APK is about 63 MB. The certificate is listed in the app identity file ([identity](identity.md)). |
+| A stable package name                                            | `network.angler.pocket`.                                                                                                                                                                                                         |
+| Connect and sign through Mobile Wallet Adapter                   | Connect and Sign-In With Solana in one wallet sheet, checked with the Fake Wallet on a clean emulator ([device checklist](device-checklist.md)).                                                                                 |
+| App identity a wallet can verify                                 | `/.well-known/assetlinks.json` and `app-icon.png` on the API origin; the release workflow compares the APK certificate with the file.                                                                                            |
+| A public website about the app                                   | https://pocket.angler.network.                                                                                                                                                                                                   |
+| Terms of service and privacy policy, each on a public HTTPS page | https://pocket.angler.network/terms and https://pocket.angler.network/privacy.                                                                                                                                                   |
+| Icon 512 x 512 with a background, banner 1200 x 600              | `dapp-store/icon-512.png` and `dapp-store/banner-1200x600.png`.                                                                                                                                                                  |
+| Name, short description, long description, what's new            | `dapp-store/listing.md`, with the limits of the form checked.                                                                                                                                                                    |
+| Screenshots, 4 to 8, the first portrait 9:16                     | `dapp-store/screenshots/`, all of one size, under 3 MB each.                                                                                                                                                                     |
+| Source and a licence                                             | This repository, with a `LICENSE`.                                                                                                                                                                                               |
 
 ## Missing
 
-| Requirement                                | What is left                                                                                                                                                                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publisher account on the publisher portal  | Not created. It needs an identity check of the publisher by the portal, done by the owner of the account.                                                                    |
-| Publisher, app and release NFTs on mainnet | Not minted. The `dapp-store` command line tool mints them from a `config.yaml` and a Solana keypair that pays the fees. Writing that file is a small change.                 |
-| A funded publisher keypair                 | Not made. Minting costs SOL; no money is spent from this repository.                                                                                                         |
-| Banner graphic, 1200 x 600                 | Not made. The store requires it. The website hero and the icon are the source.                                                                                               |
-| Icon at 512 x 512                          | An export of the 1024 x 1024 source.                                                                                                                                         |
-| Store text                                 | A long description, a short description, release notes and a "what's new" line, written for the store. The README and `docs/project-description.md` have the facts.          |
-| Content declarations                       | A privacy statement for the store form: the app keeps the wallet address and the followed tickers on the phone and sends the wallet address to our backend to read balances. |
-| Review of the signing key                  | The store wants a unique key. The release key is unique to this app; the store reads its certificate from the release NFT.                                                   |
-| The listing review itself                  | Done by the store team after the submission; it can ask for changes.                                                                                                         |
+| Requirement                                | What is left                                                                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publisher account on the portal            | Not created. The portal verifies the identity of the publisher (an individual or a company); the owner of the account does it.                                              |
+| A publisher wallet with a little SOL       | Not made. The portal mints the App NFT and the release records from the publisher wallet, and each of them costs a transaction fee. No money is spent from this repository. |
+| The listing review                         | Done by the store team after the submission, in the order of arrival; it can ask for changes.                                                                               |
+| A contact and a support email for the form | To be chosen by the owner of the account.                                                                                                                                   |
 
 ## Order of work
 
-1. Export the icon at 512 x 512 and draw the 1200 x 600 banner.
-2. Write `dapp-store/config.yaml` for the release that is current, with the four stills and the video.
-3. Create the publisher account and a publisher keypair, and fund it (the owner decides the spend).
-4. Mint the NFTs with `npx dapp-store`, then submit the release from the portal.
+1. Create the publisher account and the publisher wallet, and fund the wallet (the owner decides the spend).
+2. Fill the form from `dapp-store/listing.md` and upload the files of `dapp-store/`.
+3. Press Save and approve the transaction in the wallet (the App NFT).
+4. Create a new version: upload the arm64 APK of the latest release, paste the notes, press Submit, and approve each
+   transaction the portal asks for.

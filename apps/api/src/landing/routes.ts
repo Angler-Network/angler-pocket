@@ -29,6 +29,8 @@ const PARTIAL_CONTENT = 206
 const RANGE_NOT_SATISFIABLE = 416
 const VERSION_LENGTH = 12
 const ASSET_URL = /\/assets\/([\w.-]+)/g
+// The pages that the store listing and the app link to, each a file of the landing folder.
+const LEGAL_PAGES = ['privacy', 'terms'] as const
 
 type Asset = { body: Uint8Array<ArrayBuffer>; type: string; version: string }
 
@@ -58,7 +60,7 @@ function versionAssetUrls(html: string, assets: Map<string, Asset>): string {
 
 /**
  * The one-page site of the app, for requests to the landing host only: `/` is the page, `/download` redirects to the
- * phone APK of the latest release, `/assets/<name>` serves its files. Everything else (`/health`, `/app-icon.png`) falls
+ * phone APK of the latest release, `/privacy` and `/terms` are the legal pages of the store listing, `/assets/<name>` serves its files. Everything else (`/health`, `/app-icon.png`) falls
  * through to the API.
  */
 export function landingSite(
@@ -70,6 +72,9 @@ export function landingSite(
 ): MiddlewareHandler {
   const template = readFileSync(fileURLToPath(new URL('index.html', dir)), 'utf8')
   const assets = loadAssets(dir)
+  const legal = new Map<string, string>(
+    LEGAL_PAGES.map((name) => [`/${name}`, readFileSync(fileURLToPath(new URL(`${name}.html`, dir)), 'utf8')] as const),
+  )
 
   return async (c, next) => {
     const host = (c.req.header('host') ?? '').split(':')[0]?.toLowerCase()
@@ -86,6 +91,11 @@ export function landingSite(
       c.header('cache-control', 'no-store')
       const apk = await latestApk({ fresh: true })
       return c.redirect(apk?.url ?? `${landing.repoUrl}/releases/latest`, FOUND)
+    }
+    const legalPage = legal.get(path)
+    if (legalPage !== undefined) {
+      c.header('cache-control', PAGE_CACHE)
+      return c.html(versionAssetUrls(legalPage, assets))
     }
     const asset = path.startsWith('/assets/') ? assets.get(path.slice('/assets/'.length)) : undefined
     if (asset !== undefined) {
