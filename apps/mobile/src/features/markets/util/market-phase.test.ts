@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/config', () => ({ marketClock: { timeZone: 'America/New_York', zoneLabel: 'ET' } }))
 
-const { countLine, marketPhase, moversLabel, phaseNote } = await import('./market-phase')
+const { countLine, isMarketOpenAt, marketPhase, moversLabel, phaseNote } = await import('./market-phase')
 
 const MINUTE = 60_000
 const JUST_CLOSED = 30 * MINUTE
@@ -28,6 +28,17 @@ describe('market phase', () => {
     { state: closed, at: CLOSE + 24 * 60 * MINUTE, phase: 'closed' },
   ] as const)('is $phase', ({ at, phase, state }) => {
     expect(marketPhase(state, at, JUST_CLOSED)).toBe(phase)
+  })
+
+  // A screen that read the state while closed must say open once the bell has rung, before the feed is read again.
+  it.each([
+    { name: 'closed before the open', state: closed, at: Date.parse(closed.nextOpenAt) - MINUTE, isOpen: false },
+    { name: 'closed state after the open', state: closed, at: Date.parse(closed.nextOpenAt) + MINUTE, isOpen: true },
+    { name: 'closed state after the next close', state: closed, at: Date.parse(closed.nextCloseAt), isOpen: false },
+    { name: 'open state before its close', state: open, at: Date.parse(open.nextCloseAt) - MINUTE, isOpen: true },
+    { name: 'open state after its close', state: open, at: Date.parse(open.nextCloseAt) + MINUTE, isOpen: false },
+  ])('is open at the time: $name', ({ at, isOpen, state }) => {
+    expect(isMarketOpenAt(state, at)).toBe(isOpen)
   })
 
   it('explains the list for each state', () => {

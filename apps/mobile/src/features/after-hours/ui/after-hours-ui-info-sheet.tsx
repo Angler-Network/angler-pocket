@@ -39,8 +39,8 @@ export function AfterHoursUiInfoSheet({ feedAsOf, item, onClose, price }: AfterH
               </Text>
               <Text className="text-body text-app-muted">
                 {symbol} is a token on Solana that tracks one {item.company} share. CoinGecko lists it as “
-                {item.token.name}”. It trades all week. Its price can differ from the share price, most of all when the
-                exchange is closed.
+                {item.token.name}”. It trades around the clock, every day. Its price can differ from the share price,
+                most of all when the exchange is closed.
               </Text>
             </View>
             <View className="gap-2">

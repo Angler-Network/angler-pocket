@@ -41,7 +41,8 @@ export function useStockChart(item: StockSubject) {
     movePct,
     options: closeUnavailable ? stockRanges.filter((option) => option.id !== 'close') : stockRanges,
     points,
-    problem: closeUnavailable && chart.dayPoints.length < 2 ? ('loading' as const) : chart.problem,
+    // With no close range the day is drawn: its own failure must show, not a load that never ends.
+    problem: closeUnavailable ? chart.dayProblem : chart.problem,
     range,
     refetch: chart.refetch,
     restingPrice,

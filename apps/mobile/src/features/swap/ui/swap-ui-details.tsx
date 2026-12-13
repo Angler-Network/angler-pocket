@@ -6,7 +6,7 @@ import { Card } from '@/components/card'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { formatPercent } from '@/lib/change'
-import { formatAmount } from '@/lib/format'
+import { formatAmountWithSymbol } from '@/lib/amount-text'
 
 const BPS_PER_PERCENT = 100
 
@@ -46,7 +46,7 @@ export function SwapUiDetails({ quote, receiveSymbol }: SwapUiDetailsProps) {
       </Pressable>
       {open ? (
         <View className="gap-3">
-          <Row label="At least" value={`${formatAmount(quote.minReceiveAmount)} ${receiveSymbol}`} />
+          <Row label="At least" value={formatAmountWithSymbol(quote.minReceiveAmount, receiveSymbol)} />
           <Row
             label="Route price impact"
             value={

@@ -6,7 +6,8 @@ import { ChangeText } from '@/components/change-text'
 import { ListRow } from '@/components/list-row'
 import { Text } from '@/components/text'
 import { TokenLogo } from '@/components/token-logo'
-import { formatAmount, formatUsd, UNPRICED } from '@/lib/format'
+import { formatAmountWithSymbol } from '@/lib/amount-text'
+import { formatUsd, UNPRICED } from '@/lib/format'
 
 type PortfolioUiHoldingRowProps = {
   holding: Holding
@@ -26,7 +27,7 @@ export function PortfolioUiHoldingRow({ holding, sinceClose }: PortfolioUiHoldin
         })
       }
       leading={<TokenLogo logoUrl={holding.logoUrl} symbol={holding.symbol} />}
-      subtitle={`${formatAmount(holding.amount)} ${holding.symbol}`}
+      subtitle={formatAmountWithSymbol(holding.amount, holding.symbol)}
       title={holding.symbol}
       trailing={
         <View className="items-end gap-1">

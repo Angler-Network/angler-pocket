@@ -2,7 +2,7 @@ import type { SwapQuote } from '@angler-pocket/shared'
 
 import { Card } from '@/components/card'
 import { Text } from '@/components/text'
-import { formatAmount } from '@/lib/format'
+import { formatAmountWithSymbol } from '@/lib/amount-text'
 import type { QuotePrice } from '@/features/swap/util/quote-price'
 
 type SwapUiGetCardProps = {
@@ -26,7 +26,7 @@ export function SwapUiGetCard({ price, quote, secondsLeft, symbol }: SwapUiGetCa
         You get, about
       </Text>
       <Text className="text-title" style={MEASURE_GAP} weight="semibold">
-        {`${formatAmount(quote.receiveAmount)} ${symbol}`}
+        {formatAmountWithSymbol(quote.receiveAmount, symbol)}
       </Text>
       {price === null ? null : (
         <Text className="text-label text-app-muted" style={MEASURE_GAP}>
@@ -34,6 +34,7 @@ export function SwapUiGetCard({ price, quote, secondsLeft, symbol }: SwapUiGetCa
         </Text>
       )}
       {price?.gapWarning == null ? null : <Text className="text-label text-app-warn">{price.gapWarning}</Text>}
+      {price?.impactWarning == null ? null : <Text className="text-label text-app-warn">{price.impactWarning}</Text>}
       {secondsLeft === null || secondsLeft === 0 ? null : (
         <Text className="text-caption text-app-faint">{`Valid for ${secondsLeft}s. Your wallet shows it again.`}</Text>
       )}

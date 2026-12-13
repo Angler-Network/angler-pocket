@@ -106,8 +106,17 @@ function decimalsFor(amount: number): number {
   return MAX_AMOUNT_DECIMALS
 }
 
-/** Token amounts keep more decimals when small, so a dust balance does not read as zero. */
-export function formatAmount(amount: number): string {
+const cashAmount = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/**
+ * Token amounts keep more decimals when small, so a dust balance does not read as zero. `cash` is a dollar stablecoin such
+ * as USDC: it always keeps its cents ("1,234.56"), as a dollar amount does.
+ */
+export function formatAmount(amount: number, kind: 'token' | 'cash' = 'token'): string {
+  if (kind === 'cash') {
+    if (amount > 0 && amount < MIN_USD) return `<${MIN_USD}`
+    return amount >= COMPACT_FROM ? compactNumber(amount) : cashAmount.format(amount)
+  }
   if (amount > 0 && amount < MIN_AMOUNT) return `<${MIN_AMOUNT.toFixed(MAX_AMOUNT_DECIMALS)}`
   if (amount >= COMPACT_FROM) return compactNumber(amount)
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: decimalsFor(amount) }).format(amount)

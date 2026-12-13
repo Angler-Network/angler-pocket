@@ -91,12 +91,22 @@ describe('describeQuotePrice', () => {
     const result = describe_(buyQuote(10 / 2.8, 2.71, true), 2.8093, 'FWDI')
     expect(result?.priceLine).toBe('1 FWDI = $2.80 · 0.33% below the pool price')
     expect(result?.gapWarning).toBeNull()
-    // The router impact has no text of its own on the card; it lives in Details.
-    expect(Object.keys(result ?? {})).toEqual(['priceLine', 'gapWarning'])
+    // The cost is fine, but the router still says the amount moves the pool: that warns on its own.
+    expect(result?.impactWarning).toBe('This amount moves the pool price by 2.7%. A smaller amount moves it less.')
   })
 
-  it('shows no warning for a high router impact on a quote at the screen price', () => {
-    expect(describe_(buyQuote(10 / 352.11, 1.5, true), 352.11, 'AVGOx')?.gapWarning).toBeNull()
+  it('warns about a high router impact on a quote at the screen price, and not about the cost', () => {
+    const result = describe_(buyQuote(10 / 352.11, 1.5, true), 352.11, 'AVGOx')
+    expect(result?.gapWarning).toBeNull()
+    expect(result?.impactWarning).toBe('This amount moves the pool price by 1.5%. A smaller amount moves it less.')
+  })
+
+  it('does not warn about the impact twice when the gap warning already advises a smaller amount', () => {
+    expect(describe_(buyQuote(10 / 355, 3, true), 345.12, 'AVGOx')?.impactWarning).toBeNull()
+  })
+
+  it('has no impact warning when the router reports no high impact', () => {
+    expect(describe_(buyQuote(10 / 352.11, 1.5, false), 352.11, 'AVGOx')?.impactWarning).toBeNull()
   })
 
   // Advice to buy less is true only when the cost grows with the amount: the impact must account for the whole gap.

@@ -19,7 +19,8 @@ export function balanceNote({
   symbol: string
 }): string | null {
   if (held === null) return side === 'buy' ? `${symbol} only` : null
-  const balance = `Balance ${formatAmount(held)} ${symbol}`
+  // A buy spends the quote token, a dollar stablecoin: its balance keeps its cents.
+  const balance = `Balance ${formatAmount(held, side === 'buy' ? 'cash' : 'token')} ${symbol}`
   if (side === 'sell') return short ? `${balance}. You cannot sell more than you hold.` : balance
   return short ? `${balance}. Add ${symbol} to buy.` : `${balance} · ${symbol} only`
 }
@@ -32,8 +33,8 @@ export type TradeButton = {
 
 type TradeButtonInput = {
   hasQuote: boolean
-  /** What the wallet lacks to pay: the amount that is spent, and its symbol. Null when the wallet can pay, or when that is not known. */
-  needs: { amount: number; symbol: string } | null
+  /** What the wallet lacks to pay: the amount that is spent, its symbol and whether it is a dollar stablecoin. Null when the wallet can pay, or when that is not known. */
+  needs: { amount: number; symbol: string; kind: 'token' | 'cash' } | null
   expired: boolean
   /** The router refused a trade that the wallet can pay for: asking again is the only thing left to do. */
   unfilled: boolean
@@ -50,7 +51,7 @@ export function tradeButton({
   needs,
   unfilled,
 }: TradeButtonInput): TradeButton | null {
-  if (needs !== null) return { label: `Needs ${formatAmount(needs.amount)} ${needs.symbol}`, kind: 'off' }
+  if (needs !== null) return { label: `Needs ${formatAmount(needs.amount, needs.kind)} ${needs.symbol}`, kind: 'off' }
   if (unfilled) return { label: 'Could not fill this, try again', kind: 'refresh' }
   if (!hasQuote) return null
   if (isDemo) return { label: 'Demo mode: nothing is sent', kind: 'off' }

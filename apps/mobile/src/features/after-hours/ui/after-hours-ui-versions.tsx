@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 import { Text } from '@/components/text'
 import { formatGapPct } from '@/features/after-hours/util/format-gap'
 import { cheapestWithLiquidity } from '@/features/after-hours/util/stock-versions'
-import { formatPrice, formatUsdCompact } from '@/lib/format'
+import { formatPrice, formatUsdCompact, UNPRICED } from '@/lib/format'
 import { formatStockSymbol } from '@/lib/stock-symbol'
 
 type AfterHoursUiVersionsProps = {
@@ -15,10 +15,11 @@ type AfterHoursUiVersionsProps = {
   onOpen: (mint: string) => void
 }
 
-const NO_VALUE = '–'
 // Short enough for the line under the issuer; the info sheet and docs explain the rule.
 const UNRELIABLE_NOTE = { thin_pool: 'Thin pool', price_gap: 'Price off' } as const
 const PRICE_COLUMN = 'w-20 text-right'
+// A price of four digits and cents can be wider than its column: it shrinks this far instead of wrapping.
+const PRICE_MIN_SCALE = 0.8
 const GAP_COLUMN = 'w-16 text-right'
 const VOLUME_COLUMN = 'w-14 text-right'
 
@@ -63,14 +64,20 @@ function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
           ) : null}
         </Text>
       </View>
-      <Text className={PRICE_COLUMN} weight="medium">
-        {!reliable || token.priceUsd === null ? NO_VALUE : formatPrice(token.priceUsd)}
+      <Text
+        adjustsFontSizeToFit
+        className={PRICE_COLUMN}
+        minimumFontScale={PRICE_MIN_SCALE}
+        numberOfLines={1}
+        weight="medium"
+      >
+        {!reliable || token.priceUsd === null ? UNPRICED : formatPrice(token.priceUsd)}
       </Text>
       <Text className={`${GAP_COLUMN} text-label text-app-muted`}>
-        {!reliable || version.gapPct === null ? NO_VALUE : formatGapPct(version.gapPct)}
+        {!reliable || version.gapPct === null ? UNPRICED : formatGapPct(version.gapPct)}
       </Text>
       <Text className={`${VOLUME_COLUMN} text-label text-app-muted`}>
-        {version.volume24hUsd === null ? NO_VALUE : formatUsdCompact(version.volume24hUsd)}
+        {version.volume24hUsd === null ? UNPRICED : formatUsdCompact(version.volume24hUsd)}
       </Text>
     </Pressable>
   )
