@@ -1,5 +1,6 @@
 import type { Config } from '../config'
 import { COINGECKO_ATTRIBUTION } from './attribution'
+import { appRoutesOf } from './index-doc'
 import { openApiPath } from './openapi-path'
 import type { RouteDoc } from './route-table'
 
@@ -33,6 +34,10 @@ export function buildLlmsTxt(table: readonly RouteDoc[], origin: string, rateLim
         (route) =>
           `- \`${route.method} ${openApiPath(route.path)}\`: ${route.summary} \`curl -s '${origin}${route.example}'\``,
       ),
+    '',
+    `The app also uses ${appRoutesOf(table)
+      .map((route) => `\`${route}\``)
+      .join(', ')}. They are in \`/openapi.json\` and are not for other clients.`,
     '',
     '## Attribution',
     '',

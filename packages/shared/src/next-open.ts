@@ -57,7 +57,10 @@ export const nextOpenSchema = z.object({
       modelVersion: z.string(),
     })
     .nullable(),
-  /** The price on Solana at the latest opening bell (the open of the 15 minute candle), which an estimate is graded against. */
+  /**
+   * The price on Solana at the latest opening bell (the open of the 15 minute candle), which an estimate is graded against.
+   * Null when that bell was more than `GAP_GRADE_WINDOW_HOURS` (24 by default) ago: the grade is made within that time.
+   */
   lastOpen: z.object({ at: z.iso.datetime(), priceUsd: z.number().positive().nullable() }),
   trackRecord: z.object({ ticker: gapTrackRecordSchema, all: gapTrackRecordSchema }),
 })
