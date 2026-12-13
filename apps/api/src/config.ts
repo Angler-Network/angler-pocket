@@ -100,7 +100,10 @@ const envSchema = z
     GAP_HISTORY_DAYS: z.coerce.number().int().positive().default(365),
     GAP_FIT_REQUEST_GAP_MS: z.coerce.number().int().nonnegative().default(150),
     GAP_GRADE_WINDOW_HOURS: z.coerce.number().positive().default(24),
-    GAP_LOG_URL: z.preprocess((value) => (value === '' ? undefined : value), z.httpUrl().optional()),
+    GAP_LOG_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.httpUrl().default('https://raw.githubusercontent.com/Angler-Network/angler-pocket/gap-log'),
+    ),
     GAP_LOG_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
     GAP_LOG_LOOKBACK_DAYS: z.coerce.number().int().positive().default(90),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
