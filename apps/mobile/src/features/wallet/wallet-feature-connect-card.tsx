@@ -26,7 +26,7 @@ export function WalletFeatureConnectCard({
         framed={false}
         action={
           <View className="gap-2">
-            <WalletUiConnectButton connect={connect} size="lg" />
+            <WalletUiConnectButton connect={connect} />
             {secondaryAction}
           </View>
         }

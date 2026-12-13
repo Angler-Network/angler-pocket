@@ -23,16 +23,27 @@ describe('the copy of the next open card', () => {
     expect(rangeBasis({ opens: 1, bucket: 'up to 2 h' })).toBe('Range from 1 past open, up to 2 h before the open')
   })
 
-  it('reads the track record of the stock, else of all stocks, else says that nothing is graded', () => {
+  // Monday 9:30 AM in New York.
+  const mondayOpen = '2026-12-14T14:30:00.000Z'
+  const newYork = 'America/New_York'
+
+  it('reads the track record of the stock, else of all stocks', () => {
     const own = { n: 5, hitRate: 0.8, meanAbsErrorPct: 0.94, inRangeRate: 0.8 }
     const all = { n: 40, hitRate: 0.7, meanAbsErrorPct: 1.2, inRangeRate: 0.75 }
-    expect(trackRecordLine(own, all)).toBe(
+    expect(trackRecordLine(own, all, mondayOpen, newYork)).toBe(
       'Track record: 5 graded opens, direction right 80%, off by 0.9 points on average',
     )
-    expect(trackRecordLine(none, all)).toBe(
+    expect(trackRecordLine(none, all, mondayOpen, newYork)).toBe(
       'Track record, all stocks: 40 graded opens, direction right 70%, off by 1.2 points on average',
     )
-    expect(trackRecordLine(none, none)).toBe('Track record: no graded opens yet')
-    expect(trackRecordLine({ ...none, n: 1, hitRate: 1, meanAbsErrorPct: 0.3 }, none)).toContain('1 graded open,')
+    expect(trackRecordLine({ ...none, n: 1, hitRate: 1, meanAbsErrorPct: 0.3 }, none, mondayOpen, newYork)).toContain(
+      '1 graded open,',
+    )
+  })
+
+  it('says when the first grade lands before any open is graded, by the weekday of the exchange', () => {
+    expect(trackRecordLine(none, none, mondayOpen, newYork)).toBe('First grade after the Mon open')
+    // 9 PM on Sunday in New York is already Monday in UTC: the exchange clock decides.
+    expect(trackRecordLine(none, none, '2026-12-14T02:00:00.000Z', newYork)).toBe('First grade after the Sun open')
   })
 })

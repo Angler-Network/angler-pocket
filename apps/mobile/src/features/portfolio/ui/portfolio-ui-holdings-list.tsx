@@ -22,7 +22,7 @@ type PortfolioUiHoldingsListProps = {
 /** The wallet in two list cards: the stocks that trade after hours, with their move since the close, above the crypto. */
 export function PortfolioUiHoldingsList({ crypto, stocks, stocksFailure }: PortfolioUiHoldingsListProps) {
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       {stocksFailure === null ? null : (
         <ApiUiError error={stocksFailure.error} onRetry={stocksFailure.onRetry} subject="Stock prices" />
       )}

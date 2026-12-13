@@ -20,7 +20,6 @@ export function SwapUiFooter({ button, onRefresh, onSign }: SwapUiFooterProps) {
         <Button
           isDisabled={button.kind === 'off'}
           onPress={button.kind === 'refresh' ? onRefresh : onSign}
-          size="lg"
           testID="confirm-button"
           variant={button.kind === 'refresh' ? 'outline' : 'primary'}
         >

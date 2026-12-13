@@ -17,17 +17,10 @@ export function AfterHoursUiActions({ holdsNone, onBuy, onSell }: AfterHoursUiAc
   return (
     <View className="border-t border-app-hairline bg-app-card" style={{ paddingBottom: bottom }}>
       <View className="w-full max-w-content flex-row gap-3 self-center px-4 py-3">
-        <Button
-          className="h-14 flex-1"
-          isDisabled={holdsNone}
-          onPress={onSell}
-          size="lg"
-          testID="sell-button"
-          variant="outline"
-        >
+        <Button className="flex-1" isDisabled={holdsNone} onPress={onSell} testID="sell-button" variant="outline">
           {holdsNone ? 'You hold none' : 'Sell'}
         </Button>
-        <Button className="h-14 flex-1" onPress={onBuy} size="lg" testID="buy-button">
+        <Button className="flex-1" onPress={onBuy} testID="buy-button">
           Buy
         </Button>
       </View>

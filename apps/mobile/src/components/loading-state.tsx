@@ -43,7 +43,7 @@ function RowsShape() {
 
 function ChartShape() {
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       <View className="gap-2 px-1">
         <SkeletonBlock className="h-4 w-24" />
         <SkeletonBlock className="h-10 w-44" />

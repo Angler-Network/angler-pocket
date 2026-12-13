@@ -33,8 +33,8 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
           </Text>
         </View>
         <View className="gap-3">
-          <WalletUiConnectButton connect={onConnect} size="lg" />
-          <Button onPress={onSkip} size="lg" variant="outline">
+          <WalletUiConnectButton connect={onConnect} />
+          <Button onPress={onSkip} variant="outline">
             Look around first
           </Button>
           <CoingeckoAttribution label="Data by CoinGecko" />

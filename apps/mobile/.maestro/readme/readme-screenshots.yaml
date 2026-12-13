@@ -48,8 +48,7 @@ appId: network.angler.pocket
     id: swap-amount
 - inputText: '10'
 - hideKeyboard
-- tapOn:
-    id: get-quote-button
+# The quote is asked for by itself once the amount stops changing.
 - extendedWaitUntil:
     visible:
       id: quote-summary

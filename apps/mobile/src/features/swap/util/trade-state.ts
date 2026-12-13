@@ -27,12 +27,16 @@ export function balanceNote({
 
 export type TradeButton = {
   label: string
-  /** The button that opens the wallet is the only live one; the others only say why it is off, or ask for a new quote. */
+  /** The button that opens the wallet is the only live one; the others say why it is off, or ask for a new quote. */
   kind: 'sign' | 'off' | 'refresh'
 }
 
 type TradeButtonInput = {
   hasQuote: boolean
+  /** A quote is on its way, or will be once the amount stops changing. */
+  isQuoting: boolean
+  /** The last quote did not load; the error card under the amount says why and offers to try again. */
+  quoteFailed: boolean
   /** What the wallet lacks to pay: the amount that is spent, its symbol and whether it is a dollar stablecoin. Null when the wallet can pay, or when that is not known. */
   needs: { amount: number; symbol: string; kind: 'token' | 'cash' } | null
   expired: boolean
@@ -42,18 +46,26 @@ type TradeButtonInput = {
   isSigning: boolean
 }
 
-/** The button under the quote, or null while there is nothing to confirm. The label of an off button says why it is off. */
+/**
+ * The one button of the trade screen, pinned at the bottom. It is there from the start, so the screen does not jump when
+ * the quote comes; the label of an off button says why it is off.
+ */
 export function tradeButton({
   expired,
   hasQuote,
   isDemo,
+  isQuoting,
   isSigning,
   needs,
+  quoteFailed,
   unfilled,
-}: TradeButtonInput): TradeButton | null {
+}: TradeButtonInput): TradeButton {
   if (needs !== null) return { label: `Needs ${formatAmount(needs.amount, needs.kind)} ${needs.symbol}`, kind: 'off' }
   if (unfilled) return { label: 'Could not fill this, try again', kind: 'refresh' }
-  if (!hasQuote) return null
+  if (!hasQuote) {
+    if (isQuoting) return { label: 'Getting a quote', kind: 'off' }
+    return { label: quoteFailed ? 'No quote to confirm' : 'Enter an amount', kind: 'off' }
+  }
   if (isDemo) return { label: 'Demo mode: nothing is sent', kind: 'off' }
   if (expired) return { label: 'Quote expired, get a new one', kind: 'refresh' }
   return isSigning ? { label: 'Waiting for your wallet', kind: 'off' } : { label: 'Confirm in wallet', kind: 'sign' }

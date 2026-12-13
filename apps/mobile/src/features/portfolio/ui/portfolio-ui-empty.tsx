@@ -18,11 +18,11 @@ export function PortfolioUiEmpty({ onBrowseStocks, onSeeSample }: PortfolioUiEmp
         action={
           <View className="gap-2">
             {onSeeSample === null ? null : (
-              <Button onPress={onSeeSample} size="lg" testID="see-sample-wallet">
+              <Button onPress={onSeeSample} testID="see-sample-wallet">
                 See a sample wallet
               </Button>
             )}
-            <Button onPress={onBrowseStocks} size="lg" testID="browse-stocks" variant="outline">
+            <Button onPress={onBrowseStocks} testID="browse-stocks" variant="outline">
               Browse stocks
             </Button>
           </View>

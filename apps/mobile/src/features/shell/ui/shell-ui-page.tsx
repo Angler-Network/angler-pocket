@@ -32,7 +32,7 @@ export function ShellUiPage({
         ref={scrollRef}
         refreshControl={refreshControl}
       >
-        <View className={cn('w-full max-w-content gap-5', contentClassName)}>{children}</View>
+        <View className={cn('w-full max-w-content gap-4', contentClassName)}>{children}</View>
       </ScrollView>
       {footer}
     </View>

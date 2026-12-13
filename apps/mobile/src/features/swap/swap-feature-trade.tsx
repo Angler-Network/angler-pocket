@@ -11,7 +11,6 @@ import { ApiUiError } from '@/features/api/ui/api-ui-error'
 import { useScrollToResult } from '@/features/shell/data-access/use-scroll-to-result'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { usePreparedQuote } from '@/features/swap/data-access/use-prepared-quote'
 import { useSwapFlow } from '@/features/swap/data-access/use-swap-flow'
 import { SwapUiDetails } from '@/features/swap/ui/swap-ui-details'
 import { SwapUiFooter } from '@/features/swap/ui/swap-ui-footer'
@@ -38,14 +37,12 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
   const { data: health } = useApiHealth()
   const flow = useSwapFlow(item, side, wallet, prepared)
   const marketOpen = useMarketOpen(item.market)
-  // A trade that a notification button opened asks for its quote by itself; the user still taps to sign.
-  usePreparedQuote(flow, prepared)
   const stock = formatStockSymbol(item.token.symbol, item.ticker)
   const [spendSymbol, receiveSymbol] = side === 'buy' ? [swap.quoteSymbol, stock] : [stock, swap.quoteSymbol]
   // A prompt the user cancelled is not an error: the quote stays, ready to sign again.
   const walletMessage = flow.send.error === null ? null : walletErrorMessage(classifyWalletError(flow.send.error))
   const { onContentSizeChange, scrollRef } = useScrollToResult(flow.shownQuote)
-  // The keyboard covers the result and the button under it, and the quote is all the amount field was for.
+  // The keyboard covers the result and the button under it.
   const requestQuote = () => {
     Keyboard.dismiss()
     flow.requestQuote()
@@ -71,6 +68,8 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
   const button = tradeButton({
     expired: !flow.isRefused && quoteData !== undefined && flow.secondsLeft === 0,
     hasQuote: shownQuote !== null,
+    isQuoting: flow.isQuoting,
+    quoteFailed: flow.quote.error !== null && !flow.isRefused,
     isDemo: quoteData?.transaction === null,
     isSigning: flow.send.isPending,
     needs:
@@ -102,7 +101,7 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
     <>
       <Stack.Screen options={{ title: `${side === 'buy' ? 'Buy' : 'Sell'} ${item.company}` }} />
       <ShellUiPage
-        footer={button === null ? null : <SwapUiFooter button={button} onRefresh={requestQuote} onSign={flow.sign} />}
+        footer={<SwapUiFooter button={button} onRefresh={requestQuote} onSign={flow.sign} />}
         onContentSizeChange={onContentSizeChange}
         scrollRef={scrollRef}
       >
@@ -114,13 +113,10 @@ export function SwapFeatureTrade({ item, prepared, side, wallet }: SwapFeatureTr
         ) : null}
         <SwapUiPayCard
           amountText={flow.amountText}
-          canQuote={flow.canQuote}
           chips={chips}
           chipsDisabled={!flow.chipsReady}
-          isQuoting={flow.quote.isPending}
           note={balanceNote({ held: flow.balance, short: walletShort, side, symbol: spendSymbol })}
           onChangeAmount={flow.changeAmount}
-          onQuote={requestQuote}
           placeholderColor={mutedColor}
           side={side}
           symbol={spendSymbol}

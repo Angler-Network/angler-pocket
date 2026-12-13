@@ -1,7 +1,6 @@
 import type { SwapSide } from '@angler-pocket/shared'
 import { TextInput, View } from 'react-native'
 
-import { Button } from '@/components/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/text'
 import { type AmountChip, SwapUiAmountChips } from '@/features/swap/ui/swap-ui-amount-chips'
@@ -18,22 +17,17 @@ type SwapUiPayCardProps = {
   note: string | null
   chips: AmountChip[]
   chipsDisabled: boolean
-  canQuote: boolean
-  isQuoting: boolean
-  onQuote: () => void
   /** For the color of the hint text, which a className cannot set. */
   placeholderColor: string
 }
 
+/** The amount to spend: the field, its worth and the balance, and the chips. The quote follows the amount by itself. */
 export function SwapUiPayCard({
   amountText,
-  canQuote,
   chips,
   chipsDisabled,
-  isQuoting,
   note,
   onChangeAmount,
-  onQuote,
   placeholderColor,
   side,
   symbol,
@@ -55,8 +49,6 @@ export function SwapUiPayCard({
           className="min-w-0 flex-1 py-3 font-sora-medium text-display text-app-ink"
           inputMode="decimal"
           onChangeText={onChangeAmount}
-          // Done on the keyboard asks for the quote, as the button does.
-          onSubmitEditing={canQuote ? onQuote : undefined}
           placeholder="0"
           placeholderTextColor={placeholderColor}
           returnKeyType="done"
@@ -75,9 +67,6 @@ export function SwapUiPayCard({
         </Text>
       )}
       {chips.length === 0 ? null : <SwapUiAmountChips chips={chips} disabled={chipsDisabled} />}
-      <Button isDisabled={!canQuote} onPress={onQuote} size="lg" testID="get-quote-button" variant="outline">
-        {isQuoting ? 'Getting a quote' : 'Get quote'}
-      </Button>
     </Card>
   )
 }

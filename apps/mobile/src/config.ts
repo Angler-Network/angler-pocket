@@ -205,6 +205,8 @@ export const swap = {
   // The amount chips: dollars of the quote token on a buy, percent of the holding on a sell (100 is the whole holding).
   buyChips: ['10', '25', '50', '100'],
   sellChipPercents: [25, 50, 100],
+  // The quote is asked for by itself once the typed amount has not changed for this long.
+  quoteDebounceMs: 500,
   // A trade that costs this many percent more than the price shown (or pays this many percent less) carries a warning.
   warnPriceGapPct: 1,
 } as const
