@@ -1,3 +1,5 @@
+import { signOf } from './change'
+
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
 /** Shown in place of a value that has no price. */
@@ -94,7 +96,7 @@ export function formatUsdChange(value: number): string {
   const rounded = Number(value.toFixed(2))
   const formatted = usd.format(Math.abs(rounded))
   if (rounded === 0) return formatted
-  return `${rounded > 0 ? '+' : '-'}${formatted}`
+  return `${signOf(rounded)}${formatted}`
 }
 
 function decimalsFor(amount: number): number {

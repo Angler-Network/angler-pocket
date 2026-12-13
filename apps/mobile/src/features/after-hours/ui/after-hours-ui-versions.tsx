@@ -57,7 +57,7 @@ function Row({ isCheapest, onOpen, ticker, version }: RowProps) {
           {formatStockSymbol(token.symbol, ticker)}
           {version.unreliable === null ? null : ` · ${UNRELIABLE_NOTE[version.unreliable]}`}
           {isCheapest ? (
-            <Text className="text-caption text-app-brand-ink" weight="medium">
+            <Text className="text-caption text-app-accent" weight="medium">
               {' · Cheapest'}
             </Text>
           ) : null}

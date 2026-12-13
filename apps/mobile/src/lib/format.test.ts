@@ -42,7 +42,7 @@ describe('format', () => {
 
   it('signs a dollar move and leaves a move that rounds to zero unsigned', () => {
     expect(formatUsdChange(12.3)).toBe('+$12.30')
-    expect(formatUsdChange(-0.5)).toBe('-$0.50')
+    expect(formatUsdChange(-0.5)).toBe('−$0.50')
     expect(formatUsdChange(-0.001)).toBe('$0.00')
   })
 

@@ -27,7 +27,7 @@ export function WelcomeUiContent({ onConnect, onSkip }: WelcomeUiContentProps) {
           <View className="size-14 items-center justify-center rounded-full bg-app-chip">
             <Icon colorClassName="accent-app-brand" name="moon" size={26} />
           </View>
-          <Text className="text-display" weight="bold">
+          <Text className="text-display" weight="semibold">
             Wall Street closes at 4. Solana does not.
           </Text>
           <Text className="text-body text-app-muted">

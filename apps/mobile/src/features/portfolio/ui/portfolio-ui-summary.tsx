@@ -25,7 +25,7 @@ export function PortfolioUiSummary({ portfolio }: PortfolioUiSummaryProps) {
       <Text className="text-label text-app-muted" weight="medium">
         Total value
       </Text>
-      <Text className="text-display" weight="bold">
+      <Text className="text-display" weight="semibold">
         {hasTotal ? formatUsd(portfolio.totalValueUsd) : UNPRICED}
       </Text>
       {showChange && portfolio.change24hPct !== null ? (

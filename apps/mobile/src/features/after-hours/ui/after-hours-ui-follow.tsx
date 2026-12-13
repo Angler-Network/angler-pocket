@@ -24,8 +24,8 @@ export function AfterHoursUiFollow({ isFollowed, loaded, onToggle, ticker }: Aft
       onPress={onToggle}
       testID="follow-button"
     >
-      <Icon colorClassName="accent-app-brand-ink" name={isFollowed ? 'star' : 'star-outline'} size={20} />
-      <Text className="text-label text-app-brand-ink" weight="semibold">
+      <Icon colorClassName="accent-app-ink" name={isFollowed ? 'star' : 'star-outline'} size={20} />
+      <Text className="text-label text-app-ink" weight="semibold">
         {isFollowed ? 'Following' : 'Follow'}
       </Text>
     </Pressable>

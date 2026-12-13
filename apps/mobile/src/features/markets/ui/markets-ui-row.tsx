@@ -67,7 +67,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
               </Text>
             )}
             {row.stories > 0 ? (
-              <Text className="pl-1 text-label text-app-brand-ink" numberOfLines={1} weight="medium">
+              <Text className="pl-1 text-label text-app-muted" numberOfLines={1} weight="medium">
                 {`· ${formatStories(row.stories)}`}
               </Text>
             ) : null}
@@ -92,7 +92,7 @@ export function MarketsUiRow({ onLongPress, onPress, phase, row, star }: Markets
           onPress={() => star.onToggle(row.ticker)}
           testID={`follow-${row.ticker}`}
         >
-          <Icon colorClassName="accent-app-brand" name={star.isFollowed ? 'star' : 'star-outline'} size={22} />
+          <Icon colorClassName="accent-app-ink" name={star.isFollowed ? 'star' : 'star-outline'} size={22} />
         </Pressable>
       )}
     </View>

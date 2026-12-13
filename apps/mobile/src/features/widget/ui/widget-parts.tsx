@@ -102,7 +102,7 @@ export function WidgetQuoteRow({ label, note, percent, uri, value }: WidgetQuote
       style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}
     >
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', flexGap: 6 }}>
-        <TextWidget style={{ color: widgetTheme.ink, fontSize: ROW_FONT, fontWeight: '700' }} text={label} />
+        <TextWidget style={{ color: widgetTheme.ink, fontSize: ROW_FONT, fontWeight: '600' }} text={label} />
         {note ? <TextWidget style={{ color: widgetTheme.muted, fontSize: NOTE_FONT }} text={note} /> : null}
       </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' }}>

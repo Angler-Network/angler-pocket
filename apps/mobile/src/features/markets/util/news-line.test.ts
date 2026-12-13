@@ -35,14 +35,14 @@ describe('story lines', () => {
         } as never,
         'closed',
       ),
-    ).toEqual(['Closed Fri at $131.87 · now $127.68 · -3.07%', '-1.40% since this story'])
+    ).toEqual(['Closed Fri at $131.87 · now $127.68 · −3.07%', '−1.40% since this story'])
   })
 
   it.each([
     // Just after the bell the move since the close has nothing in it: it is not written.
-    { phase: 'just-closed', first: 'Closed Fri at $131.87 · now $127.68 · Today -1.20%' },
+    { phase: 'just-closed', first: 'Closed Fri at $131.87 · now $127.68 · Today −1.20%' },
     // While the exchange is open the stock is read against the bell and the session, not against last night's close.
-    { phase: 'open', first: 'By the open +6.80% · Today -1.20%' },
+    { phase: 'open', first: 'By the open +6.80% · Today −1.20%' },
   ] as const)('writes the first line of a story for the $phase state', ({ first, phase }) => {
     expect(
       formatStoryMoves(
@@ -57,7 +57,7 @@ describe('story lines', () => {
         } as never,
         phase,
       ),
-    ).toEqual([first, '-1.40% since this story'])
+    ).toEqual([first, '−1.40% since this story'])
   })
 
   it('leaves out a move the feed does not know and writes a zero move without a sign', () => {

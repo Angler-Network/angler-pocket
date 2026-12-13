@@ -1,14 +1,15 @@
 import type { GapTrackRecord, NextOpen } from '@angler-pocket/shared'
 
+import { signOf } from '../../../lib/change'
+
 const ESTIMATE_DIGITS = 1
 const PERCENT = 100
 const MINUTES_PER_HOUR = 60
 
-/** A signed gap with one decimal, for example "+1.8%" or "-0.4%". A gap that rounds to zero carries no sign. */
+/** A signed gap with one decimal, for example "+1.8%" or "\u22120.4%". A gap that rounds to zero carries no sign. */
 export function formatEstimatePct(percent: number): string {
-  const text = Math.abs(percent).toFixed(ESTIMATE_DIGITS)
-  if (Number(text) === 0) return `${text}%`
-  return `${percent > 0 ? '+' : '-'}${text}%`
+  const rounded = Number(percent.toFixed(ESTIMATE_DIGITS))
+  return `${signOf(rounded)}${Math.abs(rounded).toFixed(ESTIMATE_DIGITS)}%`
 }
 
 /** The time to the open, from the hours that the estimate was made at: "in 6 h", "in 25 min". */
