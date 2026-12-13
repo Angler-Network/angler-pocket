@@ -52,7 +52,7 @@ export function renderPage(
     releases: escapeHtml(`${landing.repoUrl}/releases/latest`),
     api: escapeHtml(landing.apiUrl),
     release: escapeHtml(releaseLine(apk)),
-    marquee: marqueeHtml(market.stocks),
+    marquee: marqueeHtml(market.stocks, landing.links.coingecko),
     alerts: alertStackHtml(market.alerts),
     year: String(new Date(nowIso).getUTCFullYear()),
     stars: shownStars === null ? '' : `<span class="gh-count">${escapeHtml(formatStars(shownStars))}</span>`,

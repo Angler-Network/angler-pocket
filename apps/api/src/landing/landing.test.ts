@@ -5,6 +5,8 @@ import { testConfig } from '../testing'
 import { toLandingMarket } from './market'
 import { releaseLine, renderPage } from './page'
 import { formatMove, marqueeHtml } from './sections'
+
+const COINGECKO = 'https://www.coingecko.com/en/api'
 import type { LatestApk } from './release'
 
 const apk: LatestApk = {
@@ -73,17 +75,22 @@ describe('the market on the landing page', () => {
 
   // The board is data from upstream: a name or a logo must never become markup in the page.
   it('escapes what the board says and keeps only an https logo', () => {
-    const html = marqueeHtml([
-      { ticker: 'NVDA', company: '<script>x</script>', logoUrl: 'javascript:alert(1)', movePct: 1 },
-      { ticker: 'AAPL', company: 'Apple', logoUrl: 'https://img.example.test/a.png', movePct: -2 },
-    ])
+    const html = marqueeHtml(
+      [
+        { ticker: 'NVDA', company: '<script>x</script>', logoUrl: 'javascript:alert(1)', movePct: 1 },
+        { ticker: 'AAPL', company: 'Apple', logoUrl: 'https://img.example.test/a.png', movePct: -2 },
+      ],
+      COINGECKO,
+    )
     expect(html).not.toContain('<script>')
     expect(html).not.toContain('javascript:')
     expect(html).toContain('src="https://img.example.test/a.png"')
+    // The attribution sits next to the data it labels, as a link.
+    expect(html).toContain(`<a class="attrib" href="${COINGECKO}">Data by CoinGecko</a>`)
   })
 
   it('has no coverage section when the board could not be read', () => {
-    expect(marqueeHtml([])).toBe('')
+    expect(marqueeHtml([], COINGECKO)).toBe('')
   })
 
   it('takes the first stocks of the board, and the picked stories as cards with the move they were picked by', () => {

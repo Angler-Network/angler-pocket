@@ -1032,6 +1032,19 @@
         line-height: 1.6;
         color: var(--ink-mute);
       }
+      .attrib {
+        color: var(--ink-soft);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .attrib:hover {
+        color: var(--ink);
+      }
+      p.attrib-note {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
       .tile-visual {
         position: relative;
         flex: 1;
@@ -1637,6 +1650,9 @@
           <div class="hero-media nf" role="region" aria-label="Alerts from the feed">
             <div class="nf-stack">{{alerts}}</div>
           </div>
+          <p class="attrib-note">
+            Moves of the tokens on Solana: <a class="attrib" href="{{coingecko}}">data by CoinGecko</a>.
+          </p>
         </div>
       </section>
 
@@ -1662,6 +1678,7 @@
                   the headline, and Buy and Sell. The app checks about every 15 minutes, so an alert follows the news by
                   minutes, not seconds. Nothing is signed from a notification.
                 </p>
+                <p class="attrib-note">Prices: <a class="attrib" href="{{coingecko}}">data by CoinGecko</a>.</p>
                 <div class="tile-visual">{{alertPhone}}</div>
               </article>
               <article class="tile reveal">
@@ -1670,6 +1687,7 @@
                   Buy opens the trade with the amount set and the quote asked at the live price on Solana. Your wallet
                   signs it, through Mobile Wallet Adapter.
                 </p>
+                <p class="attrib-note">Prices: <a class="attrib" href="{{coingecko}}">data by CoinGecko</a>.</p>
                 <div class="tile-visual">{{quotePhone}}</div>
               </article>
               <article class="tile reveal">
@@ -1677,6 +1695,9 @@
                 <p>
                   Every tokenized stock with a real pool, its price and its move since the close, deep pools first. Live
                   data, drawn when this page was served.
+                </p>
+                <p class="attrib-note">
+                  Prices and moves: <a class="attrib" href="{{coingecko}}">data by CoinGecko</a>.
                 </p>
                 <div class="tile-visual">{{boardPhone}}</div>
               </article>
