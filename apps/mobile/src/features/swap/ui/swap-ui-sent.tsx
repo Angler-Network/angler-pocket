@@ -14,7 +14,10 @@ type SwapUiSentProps = {
   onDone: () => void
 }
 
-/** Over the trade screen once the wallet has sent the transaction: the amounts and the link to the transaction. */
+/**
+ * Over the trade screen once the wallet has sent the transaction. The app has its signature, not its confirmation, so the
+ * sheet says it was submitted and what it should give; the link shows whether it landed.
+ */
 export function SwapUiSent({ onDone, paid, received, signature }: SwapUiSentProps) {
   const { bottom } = useSafeAreaInsets()
 
@@ -28,15 +31,16 @@ export function SwapUiSent({ onDone, paid, received, signature }: SwapUiSentProp
           testID="trade-sent-sheet"
         >
           <View className="flex-row items-center gap-3">
-            <Icon colorClassName="accent-app-status-ok" name="checkmark-circle" size={32} />
+            <Icon colorClassName="accent-app-status-ok" name="paper-plane" size={28} />
             <Text className="text-title" weight="semibold">
-              Trade sent
+              Trade submitted
             </Text>
           </View>
           <View className="gap-1">
-            <Text className="text-body">{`You paid ${paid}`}</Text>
-            <Text className="text-body">{`You get about ${received}`}</Text>
-            <Text className="text-label text-app-muted">Your wallet sent it. It settles in a few seconds.</Text>
+            <Text className="text-body">{`${paid} for about ${received}`}</Text>
+            <Text className="text-label text-app-muted">
+              Your wallet sent it to Solana. It settles in a few seconds: the transaction shows when it is confirmed.
+            </Text>
           </View>
           <Button
             onPress={() => void Linking.openURL(`${links.explorerTransaction}${signature}`)}

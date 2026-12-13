@@ -10,6 +10,11 @@ export function poolSizeText({ smallPoolUsd }: Pick<BoardRow, 'smallPoolUsd'>): 
   return smallPoolUsd === null ? null : `${formatUsdCompact(smallPoolUsd)} pool`
 }
 
+/** "1 story" or "3 stories". */
+export function formatStoryCount(count: number): string {
+  return `${count} ${count === 1 ? 'story' : 'stories'}`
+}
+
 /** What the amber dot next to a move means: "Pool price 2.9% above all venues". */
 export function gapNoteLabel(gapPct: number): string {
   return `Pool price ${Math.abs(gapPct).toFixed(GAP_DECIMALS)}% ${gapPct > 0 ? 'above' : 'below'} all venues`
@@ -28,7 +33,7 @@ export function rowAccessibilityLabel(row: BoardRow, phase: MarketPhase): string
     move === null ? 'no move' : formatChange(move),
     poolSizeText(row),
     row.notedGapPct === null ? null : gapNoteLabel(row.notedGapPct),
-    row.stories > 0 ? `${row.stories} ${row.stories === 1 ? 'story' : 'stories'} since the close` : null,
+    row.stories > 0 ? `${formatStoryCount(row.stories)} since the close` : null,
   ]
     .filter((part) => part !== null)
     .join(', ')

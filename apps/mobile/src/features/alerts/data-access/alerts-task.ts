@@ -11,6 +11,7 @@ import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-sto
 import { runAlertsPoll } from './alerts-poll'
 import { expireEarningsNights, runEarningsPoll } from './earnings-poll'
 import {
+  deleteRetiredChannel,
   dismissNotifications,
   presentAfterHoursAlert,
   presentAlert,
@@ -95,6 +96,9 @@ TaskManager.defineTask(alerts.taskName, async () => {
 showAlertsInForeground()
 void registerTradeCategories().catch((error: unknown) => {
   console.warn('notification buttons not registered', error instanceof Error ? error.message : 'unknown error')
+})
+void deleteRetiredChannel().catch((error: unknown) => {
+  console.warn('old notification channel not deleted', error instanceof Error ? error.message : 'unknown error')
 })
 
 /** False when the phone does not run background work for the app, for example in a battery restriction. */

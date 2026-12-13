@@ -217,7 +217,10 @@ export const alerts = {
   rememberedIds: 100,
   // More new items than this in one poll become one summary notification.
   maxPerPoll: 3,
-  channelId: 'news-alerts',
+  // High importance, so an alert pops up as a banner. Android keeps the importance a channel was made with, so a new
+  // importance needs a new id; the channel of the old id is deleted at start-up.
+  channelId: 'news-alerts-high',
+  retiredChannelId: 'news-alerts',
   channelName: 'News alerts',
   // The categories that give an After Hours alert its buttons: Buy only, or Buy and Sell for a stock the wallet holds.
   buyCategoryId: 'after-hours-buy',

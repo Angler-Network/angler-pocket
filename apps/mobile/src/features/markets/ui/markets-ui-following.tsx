@@ -50,7 +50,8 @@ export function MarketsUiFollowing({
       <View className="gap-1 px-4 py-4">
         <Text weight="semibold">You follow no stock yet</Text>
         <Text className="text-label text-app-muted">
-          Tap the star to follow a stock. Stocks you follow or hold are listed here.
+          Tap a star below, press and hold a stock in Movers, or tap Follow on a stock. Stocks you follow or hold are
+          listed here.
         </Text>
       </View>
       <ListCard title="Suggested">

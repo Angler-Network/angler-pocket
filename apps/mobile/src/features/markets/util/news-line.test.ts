@@ -35,12 +35,12 @@ describe('story lines', () => {
         } as never,
         'closed',
       ),
-    ).toEqual(['Closed Fri at $131.87 · now $127.68 · −3.07%', '−1.40% since this story'])
+    ).toEqual(['On Solana: Fri close $131.87 · now $127.68 · −3.07%', '−1.40% since this story'])
   })
 
   it.each([
     // Just after the bell the move since the close has nothing in it: it is not written.
-    { phase: 'just-closed', first: 'Closed Fri at $131.87 · now $127.68 · Today −1.20%' },
+    { phase: 'just-closed', first: 'On Solana: Fri close $131.87 · now $127.68 · Today −1.20%' },
     // While the exchange is open the stock is read against the bell and the session, not against last night's close.
     { phase: 'open', first: 'By the open +6.80% · Today −1.20%' },
   ] as const)('writes the first line of a story for the $phase state', ({ first, phase }) => {
@@ -72,7 +72,7 @@ describe('story lines', () => {
         } as never,
         'closed',
       ),
-    ).toEqual(['Closed Fri at $127.68 · now $127.68 · 0.00%'])
+    ).toEqual(['On Solana: Fri close $127.68 · now $127.68 · 0.00%'])
   })
 
   it('says when an after hours story came out', () => {

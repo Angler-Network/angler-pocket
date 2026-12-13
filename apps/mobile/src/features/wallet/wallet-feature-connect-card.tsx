@@ -16,7 +16,7 @@ type WalletFeatureConnectCardProps = {
 
 export function WalletFeatureConnectCard({
   connect,
-  description = 'Connect a Solana wallet to see what your tokens are worth. The app only reads the public address.',
+  description = 'Connect a Solana wallet to see what your tokens are worth. Your wallet asks you to approve the sign-in and each trade.',
   secondaryAction,
   title = 'No wallet connected',
 }: WalletFeatureConnectCardProps) {
