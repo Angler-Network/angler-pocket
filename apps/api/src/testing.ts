@@ -68,6 +68,9 @@ export const testConfig: Config = {
     apiUrl: 'https://api.pocket.example.test',
     releaseTtlSeconds: 600,
     videoUrl: undefined,
+    marqueeStocks: 3,
+    alertCards: 2,
+    marketTimeoutMs: 50,
   },
   news: {
     maxMints: 5,

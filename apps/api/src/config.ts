@@ -116,6 +116,9 @@ const envSchema = z
     LANDING_API_URL: z.url().default('https://pocket-api.angler.network'),
     LANDING_RELEASE_TTL_SECONDS: z.coerce.number().int().positive().default(600),
     LANDING_VIDEO_URL: z.preprocess(blankToUndefined, z.url().optional()),
+    LANDING_MARQUEE_STOCKS: z.coerce.number().int().positive().default(24),
+    LANDING_ALERT_CARDS: z.coerce.number().int().positive().default(4),
+    LANDING_MARKET_TIMEOUT_MS: z.coerce.number().int().positive().default(1000),
     NEWS_MAX_MINTS: z.coerce.number().int().positive().default(20),
     NEWS_MIN_ENTITY_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.95),
     NEWS_LANGUAGES: z
@@ -274,7 +277,8 @@ export type Config = {
   /**
    * The one-page site of the app, served by this API to requests for `host`. The download button and its QR code point to
    * `/download`, which redirects to the arm64 APK of the latest release, read from `releaseApiUrl` every `releaseTtlSeconds`.
-   * The video block shows only when `videoUrl` (an embed URL) is set.
+   * The video block shows only when `videoUrl` (an embed URL) is set. The page shows the `marqueeStocks` first stocks of
+   * the board and the `alertCards` newest stories with a move, read at most `marketTimeoutMs` before the page goes without.
    */
   landing: {
     host: string
@@ -283,6 +287,9 @@ export type Config = {
     apiUrl: string
     releaseTtlSeconds: number
     videoUrl: string | undefined
+    marqueeStocks: number
+    alertCards: number
+    marketTimeoutMs: number
   }
   news: {
     maxMints: number
@@ -403,6 +410,9 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       apiUrl: e.LANDING_API_URL.replace(/\/$/, ''),
       releaseTtlSeconds: e.LANDING_RELEASE_TTL_SECONDS,
       videoUrl: e.LANDING_VIDEO_URL,
+      marqueeStocks: e.LANDING_MARQUEE_STOCKS,
+      alertCards: e.LANDING_ALERT_CARDS,
+      marketTimeoutMs: e.LANDING_MARKET_TIMEOUT_MS,
     },
     news: {
       maxMints: e.NEWS_MAX_MINTS,

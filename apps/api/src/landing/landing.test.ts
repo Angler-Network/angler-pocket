@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
 import { testConfig } from '../testing'
+import { toLandingMarket } from './market'
 import { releaseLine, renderPage } from './page'
+import { formatMove, marqueeHtml } from './sections'
 import type { LatestApk } from './release'
 
 const apk: LatestApk = {
@@ -43,5 +45,58 @@ describe('the landing page', () => {
     const download = await app.request('/download', { headers: { host: testConfig.landing.host } })
     expect(download.headers.get('location')).toBe(`${testConfig.landing.repoUrl}/releases/latest`)
     vi.unstubAllGlobals()
+  })
+})
+
+describe('the market on the landing page', () => {
+  it('writes a move with a true minus, and a move that rounds to zero with no sign', () => {
+    expect(formatMove(1.204)).toBe('+1.20%')
+    expect(formatMove(-0.4)).toBe('\u22120.40%')
+    expect(formatMove(-0.001)).toBe('0.00%')
+  })
+
+  // The board is data from upstream: a name or a logo must never become markup in the page.
+  it('escapes what the board says and keeps only an https logo', () => {
+    const html = marqueeHtml([
+      { ticker: 'NVDA', company: '<script>x</script>', logoUrl: 'javascript:alert(1)', movePct: 1 },
+      { ticker: 'AAPL', company: 'Apple', logoUrl: 'https://img.example.test/a.png', movePct: -2 },
+    ])
+    expect(html).not.toContain('<script>')
+    expect(html).not.toContain('javascript:')
+    expect(html).toContain('src="https://img.example.test/a.png"')
+  })
+
+  it('has no coverage section when the board could not be read', () => {
+    expect(marqueeHtml([])).toBe('')
+  })
+
+  it('takes the first stocks of the board and the newest stories with a move', () => {
+    const entry = {
+      ticker: 'NVDA',
+      company: 'NVIDIA',
+      logoUrl: null,
+      token: { logoUrl: null },
+      moveSinceLastClosePct: 0.5,
+    }
+    const item = (title: string, publishedAt: string, moveSinceLastClosePct: number | null) => ({
+      ticker: 'NVDA',
+      title,
+      source: 'Wire',
+      publishedAt,
+      moveSinceLastClosePct,
+    })
+    const market = toLandingMarket(
+      { items: [entry, { ...entry, ticker: 'AAPL' }] } as unknown as Parameters<typeof toLandingMarket>[0],
+      {
+        items: [
+          item('old', '2026-12-11T22:00:00Z', 1),
+          item('no move', '2026-12-12T10:00:00Z', null),
+          item('new', '2026-12-12T09:00:00Z', -1),
+        ],
+      } as unknown as Parameters<typeof toLandingMarket>[1],
+      { marqueeStocks: 1, alertCards: 2 },
+    )
+    expect(market.stocks.map((stock) => stock.ticker)).toEqual(['NVDA'])
+    expect(market.alerts.map((alert) => alert.headline)).toEqual(['new', 'old'])
   })
 })

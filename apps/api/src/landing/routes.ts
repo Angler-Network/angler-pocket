@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import type { MiddlewareHandler } from 'hono'
 
 import type { Config } from '../config'
+import type { LandingMarket } from './market'
 import { renderPage } from './page'
 import type { LatestApk } from './release'
 
@@ -14,6 +15,7 @@ const TYPES: Record<string, string> = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.js': 'text/javascript; charset=utf-8',
 }
 // The page names its release, so it is kept briefly; the assets never change under one name within a deploy.
 const PAGE_CACHE = 'public, max-age=300'
@@ -40,6 +42,7 @@ function loadAssets(dir: URL): Map<string, Asset> {
 export function landingSite(
   landing: Config['landing'],
   latestApk: () => Promise<LatestApk | null>,
+  market: () => Promise<LandingMarket>,
   dir: URL = LANDING_DIR,
 ): MiddlewareHandler {
   const template = readFileSync(fileURLToPath(new URL('index.html', dir)), 'utf8')
@@ -51,7 +54,8 @@ export function landingSite(
     const { path } = c.req
     if (path === '/') {
       c.header('cache-control', PAGE_CACHE)
-      return c.html(renderPage(template, landing, await latestApk()))
+      const [apk, onSolana] = await Promise.all([latestApk(), market()])
+      return c.html(renderPage(template, landing, apk, onSolana))
     }
     if (path === '/download') {
       const apk = await latestApk()
