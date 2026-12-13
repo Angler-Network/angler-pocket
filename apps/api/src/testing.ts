@@ -61,6 +61,14 @@ export const testConfig: Config = {
   tickerMap: { ttlSeconds: 600 },
   stablecoins: { categories: ['stablecoins'], ttlSeconds: 600 },
   nativeCoin: { maxPoolGapPct: 1, poolTtlSeconds: 600 },
+  landing: {
+    host: 'pocket.example.test',
+    releaseApiUrl: 'https://api.example.test/releases/latest',
+    repoUrl: 'https://github.example.test/pocket',
+    apiUrl: 'https://api.pocket.example.test',
+    releaseTtlSeconds: 600,
+    videoUrl: undefined,
+  },
   news: {
     maxMints: 5,
     minEntityConfidence: 0.95,

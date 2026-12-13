@@ -9,6 +9,8 @@ import { createStockDetail } from './after-hours/stock-detail'
 import { createStockSearch } from './after-hours/stock-search'
 import { createStockVersions } from './after-hours/stock-versions'
 import { createCoingeckoData } from './coingecko'
+import { landingSite } from './landing/routes'
+import { createLatestApk } from './landing/release'
 import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
@@ -44,6 +46,8 @@ export function createApp(config: Config) {
   app.notFound(routeNotFound)
   app.onError(unhandledError)
   app.use('*', rateLimit(config.rateLimit))
+  // Requests for the landing host get the one-page site of the app; every other request is the API.
+  app.use('*', landingSite(config.landing, createLatestApk(config)))
   // Every Coingecko call of a request is counted for the route pattern that serves it.
   app.use('*', (c, next) => {
     const handler = matchedRoutes(c as Context).findLast((route) => route.method !== 'ALL')
