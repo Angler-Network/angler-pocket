@@ -1,6 +1,7 @@
 import type { AfterHoursFeed, Board } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
+import { NO_PLATES, type Plates, toPlates } from './plates'
 
 /** A stock of the band of logos: its ticker, company, logo and move on Solana since the last close. */
 export type MarqueeStock = { ticker: string; company: string; logoUrl: string | null; movePct: number }
@@ -8,11 +9,11 @@ export type MarqueeStock = { ticker: string; company: string; logoUrl: string | 
 /** A story as an alert card: the ticker, the headline and the move of the stock since the close. */
 export type AlertCard = { ticker: string; headline: string; source: string | null; movePct: number }
 
-export type LandingMarket = { stocks: MarqueeStock[]; alerts: AlertCard[] }
+export type LandingMarket = { stocks: MarqueeStock[]; alerts: AlertCard[]; plates: Plates }
 
 type MarketReads = { board: () => Promise<Board>; feed: () => Promise<AfterHoursFeed> }
 
-const NOTHING: LandingMarket = { stocks: [], alerts: [] }
+const NOTHING: LandingMarket = { stocks: [], alerts: [], plates: NO_PLATES }
 
 /** The value of `read`, or null when it fails or takes longer than `timeoutMs`: the page never waits on the market. */
 async function within<T>(read: () => Promise<T>, timeoutMs: number): Promise<T | null> {
@@ -33,7 +34,7 @@ async function within<T>(read: () => Promise<T>, timeoutMs: number): Promise<T |
 export function toLandingMarket(
   board: Board | null,
   feed: AfterHoursFeed | null,
-  limits: Pick<Config['landing'], 'marqueeStocks' | 'alertCards'>,
+  limits: Pick<Config['landing'], 'marqueeStocks' | 'alertCards' | 'plateRows' | 'quoteTicker'>,
 ): LandingMarket {
   const stocks = (board?.items ?? []).slice(0, limits.marqueeStocks).map((entry) => ({
     ticker: entry.ticker,
@@ -49,7 +50,7 @@ export function toLandingMarket(
         : [{ ticker: item.ticker, headline: item.title, source: item.source, movePct: item.moveSinceLastClosePct }],
     )
     .slice(0, limits.alertCards)
-  return { stocks, alerts }
+  return { stocks, alerts, plates: toPlates(board, feed, limits) }
 }
 
 /** Reads the board and the feed the API already builds, each within the timeout of the page. */

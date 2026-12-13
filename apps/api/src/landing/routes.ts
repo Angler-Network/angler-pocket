@@ -43,6 +43,7 @@ export function landingSite(
   landing: Config['landing'],
   latestApk: () => Promise<LatestApk | null>,
   market: () => Promise<LandingMarket>,
+  stars: () => Promise<number | null>,
   dir: URL = LANDING_DIR,
 ): MiddlewareHandler {
   const template = readFileSync(fileURLToPath(new URL('index.html', dir)), 'utf8')
@@ -54,8 +55,8 @@ export function landingSite(
     const { path } = c.req
     if (path === '/') {
       c.header('cache-control', PAGE_CACHE)
-      const [apk, onSolana] = await Promise.all([latestApk(), market()])
-      return c.html(renderPage(template, landing, apk, onSolana))
+      const [apk, onSolana, starCount] = await Promise.all([latestApk(), market(), stars()])
+      return c.html(renderPage(template, landing, apk, onSolana, starCount))
     }
     if (path === '/download') {
       const apk = await latestApk()

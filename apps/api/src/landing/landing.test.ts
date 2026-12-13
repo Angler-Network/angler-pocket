@@ -75,8 +75,10 @@ describe('the market on the landing page', () => {
       ticker: 'NVDA',
       company: 'NVIDIA',
       logoUrl: null,
-      token: { logoUrl: null },
+      token: { logoUrl: null, symbol: 'nvdax', priceUsd: 128 },
       moveSinceLastClosePct: 0.5,
+      series: [],
+      allVenues: null,
     }
     const item = (title: string, publishedAt: string, moveSinceLastClosePct: number | null) => ({
       ticker: 'NVDA',
@@ -94,7 +96,7 @@ describe('the market on the landing page', () => {
           item('new', '2026-12-12T09:00:00Z', -1),
         ],
       } as unknown as Parameters<typeof toLandingMarket>[1],
-      { marqueeStocks: 1, alertCards: 2 },
+      { marqueeStocks: 1, alertCards: 2, plateRows: 1, quoteTicker: 'NVDA' },
     )
     expect(market.stocks.map((stock) => stock.ticker)).toEqual(['NVDA'])
     expect(market.alerts.map((alert) => alert.headline)).toEqual(['new', 'old'])

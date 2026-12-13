@@ -219,3 +219,7 @@ Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulato
 ## License
 
 MIT
+
+## Part of Angler
+
+Angler Pocket is part of [Angler](https://www.angler.network). Website: [pocket.angler.network](https://pocket.angler.network). News by Angler: [news.angler.network](https://news.angler.network). Sister projects: [Angler Movers](https://movers.angler.network), [Angler Fills](https://fills.angler.network) and [Angler Pocket](https://pocket.angler.network). Data by [CoinGecko](https://www.coingecko.com/en/api).

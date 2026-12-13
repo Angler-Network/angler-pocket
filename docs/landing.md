@@ -3,11 +3,11 @@
 https://pocket.angler.network is one page about the app. The API serves it: a request whose host is `LANDING_HOST` gets
 the page, and every other request is the API. One container serves both, and the tunnel sends both host names to it.
 
-| Path        | What                                                                                                                                                           |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`         | The page: `apps/api/public/landing/index.html` with the links, the release line, the video block, the band of stocks and the alert cards put in                |
-| `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                                              |
-| `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image, four screens of the APK and the scripts |
+| Path        | What                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`         | The page: `apps/api/public/landing/index.html` with the links, the release line, the video block, the band of stocks and the alert cards put in |
+| `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                               |
+| `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image and the scripts           |
 
 The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from the GitHub REST API
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
@@ -26,6 +26,22 @@ within `LANDING_MARKET_TIMEOUT_MS`, so a slow read never holds the page:
   the words of the app stands in.
 
 Every value from the board and the feed is escaped, and only an https logo URL goes into the page.
+
+## The nav, the phones and the footer
+
+- The GitHub button of the nav shows the stars of the repository, read from `LANDING_REPO_API_URL` without a token and
+  kept for `LANDING_STARS_TTL_SECONDS` (an hour); a failed read keeps the last count. With no count at all the button shows
+  no number: a failed read never shows as 0. From a thousand up the count reads "1.2k".
+- The three phones are not screenshots: the alert, the trade screen and the Markets screen of the app are drawn in HTML
+  from the board and the feed when the page is served (`apps/api/src/landing/plates-html.ts`), in the type sizes and
+  colours of the app, in a frame of the 9:19.5 ratio of a modern phone. The plate is laid out at the 360 dp width of the
+  app and zoomed to the frame, so the type is sharp at any pixel density and the plate never stretches. They show the
+  `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its
+  live price and the gap of its pool to all venues, and the newest story about it. A missing value shows as a dash.
+- The footer links the Angler products: "Part of Angler" (`LANDING_ANGLER_URL`), News by Angler (`LANDING_NEWS_URL`),
+  Angler Movers (`LANDING_MOVERS_URL`), Angler Fills (`LANDING_FILLS_URL`), Angler Pocket, the code and the API, and
+  "Data by CoinGecko" (`LANDING_COINGECKO_URL`). "Watch the demo" shows only when `DEMO_VIDEO_URL` (a page to watch the
+  video) is set. The video block above it stays on `LANDING_VIDEO_URL`, an embed URL: a watch page cannot be embedded.
 
 ## Look and motion
 
@@ -50,7 +66,8 @@ GSAP 3.15.1 (`gsap.min.js`, `ScrollTrigger.min.js`, `CustomEase.min.js`, `SplitT
 `apps/api/public/landing/`, taken from the `gsap` npm package. It is used under the GSAP Standard "no charge" licence,
 https://gsap.com/standard-license; the copyright notice stays at the top of each file.
 
-The page without the screenshots is about 230 KB with GSAP (60 KB of HTML and CSS, 133 KB of GSAP). The hero text is the
-largest paint: about 0.3 s at 390 px with the CPU slowed four times on a local server.
+The page has no screenshots. It is about 245 KB with GSAP (75 KB of HTML and CSS with the phones and the band, 133 KB of
+GSAP), plus the logos of the band. The hero text is the largest paint: about 0.3 s at 390 px with the CPU slowed four times
+on a local server.
 
 The QR code encodes `https://pocket.angler.network/download`. Regenerate it only if the host changes.

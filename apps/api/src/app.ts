@@ -12,6 +12,7 @@ import { createCoingeckoData } from './coingecko'
 import { createLandingMarket } from './landing/market'
 import { landingSite } from './landing/routes'
 import { createLatestApk } from './landing/release'
+import { createGithubStars } from './landing/stars'
 import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
@@ -53,7 +54,7 @@ export function createApp(config: Config) {
     { board: () => board.board(), feed: () => afterHours.feed() },
     config.landing,
   )
-  app.use('*', landingSite(config.landing, createLatestApk(config), landingMarket))
+  app.use('*', landingSite(config.landing, createLatestApk(config), landingMarket, createGithubStars(config)))
   // Every Coingecko call of a request is counted for the route pattern that serves it.
   app.use('*', (c, next) => {
     const handler = matchedRoutes(c as Context).findLast((route) => route.method !== 'ALL')

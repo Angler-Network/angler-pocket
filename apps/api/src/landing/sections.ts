@@ -17,7 +17,7 @@ export function formatMove(percent: number): string {
   return `${sign}${Math.abs(rounded).toFixed(2)}%`
 }
 
-function tone(percent: number): string {
+export function tone(percent: number): string {
   const rounded = Number(percent.toFixed(2))
   return rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'flat'
 }

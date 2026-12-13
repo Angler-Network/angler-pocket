@@ -57,6 +57,10 @@ export const links = {
   explorerTransaction: 'https://solscan.io/tx/',
   // The deep link of the app (the scheme of app.json), for a widget row that opens a story.
   appUrl: 'anglerpocket://',
+  // The About card of Settings.
+  website: 'https://pocket.angler.network',
+  github: 'https://github.com/Angler-Network/angler-pocket',
+  angler: 'https://www.angler.network',
 } as const
 
 export const fonts = {
