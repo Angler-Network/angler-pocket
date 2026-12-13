@@ -82,14 +82,17 @@ export function createBoardService(
     let noMove = 0
     for (const row of reliable) {
       const series = hourlySeries(read.candles.get(row.mint) ?? null)
+      const token = tokenOf(row, snapshots.get(row.mint))
+      // The move is read against the price the row shows: on a thin pool the last candle can be older than the snapshot.
       const reaction =
-        series === null ? null : computeReaction(row.mint, series.priceAt(state.lastClose), series.priceNow)
+        series === null
+          ? null
+          : computeReaction(row.mint, series.priceAt(state.lastClose), token.priceUsd ?? series.priceNow)
       const candles = read.candles.get(row.mint)
       if (reaction === null || !candles) {
         noMove += 1
         continue
       }
-      const token = tokenOf(row, snapshots.get(row.mint))
       const allVenues = allVenuesOf(token.priceUsd, assessment.references.get(row.mint), config.afterHours)
       items.push({
         ticker: row.ticker,

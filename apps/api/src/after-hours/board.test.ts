@@ -132,6 +132,18 @@ describe('the board', () => {
     expect(nvda?.moveSinceLastClosePct).toBeCloseTo(3)
   })
 
+  it('reads the move against the price of the row, not an older candle of a thin pool', async () => {
+    const newer = new Map(snapshots).set(TSLA, snapshot(TSLA, 91, 400_000))
+    const deps = fakeDeps({
+      snapshots: (mints: readonly string[]) =>
+        Promise.resolve(new Map(mints.map((mint) => [mint, newer.get(mint) ?? null]))),
+    })
+    const tsla = (await board(deps).board()).items.find((entry) => entry.ticker === 'TSLA')
+    expect(tsla?.token.priceUsd).toBe(91)
+    expect(tsla?.priceAtLastCloseUsd).toBe(100)
+    expect(tsla?.moveSinceLastClosePct).toBeCloseTo((91 / 100 - 1) * 100)
+  })
+
   it('leaves out a stock under the floor and one far from its all-venue price, and keeps a small gap with a note', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const { items } = await board().board()
