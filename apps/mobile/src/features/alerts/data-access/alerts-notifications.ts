@@ -19,7 +19,7 @@ const SUMMARY_IDENTIFIER = 'alerts-summary'
  * Android needs the channel before the permission prompt (Android 13+) and before the first notification. High
  * importance: the alert pops up as a banner over the screen, not only as an icon in the status bar.
  */
-async function ensureChannel(): Promise<void> {
+export async function ensureChannel(): Promise<void> {
   await Notifications.setNotificationChannelAsync(alerts.channelId, {
     name: alerts.channelName,
     importance: AndroidImportance.HIGH,

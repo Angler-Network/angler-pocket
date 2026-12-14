@@ -10,12 +10,14 @@ import {
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  smartWalletsSchema,
   stockSearchSchema,
   nextOpenSchema,
   stockVenuesResponseSchema,
   stockVersionsSchema,
   swapResponseSchema,
   versionComparisonSchema,
+  walletActivitySchema,
   type AfterHoursFeed,
   type Alerts,
   type Board,
@@ -34,6 +36,8 @@ import {
   type SwapQuote,
   type SwapRequest,
   type SwapResponse,
+  type SmartWallets,
+  type WalletActivity,
 } from '@angler-pocket/shared'
 import { z } from 'zod'
 
@@ -183,6 +187,12 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
       get(`/stocks/${encodeURIComponent(ticker)}/next-open`, nextOpenSchema),
     getEarningsEvents: (tickers: readonly string[]): Promise<ApiResult<EarningsEvents>> =>
       get(`/earnings-events?tickers=${tickers.map(encodeURIComponent).join(',')}`, earningsEventsSchema),
+    getSmartWallets: (): Promise<ApiResult<SmartWallets>> => get('/smart-wallets', smartWalletsSchema),
+    getWalletActivity: (wallets: readonly string[], since: Date): Promise<ApiResult<WalletActivity>> =>
+      get(
+        `/smart-wallets/activity?wallets=${wallets.map(encodeURIComponent).join(',')}&since=${encodeURIComponent(since.toISOString())}`,
+        walletActivitySchema,
+      ),
     postSwap: (request: SwapRequest): Promise<ApiResult<SwapResponse>> =>
       send('/swap', swapResponseSchema, {
         method: 'POST',

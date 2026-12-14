@@ -3,25 +3,23 @@ import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/text'
-import { alerts } from '@/config'
 
-import type { AlertsNotice } from '../data-access/use-alerts-setting'
-
-const noticeText: Partial<Record<AlertsNotice, string>> = {
-  blocked: 'Allow notifications for Angler Pocket in the system settings.',
-  unavailable: 'This phone does not run background checks for the app right now. Check the battery settings.',
-  failed: 'That did not work. Check your connection and try again.',
-  test_sent: 'Sample alert sent. Look at your notifications.',
-  test_none: 'No news yet, so there is nothing to alert on.',
-  test_unloaded: 'The news did not load, so no test alert was sent. Try again in a moment.',
+/** What the sheet says: the question while alerts are off, and the offer of a sample once they are on. */
+export type FollowSheetCopy = {
+  askTitle: string
+  askText: string
+  onText: string
 }
 
 type AlertsUiFollowSheetProps = {
-  ticker: string
+  copy: FollowSheetCopy
   /** Alerts are on: the question has been answered with Allow. */
   enabled: boolean
   busy: boolean
-  notice: AlertsNotice | null
+  /** One line under the text, ready to read; null when there is nothing to say. */
+  notice: string | null
+  /** The notification permission is blocked: the way out is the settings of the phone. */
+  blocked: boolean
   onAllow: () => void
   onSendSample: () => void
   onOpenSettings: () => void
@@ -30,14 +28,15 @@ type AlertsUiFollowSheetProps = {
 
 /** The question the first Follow asks, and after Allow the offer of a sample alert. */
 export function AlertsUiFollowSheet({
+  blocked,
   busy,
+  copy,
   enabled,
   notice,
   onAllow,
   onClose,
   onOpenSettings,
   onSendSample,
-  ticker,
 }: AlertsUiFollowSheetProps) {
   const { bottom } = useSafeAreaInsets()
 
@@ -52,15 +51,11 @@ export function AlertsUiFollowSheet({
         >
           <View className="gap-1">
             <Text className="text-title" weight="semibold">
-              {enabled ? 'Alerts are on' : `Get an alert when ${ticker} news breaks after hours?`}
+              {enabled ? 'Alerts are on' : copy.askTitle}
             </Text>
-            <Text className="text-body text-app-muted">
-              {enabled
-                ? `The app checks about every ${alerts.pollMinutes} minutes. An alert can come that late after news about a stock you follow breaks while its market is closed.`
-                : `The app checks the news about every ${alerts.pollMinutes} minutes and alerts you when news about it comes out while Wall Street is closed, with its move on Solana.`}
-            </Text>
+            <Text className="text-body text-app-muted">{enabled ? copy.onText : copy.askText}</Text>
           </View>
-          {notice === null ? null : <Text className="text-label text-app-muted">{noticeText[notice] ?? ''}</Text>}
+          {notice === null ? null : <Text className="text-label text-app-muted">{notice}</Text>}
           {enabled ? (
             <>
               <Button isDisabled={busy} onPress={onSendSample} testID="send-sample-alert" variant="outline">
@@ -72,7 +67,7 @@ export function AlertsUiFollowSheet({
             </>
           ) : (
             <>
-              {notice === 'blocked' ? (
+              {blocked ? (
                 <Button onPress={onOpenSettings} variant="outline">
                   Open settings
                 </Button>

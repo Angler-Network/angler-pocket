@@ -6,6 +6,7 @@ import { EARNINGS_TICKERS_MAX } from '@angler-pocket/shared'
 import { alerts } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/features/api/data-access/api'
+import { pollSmartWallets } from '@/features/smart-wallets/data-access/smart-wallets-task'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
 import { readAlertRules } from './alert-rules-store'
@@ -90,7 +91,8 @@ TaskManager.defineTask(alerts.taskName, async () => {
   // The earnings night goes first: the stories of a company with a night are left to its notification.
   const earnings = await settle('earnings night', pollEarningsNight)
   const news = await settle('alerts poll', pollAlerts)
-  return earnings === 'failed' || news === 'failed'
+  const wallets = await settle('smart wallets', pollSmartWallets)
+  return earnings === 'failed' || news === 'failed' || wallets === 'failed'
     ? BackgroundTask.BackgroundTaskResult.Failed
     : BackgroundTask.BackgroundTaskResult.Success
 })
