@@ -189,3 +189,8 @@ seconds) would need:
 - A worker on the backend that watches Angler for new news (a poll or a webhook), runs the same `matchAlerts` for each
   stored wallet, and sends the push. The notification text stays the same.
 - The user must be able to turn it off, and the backend must delete the wallet link when they do.
+
+## Followed wallets
+
+The same task also watches the wallets that the user follows in the Wallets tab: a notification for each new buy, and one for
+news that came out after it. See [smart-wallets.md](smart-wallets.md).
