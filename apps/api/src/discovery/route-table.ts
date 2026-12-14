@@ -3,6 +3,7 @@ import {
   alertsSchema,
   boardSchema,
   earningsEventsSchema,
+  firstPublicationSchema,
   healthSchema,
   newsFeedSchema,
   nextOpenSchema,
@@ -252,6 +253,27 @@ export const routeTable: readonly RouteDoc[] = [
     response: newsFeedSchema,
     example: '/tokens/So11111111111111111111111111111111111111112/news',
     errors: [{ status: 400, error: 'invalid_mint' }, { status: 404, error: 'unknown_token' }, upstream],
+  },
+  {
+    method: 'GET',
+    path: '/news/first-publication',
+    summary:
+      'The oldest publication that Angler holds of the story of a news link, and the move of the stock token since then. The link is looked up in the last 48 hours of English news, never opened.',
+    params: [
+      {
+        name: 'url',
+        in: 'query',
+        description:
+          'The link of a news page, as a user shares it. Tracking parameters, a fragment, www and a trailing slash do not matter.',
+        required: true,
+        type: 'string',
+        example: 'https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html',
+      },
+    ],
+    response: firstPublicationSchema,
+    example:
+      '/news/first-publication?url=https%3A%2F%2Fwww.cnbc.com%2F2026%2F12%2F14%2Findia-indigo-flights-cancelled-microsoft-outage.html',
+    errors: [invalidQuery, upstream],
   },
   {
     method: 'GET',

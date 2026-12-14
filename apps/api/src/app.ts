@@ -13,6 +13,7 @@ import { createLandingMarket } from './landing/market'
 import { landingSite } from './landing/routes'
 import { createLatestApk } from './landing/release'
 import { createGithubStars } from './landing/stars'
+import { createLiveFirstPublication } from './first-publication/create-deps'
 import { noReferencePrices } from './coingecko/reference-prices'
 import { withOrigin } from './coingecko/usage'
 import { createEarningsDeps } from './earnings/create-deps'
@@ -30,6 +31,7 @@ import { createPortfolioService } from './portfolio/service'
 import { rateLimit } from './rate-limit'
 import { createLiveStockGuard } from './stock-guard/guard'
 import { afterHoursRoutes } from './routes/after-hours'
+import { firstPublicationRoutes } from './routes/first-publication'
 import { alertsRoutes } from './routes/alerts'
 import { earningsRoutes } from './routes/earnings'
 import { discoveryRoutes } from './routes/discovery'
@@ -114,6 +116,12 @@ export function createApp(config: Config) {
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ config, coingecko, portfolioDeps, portfolios }))
   app.route('/', newsRoutes(config, news))
+  app.route(
+    '/',
+    firstPublicationRoutes(
+      sources === null ? null : createLiveFirstPublication(config, coingecko, () => board.board()),
+    ),
+  )
   app.route('/', alertsRoutes({ config, news, portfolios, stories: () => afterHours.feed() }))
   app.route(
     '/',

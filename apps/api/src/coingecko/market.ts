@@ -8,6 +8,7 @@ import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 import type { MintMultipliers } from '../solana/mint-multipliers'
 import { MAX_ADDRESSES_PER_REQUEST, NETWORK, type CoingeckoClient } from './client'
 import type { NativeCoin } from './native-coin'
+import { createMinuteCloses } from './minute-closes'
 import { adjustCandles, adjustChange24h, adjustPrice, multiplierOf } from './scaled-prices'
 import { candleSeconds, OHLCV_QUERIES } from './timeframes'
 
@@ -146,9 +147,12 @@ export function createMarket(
     return found?.topPoolAddress ?? null
   }
 
+  const minuteCloses = createMinuteCloses({ client, multipliers, topPool, ttlMs, now })
+
   return {
     snapshots,
     topPool,
+    minuteCloses,
 
     /**
      * The 15 minute candle that starts at `startsAt`, as a list of at most one: empty when the pool has none for that
