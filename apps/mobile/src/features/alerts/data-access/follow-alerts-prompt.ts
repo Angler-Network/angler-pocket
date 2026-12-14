@@ -13,6 +13,11 @@ function set(ticker: string | null): void {
   for (const listener of listeners) listener()
 }
 
+/** Closes the question or the sample offer, whichever is open; a route that opens another screen calls it first. */
+export function dismissFollowAlertsPrompt(): void {
+  set(null)
+}
+
 /** The ticker whose Follow is asking for alerts; null while no question is open. */
 export function useFollowAlertsPrompt(): { ticker: string | null; close: () => void } {
   const ticker = useSyncExternalStore(
@@ -22,7 +27,7 @@ export function useFollowAlertsPrompt(): { ticker: string | null; close: () => v
     },
     () => asking,
   )
-  return { ticker, close: () => set(null) }
+  return { ticker, close: dismissFollowAlertsPrompt }
 }
 
 /**

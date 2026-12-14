@@ -1,0 +1,29 @@
+# A sheet is a window over the whole app. A route that opens another screen (a link, a tap on an alert) must close it,
+# or the sheet stays on top of the screen that was opened and hides it.
+appId: network.angler.pocket
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn:
+    id: segment-following
+- tapOn:
+    id: follow-.*
+- assertVisible: Get an alert when .* news breaks after hours\?
+- tapOn:
+    id: follow-alerts-allow
+- runFlow:
+    when:
+      visible: Allow
+    commands:
+      - tapOn: Allow
+- extendedWaitUntil:
+    visible: Alerts are on
+    timeout: 30000
+# The link opens the token while the sheet is up.
+- openLink: anglerpocket://token/So11111111111111111111111111111111111111112
+- extendedWaitUntil:
+    visible: 24h
+    timeout: 30000
+- assertNotVisible: Alerts are on
+- assertNotVisible:
+    id: follow-alerts-sheet
+- takeScreenshot: sheet-closed-by-link

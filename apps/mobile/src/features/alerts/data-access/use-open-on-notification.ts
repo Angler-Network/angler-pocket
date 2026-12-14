@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 
 import { routeForNotification } from '@/lib/notification-route'
 
+import { dismissFollowAlertsPrompt } from './follow-alerts-prompt'
+
 /**
  * Tapping an alert or one of its buttons, with the app open, in the background or closed, opens what it is about: the
  * story, the prepared swap of a Buy or Sell button, or the token.
@@ -19,6 +21,9 @@ export function useOpenOnNotification(): void {
     const route = routeForNotification(response.actionIdentifier, response.notification.request.content.data ?? {})
     // Without this the same tap would open the same screen again whenever the layout mounts.
     void Notifications.clearLastNotificationResponseAsync()
-    if (route !== null) router.push(route)
+    if (route === null) return
+    // A sheet is a window over the whole app: it would stay on top of the screen that the route opens.
+    dismissFollowAlertsPrompt()
+    router.push(route)
   }, [navigationReady, response, router])
 }

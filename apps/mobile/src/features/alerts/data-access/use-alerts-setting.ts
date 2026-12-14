@@ -31,13 +31,17 @@ export function useAlertsSetting(wallet: string | null) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<AlertsNotice | null>(null)
 
-  const run = useCallback(async (task: () => Promise<AlertsNotice | null>) => {
+  /** Runs a task, shows what it says and returns it, so a caller can act on the outcome. */
+  const run = useCallback(async (task: () => Promise<AlertsNotice | null>): Promise<AlertsNotice | null> => {
     setBusy(true)
     setNotice(null)
     try {
-      setNotice(await task())
+      const outcome = await task()
+      setNotice(outcome)
+      return outcome
     } catch {
       setNotice('failed')
+      return 'failed'
     } finally {
       setBusy(false)
     }

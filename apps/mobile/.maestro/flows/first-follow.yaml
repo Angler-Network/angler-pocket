@@ -1,5 +1,5 @@
 # The first Follow asks for alerts. Allow turns them on (the system permission is granted by the runner, so no dialog
-# shows up), the sheet offers a sample alert, and Settings counts the followed stocks and names the last check.
+# shows up), the sheet offers a sample alert, which closes it, and Settings counts the followed stocks and names the last check.
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
@@ -23,9 +23,11 @@ appId: network.angler.pocket
 - takeScreenshot: follow-alerts-on
 - tapOn:
     id: send-sample-alert
-- assertVisible: Sample alert sent.*
-- tapOn:
-    id: follow-sheet-done
+# The sample is in the notifications, and the sheet gets out of the way: nothing is left on top of the screen under it.
+# The Buy of the alert is tapped in wallet-and-alerts, and a route that opens a screen under an open sheet in sheet-over-route.
+- assertNotVisible: Alerts are on
+- assertNotVisible:
+    id: follow-alerts-sheet
 - tapOn: Settings
 - assertVisible:
     id: alerts-switch
