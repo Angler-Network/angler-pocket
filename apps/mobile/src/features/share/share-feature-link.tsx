@@ -6,6 +6,7 @@ import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
 import { useFirstPublication } from '@/features/share/data-access/use-first-publication'
 import { ShareFeatureText } from '@/features/share/share-feature-text'
 import { ShareUiFirstPublication } from '@/features/share/ui/share-ui-first-publication'
+import { ShareUiFooter } from '@/features/share/ui/share-ui-footer'
 import { ShareUiNoStory } from '@/features/share/ui/share-ui-no-story'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
@@ -36,26 +37,34 @@ export function ShareFeatureLink({ link, text }: ShareFeatureLinkProps) {
   return (
     <>
       <Stack.Screen options={{ title: 'Shared link' }} />
-      <ShellUiPage>
-        {data.status === 'matched' ? (
-          <>
-            <ShareUiFirstPublication story={data} />
-            <Button
-              onPress={() => router.replace({ pathname: '/stock/[ticker]', params: { ticker: data.ticker } })}
-              testID="first-publication-open-stock"
-            >
-              {`Open ${data.ticker}`}
-            </Button>
-          </>
-        ) : (
-          <>
-            <ShareUiNoStory scope={data.scope} />
-            <Button onPress={() => setSearchText(true)} variant="outline">
-              Search Markets for the text
-            </Button>
-          </>
-        )}
-      </ShellUiPage>
+      {data.status === 'matched' ? (
+        <ShellUiPage
+          footer={
+            <ShareUiFooter>
+              <Button
+                onPress={() => router.replace({ pathname: '/stock/[ticker]', params: { ticker: data.ticker } })}
+                testID="first-publication-open-stock"
+              >
+                {`Open ${data.ticker}`}
+              </Button>
+            </ShareUiFooter>
+          }
+        >
+          <ShareUiFirstPublication story={data} />
+        </ShellUiPage>
+      ) : (
+        <ShellUiPage
+          footer={
+            <ShareUiFooter>
+              <Button onPress={() => setSearchText(true)} variant="outline">
+                Search Markets for the text
+              </Button>
+            </ShareUiFooter>
+          }
+        >
+          <ShareUiNoStory scope={data.scope} />
+        </ShellUiPage>
+      )}
     </>
   )
 }
