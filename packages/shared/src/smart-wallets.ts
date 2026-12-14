@@ -23,7 +23,7 @@ export type SmartWalletNote = z.infer<typeof smartWalletNoteSchema>
 
 /**
  * A wallet with its track record before news, from the Movers API. `n` notes where it bought before the news, `k` of them
- * where the price followed in the hour after. Correlation, not knowledge: the app never calls anyone an insider.
+ * where the price followed in the hour after. Correlation, not knowledge: nothing here says that a wallet knew anything.
  */
 export const smartWalletSchema = z.object({
   wallet: solanaAddressSchema,
