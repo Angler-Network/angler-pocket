@@ -74,3 +74,31 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, PORT: 'secret-value' })).toThrow(/^invalid environment: PORT$/)
   })
 })
+
+describe('smart wallet settings', () => {
+  it('has defaults for the Movers API and the activity feed', () => {
+    expect(loadConfig(base).smartWallets).toEqual({
+      moversBaseUrl: 'https://movers.angler.network',
+      ttlSeconds: 300,
+      maxWallets: 300,
+      pageSize: 100,
+      lookbackHours: 48,
+      newsWindowHours: 1,
+      minBuyUsd: 5,
+      maxSignatures: 20,
+      cacheSeconds: 10,
+      txCacheSeconds: 600,
+      rpcConcurrency: 4,
+      maxPendingCalls: 500,
+    })
+  })
+
+  it('reads them from the environment and refuses a limit that the RPC cannot serve', () => {
+    const set = loadConfig({ ...base, MOVERS_BASE_URL: 'https://movers.example', WALLET_ACTIVITY_MAX_SIGNATURES: '50' })
+    expect(set.smartWallets).toMatchObject({ moversBaseUrl: 'https://movers.example', maxSignatures: 50 })
+    expect(() => loadConfig({ ...base, WALLET_ACTIVITY_MAX_SIGNATURES: '1001' })).toThrow(
+      /WALLET_ACTIVITY_MAX_SIGNATURES/,
+    )
+    expect(() => loadConfig({ ...base, MOVERS_BASE_URL: 'not a url' })).toThrow(/MOVERS_BASE_URL/)
+  })
+})

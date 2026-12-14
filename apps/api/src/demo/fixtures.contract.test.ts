@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 
+import { smartWalletsSchema } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 
@@ -19,6 +20,7 @@ const SCHEMAS: [RegExp, z.ZodType][] = [
   [/^manifest\.json$/, manifestSchema],
   [/^after-hours\.json$/, afterHoursFixtureSchema],
   [/^earnings\.json$/, earningsFixtureSchema],
+  [/^smart-wallets\.json$/, smartWalletsSchema],
   [/^angler\/[^/]+\.json$/, newsFileSchema],
   [/^ohlcv\/[^/]+\.json$/, ohlcvFileSchema],
   [/^portfolio\/wallet\.json$/, walletFileSchema],

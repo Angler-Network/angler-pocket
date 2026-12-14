@@ -57,6 +57,7 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 **Markets** (first tab)
 
 - The home is a market board with a clock. The header says whether Wall Street is open or closed, when it opens next, with a countdown, and how many stocks trade on Solana. Movers lists each tokenized stock with its price and its move since the last close, the biggest move first. News lists the stories since the close, each with the price and the moves of its stock. Following lists the stocks you follow or hold, and offers the most liquid ones while it is empty.
+- Wallets lists wallets that bought a token before news about it came out: how often, how often the price followed in the next hour, and the notes behind it. You can follow a wallet (after a sign-in) and get an alert when it buys, and when news about that token comes out after. A correlation, not knowledge of anything; see [docs/smart-wallets.md](docs/smart-wallets.md).
 - The board behind Movers is `GET /after-hours/board`: every tokenized stock of the ticker map that has a reliable price (the pool is over the liquidity floor and near the all-venue price). The deep pools come first: a top pool of at least `BOARD_DEEP_POOL_USD` and a pool price next to the all-venue price. The others follow under "Smaller pools and price gaps"; a row names its pool size when the pool is under that level. The board sends the level as `deepPoolUsd`. Each group lists the largest move since the last close first, and an amber dot marks a pool price that is away from the other venues. Each row has the price now, the price at the close, the move, about 30 prices from the close to now for a sparkline, the liquidity and the count of stories since the close. It reads the same hourly candles as the feed, so the two share them, and it is built once for `AFTER_HOURS_CACHE_TTL_SECONDS` however many clients ask. `GET /stocks/search?q=` finds any stock of the map by ticker or company name, `onBoard` says whether it has a row. In demo mode both list the stocks of the recording.
 - News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed says "After hours" with the weekday.
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
@@ -115,6 +116,14 @@ difference. It does not beat "the gap is the move so far": the two errors are wi
 the model knows is the move since the close. What it adds is a range from the measured errors, and a better call on the
 direction over a weekend (68% against 62% at 24 to 48 hours, 66% against 62% from 48 hours). The estimate is a guide with a
 range, not advice. Samples of one open share one gap, so the number of opens is the honest measure of how much data there is.
+
+## Smart wallets
+
+Some wallets bought a token before news about it came out. The app lists them with a track record and, for the ones you follow, shows the buys they make now.
+
+- **Track record.** It comes from the Movers API (`MOVERS_BASE_URL`), through `GET /smart-wallets`. For each wallet it counts N notes where the wallet bought before the news, and K of them where the price followed in the hour after. Samples are small, the window is one hour, and it shows a correlation, not knowledge: a wallet that bought before the news is not known to have known anything. The app shows the rate K/N only from a few notes.
+- **Activity.** `GET /smart-wallets/activity` reads the buys of the wallets you follow from the chain, through our RPC, so it may lag. A buy is a token that the wallet got while it gave a stablecoin or SOL; sells and plain transfers are not buys. Each buy carries the first Angler news about the token after it. The backend reads at most `WALLET_ACTIVITY_MAX_SIGNATURES` recent transactions of a wallet; a wallet with more in the window, or one that could not be read, is listed in `unavailable`, so a missing buy is not read as no trade.
+- **Demo mode.** The track records are the recorded ones in `apps/api/fixtures/smart-wallets.json` (`pnpm --filter @angler-pocket/api record-smart-wallets`), and the activity feed makes no chain read.
 
 ## How CoinGecko API is used
 
@@ -278,6 +287,7 @@ Other commands (run from the repository root; each `pnpm --filter @angler-pocket
 | `GET /stocks/search`, `GET /stocks/{ticker}`                            | Search the ticker map; one stock with its stories                                                        |
 | `GET /stocks/{ticker}/venues`, `/versions`, `/comparison`, `/next-open` | Where it trades, its tokenized versions, two versions over one window, the next open estimate            |
 | `GET /earnings-events`                                                  | Earnings releases (SEC EDGAR) for the tickers you ask about                                              |
+| `GET /smart-wallets`, `GET /smart-wallets/activity`                     | Wallets that bought before news, with their track record, and the buys of the wallets you follow         |
 | `GET /alerts`                                                           | The alerts that the app's background check turns into notifications                                      |
 | `GET /news`, `GET /tokens/{mint}/news`, `GET /news/first-publication`   | News about tokens, news of one token, and the earliest publication of a shared link                      |
 | `GET /portfolio/{wallet}`, `GET /tokens/{mint}/ohlcv`                   | The priced holdings of a wallet, and the candles of a token                                              |

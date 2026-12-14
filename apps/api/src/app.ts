@@ -41,8 +41,10 @@ import { identityRoutes } from './routes/identity'
 import { newsRoutes } from './routes/news'
 import { portfolioRoutes } from './routes/portfolio'
 import { rpcRoutes } from './routes/rpc'
+import { smartWalletsRoutes } from './routes/smart-wallets'
 import { stocksRoutes } from './routes/stocks'
 import { createSwapDeps, swapRoutes } from './routes/swap'
+import { createSmartWalletsDeps } from './smart-wallets/create-deps'
 import { createLiveSources } from './sources'
 
 export function createApp(config: Config) {
@@ -124,6 +126,7 @@ export function createApp(config: Config) {
       sources === null ? null : createLiveFirstPublication(config, coingecko, () => board.board()),
     ),
   )
+  app.route('/', smartWalletsRoutes(config, createSmartWalletsDeps(config, coingecko, sources, news)))
   app.route('/', alertsRoutes({ config, news, portfolios, stories: () => afterHours.feed() }))
   app.route(
     '/',

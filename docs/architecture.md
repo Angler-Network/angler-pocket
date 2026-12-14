@@ -60,6 +60,12 @@
 7. The stock screen asks `GET /stocks/:ticker/comparison?since=` (two tokenized versions over the window since the
    headline, see [headline-comparison.md](headline-comparison.md)) and, while the exchange is closed,
    `GET /stocks/:ticker/next-open` (the experimental estimate, see [gap-model.md](gap-model.md)).
+8. Smart wallets: `GET /smart-wallets` serves the track records that the Movers API sends (wallets that bought before news,
+   and the notes where the price followed), kept for `SMART_WALLETS_TTL_SECONDS` and served stale when Movers fails.
+   `GET /smart-wallets/activity?wallets=&since=` reads the buys of the followed wallets from `SOLANA_RPC_URL`
+   (`getSignaturesForAddress`, then `getTransaction` of each, a few calls at once, answering 503 `busy` when too many
+   wait), keeps the transactions where a token balance of the wallet grew while it gave a stablecoin or SOL, and adds the
+   first Angler news about the token after the buy. A wallet that could not be read in full is named in `unavailable`.
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
 `apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from CoinGecko data at record

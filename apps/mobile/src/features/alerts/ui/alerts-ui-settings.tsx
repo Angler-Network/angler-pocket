@@ -20,6 +20,8 @@ const noticeText: Record<AlertsNotice, string> = {
 type AlertsUiSettingsProps = {
   /** "Following 2 stocks · last checked 21:05". */
   status: string
+  /** "Following 2 wallets"; null when no wallet is followed. */
+  walletsStatus: string | null
   busy: boolean
   enabled: boolean
   notice: AlertsNotice | null
@@ -30,6 +32,7 @@ type AlertsUiSettingsProps = {
 
 export function AlertsUiSettings({
   status,
+  walletsStatus,
   busy,
   enabled,
   notice,
@@ -51,6 +54,11 @@ export function AlertsUiSettings({
           <Text className="text-caption text-app-muted" testID="following-status">
             {status}
           </Text>
+          {walletsStatus === null ? null : (
+            <Text className="text-caption text-app-muted" testID="following-wallets-status">
+              {walletsStatus}
+            </Text>
+          )}
         </View>
         <Switch isDisabled={busy} isSelected={enabled} onSelectedChange={onToggle} testID="alerts-switch" />
       </TableRow>
