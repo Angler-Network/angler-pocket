@@ -129,7 +129,7 @@ export function createActivityService(settings: ActivitySettings, deps: Activity
       const solPriceUsd = snapshots.get(WSOL_MINT)?.priceUsd ?? null
       const priced = parsed
         .map((buy) => ({ buy, amountUsd: amountUsdOf(buy, solPriceUsd) }))
-        .filter(({ amountUsd }) => amountUsd === null || amountUsd >= settings.minBuyUsd)
+        .filter(({ amountUsd }) => amountUsd !== null && amountUsd >= settings.minBuyUsd)
       if (priced.length === 0) return { buys: [], unavailable, asOf }
       const earliest = new Date(Math.min(...priced.map(({ buy }) => Date.parse(buy.at))))
       const news = await newsOf([...new Set(priced.map(({ buy }) => buy.mint))], earliest)

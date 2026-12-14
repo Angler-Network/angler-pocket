@@ -83,7 +83,7 @@ describe('smart wallet settings', () => {
       maxWallets: 300,
       pageSize: 100,
       lookbackHours: 48,
-      newsWindowHours: 24,
+      newsWindowHours: 1,
       minBuyUsd: 5,
       maxSignatures: 20,
       cacheSeconds: 10,

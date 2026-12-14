@@ -184,7 +184,7 @@ const envSchema = z
     SMART_WALLETS_MAX: z.coerce.number().int().positive().default(300),
     SMART_WALLETS_PAGE_SIZE: z.coerce.number().int().min(1).max(100).default(100),
     SMART_WALLETS_LOOKBACK_HOURS: z.coerce.number().int().positive().default(48),
-    SMART_WALLET_NEWS_WINDOW_HOURS: z.coerce.number().int().positive().default(24),
+    SMART_WALLET_NEWS_WINDOW_HOURS: z.coerce.number().int().positive().default(1),
     SMART_WALLET_MIN_BUY_USD: z.coerce.number().nonnegative().default(5),
     WALLET_ACTIVITY_MAX_SIGNATURES: z.coerce.number().int().positive().max(MAX_SIGNATURES_PER_CALL).default(20),
     WALLET_ACTIVITY_CACHE_SECONDS: z.coerce.number().int().nonnegative().default(10),

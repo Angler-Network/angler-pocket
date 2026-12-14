@@ -271,7 +271,8 @@ export const routeTable: readonly RouteDoc[] = [
       {
         name: 'since',
         in: 'query',
-        description: 'An ISO 8601 time, not older than the lookback of the API (SMART_WALLETS_LOOKBACK_HOURS).',
+        description:
+          'An ISO 8601 time. A time older than the lookback of the API (SMART_WALLETS_LOOKBACK_HOURS) is cut to it.',
         required: true,
         type: 'string',
         example: '2026-12-14T00:00:00Z',

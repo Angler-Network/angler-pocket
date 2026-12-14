@@ -44,11 +44,16 @@ describe('GET /smart-wallets/activity', () => {
     expect(activity).not.toHaveBeenCalled()
   })
 
-  it.each([
-    ['a time that is no ISO time', 'yesterday'],
-    ['a time before the lookback', '2026-12-12T11:00:00Z'],
-  ])('rejects %s', async (_name, since) => {
-    expect((await routes().app.request(query(WALLET, since))).status).toBe(400)
+  it('rejects a time that is no ISO time', async () => {
+    expect((await routes().app.request(query(WALLET, 'yesterday'))).status).toBe(400)
+  })
+
+  it('cuts a time before the lookback to the lookback', async () => {
+    const { app, activity } = routes()
+    const response = await app.request(query(WALLET, '2020-01-01T00:00:00Z'))
+    expect(response.status).toBe(200)
+    const since = (activity.mock.calls as unknown as [string[], Date][])[0]?.[1]
+    expect(since?.getTime()).toBeGreaterThan(Date.parse('2026-12-01T00:00:00Z'))
   })
 
   it('passes the distinct wallets and the time on', async () => {

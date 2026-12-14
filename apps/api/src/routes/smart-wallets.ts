@@ -20,10 +20,14 @@ export function smartWalletsRoutes({ smartWallets }: Pick<Config, 'smartWallets'
     .string()
     .transform((value) => [...new Set(value.split(',').map((wallet) => wallet.trim()))])
     .pipe(z.array(solanaAddressSchema).min(1).max(SMART_WALLETS_FOLLOW_MAX))
+  // A time older than the lookback is cut to it, so a phone that was off for days asks for the longest window and
+  // catches up, instead of failing every poll with the same stale time.
   const sinceSchema = z.iso
     .datetime({ offset: true })
     .transform((value) => new Date(value))
-    .refine((since) => since.getTime() >= deps.now().getTime() - smartWallets.lookbackHours * MS_PER_HOUR)
+    .transform(
+      (since) => new Date(Math.max(since.getTime(), deps.now().getTime() - smartWallets.lookbackHours * MS_PER_HOUR)),
+    )
   const routes = new Hono()
 
   routes.onError((error, c) => {
