@@ -27,6 +27,7 @@ A text that holds an http(s) link (`firstLinkIn`, `apps/mobile/src/features/shar
 address (a link to a token on an explorer still opens the token) opens a result card before the ways above, which then
 apply only when the card has nothing to show. The card shows the oldest publication that Angler found for the story of the link, the link that
 was shared, and the move of the stock token since that first publication.
+The action ("Open MSFT") is pinned under the page, above the system navigation bar, so that three-button navigation does not cover it.
 
 `GET /news/first-publication?url=` (`apps/api/src/first-publication`) answers it:
 
