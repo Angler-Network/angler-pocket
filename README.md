@@ -116,6 +116,14 @@ the model knows is the move since the close. What it adds is a range from the me
 direction over a weekend (68% against 62% at 24 to 48 hours, 66% against 62% from 48 hours). The estimate is a guide with a
 range, not advice. Samples of one open share one gap, so the number of opens is the honest measure of how much data there is.
 
+## Smart wallets
+
+Some wallets bought a token before news about it came out. The app lists them with a track record and, for the ones you follow, shows the buys they make now.
+
+- **Track record.** It comes from the Movers API (`MOVERS_BASE_URL`), through `GET /smart-wallets`. For each wallet it counts N notes where the wallet bought before the news, and K of them where the price followed in the hour after. Samples are small, the window is one hour, and it shows a correlation, not knowledge: a wallet that bought before the news is not known to have known anything. The app shows the rate K/N only from a few notes.
+- **Activity.** `GET /smart-wallets/activity` reads the buys of the wallets you follow from the chain, through our RPC, so it may lag. A buy is a token that the wallet got while it gave a stablecoin or SOL; sells and plain transfers are not buys. Each buy carries the first Angler news about the token after it. The backend reads at most `WALLET_ACTIVITY_MAX_SIGNATURES` recent transactions of a wallet; a wallet with more in the window, or one that could not be read, is listed in `unavailable`, so a missing buy is not read as no trade.
+- **Demo mode.** The track records are the recorded ones in `apps/api/fixtures/smart-wallets.json` (`pnpm --filter @angler-pocket/api record-smart-wallets`), and the activity feed makes no chain read.
+
 ## How CoinGecko API is used
 
 CoinGecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
@@ -278,6 +286,7 @@ Other commands (run from the repository root; each `pnpm --filter @angler-pocket
 | `GET /stocks/search`, `GET /stocks/{ticker}`                            | Search the ticker map; one stock with its stories                                                        |
 | `GET /stocks/{ticker}/venues`, `/versions`, `/comparison`, `/next-open` | Where it trades, its tokenized versions, two versions over one window, the next open estimate            |
 | `GET /earnings-events`                                                  | Earnings releases (SEC EDGAR) for the tickers you ask about                                              |
+| `GET /smart-wallets`, `GET /smart-wallets/activity`                     | Wallets that bought before news, with their track record, and the buys of the wallets you follow         |
 | `GET /alerts`                                                           | The alerts that the app's background check turns into notifications                                      |
 | `GET /news`, `GET /tokens/{mint}/news`, `GET /news/first-publication`   | News about tokens, news of one token, and the earliest publication of a shared link                      |
 | `GET /portfolio/{wallet}`, `GET /tokens/{mint}/ohlcv`                   | The priced holdings of a wallet, and the candles of a token                                              |

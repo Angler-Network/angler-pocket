@@ -22,6 +22,10 @@ directory and moves the result in at the end, so a failed run keeps the old reco
   token); that time is `asOf`, as for the rest of the demo. Only when nobody reported since the close does it take the newest
   release of the last days and replay it an hour after it (it says so in the log), so the demo still has an event. `pnpm --filter @angler-pocket/api
   record-earnings` records only this file.
+- `smart-wallets.json`: the track records of wallets before news, as the Movers API sends them (`/api/wallets/track-record`
+  of `MOVERS_BASE_URL`), validated with the shared schema. It needs no key and no closed market. `pnpm --filter
+  @angler-pocket/api record-smart-wallets` records only this file; `record-fixtures` records it with the rest and keeps the
+  old file when Movers cannot be read. The activity feed has no recording: it reads the chain, so the demo answers with no buys.
 - `manifest.json`: the recording time and the token directory of the news tokens (symbol, Solana mint, stablecoin flag).
 - `angler/<SYMBOL>.json`: Angler news items for the coin, as the API sent them.
 - `ohlcv/<mint>.json`: the pool OHLCV that `/tokens/:mint/ohlcv` serves, for each timeframe (`1h` to `90d`), as
