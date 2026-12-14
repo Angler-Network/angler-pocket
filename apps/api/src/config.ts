@@ -13,6 +13,8 @@ const MS_PER_DAY = 86_400_000
 const MAX_NEWS_AGE_DAYS = 3650
 const MAX_BPS = 10_000
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
+// The most signatures that getSignaturesForAddress returns in one call.
+const MAX_SIGNATURES_PER_CALL = 1000
 // Circle's USDC on Solana mainnet: the token a stock is bought and sold for.
 const DEFAULT_QUOTE_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 // Headlines that forecast or list instead of reporting: "can jump 84% by December 2027", "could", "top 5".
@@ -177,6 +179,15 @@ const envSchema = z
     FIRST_PUBLICATION_MAX_PAGES: z.coerce.number().int().positive().default(250),
     FIRST_PUBLICATION_REFRESH_SECONDS: z.coerce.number().int().positive().default(60),
     FIRST_PUBLICATION_OVERLAP_MINUTES: z.coerce.number().int().positive().default(30),
+    MOVERS_BASE_URL: z.httpUrl().default('https://movers.angler.network'),
+    SMART_WALLETS_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+    SMART_WALLETS_LOOKBACK_HOURS: z.coerce.number().int().positive().default(48),
+    SMART_WALLET_NEWS_WINDOW_HOURS: z.coerce.number().int().positive().default(24),
+    SMART_WALLET_MIN_BUY_USD: z.coerce.number().nonnegative().default(5),
+    WALLET_ACTIVITY_MAX_SIGNATURES: z.coerce.number().int().positive().max(MAX_SIGNATURES_PER_CALL).default(20),
+    WALLET_ACTIVITY_CACHE_SECONDS: z.coerce.number().int().nonnegative().default(10),
+    WALLET_ACTIVITY_RPC_CONCURRENCY: z.coerce.number().int().positive().default(4),
+    WALLET_ACTIVITY_MAX_PENDING_CALLS: z.coerce.number().int().positive().default(200),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
     JUPITER_API_KEY: optionalSecret,
@@ -377,6 +388,26 @@ export type Config = {
     overlapMinutes: number
   }
   alerts: { minImportance: number }
+  /**
+   * The track records of wallets before news come from the Movers API at `moversBaseUrl`, kept `ttlSeconds`. The buys of
+   * the wallets that a user follows are read from the chain (`SOLANA_RPC_URL`): back `lookbackHours` at the most, at
+   * most `maxSignatures` transactions of a wallet, and a wallet is read again after `cacheSeconds`.
+   */
+  smartWallets: {
+    moversBaseUrl: string
+    ttlSeconds: number
+    lookbackHours: number
+    /** The news of a token counts for a buy when it came out within this many hours after it. */
+    newsWindowHours: number
+    /** A buy that cost less than this (USD) is left out. It is dust, or the rent of a new token account. */
+    minBuyUsd: number
+    maxSignatures: number
+    cacheSeconds: number
+    /** The most RPC calls of the activity feed that run at once. */
+    rpcConcurrency: number
+    /** The calls running or waiting for a turn past which the feed answers busy. */
+    maxPendingCalls: number
+  }
   rateLimit: {
     windowMs: number
     maxRequests: number
@@ -515,6 +546,17 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       overlapMinutes: e.FIRST_PUBLICATION_OVERLAP_MINUTES,
     },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
+    smartWallets: {
+      moversBaseUrl: e.MOVERS_BASE_URL,
+      ttlSeconds: e.SMART_WALLETS_TTL_SECONDS,
+      lookbackHours: e.SMART_WALLETS_LOOKBACK_HOURS,
+      newsWindowHours: e.SMART_WALLET_NEWS_WINDOW_HOURS,
+      minBuyUsd: e.SMART_WALLET_MIN_BUY_USD,
+      maxSignatures: e.WALLET_ACTIVITY_MAX_SIGNATURES,
+      cacheSeconds: e.WALLET_ACTIVITY_CACHE_SECONDS,
+      rpcConcurrency: e.WALLET_ACTIVITY_RPC_CONCURRENCY,
+      maxPendingCalls: e.WALLET_ACTIVITY_MAX_PENDING_CALLS,
+    },
     rateLimit: {
       windowMs: e.RATE_LIMIT_WINDOW_SECONDS * MS_PER_SECOND,
       maxRequests: e.RATE_LIMIT_MAX_REQUESTS,

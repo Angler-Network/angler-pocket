@@ -96,6 +96,17 @@ export const testConfig: Config = {
   },
   firstPublication: { windowHours: 48, maxPages: 10, refreshSeconds: 60, overlapMinutes: 30 },
   alerts: { minImportance: 35 },
+  smartWallets: {
+    moversBaseUrl: 'https://movers.test',
+    ttlSeconds: 300,
+    lookbackHours: 48,
+    newsWindowHours: 24,
+    minBuyUsd: 5,
+    maxSignatures: 20,
+    cacheSeconds: 0,
+    rpcConcurrency: 4,
+    maxPendingCalls: 200,
+  },
   rateLimit: {
     windowMs: 60_000,
     maxRequests: 1000,
