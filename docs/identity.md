@@ -48,7 +48,7 @@ and write it with a colon after every two characters, in capitals. The two ABIs 
 another fingerprint: a wallet then says "Verification failed" for it, and the app still works. To check a debug build, add
 its fingerprint to the same statement.
 
-## How the Fake Wallet decides "Verified"
+## How the Fake Wallet decides "Verification successful"
 
 The Fake Wallet checks the app, and the check can pass, so "Verification failed" is a real result, not a fixed label. For
 an app that starts the wallet with `startActivityForResult` (ours does) it runs `AndroidAppPackageVerifier.verify(callingPackage, identity.uri)`

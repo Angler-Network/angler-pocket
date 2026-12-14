@@ -7,7 +7,7 @@ with no keys, and drives the app on an emulator with Maestro. The build and the 
 
 1. `expo prebuild` and Gradle build the debug app (a development build). Metro serves its JavaScript.
 2. The API runs from `apps/api/.env.example` (no keys, so demo mode with recorded fixtures) with the rate limit raised. A
-   demo API asks neither Coingecko, Jupiter nor the chain, so the run needs nothing outside the runner.
+   demo API asks neither CoinGecko, Jupiter nor the chain, so the run needs nothing outside the runner.
 3. `apps/mobile/.maestro/run-e2e.sh` installs the app and the Solana Mobile Fake Wallet, runs the flows in
    `.maestro/flows`, stops the API, and runs the flow in `.maestro/edge` for a dead server.
 

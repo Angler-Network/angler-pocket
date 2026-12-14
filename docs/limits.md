@@ -17,10 +17,10 @@ Without an Angler key the backend serves the recording of Saturday 12 December 2
 
 ## What an emulator cannot show
 
-The steps to check these on a real phone are in [docs/device-checklist.md](docs/device-checklist.md).
+The steps to check these on a real phone are in [docs/device-checklist.md](device-checklist.md).
 
 - The `.skr` name and the Seeker badge: they need a Seeker wallet. The Fake Wallet has neither.
-- The wallet sheet says "Verified" for the release APK since the fix of the fingerprint in the identity file (a typo in two bytes made every wallet say "Verification failed" until then). A debug build or a build signed with another key still says "Verification failed"; the app works the same.
+- The wallet sheet says "Verification successful" for the release APK since the fix of the fingerprint in the identity file (a typo in two bytes made every wallet say "Verification failed" until then). A debug build or a build signed with another key still says "Verification failed"; the app works the same.
 - A swap prompt of the wallet: the backend simulates the transaction and refuses one that would fail on chain, so a swap needs a funded wallet (USDC for a buy, the stock for a sell). The Fake Wallet holds no funds: on an emulator Buy and Sell stop at the quote, with the neutral line "Balance 0.00 USDC. Add USDC to buy." and a grey button that reads "Needs 10.00 USDC". A swap that is signed and confirmed needs a real wallet on mainnet with USDC or the stock.
 - Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
 - Widget refresh timing: both widgets draw on an emulator (checked on the release APK, acceptance passes 2 and 3), but Android decides when they refresh in the background (every 30 minutes at best); check it on a phone.

@@ -8,7 +8,7 @@ the headline. `GET /stocks/{ticker}/comparison?since={ISO time of the headline}`
 - The versions are the ones of `GET /stocks/{ticker}/versions` that the stock guard trusts (a pool above the liquidity
   floor, a price near the all-venue price). The two with the deepest top pool are compared. The company is the one of the
   story: the feed picked it from the entities that Angler tags as the subject, above a confidence limit.
-- The candles are the hourly candles of the top pool of each mint, from Coingecko, the same read as the chart. Each
+- The candles are the hourly candles of the top pool of each mint, from CoinGecko, the same read as the chart. Each
   candle is already divided by the Token-2022 multiplier of its own time (see `scaled-ui-amount.md`); the comparison
   converts no unit again.
 - Both versions use the same two instants. The start is the close of the first candle that closes at or after the

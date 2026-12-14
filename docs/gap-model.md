@@ -107,7 +107,7 @@ It needs `COINGECKO_API_KEY` in `apps/api/.env`. It does this:
 The number of requests per token is about `GAP_HISTORY_DAYS / 10.4` for the 15 minute candles (one page of 1000 candles
 is 10.4 days) plus `GAP_HISTORY_DAYS / 41.7` for the hourly candles: 43 for the default of 365 days. The script prints the
 count as it goes. It pauses `GAP_FIT_REQUEST_GAP_MS` between two requests and retries a rate limit with backoff. How far
-back the candles reach depends on the Coingecko plan and on the age of the pool: a page that comes back empty ends the read
+back the candles reach depends on the CoinGecko plan and on the age of the pool: a page that comes back empty ends the read
 for that pool.
 
 Commit the new `gap-model.json` and the README table together.

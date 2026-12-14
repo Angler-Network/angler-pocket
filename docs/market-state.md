@@ -36,7 +36,7 @@ A time outside the generated sessions throws `MarketCalendarRangeError`. A wrong
 
 ## Ticker to exchange
 
-Every tokenized stock in the Coingecko categories is a US listing. So a ticker that maps to a Solana token (#30) is on
+Every tokenized stock in the CoinGecko categories is a US listing. So a ticker that maps to a Solana token (#30) is on
 XNYS, and `TOKENIZED_STOCK_EXCHANGE` in `src/market/exchange.ts` names it. The form of the ticker does not decide the
 exchange: Angler writes a US share class with a dot (`BF.B`), and `.L` (London) has the same shape. A ticker with no
 token, such as `LLOY.L`, is dropped and counted, because it does not map. The map matches share classes with `.`, `-`

@@ -14,14 +14,14 @@ without the extension has the multiplier 1.
 
 ## Measured on 8 December 2026
 
-| Token | Onchain price (raw) | Multiplier in force | Shown (raw / multiplier) | Coingecko coin price |
+| Token | Onchain price (raw) | Multiplier in force | Shown (raw / multiplier) | CoinGecko coin price |
 | ----- | ------------------: | ------------------: | -----------------------: | -------------------: |
 | SNDKx |              700.50 |              8.0000 |                    87.56 |                87.14 |
 | STRCx |               99.94 |              1.1115 |                    89.91 |                90.16 |
 | MCDx  |              284.84 |              1.0261 |                   277.59 |               285.06 |
 | NVDAx |              131.62 |              1.0028 |                   131.25 |               131.38 |
 
-The Coingecko coin price is adjusted for the SNDKx split and the STRCx step, but not for the MCDx and NVDAx steps,
+The CoinGecko coin price is adjusted for the SNDKx split and the STRCx step, but not for the MCDx and NVDAx steps,
 so it is not a replacement for the division.
 
 ## Where it is applied
@@ -37,7 +37,7 @@ Hours feed, the chart, the news reactions, the alerts, the earnings events and t
   window is therefore not a move: a stock that is flat across an 8 for 1 split shows +0.0%, not +700%. This holds for
   the candle that contains the step too, and for the price now, which is the close of the last candle. Every move of
   the product (since the close, the article or the release) is computed from these candles.
-- **24 hour change.** Coingecko computes it from raw prices. It is corrected by the ratio of the multipliers 24 hours
+- **24 hour change.** CoinGecko computes it from raw prices. It is corrected by the ratio of the multipliers 24 hours
   ago and now, so a step inside the day is not a change.
 - **Portfolio.** The RPC already returns `uiAmountString` scaled by the multiplier (checked on the top holders of the
   four tokens above). The value of a holding is `UI amount x adjusted price`; the amount is not divided again.
@@ -71,14 +71,14 @@ corporate action is announced.
 ## Guard on the public URL
 
 The hourly live smoke (`apps/api/scripts/live-smoke.ts`, workflow `live-smoke`) reads `/after-hours`, picks the tokenized
-stocks of the response whose multiplier is not 1, and compares the price shown with the Coingecko all-venue price of the
+stocks of the response whose multiplier is not 1, and compares the price shown with the CoinGecko all-venue price of the
 same stock (`/rwas/markets` by ticker, which is per share). A price off by more than `LIVE_SMOKE_PRICE_TOLERANCE_PCT`
 (default 5) fails the check, and the issue that the workflow opens names the token, both prices and the multiplier.
 At most `LIVE_SMOKE_MAX_STOCKS` (default 5) tokens are read, the largest multiplier first. A repository secret
 `COINGECKO_API_KEY` is optional (`/rwas/markets` is open on every plan); the check is skipped for the rest of the run when
-Coingecko answers 429 or a 5xx. The tolerance
+CoinGecko answers 429 or a 5xx. The tolerance
 catches a split or a large step. It does not catch a dividend step (about 0.1 to 3 percent), and the coin price of
-Coingecko is itself not adjusted for those steps (MCDx on 8 December: 2 percent above the adjusted price).
+CoinGecko is itself not adjusted for those steps (MCDx on 8 December: 2 percent above the adjusted price).
 
 ## Reference close
 

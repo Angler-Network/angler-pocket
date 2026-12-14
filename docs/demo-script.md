@@ -11,7 +11,7 @@ Rules for the take:
 
 - **No signed trade unless a real one exists.** An emulator with the Fake Wallet holds no funds, so the trade stops at the
   quote ("Needs 10.00 USDC"). Do not edit a "Trade submitted" screen into the video. A signed trade is in the script only as
-  Variant B, with a funded wallet and the go of the owner.
+  Variant B, with a funded wallet, and only when a real trade is meant to be shown.
 - The alert on screen is the one of **Settings, Send test alert**: its sub-text says "Test alert". Say so; do not call it
   a live alert.
 - Do not dwell on the "open +x%" notes of the widget and do not open the next open card: it is an experiment, below the
@@ -22,7 +22,7 @@ Rules for the take:
 
 Use a fresh emulator: Pixel 8 profile (1080 x 2400), Android 16 (API 36), x86_64 image with Google APIs, wiped. The release
 APK and the Fake Wallet come from [the quickstart in the README](../README.md#quickstart-2-minutes). Do not use the emulator
-that holds the funded shoot wallet for this part, and never press Disconnect on that one: the Fake Wallet makes a new key on
+that holds a funded wallet for this part, and never press Disconnect on that one: the Fake Wallet makes a new key on
 every connect.
 
 ```bash
@@ -88,10 +88,10 @@ adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler -u 0 netwo
 With a rule above the move of the story, nothing arrives. Set **1%** (and **Any size**), put the app in the background, run the
 last command again: the alert arrives and ends "Moved -x.xx%, your threshold 1%". Film the two runs one after the other.
 
-### Variant B: a funded wallet (only with the go of the owner)
+### Variant B: a funded wallet (only when a real trade is meant to be shown)
 
 With a wallet that holds USDC, **Confirm in wallet** (0:35) opens the swap prompt of the wallet. Show the prompt, then
-either **Cancel** (the app returns to the quote with no error) or, with the go of the owner, approve a real trade and show
+either **Cancel** (the app returns to the quote with no error) or, if a real trade is meant to be shown, approve a real trade and show
 "Trade submitted" with the transaction link. Never film the SIWS sheet on this emulator after a Disconnect: do the
 connect and sign-in shot (0:35 to 1:05) on a second, fresh emulator and cut it in.
 
@@ -99,7 +99,7 @@ connect and sign-in shot (0:35 to 1:05) on a second, fresh emulator and cut it i
 
 - The market is open: the header says "Wall Street is open". Film when the exchange is closed.
 - The wallet holds too little USDC: the button reads "Needs 10.00 USDC" and nothing is offered. That is by design, and it
-  is what the film shows. Do not fund a wallet for the film without the go of the owner.
+  is what the film shows. Do not fund a wallet only for the film.
 - The test alert names another stock: you followed another stock first. Unfollow it, or reinstall and follow `STOCK` first.
 - The quote is more than 0.5% from the price on screen: use another stock.
 - The widget shows an older time: Android refreshes it at most every 30 minutes. Open the app once first.
