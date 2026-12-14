@@ -11,7 +11,7 @@ the page, and every other request is the API. One container serves both, and the
 
 The release line ("v0.2.7 · 60 MB · Android, arm64 · 14 Dec 2026") comes from the GitHub REST API
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
-point to the releases page instead. The page may show a release up to one lookup old (two minutes); `/download` waits for
+point to the releases page instead. The page may show a release up to one lookup old (30 seconds); `/download` waits for
 the lookup once it has expired and is never cached (`cache-control: no-store`), so the first download after a new release
 already gets the new APK.
 
