@@ -1,5 +1,5 @@
 import type { SwapSide } from '@angler-pocket/shared'
-import { Stack, useRouter } from 'expo-router'
+import { Stack, useIsFocused, useRouter } from 'expo-router'
 import { Keyboard } from 'react-native'
 
 import { Text } from '@/components/text'
@@ -45,6 +45,8 @@ type SwapFeatureTradeProps = {
 export function SwapFeatureTrade({ asOf, item, prepared, side, storyId, wallet }: SwapFeatureTradeProps) {
   const router = useRouter()
   const now = useNow(NEWS_CLOCK_MS)
+  // The sheet of a sent trade is a window over the whole app: it waits while another screen is open over this one.
+  const focused = useIsFocused()
   const sinceAlert = useSinceAlert(storyId)
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
@@ -168,7 +170,7 @@ export function SwapFeatureTrade({ asOf, item, prepared, side, storyId, wallet }
         )}
         {walletMessage === null ? null : <SwapUiWalletError message={walletMessage} />}
       </ShellUiPage>
-      {flow.send.isSuccess && quoteData !== undefined ? (
+      {focused && flow.send.isSuccess && quoteData !== undefined ? (
         <SwapUiSent
           onDone={() => router.back()}
           paid={formatAmountWithSymbol(quoteData.quote.spendAmount, spendSymbol)}

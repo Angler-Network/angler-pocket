@@ -1,6 +1,6 @@
 import type { AfterHoursItem, SwapSide } from '@angler-pocket/shared'
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { RefreshControl } from 'react-native'
 
 import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
@@ -119,6 +119,8 @@ export function AfterHoursStock({
   const alertRule = useAlertRule(subject.ticker)
   const sinceAlert = useSinceAlert(story?.id)
   const [infoOpen, setInfoOpen] = useState(false)
+  // The sheet is a window over the whole app: it closes when another screen opens over this one.
+  useFocusEffect(useCallback(() => () => setInfoOpen(false), []))
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
   const holding = useHoldingBalance(address ?? '', address === null ? null : subject.token.mint)
