@@ -26,6 +26,8 @@ Angler Pocket shows what tokenized stocks do on Solana after the regular US sess
 - Stories with their time in UTC and a link to the original article.
 - Buy and sell through your wallet with Mobile Wallet Adapter; the quote shows the least you receive and the slippage.
 - Alerts from a background check about every 15 minutes, and two home-screen widgets.
+- Share a news link into the app: it shows the earliest publication that Angler holds for the story and the move of the stock token since then.
+- Under a story: where the stock trades, its tokenized versions, and how two of them moved over the same window since the headline.
 - Connect and Sign-In With Solana in one wallet sheet; Seeker `.skr` names and the Genesis badge are shown.
 
 Prices and moves are data by CoinGecko. The next open estimate is an experiment. Nothing here is investment advice.

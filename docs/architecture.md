@@ -54,6 +54,12 @@
    notifications. This needs no Firebase project, so the released APK works as is. See [alerts](alerts.md).
 5. The two widgets (Portfolio and After Hours) read the last snapshot that the app stored and refresh it on the widget
    update interval. See [widget.md](widget.md).
+6. A news link shared into the app goes to `GET /news/first-publication?url=`: the backend looks the link up in an index of
+   the last `FIRST_PUBLICATION_WINDOW_HOURS` hours of English Angler news and answers with the earliest publication of the
+   story and the move of the stock token since it. It never opens the link. See [share-target.md](share-target.md).
+7. The stock screen asks `GET /stocks/:ticker/comparison?since=` (two tokenized versions over the window since the
+   headline, see [headline-comparison.md](headline-comparison.md)) and, while the exchange is closed,
+   `GET /stocks/:ticker/next-open` (the experimental estimate, see [gap-model.md](gap-model.md)).
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
 `apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from CoinGecko data at record
