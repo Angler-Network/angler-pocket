@@ -51,7 +51,7 @@ export function SmartWalletsUiRow({ isFollowed, now, onOpen, onToggleFollow, wal
         accessibilityState={{ selected: isFollowed }}
         className="size-12 items-center justify-center self-center"
         onPress={() => onToggleFollow(wallet.wallet)}
-        testID="follow-wallet"
+        testID={`follow-wallet-${wallet.wallet}`}
       >
         <Icon colorClassName="accent-app-ink" name={isFollowed ? 'star' : 'star-outline'} size={22} />
       </Pressable>
