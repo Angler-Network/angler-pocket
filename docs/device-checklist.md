@@ -8,6 +8,7 @@ down the phone, the Android version, the APK tag and the date.
 | ------------------------------------------------------------ | ----------- | ------- | ---------- | ----------------------------------------------------------------- |
 | Android emulator, Pixel 8 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.6  | 2026-12-13 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
 | Android emulator, Pixel 6 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.7  | 2026-12-14 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
+| Android emulator, Pixel 6 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.8  | 2026-12-14 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
 
 **Before you start**
 
@@ -75,6 +76,19 @@ Connect the wallet. On an After Hours story, tap **Follow** for one stock.
 | 4.8 | Restart the phone, look at the home screen                                                   | Both widgets are still there and draw their last data (not a blank box).                                                                                                                     | ☐ / ☐       |
 
 ## Result
+
+### Run of 14 December 2026: release APK v0.2.8 on a fresh emulator
+
+Device and wallet as in the run of v0.2.7 (Pixel 6 profile, Android 16, wiped before the run, Fake Wallet 1.0), two cold starts. The stills are on the [evidence branch](https://github.com/Angler-Network/angler-pocket/tree/evidence/round2/r8).
+
+| Check                     | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Certificate               | Pass. The V2 digest of both APKs is `49a31702...168449`, the one in `assetlinks.json`.                                                                                                                                                                                                                                                                                                                                                                   |
+| Connect and sign-in       | Pass, in two runs from a fresh install: from onboarding, and from the Trade screen opened by the notification of a sample alert. Both sheets said **Verification successful**. The file `assetlinks.json` answered in 0.2 to 0.7 s from the test host. The Fake Wallet allows about 1 s to connect, 1 s to read and 3 s for the whole check, so a connection that needs 4 to 5 s for that file (for example behind a proxy) shows "Verification failed". |
+| Since close               | Pass. The move beside the price is 100 x (price shown / close - 1): NVDA showed $128.01 against the close of $128.01 and 0.00%.                                                                                                                                                                                                                                                                                                                          |
+| Earliest we found         | Pass. MSFT: $442.81 to $440.50, -0.52% (100 x (440.50 / 442.81 - 1)), window "from 00:43 to 12:09 UTC", and the line "English link search · related coverage may include other languages".                                                                                                                                                                                                                                                               |
+| Shared link, small screen | Pass. At 540 x 1080 with three-button navigation, "Open MSFT" sits above the navigation bar.                                                                                                                                                                                                                                                                                                                                                             |
+| Signed trade              | Not run: the wallet holds no funds.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Run of 14 December 2026: release APK v0.2.7 on a fresh emulator
 
