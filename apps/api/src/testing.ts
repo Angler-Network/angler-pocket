@@ -104,8 +104,9 @@ export const testConfig: Config = {
     minBuyUsd: 5,
     maxSignatures: 20,
     cacheSeconds: 0,
+    txCacheSeconds: 600,
     rpcConcurrency: 4,
-    maxPendingCalls: 200,
+    maxPendingCalls: 500,
   },
   rateLimit: {
     windowMs: 60_000,

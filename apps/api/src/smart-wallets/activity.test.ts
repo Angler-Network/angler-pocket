@@ -20,7 +20,7 @@ const seconds = (date: Date) => date.getTime() / 1000
 const settings = {
   maxSignatures: 3,
   cacheSeconds: 0,
-  lookbackHours: 48,
+  txCacheSeconds: 600,
   newsWindowHours: 24,
   minBuyUsd: 5,
   quoteMint: USDC,

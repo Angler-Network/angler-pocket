@@ -186,8 +186,9 @@ const envSchema = z
     SMART_WALLET_MIN_BUY_USD: z.coerce.number().nonnegative().default(5),
     WALLET_ACTIVITY_MAX_SIGNATURES: z.coerce.number().int().positive().max(MAX_SIGNATURES_PER_CALL).default(20),
     WALLET_ACTIVITY_CACHE_SECONDS: z.coerce.number().int().nonnegative().default(10),
+    WALLET_ACTIVITY_TX_CACHE_SECONDS: z.coerce.number().int().nonnegative().default(600),
     WALLET_ACTIVITY_RPC_CONCURRENCY: z.coerce.number().int().positive().default(4),
-    WALLET_ACTIVITY_MAX_PENDING_CALLS: z.coerce.number().int().positive().default(200),
+    WALLET_ACTIVITY_MAX_PENDING_CALLS: z.coerce.number().int().positive().default(500),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
     JUPITER_API_KEY: optionalSecret,
@@ -403,6 +404,8 @@ export type Config = {
     minBuyUsd: number
     maxSignatures: number
     cacheSeconds: number
+    /** What was read from a transaction is kept this long: a finished transaction does not change. */
+    txCacheSeconds: number
     /** The most RPC calls of the activity feed that run at once. */
     rpcConcurrency: number
     /** The calls running or waiting for a turn past which the feed answers busy. */
@@ -554,6 +557,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       minBuyUsd: e.SMART_WALLET_MIN_BUY_USD,
       maxSignatures: e.WALLET_ACTIVITY_MAX_SIGNATURES,
       cacheSeconds: e.WALLET_ACTIVITY_CACHE_SECONDS,
+      txCacheSeconds: e.WALLET_ACTIVITY_TX_CACHE_SECONDS,
       rpcConcurrency: e.WALLET_ACTIVITY_RPC_CONCURRENCY,
       maxPendingCalls: e.WALLET_ACTIVITY_MAX_PENDING_CALLS,
     },

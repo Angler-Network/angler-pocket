@@ -25,7 +25,7 @@ export type ActivityDeps = {
 
 export type ActivitySettings = Pick<
   Config['smartWallets'],
-  'maxSignatures' | 'cacheSeconds' | 'lookbackHours' | 'newsWindowHours' | 'minBuyUsd'
+  'maxSignatures' | 'cacheSeconds' | 'txCacheSeconds' | 'newsWindowHours' | 'minBuyUsd'
 > & { quoteMint: string }
 
 export type ActivityService = {
@@ -42,8 +42,8 @@ function warn(what: string, error: unknown): void {
 export function createActivityService(settings: ActivitySettings, deps: ActivityDeps): ActivityService {
   const { chain, stablecoins } = deps
   const signatureLists = new TtlCache<SignatureInfo[]>(settings.cacheSeconds * MS_PER_SECOND)
-  // A finished transaction does not change: what it holds is kept for as long as a request may ask for it.
-  const transactionBuys = new TtlCache<ParsedBuy[]>(settings.lookbackHours * MS_PER_HOUR)
+  // A finished transaction does not change, so what was read from it is kept longer than the list of signatures.
+  const transactionBuys = new TtlCache<ParsedBuy[]>(settings.txCacheSeconds * MS_PER_SECOND)
 
   async function readTransaction(signature: string, wallet: string): Promise<ParsedBuy[]> {
     const tx = await chain.transaction(signature)

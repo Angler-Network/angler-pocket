@@ -85,8 +85,9 @@ describe('smart wallet settings', () => {
       minBuyUsd: 5,
       maxSignatures: 20,
       cacheSeconds: 10,
+      txCacheSeconds: 600,
       rpcConcurrency: 4,
-      maxPendingCalls: 200,
+      maxPendingCalls: 500,
     })
   })
 
