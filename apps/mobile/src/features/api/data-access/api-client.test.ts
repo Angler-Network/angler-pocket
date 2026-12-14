@@ -396,6 +396,18 @@ describe('api client board and search', () => {
     expect(await client.getBoard()).toEqual({ ok: false, error: { kind: 'http', status: 404 } })
   })
 
+  it('asks for the first publication of a link with the link encoded, and reads the answers that have no story', async () => {
+    const link = 'https://www.cnbc.com/2026/12/14/a.html?x=1&y=2'
+    const none = { status: 'none', scope: { hours: 48, language: 'en' } }
+    const { client, fetchImpl } = clientReplying(() => Response.json(none))
+    expect(await client.getFirstPublication(link)).toEqual({ ok: true, data: none })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`http://api.test/news/first-publication?url=${encodeURIComponent(link)}`)
+    const unavailable = clientReplying(() => Response.json({ status: 'unavailable' }))
+    expect(await unavailable.client.getFirstPublication(link)).toEqual({ ok: true, data: { status: 'unavailable' } })
+    const wrong = clientReplying(() => Response.json({ status: 'matched' }))
+    expect((await wrong.client.getFirstPublication(link)).ok).toBe(false)
+  })
+
   it('searches with the query encoded, and reads a hit with no price', async () => {
     const results = { results: [{ ticker: 'BRK.B', company: 'Berkshire & Co', logoUrl: null, onBoard: false }] }
     const { client, fetchImpl } = clientReplying(() => Response.json(results))

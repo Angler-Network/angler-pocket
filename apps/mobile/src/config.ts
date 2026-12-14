@@ -258,6 +258,8 @@ export const shareTarget = {
   maxTextLength: 600,
   maxLookups: 8,
   minNameLength: 4,
+  // A shared link is asked about once; a second open of the screen within this time uses the answer.
+  storyStaleMs: 60 * 1000,
 } as const
 
 // The versions of a stock change as slowly as its venues; the backend reads them from caches as well.
