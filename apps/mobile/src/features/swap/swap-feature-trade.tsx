@@ -3,7 +3,10 @@ import { Stack, useRouter } from 'expo-router'
 import { Keyboard } from 'react-native'
 
 import { Text } from '@/components/text'
-import { swap } from '@/config'
+import { NEWS_CLOCK_MS, swap } from '@/config'
+import { useSinceAlert } from '@/features/alerts/data-access/use-since-alert'
+import { AlertsUiSinceCard } from '@/features/alerts/ui/alerts-ui-since-card'
+import { useNow } from '@/features/shell/data-access/use-now'
 import type { TradeStock } from '@/features/after-hours/util/stock-subject'
 import { useApiHealth } from '@/features/api/data-access/use-api-health'
 import { useMarketOpen } from '@/features/markets/data-access/use-market-open'
@@ -33,12 +36,16 @@ type SwapFeatureTradeProps = {
   item: TradeStock
   prepared: boolean
   side: SwapSide
+  /** The story the trade was opened from; its alert, when it has one, is shown above the amount. */
+  storyId?: string
   wallet: string
 }
 
 /** Buy or sell one tokenized stock for USDC: pick an amount, read the quote, confirm in the wallet. */
-export function SwapFeatureTrade({ asOf, item, prepared, side, wallet }: SwapFeatureTradeProps) {
+export function SwapFeatureTrade({ asOf, item, prepared, side, storyId, wallet }: SwapFeatureTradeProps) {
   const router = useRouter()
+  const now = useNow(NEWS_CLOCK_MS)
+  const sinceAlert = useSinceAlert(storyId)
   const { mutedColor } = useTheme()
   const { data: health } = useApiHealth()
   const flow = useSwapFlow(item, side, wallet, prepared)
@@ -123,6 +130,15 @@ export function SwapFeatureTrade({ asOf, item, prepared, side, wallet }: SwapFea
             The news, the prices and the quote of this app are recorded data. No trade is sent in demo mode.
           </Text>
         ) : null}
+        {sinceAlert === null ? null : (
+          <AlertsUiSinceCard
+            checkedAt={sinceAlert.checkedAt}
+            now={now}
+            onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
+            since={sinceAlert.since}
+            ticker={item.ticker}
+          />
+        )}
         <SwapUiPayCard
           amountText={flow.amountText}
           chips={chips}

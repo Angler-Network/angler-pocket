@@ -246,6 +246,11 @@ export const alerts = {
   // A backend clock that differs from the phone by more than this is a recording (demo mode): the night is replayed from now.
   earningsRecordedAfterMs: 60 * 60 * 1000,
   tradeCategoryId: 'after-hours-trade',
+  // What each alert read when it was made, for the "since your alert" card: how many alerts are kept, and how many new
+  // stories the card lists.
+  snapshotsStorageKey: 'angler-pocket.alert-snapshots',
+  snapshotsKept: 30,
+  sinceStoriesMax: 3,
   storageKey: 'angler-pocket.alerts',
   taskName: 'angler-pocket.alerts-poll',
 } as const

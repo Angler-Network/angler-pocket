@@ -2,6 +2,7 @@ import type { AfterHoursFeed, AfterHoursItem, Alert, Alerts } from '@angler-pock
 
 import type { ApiResult } from '@/features/api/data-access/api-client'
 import { matchAfterHoursAlerts } from '../../../lib/after-hours-alert'
+import type { FeedRead } from '../../../lib/alert-snapshot'
 import { type AlertRules, ruleReason } from '../util/alert-rules'
 
 import type { AlertsState } from './alerts-state'
@@ -28,9 +29,9 @@ export type AlertsPollDeps = {
     loadRules: () => Promise<AlertRules>
     /**
      * `held` is true when the wallet holds the token of the story, so the alert can offer Sell. `reason` says why it fired
-     * under the rule of the user, or is null when the stock has none.
+     * under the rule of the user, or is null when the stock has none. `read` is the feed the alert was made from.
      */
-    present: (item: AfterHoursItem, held: boolean, reason: string | null) => Promise<void>
+    present: (item: AfterHoursItem, held: boolean, reason: string | null, read: FeedRead) => Promise<void>
     /** The tickers with an earnings night under way: their news is in that notification, so no second alert. */
     loadNightTickers: () => Promise<ReadonlySet<string>>
   }
@@ -61,6 +62,7 @@ async function afterHoursAlerts(
   enabledAt: Date,
 ): Promise<{
   items: AfterHoursItem[]
+  read: FeedRead
   silenced: string[]
   heldMints: ReadonlySet<string>
   rules: AlertRules
@@ -82,6 +84,7 @@ async function afterHoursAlerts(
     )
     return {
       items: matched.filter((item) => !nights.has(item.ticker)),
+      read: { asOf: feed.data.asOf, items: feed.data.items },
       // Remembered like an alert that was shown, so that the story does not alert later, when the night is over.
       silenced: matched.filter((item) => nights.has(item.ticker)).map((item) => item.id),
       heldMints,
@@ -120,16 +123,19 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
     ...(tokenResult.ok ? tokenResult.data.items : [])
       .filter((alert) => !alerted.has(alert.id) && !afterHoursIds.has(alert.id))
       .map((alert) => ({ id: alert.id, publishedAt: alert.publishedAt, show: () => deps.present(alert) })),
-    ...afterHoursItems.map((item) => ({
-      id: item.id,
-      publishedAt: item.publishedAt,
-      show: () =>
-        deps.afterHours.present(
-          item,
-          afterHours?.heldMints.has(item.token.mint) ?? false,
-          ruleReason(item, afterHours?.rules[item.ticker]),
-        ),
-    })),
+    ...(afterHours === null
+      ? []
+      : afterHours.items.map((item) => ({
+          id: item.id,
+          publishedAt: item.publishedAt,
+          show: () =>
+            deps.afterHours.present(
+              item,
+              afterHours.heldMints.has(item.token.mint),
+              ruleReason(item, afterHours.rules[item.ticker]),
+              afterHours.read,
+            ),
+        }))),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const shown = candidates.slice(0, deps.limits.maxPerPoll)
 
