@@ -19,6 +19,7 @@ import {
   stockSchema,
   stockVenuesResponseSchema,
   stockVersionsSchema,
+  versionComparisonSchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
@@ -73,6 +74,7 @@ const PROBED_ROUTES = new Set([
   'GET /stocks/search',
   'GET /stocks/:ticker/venues',
   'GET /stocks/:ticker/versions',
+  'GET /stocks/:ticker/comparison',
   'GET /stocks/:ticker/next-open',
   'GET /news',
   'GET /news/first-publication',
@@ -181,6 +183,15 @@ describe('the API in demo mode, with no keys', () => {
     expect(answer.versions.length).toBeGreaterThan(0)
     expect(answer.versions.some((version) => version.token.priceUsd !== null)).toBe(true)
     expect((await fetch(`${API_URL}/stocks/ZZZZ/versions`)).status).toBe(404)
+  })
+
+  it('answers the comparison of a recorded stock with a closed or an open window, and refuses a bad time', async () => {
+    const [first] = boardSchema.parse(await get('/after-hours/board')).items
+    const since = encodeURIComponent('2026-12-12T12:00:00.000Z')
+    expect(versionComparisonSchema.parse(await get(`/stocks/${first?.ticker}/comparison?since=${since}`)).ticker).toBe(
+      first?.ticker,
+    )
+    expect((await fetch(`${API_URL}/stocks/${first?.ticker}/comparison?since=yesterday`)).status).toBe(400)
   })
 
   it('estimates the next open of a recorded stock as of the recording, with no track record yet', async () => {

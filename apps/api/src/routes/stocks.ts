@@ -5,6 +5,7 @@ import type {
   StockVenues,
   StockVenuesResponse,
   StockVersions,
+  VersionComparison,
 } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 import { z } from 'zod'
@@ -18,9 +19,13 @@ const tickerSchema = z.string().regex(/^[A-Za-z0-9]{1,6}(?:[.-][A-Za-z])?$/)
 
 const MAX_QUERY_LENGTH = 40
 
+// The time of a headline, as the feed writes it.
+const sinceSchema = z.iso.datetime()
+
 /**
  * The search over the tokenized stocks, one stock with its stories, the venues that a stock trades on now (`venues` is null
- * in demo mode: the recording has none), its tokenized versions and the estimate of its next open.
+ * in demo mode: the recording has none), its tokenized versions, how two of them moved since a headline and the estimate
+ * of its next open.
  */
 export function stocksRoutes(
   search: StockSearch,
@@ -28,6 +33,7 @@ export function stocksRoutes(
   stockOf: (ticker: string) => Promise<Stock | null>,
   versions: (ticker: string) => Promise<StockVersions | null>,
   nextOpen: NextOpenService,
+  comparison: (ticker: string, since: Date) => Promise<VersionComparison | null>,
 ) {
   const routes = new Hono()
 
@@ -59,6 +65,16 @@ export function stocksRoutes(
     const found = await versions(ticker.data)
     if (found === null) return c.json({ error: 'unknown_ticker' }, 404)
     return c.json<StockVersions>(found)
+  })
+
+  routes.get('/stocks/:ticker/comparison', async (c) => {
+    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
+    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
+    const since = sinceSchema.safeParse(c.req.query('since'))
+    if (!since.success) return c.json({ error: 'invalid_since' }, 400)
+    const found = await comparison(ticker.data, new Date(since.data))
+    if (found === null) return c.json({ error: 'unknown_ticker' }, 404)
+    return c.json<VersionComparison>(found)
   })
 
   routes.get('/stocks/:ticker/next-open', async (c) => {

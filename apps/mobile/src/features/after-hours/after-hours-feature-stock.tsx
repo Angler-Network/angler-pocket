@@ -27,6 +27,7 @@ import { AfterHoursUiRelated } from '@/features/after-hours/ui/after-hours-ui-re
 import { AfterHoursUiStory } from '@/features/after-hours/ui/after-hours-ui-story'
 import { AfterHoursUiTitle } from '@/features/after-hours/ui/after-hours-ui-title'
 import { AfterHoursUiWhereItTrades } from '@/features/after-hours/ui/after-hours-ui-where-it-trades'
+import { AfterHoursFeatureHeadlineMarkets } from '@/features/after-hours/after-hours-feature-headline-markets'
 import { buyVersionRoute } from '@/features/after-hours/util/version-route'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
@@ -167,6 +168,9 @@ export function AfterHoursStock({
           since={sinceAlert.since}
           ticker={subject.ticker}
         />
+      )}
+      {story === null ? null : (
+        <AfterHoursFeatureHeadlineMarkets publishedAt={story.publishedAt} ticker={subject.ticker} />
       )}
       <AfterHoursUiWhereItTrades
         allVenues={subject.allVenues}

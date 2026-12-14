@@ -16,6 +16,7 @@ import {
   stockVersionsSchema,
   swapRequestSchema,
   swapResponseSchema,
+  versionComparisonSchema,
 } from '@angler-pocket/shared'
 import { z } from 'zod'
 
@@ -187,6 +188,31 @@ export const routeTable: readonly RouteDoc[] = [
     response: stockVersionsSchema,
     example: '/stocks/NVDA/versions',
     errors: [{ status: 400, error: 'invalid_ticker' }, { status: 404, error: 'unknown_ticker' }, upstream],
+  },
+  {
+    method: 'GET',
+    path: '/stocks/:ticker/comparison',
+    summary:
+      'How the two deepest reliable Solana versions of the stock moved over the same window since a headline, in percent and as a difference in percentage points; closed with a reason when a candle is missing or fewer than two versions are reliable.',
+    params: [
+      tickerParam('NVDA'),
+      {
+        name: 'since',
+        in: 'query',
+        description: 'The time of the headline, an ISO 8601 date and time.',
+        required: true,
+        type: 'string',
+        example: '2026-12-13T12:05:00.000Z',
+      },
+    ],
+    response: versionComparisonSchema,
+    example: '/stocks/NVDA/comparison?since=2026-12-13T12:05:00.000Z',
+    errors: [
+      { status: 400, error: 'invalid_ticker' },
+      { status: 400, error: 'invalid_since' },
+      { status: 404, error: 'unknown_ticker' },
+      upstream,
+    ],
   },
   {
     method: 'GET',

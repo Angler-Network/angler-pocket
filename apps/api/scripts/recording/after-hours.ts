@@ -3,6 +3,7 @@ import type { AfterHoursFixture } from '../../src/after-hours/demo'
 import type { AfterHoursDeps } from '../../src/after-hours/deps'
 import type { EquityNewsItem } from '../../src/after-hours/equity-news'
 import { createAfterHoursService } from '../../src/after-hours/service'
+import { createVersionComparison } from '../../src/after-hours/version-comparison'
 import type { CoingeckoData } from '../../src/coingecko'
 import type { Config } from '../../src/config'
 import { loadMarketState } from '../../src/market/state'
@@ -77,6 +78,16 @@ export async function recordAfterHours(
     recording.deps,
     loadMarketState(),
   ).feed()
+  // The comparison of two versions of a stock reads the candles of both; the demo replays them when it answers it.
+  const compare = createVersionComparison(recording.deps, config.afterHours)
+  const stories = new Map(feed.items.map((item) => [`${item.ticker}:${item.publishedAt}`, item]))
+  for (const { ticker, publishedAt } of stories.values()) {
+    try {
+      await compare(ticker, new Date(publishedAt))
+    } catch (error) {
+      console.warn(`record after hours: no comparison read for ${ticker} (${String(error)})`)
+    }
+  }
   const closedAtPublish = feed.items.filter((item) => item.closedAtPublish).length
   if (feed.items.length === 0) throw new Error('the live After Hours feed is empty, so there is nothing to record')
   if (closedAtPublish === 0)
