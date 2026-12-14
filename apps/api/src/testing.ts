@@ -99,6 +99,8 @@ export const testConfig: Config = {
   smartWallets: {
     moversBaseUrl: 'https://movers.test',
     ttlSeconds: 300,
+    maxWallets: 300,
+    pageSize: 100,
     lookbackHours: 48,
     newsWindowHours: 24,
     minBuyUsd: 5,

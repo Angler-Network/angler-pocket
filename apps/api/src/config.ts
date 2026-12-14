@@ -181,6 +181,8 @@ const envSchema = z
     FIRST_PUBLICATION_OVERLAP_MINUTES: z.coerce.number().int().positive().default(30),
     MOVERS_BASE_URL: z.httpUrl().default('https://movers.angler.network'),
     SMART_WALLETS_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+    SMART_WALLETS_MAX: z.coerce.number().int().positive().default(300),
+    SMART_WALLETS_PAGE_SIZE: z.coerce.number().int().min(1).max(100).default(100),
     SMART_WALLETS_LOOKBACK_HOURS: z.coerce.number().int().positive().default(48),
     SMART_WALLET_NEWS_WINDOW_HOURS: z.coerce.number().int().positive().default(24),
     SMART_WALLET_MIN_BUY_USD: z.coerce.number().nonnegative().default(5),
@@ -397,6 +399,9 @@ export type Config = {
   smartWallets: {
     moversBaseUrl: string
     ttlSeconds: number
+    /** The most wallets read from Movers, all pages together, and the wallets of one page. */
+    maxWallets: number
+    pageSize: number
     lookbackHours: number
     /** The news of a token counts for a buy when it came out within this many hours after it. */
     newsWindowHours: number
@@ -552,6 +557,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     smartWallets: {
       moversBaseUrl: e.MOVERS_BASE_URL,
       ttlSeconds: e.SMART_WALLETS_TTL_SECONDS,
+      maxWallets: e.SMART_WALLETS_MAX,
+      pageSize: e.SMART_WALLETS_PAGE_SIZE,
       lookbackHours: e.SMART_WALLETS_LOOKBACK_HOURS,
       newsWindowHours: e.SMART_WALLET_NEWS_WINDOW_HOURS,
       minBuyUsd: e.SMART_WALLET_MIN_BUY_USD,

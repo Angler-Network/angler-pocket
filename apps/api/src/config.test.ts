@@ -80,6 +80,8 @@ describe('smart wallet settings', () => {
     expect(loadConfig(base).smartWallets).toEqual({
       moversBaseUrl: 'https://movers.angler.network',
       ttlSeconds: 300,
+      maxWallets: 300,
+      pageSize: 100,
       lookbackHours: 48,
       newsWindowHours: 24,
       minBuyUsd: 5,

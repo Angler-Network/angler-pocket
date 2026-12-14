@@ -1,4 +1,5 @@
-import { smartWalletsSchema, type SmartWallets } from '@angler-pocket/shared'
+import { smartWalletSchema, type SmartWallets } from '@angler-pocket/shared'
+import { z } from 'zod'
 
 import type { Config } from '../config'
 import { createRefreshing } from '../refreshing'
@@ -8,21 +9,37 @@ const SERVICE = 'movers'
 const TRACK_RECORD_PATH = '/api/wallets/track-record'
 const MS_PER_SECOND = 1000
 
+/** One page of the Movers answer: the wallets, and the offset of the next page (null on the last). */
+const pageSchema = z.object({
+  wallets: z.array(smartWalletSchema),
+  nextOffset: z.number().int().nonnegative().nullable(),
+})
+
+type Settings = Pick<Config['smartWallets'], 'moversBaseUrl' | 'maxWallets' | 'pageSize'>
+
 export type TrackRecord = { get(): Promise<SmartWallets> }
 
-/** The one read of the Movers API; the answer is checked with the shared schema here and nowhere else. */
-export function fetchTrackRecord(
-  { moversBaseUrl }: Pick<Config['smartWallets'], 'moversBaseUrl'>,
+/**
+ * Reads the pages of the Movers endpoint, the likely market makers too (the app hides them by default and offers a
+ * switch), up to `maxWallets`. The answer is checked with the shared schema here and nowhere else.
+ */
+export async function fetchTrackRecord(
+  { moversBaseUrl, maxWallets, pageSize }: Settings,
   timeoutMs: number,
   fetchImpl: Fetch = fetch,
 ): Promise<SmartWallets> {
-  return fetchJson({
-    fetchImpl,
-    service: SERVICE,
-    url: new URL(TRACK_RECORD_PATH, moversBaseUrl),
-    schema: smartWalletsSchema,
-    timeoutMs,
-  })
+  const wallets: SmartWallets = []
+  let offset: number | null = 0
+  while (offset !== null && wallets.length < maxWallets) {
+    const url = new URL(TRACK_RECORD_PATH, moversBaseUrl)
+    url.searchParams.set('includeMarketMakers', 'true')
+    url.searchParams.set('limit', String(pageSize))
+    url.searchParams.set('offset', String(offset))
+    const page = await fetchJson({ fetchImpl, service: SERVICE, url, schema: pageSchema, timeoutMs })
+    wallets.push(...page.wallets)
+    offset = page.wallets.length === 0 ? null : page.nextOffset
+  }
+  return wallets.slice(0, maxWallets)
 }
 
 /**
@@ -30,7 +47,7 @@ export function fetchTrackRecord(
  * down has nothing to serve and fails the request.
  */
 export function createTrackRecord(
-  settings: Pick<Config['smartWallets'], 'moversBaseUrl' | 'ttlSeconds'>,
+  settings: Settings & Pick<Config['smartWallets'], 'ttlSeconds'>,
   timeoutMs: number,
   fetchImpl: Fetch = fetch,
   now: () => number = Date.now,
