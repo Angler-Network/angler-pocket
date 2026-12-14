@@ -15,6 +15,7 @@ import { createCoingeckoRecorder, type MarketCoin } from './recording/coingecko'
 import { fixtureJson, recordAfterHours } from './recording/after-hours'
 import { chartJson, recordCharts } from './recording/charts'
 import { recordEarnings } from './recording/earnings'
+import { recordSmartWallets } from './recording/smart-wallets'
 import { RECORDER } from './recording/config'
 import { pickCandidates, solanaMint, toDemoToken } from './recording/pick-tokens'
 import { assertMarketClosed, forced } from './recording/market-guard'
@@ -167,4 +168,12 @@ console.log(
   `after hours: ${afterHours.items} feed items, ${afterHours.closedAtPublish} published while the market was closed`,
 )
 console.log(`earnings: ${earnings.events} events as of ${earnings.fixture.asOf}`)
+// The track records are another upstream: when Movers cannot be read, the recording keeps the file that it has.
+try {
+  console.log(`smart wallets: ${await recordSmartWallets(config, retrying)} wallets`)
+} catch (error) {
+  console.warn(
+    `smart wallets: not recorded, the old file stays (${error instanceof Error ? error.message : 'unknown'})`,
+  )
+}
 console.log(`coingecko calls: ${coingeckoCalls} (categories, coin list, top holders, snapshots, pools, candles)`)

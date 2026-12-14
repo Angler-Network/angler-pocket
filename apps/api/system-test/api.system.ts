@@ -15,11 +15,13 @@ import {
   newsFeedSchema,
   ohlcvCandleSchema,
   portfolioSchema,
+  smartWalletsSchema,
   stockSearchSchema,
   stockSchema,
   stockVenuesResponseSchema,
   stockVersionsSchema,
   versionComparisonSchema,
+  walletActivitySchema,
 } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
@@ -81,6 +83,8 @@ const PROBED_ROUTES = new Set([
   'GET /tokens/:mint/news',
   'GET /tokens/:mint/ohlcv',
   'GET /portfolio/:wallet',
+  'GET /smart-wallets',
+  'GET /smart-wallets/activity',
   'POST /rpc',
   'POST /swap',
 ])
@@ -137,6 +141,14 @@ describe('the API in demo mode, with no keys', () => {
     for (const event of result.events) {
       expect(Date.parse(event.endsAt)).toBeGreaterThan(Date.parse(result.asOf))
     }
+  })
+
+  it('serves the track records of smart wallets and an activity feed with no chain read', async () => {
+    smartWalletsSchema.parse(await get('/smart-wallets'))
+    const since = new Date(Date.now() - 3_600_000).toISOString()
+    const activity = walletActivitySchema.parse(await get(`/smart-wallets/activity?wallets=${WALLET}&since=${since}`))
+    expect(activity).toMatchObject({ buys: [], unavailable: [] })
+    expect((await fetch(`${API_URL}/smart-wallets/activity?wallets=nope&since=${since}`)).status).toBe(400)
   })
 
   it('serves the After Hours feed with news from closed hours and a move on Solana', async () => {

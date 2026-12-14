@@ -10,6 +10,8 @@ import {
   ohlcvCandleSchema,
   ohlcvTimeframeSchema,
   portfolioSchema,
+  SMART_WALLETS_FOLLOW_MAX,
+  smartWalletsSchema,
   stockSchema,
   stockSearchSchema,
   stockVenuesResponseSchema,
@@ -17,6 +19,7 @@ import {
   swapRequestSchema,
   swapResponseSchema,
   versionComparisonSchema,
+  walletActivitySchema,
 } from '@angler-pocket/shared'
 import { z } from 'zod'
 
@@ -241,6 +244,42 @@ export const routeTable: readonly RouteDoc[] = [
     response: earningsEventsSchema,
     example: '/earnings-events?tickers=NVDA,AAPL',
     errors: [invalidQuery, { status: 503, error: 'busy' }, upstream],
+  },
+  {
+    method: 'GET',
+    path: '/smart-wallets',
+    summary:
+      'Wallets that bought a token before news about it, from the Movers API: for each, the notes where it bought before the news (n), the notes where the price followed in the hour after (k), and the notes. Small samples, one hour window, correlation and not knowledge.',
+    response: smartWalletsSchema,
+    example: '/smart-wallets',
+    errors: [upstream],
+  },
+  {
+    method: 'GET',
+    path: '/smart-wallets/activity',
+    summary:
+      'The buys that the wallets made on chain since a time, each with the first Angler news about the token after the buy. A buy is a token that the wallet got while it gave a stablecoin or SOL. Read through our RPC, so it may lag; a wallet that could not be read in full is in unavailable.',
+    params: [
+      {
+        name: 'wallets',
+        in: 'query',
+        description: `Solana addresses separated by commas, at most ${SMART_WALLETS_FOLLOW_MAX}.`,
+        required: true,
+        type: 'string',
+        example: '11111111111111111111111111111111',
+      },
+      {
+        name: 'since',
+        in: 'query',
+        description: 'An ISO 8601 time, not older than the lookback of the API (SMART_WALLETS_LOOKBACK_HOURS).',
+        required: true,
+        type: 'string',
+        example: '2026-12-14T00:00:00Z',
+      },
+    ],
+    response: walletActivitySchema,
+    example: '/smart-wallets/activity?wallets=11111111111111111111111111111111&since=2026-12-14T00:00:00Z',
+    errors: [invalidQuery, { status: 503, error: 'busy' }],
   },
   {
     method: 'GET',
