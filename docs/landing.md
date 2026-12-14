@@ -9,7 +9,7 @@ the page, and every other request is the API. One container serves both, and the
 | `/download` | A redirect to the arm64 APK of the latest release; the buttons and the QR code point here, so they never go stale                                |
 | `/assets/*` | The files of `apps/api/public/landing/`: Sora (latin subset, 400 and 600), the Angler mark, the QR code, the OG image and the scripts            |
 
-The release line ("v0.2.2 · 60 MB · Android, arm64 · 13 Dec 2026") comes from the GitHub REST API
+The release line ("v0.2.7 · 60 MB · Android, arm64 · 14 Dec 2026") comes from the GitHub REST API
 (`LANDING_RELEASE_API_URL`), kept for `LANDING_RELEASE_TTL_SECONDS`. When GitHub cannot be read, the line and the button
 point to the releases page instead. The page may show a release up to one lookup old (two minutes); `/download` waits for
 the lookup once it has expired and is never cached (`cache-control: no-store`), so the first download after a new release

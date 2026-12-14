@@ -5,7 +5,7 @@
 ```
  Android phone (Seeker or emulator)                 Our backend                       External
 ┌──────────────────────────────────┐   HTTPS    ┌──────────────────────────┐    ┌──────────────────┐
-│ apps/mobile (Expo, React Native) │ ─────────▶ │ apps/api (Node, Hono)    │ ─▶ │ Coingecko API    │
+│ apps/mobile (Expo, React Native) │ ─────────▶ │ apps/api (Node, Hono)    │ ─▶ │ CoinGecko API    │
 │  - After Hours tab, buy / sell   │            │  - /after-hours          │    │ (onchain, OHLCV, │
 │  - wallet connect / sign (MWA)   │            │  - /earnings-events      │    │  categories)     │
 │  - portfolio, token, news        │            │  - /portfolio/:wallet    │    ├──────────────────┤
@@ -23,9 +23,9 @@
 - `apps/mobile` holds no API key. It knows one URL, `EXPO_PUBLIC_API_URL`, and talks only to `apps/api`. Its Solana
   reads (balances, `.skr` domain, Seeker Genesis Token) go through `POST /rpc`, which forwards JSON-RPC to
   `SOLANA_RPC_URL`, so the RPC provider URL and its key stay on the backend.
-- `apps/api` holds the Coingecko and Angler keys, validates every upstream response with zod, maps it to the
+- `apps/api` holds the CoinGecko and Angler keys, validates every upstream response with zod, maps it to the
   contract in `packages/shared`, and caches it in memory for `CACHE_TTL_SECONDS` (minutes, not days, per the
-  Coingecko terms).
+  CoinGecko terms).
 - `packages/shared` holds the zod schemas of the app-to-backend contract. Both sides parse with the same schema.
 - The API describes itself (#298). `apps/api/src/discovery/route-table.ts` lists every route once: its summary, parameters,
   request and response schema (from `packages/shared`) and one curl example. `GET /` (JSON index), `GET /openapi.json`
@@ -40,10 +40,10 @@
 
 1. The user connects a wallet through Mobile Wallet Adapter. The app gets the public key only.
 2. The app calls `GET /portfolio/:wallet`. The backend reads SPL and Token-2022 balances from Solana RPC, prices
-   each mint with the Coingecko onchain token endpoints (network `solana`), and returns holdings, total value and
+   each mint with the CoinGecko onchain token endpoints (network `solana`), and returns holdings, total value and
    24 h change. The price of a tokenized stock is per UI token (the onchain price divided by the Token-2022 multiplier
    that the backend reads from the chain); see [scaled-ui-amount.md](scaled-ui-amount.md).
-3. The token screen calls `GET /tokens/:mint/ohlcv` (Coingecko onchain OHLCV of the top pool; for SOL, the deepest pool of
+3. The token screen calls `GET /tokens/:mint/ohlcv` (CoinGecko onchain OHLCV of the top pool; for SOL, the deepest pool of
    wrapped SOL whose price is within `NATIVE_COIN_MAX_POOL_GAP_PCT` of the SOL price over all markets, which is also the
    price that SOL is shown at: pools of wrapped SOL against worthless tokens report huge reserves and a wrong price) and
    `GET /tokens/:mint/news`. Each news item carries a price reaction: the price at publication (from OHLCV) and the
@@ -56,10 +56,10 @@
    update interval. See [widget.md](widget.md).
 
 Demo mode: when `ANGLER_API_KEY` is empty (or `DEMO_MODE=true`), the backend serves Angler news from fixtures in
-`apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from Coingecko data at record
-time and records in the same run the Angler news (coin and equity), the ticker map rows, the Coingecko prices and OHLCV, and a sample wallet. The fixtures carry the recording time. In demo mode the backend computes market state and moves at that time, not at the clock time, so the recorded news and prices stay consistent. The Coingecko
+`apps/api/fixtures`. One committed script records the fixtures: it picks the tokens from CoinGecko data at record
+time and records in the same run the Angler news (coin and equity), the ticker map rows, the CoinGecko prices and OHLCV, and a sample wallet. The fixtures carry the recording time. In demo mode the backend computes market state and moves at that time, not at the clock time, so the recorded news and prices stay consistent. The CoinGecko
 onchain endpoints answer 401 without a key, so live mode needs `COINGECKO_API_KEY` (a free Demo key works), next to
-`ANGLER_API_KEY` and `SEC_USER_AGENT`; without a key, demo mode serves the recorded Coingecko data.
+`ANGLER_API_KEY` and `SEC_USER_AGENT`; without a key, demo mode serves the recorded CoinGecko data.
 `GET /tokens/:mint/news` answers for the tokenized stocks of the After Hours recording too, with the recorded news about their
 company (the same items as the feed, tagged with the symbol of the token), like live mode.
 
@@ -79,14 +79,14 @@ from a real story, so it stays.
 
 The headline feature. Issues #30 to #35.
 
-1. Ticker map (#30). Coingecko lists the tokenized stocks in the category `tokenized-stock` and in issuer categories
+1. Ticker map (#30). CoinGecko lists the tokenized stocks in the category `tokenized-stock` and in issuer categories
    such as `xstocks-ecosystem`. On 8 December that category had 131 coins, for example `nvidia-xstock` (`nvdax`).
-   The backend builds the map at run time from this data and caches it in memory for minutes, per the Coingecko terms.
+   The backend builds the map at run time from this data and caches it in memory for minutes, per the CoinGecko terms.
    It keeps the coins with a Solana platform address. It derives the underlying ticker from the symbol and name
    structure of each issuer. There is no hand list. One ticker can have several tokens; the read picks the most liquid
    one. `pnpm --filter @angler-pocket/api ticker-map-report` builds the map from the live API and prints the counts.
 
-   | 8 December 2026, 15 Coingecko calls                                                                                   | Coins |
+   | 8 December 2026, 15 CoinGecko calls                                                                                   | Coins |
    | --------------------------------------------------------------------------------------------------------------------- | ----: |
    | In the categories `tokenized-stock`, `xstocks-ecosystem`, `ondo-tokenized-assets`, `remora-markets-tokenized-rstocks` |  2042 |
    | Mapped cleanly (Solana mint, ticker from name and symbol)                                                             |   614 |
@@ -97,7 +97,7 @@ The headline feature. Issues #30 to #35.
    nine Ondo portfolios that are not stocks (`Ondo AI Leaders Portfolio`) and two issuer tokens whose name has no issuer
    structure (`Securitize`, `CURRENC Group Inc.`); the report prints the list.
 
-   The rules are in `apps/api/src/ticker-map/rules.ts`. The Coingecko name selects the issuer structure: `NVIDIA xStock`,
+   The rules are in `apps/api/src/ticker-map/rules.ts`. The CoinGecko name selects the issuer structure: `NVIDIA xStock`,
    `Circle (Ondo Tokenized Stock)`, `NVIDIA rStock`, `Nvidia (Backpack Securities)` or
    `Apple (Securitize Tokenized Stock)`. The symbol loses the issuer suffix: `nvdax` is NVDA, `crclon` is CRCL. A share
    class has a dot: `brk.bx` is BRK.B. The PreStocks and Republic pre-IPO tokens have no listed stock behind them,
@@ -139,10 +139,10 @@ The headline feature. Issues #30 to #35.
    move); the price at the bell is the open of the 15 minute onchain candle that starts at the bell (one request for a stock,
    `quarterHourCandle`, kept for the session), read only while the exchange is open and for `AFTER_HOURS_SESSION_MOVE_MINUTES` after
    its close. When that candle is missing or the read fails, both moves are `null` and the app leaves them out; they are never measured
-   from the hourly candle that holds the bell. Demo mode records hourly candles only, so its feed has no session moves. The other moves come from the hourly Coingecko
+   from the hourly candle that holds the bell. Demo mode records hourly candles only, so its feed has no session moves. The other moves come from the hourly CoinGecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
    liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
-   `afterHoursFeedSchema` in `packages/shared`; the app shows the Coingecko attribution under the data. An item whose
+   `afterHoursFeedSchema` in `packages/shared`; the app shows the CoinGecko attribution under the data. An item whose
    publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
    at its recording time (`asOf`), so the market state and the prices stay as recorded.
@@ -152,7 +152,7 @@ The headline feature. Issues #30 to #35.
    from the feed (so from the alerts and the widget, which read the feed) and the swap route refuses its mint. Two rules,
    independent of each other: the top pool holds less than `AFTER_HOURS_LIQUIDITY_FLOOR_USD` (or its reserve is unknown),
    or the pool price per share is more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` percent from the all-venue price of the
-   same stock (Coingecko RWA data, `/rwas/markets`, found by ticker in `/rwas/list` at run time; behind
+   same stock (CoinGecko RWA data, `/rwas/markets`, found by ticker in `/rwas/list` at run time; behind
    `createRwaReference`). A gap above `AFTER_HOURS_NOTE_REFERENCE_GAP_PCT` that is under that limit keeps the stock and puts the
    all-venue price, the gap (our calculation) and a `gapNoted` flag in the item as `allVenues`. A read that fails is not a
    verdict. A stock that has no all-venue price, or a ticker that two stocks share in the RWA list, is decided by the pool depth alone. When the
@@ -167,7 +167,7 @@ The headline feature. Issues #30 to #35.
    (#311) lists every token of the ticker that the ticker map holds (Solana mints, the ones the app can quote): issuer,
    pool price per share, `gapPct` to the all-venue price (our calculation), 24h volume (`volume_usd.h24` of the token read that
    already gives the price and the liquidity) and the liquidity of the top pool, the deepest first. It reads the map, the
-   snapshots and the reference price that the board and the stock guard read, so it asks Coingecko for nothing new. Tokens of the
+   snapshots and the reference price that the board and the stock guard read, so it asks CoinGecko for nothing new. Tokens of the
    same stock on other chains are not listed (the ticker map keeps Solana mints only). The stock screen shows them in a table
    under the venues and marks the cheapest version whose pool holds `STOCK_VERSION_MIN_LIQUIDITY_USD`; a tap opens the quote of
    that mint (`/swap/<ticker>?by=ticker&mint=<mint>`).
@@ -276,8 +276,8 @@ The headline feature. Issues #30 to #35.
   calls `signAndSendTransaction` of Mobile Wallet Adapter. The wallet shows it, signs it and sends it. The backend holds no
   key and sends nothing. A cancelled prompt is quiet (it is told by the code of the Mobile Wallet Adapter error, not by its
   text). The app checks the balance of the token that is spent, from the portfolio, before it lets the user sign.
-- **Test without money.** `pnpm --filter @angler-pocket/api simulate-swap` picks a stock from Coingecko data (category
-  `xstocks-ecosystem`), picks wallets from the Coingecko top holders of USDC and of the stock, builds a real buy and a real
+- **Test without money.** `pnpm --filter @angler-pocket/api simulate-swap` picks a stock from CoinGecko data (category
+  `xstocks-ecosystem`), picks wallets from the CoinGecko top holders of USDC and of the stock, builds a real buy and a real
   sell, and runs `simulateTransaction` with `sigVerify: false` and `replaceRecentBlockhash: true`. It sends nothing.
 
 ## Stack

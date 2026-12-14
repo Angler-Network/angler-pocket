@@ -34,17 +34,17 @@ Check the file with `sha256sum angler-pocket-v0.2.7-x86_64.apk`.
 3. The Markets screen opens with a chip that shows your short address and a check. **Settings** says "Signed in".
 4. Open a stock, tap **Buy**, tap a chip, and read the quote: the amount you get, the least you receive, the slippage, when it was quoted, and the price per share against the pool price.
 
-What we saw, on 13 December 2026, with this release: an Android 16 (API 36) x86_64 emulator image with Google APIs (Pixel 8 profile, 1080 x 2400), and the Fake Wallet 1.0.
+What we saw, on 14 December 2026, with release v0.2.7: an Android 16 (API 36) x86_64 emulator image with Google APIs (Pixel 6 profile, 1080 x 2400), wiped before the run, and the Fake Wallet 1.0.
 
 | Step                                   | Result                                                                                                                                                                                                              |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Connect wallet and Sign-In With Solana | Works. The wallet sheet says "Verification successful"; the app shows the signed-in chip and "Signed in" in Settings.                                                                                               |
-| Buy: amount and quote                  | Works. On a wallet with no funds the quote shows, with its time ("Quoted 22:23 UTC. It has no transaction to sign until the wallet holds enough."), and the button reads "Needs 10.00 USDC": it stops at the quote. |
+| Buy: amount and quote                  | Works. On a wallet with no funds the quote shows, with its time ("Quoted 06:52 UTC. It has no transaction to sign until the wallet holds enough."), and the button reads "Needs 10.00 USDC": it stops at the quote. |
 | Swap signed and confirmed on chain     | Not done on the emulator: the Fake Wallet holds no funds. It needs a funded wallet; see [docs/limits.md](docs/limits.md).                                                                                           |
 
 More to try: tap **Follow** on a stock and allow alerts; in **Settings** tap **Send test alert** and tap **Buy** on the notification (it opens the quote, one tap before the wallet); share a line such as "NVDA beats estimates" from any app to Angler Pocket.
 
-The recording and the stills of this run are in [docs/device-checklist.md](docs/device-checklist.md). To run the backend on recorded data with no key, see [Setup](#setup).
+The stills and the checks of this run are in [docs/device-checklist.md](docs/device-checklist.md). To run the backend on recorded data with no key, see [Setup](#setup).
 
 ## Features
 
@@ -109,15 +109,15 @@ the model knows is the move since the close. What it adds is a range from the me
 direction over a weekend (68% against 62% at 24 to 48 hours, 66% against 62% from 48 hours). The estimate is a guide with a
 range, not advice. Samples of one open share one gap, so the number of opens is the honest measure of how much data there is.
 
-## How Coingecko API is used
+## How CoinGecko API is used
 
-Coingecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
-screen that shows Coingecko data says "Powered by CoinGecko API" and links to coingecko.com; the home-screen widgets,
+CoinGecko data is the core of the app. The backend (`apps/api`) calls it with our key; the app never does. Every
+screen that shows CoinGecko data says "Powered by CoinGecko API" and links to coingecko.com; the home-screen widgets,
 where the line is short, say "Data by CoinGecko".
 
-The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llms.txt) is a short guide to every route with a curl for each, [`/openapi.json`](https://pocket-api.angler.network/openapi.json) is the OpenAPI 3.1 document, and `GET /` lists the routes as JSON. Every answer that holds Coingecko data is to be shown with "Data by CoinGecko API".
+The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llms.txt) is a short guide to every route with a curl for each, [`/openapi.json`](https://pocket-api.angler.network/openapi.json) is the OpenAPI 3.1 document, and `GET /` lists the routes as JSON. Every answer that holds CoinGecko data is to be shown with "Data by CoinGecko API".
 
-| What the user sees                                                                                                                             | Coingecko endpoint                                                                                                                                                                                            |
+| What the user sees                                                                                                                             | CoinGecko endpoint                                                                                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Which tokens on Solana are tokenized stocks, and for which ticker                                                                              | `/coins/markets?category=…` for the tokenized-stock categories (`tokenized-stock`, `xstocks-ecosystem` and the other issuer categories), `/coins/list?include_platform=true` for the Solana mint of each coin |
 | The price, 24h change and liquidity of a token, and of each wallet holding                                                                     | `/onchain/networks/solana/tokens/multi/{mints}` and `/onchain/simple/networks/solana/token_price/{mints}`                                                                                                     |
@@ -131,24 +131,24 @@ The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llm
 
 The price of a tokenized stock in the app is the price of its **top pool** on Solana (the pool with the deepest reserve),
 divided by the Token-2022 multiplier of that moment (see [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md)). It is not the
-token price that Coingecko publishes for the mint, which blends all pools and can differ for a thin token with a small second
+token price that CoinGecko publishes for the mint, which blends all pools and can differ for a thin token with a small second
 pool. The price, the chart and every move come from the same pool, so they agree with each other. The info sheet of the stock screen says "Largest
 pool on Solana", with the reserve of that pool.
 
-The pool price is checked against the **all-venue price** of the same stock: the Coingecko RWA price over all tokenized
+The pool price is checked against the **all-venue price** of the same stock: the CoinGecko RWA price over all tokenized
 venues (`/rwas/markets`), found by ticker. It is the reference of the stock guard and it is not the share price, so the app
 says "all tokenized venues". Two levels apply, each with a percent limit from the environment. A pool under the liquidity
 floor, or a pool price more than `AFTER_HOURS_MAX_REFERENCE_GAP_PCT` (5 by default) from the all-venue price, takes the
 stock out of the feed, the board, the alerts, the widget and the swap. A gap above `AFTER_HOURS_NOTE_REFERENCE_GAP_PCT`
 (1 by default) keeps the stock and carries the all-venue price and a flag in the feed (`allVenues`), so the app shows both
-prices and does not headline the move without them. The gap is our calculation, not a Coingecko field. A stock that
-Coingecko has no tokenized price for is judged by the depth of its pool alone, and a failed read is not a verdict. The venues
+prices and does not headline the move without them. The gap is our calculation, not a CoinGecko field. A stock that
+CoinGecko has no tokenized price for is judged by the depth of its pool alone, and a failed read is not a verdict. The venues
 come from `GET /stocks/{ticker}/venues`, and the tokenized versions of a stock, each with its gap to the all-venue price, from `GET /stocks/{ticker}/versions`. Demo mode has neither the all-venue price nor the venues: its versions come from the recording, with their pool price and liquidity, and with no gap and no volume.
 
 The ticker map is built from these categories at run time and kept in memory for minutes, never written down: on
 8 December 2026 the four tokenized-stock categories had 2,042 coins, of which 614 have a Solana mint and map to 490
 US tickers. The prices of the After Hours feed are cached for one to five minutes (`AFTER_HOURS_CACHE_TTL_SECONDS`, 300 by default; a feed built with failed candles is kept shorter) and all other prices for one minute (`CACHE_TTL_SECONDS`). The recorded fixtures of demo mode come from one committed script
-(`pnpm --filter @angler-pocket/api record-fixtures`) that picks every token from Coingecko data.
+(`pnpm --filter @angler-pocket/api record-fixtures`) that picks every token from CoinGecko data.
 
 The tokenized stocks are Token-2022 mints with a scaled UI amount, so the onchain pool price is per raw unit. The
 backend reads the multiplier of each mint from the chain and shows the price of one UI token (the onchain price divided
@@ -205,7 +205,7 @@ Everything else is new.
 
 ## Third-party services
 
-- **Coingecko API**: prices, onchain data and charts. See "How Coingecko API is used".
+- **CoinGecko API**: prices, onchain data and charts. See "How CoinGecko API is used".
 - **Jupiter** (Powered by Jupiter · Swap API v2): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
 
 ## Setup
