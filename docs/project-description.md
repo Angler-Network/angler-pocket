@@ -11,7 +11,7 @@ shut, with the news that moved them, on your lock screen and home screen, and yo
 your broker shows Friday's close. The tokenized stock of that company trades on Solana all the time. Angler Pocket shows
 its price, the move since the last close, the move since the story and its liquidity. You follow stocks, get an alert when
 news about one breaks, and buy or sell from the notification. The money step always stops one tap before the wallet: the
-wallet signs, never the app. A home-screen widget shows what the chain says for the stocks you follow. Share a news link into the app and it shows the earliest publication of that story that Angler holds, with the move of the stock token since then. Under a story, two tokenized versions of the same stock are compared over the same window. The wallet side
+wallet signs, never the app. A home-screen widget shows what the chain says for the stocks you follow. Share a news link into the app and it shows the earliest publication of that story that Angler holds, with the move of the stock token since then. Under a story, two tokenized versions of the same stock are compared over the same window. A Wallets tab lists wallets that bought a token before news about it and how often the price followed in the next hour; you can follow a wallet and get an alert when it buys. It shows a correlation, not knowledge of anything. The wallet side
 stays: connect once and see what your tokens are worth, what moved them and the news about them.
 
 **How the CoinGecko API is used.** It is the core of the app.

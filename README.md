@@ -2,7 +2,7 @@
 
 The regular US session ends at 4 PM ET. Solana does not close. News breaks on a Saturday, your broker shows Friday's close, and the tokenized Nvidia on Solana still trades. Angler Pocket puts its price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
 
-**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.2.8](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.2.8), built from commit [`5451203`](https://github.com/Angler-Network/angler-pocket/commit/5451203); this README describes it.
+**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.2.9](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.2.9), built from commit [`5e3aa28`](https://github.com/Angler-Network/angler-pocket/commit/5e3aa28); this README describes it.
 
 [Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Honest limits](docs/limits.md) · [Project description](docs/project-description.md) · [dApp Store readiness](docs/dapp-store.md) · [More screenshots](docs/screenshots.md)
 
@@ -28,17 +28,17 @@ Install the APK, connect a wallet, sign in, and read a quote. Nothing in it spen
 
 | File                                                                                                                                                                         | SHA-256                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [`angler-pocket-v0.2.8-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.8/angler-pocket-v0.2.8-arm64-v8a.apk) (Seeker, Android phones) | `49059d44e2babb557951391a6c601eb4e7aa1708aca34f0b2bbfca44ea37f8e3` |
-| [`angler-pocket-v0.2.8-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.8/angler-pocket-v0.2.8-x86_64.apk) (emulator)                     | `e91901301bfb171a6f451dbcbc64c732ac4531970db0d7146cf38ce2ec039efe` |
+| [`angler-pocket-v0.2.9-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.9/angler-pocket-v0.2.9-arm64-v8a.apk) (Seeker, Android phones) | `74f0c55b85d03715710b60143257fb2f5664f06a3f60d72c021a546cb51aae81` |
+| [`angler-pocket-v0.2.9-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.9/angler-pocket-v0.2.9-x86_64.apk) (emulator)                     | `b242cd7b5f119f154094e3d66b8a593dec8d661d77ff3f1d39694df698c96ccc` |
 
-Check the file with `sha256sum angler-pocket-v0.2.8-x86_64.apk`.
+Check the file with `sha256sum angler-pocket-v0.2.9-x86_64.apk`.
 
-1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.8-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
+1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.9-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
 2. Open Angler Pocket and tap **Connect wallet**. One wallet sheet connects and signs you in: it shows "Sign in with Solana", the name "Angler Pocket", the host `pocket-api.angler.network` and the status **Verification successful**. Tap **Sign in**.
 3. The Markets screen opens with a chip that shows your short address and a check. **Settings** says "Signed in".
 4. Open a stock, tap **Buy**, tap a chip, and read the quote: the amount you get, the least you receive, the slippage, when it was quoted, and the price per share against the pool price.
 
-What we saw, on 14 December 2026, with release v0.2.8: an Android 16 (API 36) x86_64 emulator image with Google APIs (Pixel 6 profile, 1080 x 2400), wiped before the run, and the Fake Wallet 1.0.
+What we saw, on 14 December 2026, with release v0.2.8 (on v0.2.9 the connect and sign-in steps were repeated the same day and gave the same result): an Android 16 (API 36) x86_64 emulator image with Google APIs (Pixel 6 profile, 1080 x 2400), wiped before the run, and the Fake Wallet 1.0.
 
 | Step                                   | Result                                                                                                                                                                                                              |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
