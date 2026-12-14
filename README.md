@@ -24,12 +24,12 @@ Install the APK, connect a wallet, sign in, and read a quote. Nothing in it spen
 
 | File                                                                                                                                                                         | SHA-256                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [`angler-pocket-v0.2.6-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.6/angler-pocket-v0.2.6-arm64-v8a.apk) (Seeker, Android phones) | `074d6a9952a3175156d44c906bcb0701c287d9a448b2ce51a547d0bc18905bfb` |
-| [`angler-pocket-v0.2.6-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.6/angler-pocket-v0.2.6-x86_64.apk) (emulator)                     | `a0120a10b9ca0161e28b2d18907b01916c316fc573751925a16fecd7c5099d61` |
+| [`angler-pocket-v0.2.7-arm64-v8a.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.7/angler-pocket-v0.2.7-arm64-v8a.apk) (Seeker, Android phones) | `34052da1a21dd4341bee562ee4b8d019e86ae3ed5cd8070c9d8030b28aed4807` |
+| [`angler-pocket-v0.2.7-x86_64.apk`](https://github.com/Angler-Network/angler-pocket/releases/download/v0.2.7/angler-pocket-v0.2.7-x86_64.apk) (emulator)                     | `7c6dea3ee384e104a81cd002d6dc1670fb20e37736f4bda52edb5580d7d5ff84` |
 
-Check the file with `sha256sum angler-pocket-v0.2.6-x86_64.apk`.
+Check the file with `sha256sum angler-pocket-v0.2.7-x86_64.apk`.
 
-1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.6-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
+1. Emulator: a fresh x86_64 image, then `adb install angler-pocket-v0.2.7-x86_64.apk` and `adb install fakewallet-v1-debug.apk` (the Solana Mobile Fake Wallet, from the [Mobile Wallet Adapter release v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1), SHA-256 `d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8`). On a Seeker or a phone, install the `arm64-v8a` file and use your wallet.
 2. Open Angler Pocket and tap **Connect wallet**. One wallet sheet connects and signs you in: it shows "Sign in with Solana", the name "Angler Pocket", the host `pocket-api.angler.network` and the status **Verification successful**. Tap **Sign in**.
 3. The Markets screen opens with a chip that shows your short address and a check. **Settings** says "Signed in".
 4. Open a stock, tap **Buy**, tap a chip, and read the quote: the amount you get, the least you receive, the slippage, when it was quoted, and the price per share against the pool price.

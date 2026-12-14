@@ -1,6 +1,6 @@
 # Demo script (2 minutes 40)
 
-The click path to film Angler Pocket v0.2.6 on an Android emulator, with the exact steps to trigger every shot. Total length
+The click path to film Angler Pocket v0.2.7 on an Android emulator, with the exact steps to trigger every shot. Total length
 2:30 to 2:45. The numbers on screen change every day: read them from the screen, not from this page.
 
 The story in one sentence: the regular US session ends at 4 PM ET. Solana does not close. News breaks at night or at the
@@ -27,7 +27,7 @@ every connect.
 
 ```bash
 export PATH=$PATH:~/Android/Sdk/platform-tools
-adb install -r angler-pocket-v0.2.6-x86_64.apk            # the file of the latest release
+adb install -r angler-pocket-v0.2.7-x86_64.apk            # the file of the latest release
 adb install fakewallet-v1-debug.apk
 adb shell cmd uimode night yes                            # dark mode: the widget is dark too
 adb shell locksettings set-disabled false                 # so that Sleep and Wake show a lock screen
@@ -44,7 +44,7 @@ adb shell locksettings set-disabled false                 # so that Sleep and Wa
 4. Open the app. The welcome screen shows first. **Look around first** is not needed: tap **Connect wallet** now, and **Sign
    in** in the wallet sheet, so that the app has a wallet. (You will show this sheet again in the film: see 0:50.)
 5. Follow `STOCK` **first**. Open it from Markets, News tab, and tap **Follow** (top right). The sheet "Get an alert when
-   STOCK news breaks after hours?" opens: tap **Allow**, tap **Allow** on the Android permission, tap **Done**. The test alert
+   STOCK news breaks after hours?" opens: tap **Allow**, tap **Allow** on the Android permission, tap **Send a sample alert** (the sheet closes itself, and the alert is in the notifications) or tap **Done**. The test alert
    names the story of the first stock you follow that has one, so follow only `STOCK` for the alert, then follow two more for
    the widget: in Markets, Movers, **press and hold** a row for one second (an empty star turns full; `adb shell input swipe 540 1190 540 1190 1200`).
 6. Set the rule of `STOCK` for the threshold shot: stock screen, scroll to **Your alert**, tap **2%** and **$1.00M**.
@@ -105,3 +105,11 @@ connect and sign-in shot (0:35 to 1:05) on a second, fresh emulator and cut it i
 - The widget shows an older time: Android refreshes it at most every 30 minutes. Open the app once first.
 - The wallet sheet says "Verification failed": the identity file does not match the APK. Stop and check
   [docs/identity.md](identity.md); the release workflow checks it, so a published release should never say so.
+
+## Optional inserts new in v0.2.7 (each about 15 s)
+
+Each insert is a real record: read the numbers from the screen, and say the time that the screen shows.
+
+- **Earliest we found.** The link of a news story that another source printed first. At the time of writing the pair is a CNBC link and a Bloomberg story about the Microsoft outage: `adb shell am start -a android.intent.action.SEND -t text/plain -p network.angler.pocket --es android.intent.extra.TEXT "https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html"`. The card shows the oldest publication with its UTC time, the link you shared, the move since the first publication and "Searched the last 48 h of news (en)". The scan covers the last 48 hours, so look for a fresh pair on the day: `curl -s "https://pocket-api.angler.network/news/first-publication?url=<link>"` must answer `"status":"matched"`.
+- **Same news, two markets.** `adb shell am start -a android.intent.action.VIEW -d anglerpocket://stock/NVDA`, scroll under the story to **Same news, two markets**. It shows two tokenized versions over one window, the difference in percentage points and "A gap between two pools is not proof of an arbitrage". It needs a stock with two versions that pass the pool checks; `curl -s "https://pocket-api.angler.network/stocks/NVDA/comparison?since=<story time>"` must answer `"status":"open"`.
+- **Since your alert.** After a test alert, open the story from the notification (or Buy on it: the card is above the quote). The price then and now each carry their read time, so wait for a feed read at least five minutes newer than the alert and pull to refresh; before that the card says "No price to compare yet" and that is the true state.

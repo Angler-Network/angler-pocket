@@ -7,6 +7,7 @@ down the phone, the Android version, the APK tag and the date.
 | Phone                                                        | Android     | APK tag | Date       | Tester                                                            |
 | ------------------------------------------------------------ | ----------- | ------- | ---------- | ----------------------------------------------------------------- |
 | Android emulator, Pixel 8 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.6  | 2026-12-13 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
+| Android emulator, Pixel 6 profile, x86_64, Google APIs image | 16 (API 36) | v0.2.7  | 2026-12-14 | Emulator run with the Solana Mobile Fake Wallet 1.0; no phone yet |
 
 **Before you start**
 
@@ -74,6 +75,20 @@ Connect the wallet. On an After Hours story, tap **Follow** for one stock.
 | 4.8 | Restart the phone, look at the home screen                                                   | Both widgets are still there and draw their last data (not a blank box).                                                                                                                     | ☐ / ☐       |
 
 ## Result
+
+### Run of 14 December 2026: release APK v0.2.7 on a fresh emulator
+
+Device: Android emulator, Pixel 6 profile (1080 x 2400), Android 16 (API 36), x86_64 image with Google APIs, wiped before the run. Wallet: the Solana Mobile Fake Wallet 1.0. Backend: the live API at the commit of the release. The stills are on the [evidence branch](https://github.com/Angler-Network/angler-pocket/tree/evidence/round2/r7).
+
+| Check                                                            | Result                                                                                                                                                                                    |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Certificate                                                      | Pass. `apksigner verify --print-certs` gave the V2 digest `49a31702...168449` for both APKs, the one in `assetlinks.json`.                                                                |
+| Connect and sign-in                                              | Pass. The sheet showed the host `pocket-api.angler.network` and **Verification successful**.                                                                                              |
+| Sheet over the Trade screen (found on v0.2.6 by an outside test) | Pass. The sample alert closes the "Alerts are on" sheet, and Buy on the notification opens the quote with no sheet over it.                                                               |
+| Since your alert                                                 | Pass. ANT: $117.38 then (read 06:50 UTC), $117.40 now (read 06:55 UTC), +0.02%, which is 100 x (117.40 / 117.38 - 1). Before a later feed read the card says it has nothing to compare.   |
+| Earliest we found                                                | Pass. The CNBC link showed the Bloomberg story of 00:44 UTC as the earliest, the link shared at 03:17 UTC (2 h 33 min later) and -0.11% since the first publication ($442.81 to $442.32). |
+| Same news, two markets                                           | Pass. NVDA: -0.50% ($128.00 to $127.36) and -0.33% ($127.67 to $127.25) over 2026-12-13 13:00 to 2026-12-14 06:00 UTC, a difference of -0.17 percentage points.                           |
+| Signed trade                                                     | Not run: the wallet holds no funds.                                                                                                                                                       |
 
 ### Run of 13 December 2026: release APK v0.2.6 on a fresh emulator (the run was first made with v0.2.5, and made again with v0.2.6)
 
