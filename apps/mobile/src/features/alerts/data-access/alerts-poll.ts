@@ -123,17 +123,19 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
     ...(tokenResult.ok ? tokenResult.data.items : [])
       .filter((alert) => !alerted.has(alert.id) && !afterHoursIds.has(alert.id))
       .map((alert) => ({ id: alert.id, publishedAt: alert.publishedAt, show: () => deps.present(alert) })),
-    ...afterHoursItems.map((item) => ({
-      id: item.id,
-      publishedAt: item.publishedAt,
-      show: () =>
-        deps.afterHours.present(
-          item,
-          afterHours?.heldMints.has(item.token.mint) ?? false,
-          ruleReason(item, afterHours?.rules[item.ticker]),
-          afterHours?.read ?? { asOf: item.market.lastCloseAt, items: [item] },
-        ),
-    })),
+    ...(afterHours === null
+      ? []
+      : afterHours.items.map((item) => ({
+          id: item.id,
+          publishedAt: item.publishedAt,
+          show: () =>
+            deps.afterHours.present(
+              item,
+              afterHours.heldMints.has(item.token.mint),
+              ruleReason(item, afterHours.rules[item.ticker]),
+              afterHours.read,
+            ),
+        }))),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const shown = candidates.slice(0, deps.limits.maxPerPoll)
 

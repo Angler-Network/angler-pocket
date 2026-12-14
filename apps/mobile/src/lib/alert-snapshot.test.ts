@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { alertSnapshotsSchema, makeSnapshot, sinceAlert, withSnapshot } from './alert-snapshot'
+import { alertSnapshotSchema, makeSnapshot, sinceAlert, withSnapshot } from './alert-snapshot'
 
 const MINT = 'So11111111111111111111111111111111111111112'
 const OTHER_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -72,7 +72,7 @@ describe('makeSnapshot', () => {
   })
 
   it('is valid for the schema it is saved under', () => {
-    expect(alertSnapshotsSchema.safeParse({ n1: snapshot }).success).toBe(true)
+    expect(alertSnapshotSchema.safeParse(snapshot).success).toBe(true)
   })
 })
 
@@ -124,9 +124,17 @@ describe('sinceAlert', () => {
   })
 
   it('labels a story that is older than the alert but reached the feed after it', () => {
-    const early = item({ id: 'e', publishedAt: '2026-12-13T20:00:00.000Z' })
+    const early = item({ id: 'e', publishedAt: '2026-12-13T22:40:00.000Z' })
     const since = sinceAlert(snapshot, { asOf: LATER, items: [item({}, 103), early] }, 3)
     expect(since.stories).toMatchObject([{ id: 'e', addedLater: true }])
+  })
+
+  it('compares with the feed of the alert, not with the clock of the phone', () => {
+    const skewed = { ...snapshot, createdAt: '2026-12-14T09:00:00.000Z' }
+    const fresh = item({ id: 'g', publishedAt: '2026-12-14T01:00:00.000Z' })
+    expect(sinceAlert(skewed, { asOf: LATER, items: [fresh] }, 3).stories).toMatchObject([
+      { id: 'g', addedLater: false },
+    ])
   })
 
   it('does not list a story from the future of the feed', () => {

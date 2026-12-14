@@ -2,7 +2,7 @@ import type { AfterHoursItem } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 /** What the app read when an After Hours alert was made: the later screens compare the feed with it. */
-const alertSnapshotSchema = z.object({
+export const alertSnapshotSchema = z.object({
   storyId: z.string(),
   ticker: z.string(),
   mint: z.string(),
@@ -20,8 +20,7 @@ const alertSnapshotSchema = z.object({
 export type AlertSnapshot = z.infer<typeof alertSnapshotSchema>
 
 /** The snapshots by story id; the newest keep their place when there are more than the limit. */
-export const alertSnapshotsSchema = z.record(z.string(), alertSnapshotSchema)
-export type AlertSnapshots = z.infer<typeof alertSnapshotsSchema>
+export type AlertSnapshots = Record<string, AlertSnapshot>
 
 /** The part of a feed read that the snapshot and the comparison need. */
 export type FeedRead = { asOf: string; items: readonly AfterHoursItem[] }
@@ -51,7 +50,7 @@ type SinceStory = {
   title: string
   source: string | null
   publishedAt: string
-  /** True when the story is older than the alert and reached the feed after it. */
+  /** True when the story is older than the feed the alert was made from, and reached the feed after it. */
   addedLater: boolean
 }
 
@@ -95,7 +94,7 @@ function priceSince(snapshot: AlertSnapshot, feed: FeedRead): SincePrice | null 
 export function sinceAlert(snapshot: AlertSnapshot, feed: FeedRead, maxStories: number): SinceAlert {
   const known = new Set([snapshot.storyId, ...snapshot.knownIds])
   const asOfMs = Date.parse(feed.asOf)
-  const createdMs = Date.parse(snapshot.createdAt)
+  const readMs = Date.parse(snapshot.readAt)
   const fresh = feed.items
     .filter((item) => item.ticker === snapshot.ticker && !known.has(item.id) && Date.parse(item.publishedAt) <= asOfMs)
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
@@ -107,7 +106,7 @@ export function sinceAlert(snapshot: AlertSnapshot, feed: FeedRead, maxStories: 
       title: item.title,
       source: item.source,
       publishedAt: item.publishedAt,
-      addedLater: Date.parse(item.publishedAt) <= createdMs,
+      addedLater: Date.parse(item.publishedAt) <= readMs,
     })),
     moreStories: Math.max(0, fresh.length - maxStories),
   }

@@ -80,9 +80,9 @@ export async function presentAfterHoursAlert(
   read: FeedRead,
   isTest = false,
 ): Promise<void> {
+  // The snapshot is a help for the story screen: it is saved beside the alert, and when storage refuses it the alert still shows.
+  const saved = saveAlertSnapshot(makeSnapshot(item, read, new Date())).catch(() => undefined)
   await ensureChannel()
-  // The snapshot is a help for the story screen: when storage refuses it, the alert still shows.
-  await saveAlertSnapshot(makeSnapshot(item, read, new Date())).catch(() => undefined)
   const { body, data, subtitle, title } = toAfterHoursNotification(item, {
     exchangeClock: marketClock,
     isTest,
@@ -101,6 +101,7 @@ export async function presentAfterHoursAlert(
     },
     trigger: { channelId: alerts.channelId },
   })
+  await saved
 }
 
 export async function presentSummary(count: number): Promise<void> {

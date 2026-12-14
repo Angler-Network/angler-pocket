@@ -29,7 +29,9 @@ export function AlertsUiSinceCard({ checkedAt, now, onOpenStory, since, ticker }
       <View className="gap-1 px-4 py-4">
         <Text className="text-caption text-app-muted">Alert created {formatUtcMoment(since.createdAt)}</Text>
         {price === null ? (
-          <Text className="text-label text-app-muted">No price to compare with this alert.</Text>
+          <Text className="text-label text-app-muted">
+            No price to compare yet: the feed has not been read again since the alert, or its price cannot be compared.
+          </Text>
         ) : (
           <>
             <Text className="text-label">

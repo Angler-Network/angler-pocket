@@ -1,20 +1,20 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { alerts } from '@/config'
-import {
-  type AlertSnapshot,
-  type AlertSnapshots,
-  alertSnapshotsSchema,
-  withSnapshot,
-} from '../../../lib/alert-snapshot'
+import { type AlertSnapshot, type AlertSnapshots, alertSnapshotSchema, withSnapshot } from '../../../lib/alert-snapshot'
 
-/** The saved snapshots; data that is not valid reads as none. */
+/** The saved snapshots; an entry that is not valid reads as none, and the others stay. */
 export async function readAlertSnapshots(): Promise<AlertSnapshots> {
   const raw = await AsyncStorage.getItem(alerts.snapshotsStorageKey)
   if (raw === null) return {}
   try {
-    const parsed = alertSnapshotsSchema.safeParse(JSON.parse(raw))
-    return parsed.success ? parsed.data : {}
+    const entries: unknown = JSON.parse(raw)
+    if (typeof entries !== 'object' || entries === null) return {}
+    const valid = Object.values(entries).flatMap((entry) => {
+      const parsed = alertSnapshotSchema.safeParse(entry)
+      return parsed.success ? [parsed.data] : []
+    })
+    return Object.fromEntries(valid.map((snapshot) => [snapshot.storyId, snapshot]))
   } catch {
     return {}
   }
