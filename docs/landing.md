@@ -64,8 +64,13 @@ Every value from the board and the feed is escaped, and only an https logo URL g
   `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its
   live price and the gap of its pool to all venues, and the top picked story, the one of the first alert card, titled
   with the move it was picked by ("since Fri close", else "since the news"); with no picked story the alert names no move.
+  The times on the phones are written in `LANDING_EXCHANGE_TIME_ZONE` (`America/New_York` by default) and named by
+  `LANDING_EXCHANGE_ZONE_LABEL` (`ET`).
   A missing value shows as a dash. From a 1400 px wide window the stage is wider and the phones are 1.3 times larger
   (343 px); the frame, its padding and its corners grow with them, so the frame stays 9:19.5.
+- The links of the page: `LANDING_REPO_URL` is the repository (the GitHub button, the footer and the releases link).
+  `LANDING_API_URL` (`https://pocket-api.angler.network` by default) is the public address of the API; the template can
+  use it as `{{api}}`, and no link on the page uses it today.
 - The footer is one slim, muted row: the GitHub repository with the same star count as the nav (no number when GitHub
   cannot be read), "Watch the demo" only when `DEMO_VIDEO_URL` is set, "by Angler" with the Angler mark
   (`LANDING_ANGLER_URL`), and "Data by CoinGecko" (`LANDING_COINGECKO_URL`).

@@ -11,7 +11,7 @@ shut, with the news that moved them, on your lock screen and home screen, and yo
 your broker shows Friday's close. The tokenized stock of that company trades on Solana all the time. Angler Pocket shows
 its price, the move since the last close, the move since the story and its liquidity. You follow stocks, get an alert when
 news about one breaks, and buy or sell from the notification. The money step always stops one tap before the wallet: the
-wallet signs, never the app. A home-screen widget shows what the chain says for the stocks you follow. The wallet side
+wallet signs, never the app. A home-screen widget shows what the chain says for the stocks you follow. Share a news link into the app and it shows the earliest publication of that story that Angler holds, with the move of the stock token since then. Under a story, two tokenized versions of the same stock are compared over the same window. The wallet side
 stays: connect once and see what your tokens are worth, what moved them and the news about them.
 
 **How the CoinGecko API is used.** It is the core of the app.
@@ -32,7 +32,7 @@ stays: connect once and see what your tokens are worth, what moved them and the 
 - The swap comes from Jupiter, and the backend simulates the exact transaction before the wallet sees it.
 - The prices of the Token-2022 stocks are divided by the multiplier read from the chain, so a split is never a fake move.
 - On a Seeker: the `.skr` name, the Seeker Genesis Token badge and the SKR balance.
-- Android native: two home-screen widgets and notifications with Buy and Sell buttons.
+- Android native: two home-screen widgets, notifications with Buy and Sell buttons, and Share to Pocket for text and news links.
 
 **Try it.** Install the APK from the latest GitHub release and open it. It needs no key. To connect a wallet on an
 emulator, install the Fake Wallet. The README has the steps, and demo mode runs the whole app from recorded data with no
