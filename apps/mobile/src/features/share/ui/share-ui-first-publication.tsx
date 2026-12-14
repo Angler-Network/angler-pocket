@@ -18,6 +18,8 @@ type ShareUiFirstPublicationProps = { story: FirstPublicationMatched }
 export function ShareUiFirstPublication({ story }: ShareUiFirstPublicationProps) {
   const { earliest, move, publications, scope, shared, ticker } = story
   const sharedIsEarliest = shared.id === earliest.id
+  // A link whose time is not after the earliest (a source that gives a date only) has no gap to name.
+  const sharedIsLater = Date.parse(shared.publishedAt) > Date.parse(earliest.publishedAt)
 
   return (
     <Card testID="first-publication-card">
@@ -29,7 +31,7 @@ export function ShareUiFirstPublication({ story }: ShareUiFirstPublicationProps)
       />
       {sharedIsEarliest ? null : (
         <ShareUiPublication
-          gap={publicationGap(earliest.publishedAt, shared.publishedAt)}
+          gap={sharedIsLater ? publicationGap(earliest.publishedAt, shared.publishedAt) : undefined}
           label="The link you shared"
           publication={shared}
           testID="first-publication-shared"

@@ -23,8 +23,9 @@ first `shareTarget.maxTextLength` characters are read (`apps/mobile/src/config.t
 
 ## A shared news link
 
-A text that holds an http(s) link (`firstLinkIn`, `apps/mobile/src/features/share/util/shared-link.ts`) opens a result card
-before anything else. The card shows the oldest publication that Angler found for the story of the link, the link that
+A text that holds an http(s) link (`firstLinkIn`, `apps/mobile/src/features/share/util/shared-link.ts`) and no Solana
+address (a link to a token on an explorer still opens the token) opens a result card before the ways above, which then
+apply only when the card has nothing to show. The card shows the oldest publication that Angler found for the story of the link, the link that
 was shared, and the move of the stock token since that first publication.
 
 `GET /news/first-publication?url=` (`apps/api/src/first-publication`) answers it:
@@ -40,7 +41,8 @@ was shared, and the move of the stock token since that first publication.
 3. The story is the item and the rows of `GET /v1/news/{id}/related` (which leaves the item itself out, so it is added).
    The publications are sorted by `published_at`, the first is the earliest. The first row of a story carries the entity
    tags; the repeats usually carry none, so the stock is the equity (`entities[].canonical_id` is its ticker, not the
-   `canonical_id` of the item) with the highest confidence of any row that is on the board.
+   `canonical_id` of the item) with the highest confidence of any row that is on the board. A row whose time is exactly
+   midnight UTC is a source that gave a date and no time: it is left out of the order, so it is never the earliest.
 4. The move is `100 x (P_latest / P_first - 1)` from one pool of the token of the stock: `P_first` is the close of the last
    minute with a trade before the first publication, `P_latest` the close of the latest completed minute (CoinGecko pool
    OHLCV, one minute candles). Each close is divided once by the Token-2022 multiplier in force in its own minute

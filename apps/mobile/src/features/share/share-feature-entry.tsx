@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router'
 
+import { findMint } from '@/features/share/util/resolve-shared-text'
 import { ShareFeatureLink } from '@/features/share/share-feature-link'
 import { ShareFeatureText } from '@/features/share/share-feature-text'
 import { firstLinkIn } from '@/features/share/util/shared-link'
@@ -10,6 +11,7 @@ import { firstLinkIn } from '@/features/share/util/shared-link'
  */
 export function ShareFeatureEntry() {
   const { text = '' } = useLocalSearchParams<{ text?: string }>()
-  const link = firstLinkIn(text)
+  // A Solana address wins over a link, as it does over everything else: an explorer link to a token opens the token.
+  const link = findMint(text) === null ? firstLinkIn(text) : null
   return link === null ? <ShareFeatureText text={text} /> : <ShareFeatureLink link={link} text={text} />
 }

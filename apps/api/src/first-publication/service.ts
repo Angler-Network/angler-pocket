@@ -40,6 +40,10 @@ function publicationOf(item: StoryItem): Publication {
   }
 }
 
+// A source that gives a date and no time is stored at midnight UTC. Such a time cannot say what came first, so it never
+// makes a publication the earliest.
+const hasTimeOfDay = (publication: Publication) => !publication.publishedAt.endsWith('T00:00:00.000Z')
+
 const oldestFirst = (a: Publication, b: Publication) =>
   Date.parse(a.publishedAt) - Date.parse(b.publishedAt) || Number(a.id) - Number(b.id)
 
@@ -93,7 +97,7 @@ export function createFirstPublication(deps: FirstPublicationDeps) {
     const stock = stockOf(rows, board, deps.limits)
     if (stock === null) return { status: 'none', scope }
 
-    const publications = rows.map(publicationOf).sort(oldestFirst)
+    const publications = rows.map(publicationOf).filter(hasTimeOfDay).sort(oldestFirst)
     const [earliest] = publications
     if (earliest === undefined) return { status: 'none', scope }
     return {

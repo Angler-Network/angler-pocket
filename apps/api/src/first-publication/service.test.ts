@@ -151,6 +151,15 @@ describe('first publication of a shared link', () => {
     ).toBe('none')
   })
 
+  it('does not let a time of midnight, which is a date without a time, make a publication the earliest', async () => {
+    const dateOnly = storyItem({ ...hindustanTimes, published_at: '2026-12-14T00:00:00Z' })
+    const { answer } = setup({ item: cnbc, deps: { feed: { related: () => Promise.resolve([bloomberg, dateOnly]) } } })
+    const found = await answer('x')
+    if (found.status !== 'matched') throw new Error('expected a match')
+    expect(found.earliest.id).toBe('1356565')
+    expect(found.publications.map((publication) => publication.id)).toEqual(['1356565', '1358281'])
+  })
+
   it('says unavailable while the news is still being read', async () => {
     expect(await setup({ status: 'warming' }).answer('x')).toEqual({ status: 'unavailable' })
   })
