@@ -10,6 +10,7 @@ import { TableRow } from '@/components/ui/table'
 import { links } from '@/config'
 import {
   describeGap,
+  describeHeadlineGap,
   formatPoints,
   formatWindow,
   NOT_PROOF_NOTE,
@@ -26,6 +27,8 @@ type AfterHoursUiHeadlineMarketsProps = {
   /** The close of the first candle and of the last candle of the window, ISO. */
   startAt: string
   endAt: string
+  /** The time of the headline, ISO. */
+  since: string
 }
 
 const MOVE_COLUMN = 'w-20 items-end'
@@ -66,11 +69,21 @@ function Row({ last, row, ticker }: RowProps) {
  * their difference in percentage points. Each row opens its pool. The difference is a reading of two pools, and the card
  * says that it is not proof of an arbitrage.
  */
-export function AfterHoursUiHeadlineMarkets({ endAt, gapPp, rows, startAt, ticker }: AfterHoursUiHeadlineMarketsProps) {
+export function AfterHoursUiHeadlineMarkets({
+  endAt,
+  gapPp,
+  rows,
+  since,
+  startAt,
+  ticker,
+}: AfterHoursUiHeadlineMarketsProps) {
   return (
     <Card testID="headline-markets">
       <CardHeader title="Same news, two markets" meta="Solana" />
-      <Text className="px-4 pt-3 text-caption text-app-muted" testID="headline-markets-window">
+      <Text className="px-4 pt-3 text-caption text-app-muted" testID="headline-markets-headline-gap">
+        {describeHeadlineGap(since, startAt)}
+      </Text>
+      <Text className="px-4 pt-1 text-caption text-app-muted" testID="headline-markets-window">
         {`Move over the same window for both: ${formatWindow(startAt, endAt)}`}
       </Text>
       {rows.map((row, index) => (

@@ -14,6 +14,10 @@ the headline. `GET /stocks/{ticker}/comparison?since={ISO time of the headline}`
 - Both versions use the same two instants. The start is the close of the first candle that closes at or after the
   headline. The end is the close of the latest candle that has closed and that both series have: a candle that is still
   open has no close.
+- The card says how long the headline waited for the window: "Headline 12:05 UTC, first shared price 13:00 UTC (55 min
+  later)". It is read from `since` and `startAt` of the answer, rounded to whole minutes and written as minutes up to
+  an hour and as hours and minutes over it. The window line under it names both ends of the window, the start and the
+  end (`endAt`), with their dates.
 - `movePct` is `end / start - 1` in percent for each version. `gapPp` is the move of the first row minus the move of the
   second, in percentage points. It is a reading of two pools, not proof of an arbitrage, and the card says so.
 
