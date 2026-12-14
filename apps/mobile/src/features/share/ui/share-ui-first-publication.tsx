@@ -3,6 +3,7 @@ import { View } from 'react-native'
 
 import { Text } from '@/components/text'
 import { Card, CardHeader } from '@/components/ui/card'
+import { shareTarget } from '@/config'
 import { publicationGap } from '@/features/share/util/publication-gap'
 import { scopeLine } from '@/features/share/util/scope-line'
 
@@ -41,6 +42,7 @@ export function ShareUiFirstPublication({ story }: ShareUiFirstPublicationProps)
       <View className="gap-1 border-t border-app-hairline px-4 py-3">
         <Text className="text-caption text-app-muted">{`${publications.length} publications of this story found.`}</Text>
         <Text className="text-caption text-app-muted">{scopeLine(scope)}</Text>
+        <Text className="text-caption text-app-muted">{shareTarget.languageCaption}</Text>
       </View>
     </Card>
   )

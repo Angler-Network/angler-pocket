@@ -49,6 +49,15 @@ The action ("Open MSFT") is pinned under the page, above the system navigation b
    OHLCV, one minute candles). Each close is divided once by the Token-2022 multiplier in force in its own minute
    (`adjustCandles`), so a split between them is not a move.
 
+   The answer carries both ends of the window as `move.atFirstAt` and `move.nowAt`: the end of each minute, in UTC. The
+   card writes the window next to the percent (`formatUtcWindow`), for example "-0.11% from 03:00 to 03:17 UTC"; a window
+   that crosses midnight in UTC names the month and the day on both ends ("from 12-13 21:59 to 12-14 03:17 UTC").
+
+The card ends with the number of publications, what was searched ("Searched the last 48 h of news (en) ...") and the line
+"English link search · related coverage may include other languages" (`shareTarget.languageCaption`,
+`apps/mobile/src/config.ts`): the index reads English news only, but the related items of a story can be in other
+languages, and a link in another language is not searched.
+
 What is left out: a link that is in no story of a stock on the board answers `none` and the card says "No matching story"
 with what was searched. The percent is hidden when the token has no pool, the pool has no candle before the first
 publication or none completed, a price is not positive, or the multiplier of the mint cannot be read. Demo mode has no

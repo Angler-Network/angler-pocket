@@ -267,6 +267,8 @@ export const shareTarget = {
   minNameLength: 4,
   // A shared link is asked about once; a second open of the screen within this time uses the answer.
   storyStaleMs: 60 * 1000,
+  // The search of the backend reads English news only; the related items of a story can be in other languages.
+  languageCaption: 'English link search · related coverage may include other languages',
 } as const
 
 // The versions of a stock change as slowly as its venues; the backend reads them from caches as well.
