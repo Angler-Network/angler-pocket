@@ -78,6 +78,7 @@ function setup(
     closes: closesOf,
     limits: { minEntityConfidence: 0.95, maxEquityTags: 3 },
     scope: { hours: 48, language: 'en' },
+    now: () => new Date('2026-12-14T05:00:00Z'),
     ...options.deps,
   })
   return { answer, related, closesOf }
@@ -116,6 +117,20 @@ describe('first publication of a shared link', () => {
     expect(found.status === 'matched' && found.publications.map((publication) => publication.id)).toEqual([
       '1356565',
       '1357206',
+      '1358281',
+    ])
+  })
+
+  it('leaves out a row older than the scan or later than the clock, which cannot lead the story', async () => {
+    const old = storyItem({ id: 1300000, url: 'https://old.example.com/a', published_at: '2026-10-01T08:00:00Z' })
+    const ahead = storyItem({ id: 1399999, url: 'https://ahead.example.com/a', published_at: '2026-12-15T08:00:00Z' })
+    const { answer } = setup({
+      item: cnbc,
+      deps: { feed: { related: () => Promise.resolve([old, ahead, bloomberg]) } },
+    })
+    const found = await answer('x')
+    expect(found.status === 'matched' && found.publications.map((publication) => publication.id)).toEqual([
+      '1356565',
       '1358281',
     ])
   })

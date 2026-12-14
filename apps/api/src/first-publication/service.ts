@@ -26,6 +26,7 @@ export type FirstPublicationDeps = {
   closes: (mint: string, at: Date) => Promise<MinuteCloses | null>
   limits: Pick<Config['news'], 'minEntityConfidence' | 'maxEquityTags'>
   scope: FirstPublicationScope
+  now: () => Date
 }
 
 function publicationOf(item: StoryItem): Publication {
@@ -43,6 +44,16 @@ function publicationOf(item: StoryItem): Publication {
 // A source that gives a date and no time is stored at midnight UTC. Such a time cannot say what came first, so it never
 // makes a publication the earliest.
 const hasTimeOfDay = (publication: Publication) => !publication.publishedAt.endsWith('T00:00:00.000Z')
+
+// A time that is later than the clock by more than this is a source clock that is wrong: it cannot lead or end a story.
+const CLOCK_SKEW_MS = 5 * 60_000
+const MS_PER_HOUR = 3_600_000
+
+/** Within the hours that the scan covers: an older row would make the card claim a story the scan did not read. */
+const withinScope = (scope: FirstPublicationScope, now: Date) => (publication: Publication) => {
+  const at = Date.parse(publication.publishedAt)
+  return at >= now.getTime() - scope.hours * MS_PER_HOUR && at <= now.getTime() + CLOCK_SKEW_MS
+}
 
 const oldestFirst = (a: Publication, b: Publication) =>
   Date.parse(a.publishedAt) - Date.parse(b.publishedAt) || Number(a.id) - Number(b.id)
@@ -97,7 +108,11 @@ export function createFirstPublication(deps: FirstPublicationDeps) {
     const stock = stockOf(rows, board, deps.limits)
     if (stock === null) return { status: 'none', scope }
 
-    const publications = rows.map(publicationOf).filter(hasTimeOfDay).sort(oldestFirst)
+    const publications = rows
+      .map(publicationOf)
+      .filter(hasTimeOfDay)
+      .filter(withinScope(scope, deps.now()))
+      .sort(oldestFirst)
     const [earliest] = publications
     if (earliest === undefined) return { status: 'none', scope }
     return {

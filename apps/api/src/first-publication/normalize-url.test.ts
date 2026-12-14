@@ -5,6 +5,12 @@ import { normalizeUrl } from './normalize-url'
 describe('normalizeUrl', () => {
   const cnbc = 'cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html'
 
+  it('keeps a fragment that is a route, which names a page of its own', () => {
+    expect(normalizeUrl('https://example.com/read#/article/5')).toBe('example.com/read#/article/5')
+    expect(normalizeUrl('https://example.com/read#!/a')).toBe('example.com/read#!/a')
+    expect(normalizeUrl('https://example.com/read#comments')).toBe('example.com/read')
+  })
+
   it('makes the scheme case, www, the fragment and a trailing slash irrelevant', () => {
     const links = [
       'https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html',

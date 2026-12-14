@@ -23,7 +23,7 @@ export function ShareUiFirstPublication({ story }: ShareUiFirstPublicationProps)
 
   return (
     <Card testID="first-publication-card">
-      <CardHeader meta={ticker} title="First publication" />
+      <CardHeader meta={ticker} title="Earliest we found" />
       <ShareUiPublication
         label={sharedIsEarliest ? 'Earliest we found, and the link you shared' : 'Earliest we found'}
         publication={earliest}

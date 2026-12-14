@@ -23,7 +23,7 @@ const isTracking = (name: string): boolean => {
 
 /**
  * The key by which two links to the same page are equal: no scheme (http and https are one page), the host in lower case
- * without `www.` and without a default port, no credentials, no fragment, no trailing slash, and the query without
+ * without `www.` and without a default port, no credentials, no fragment (except a route such as `#/article/5`), no trailing slash, and the query without
  * tracking parameters and in order. The path keeps its case, as a server may tell `/A` from `/a`. Null for a text that is
  * not an http(s) link. The link is only parsed here, never opened.
  */
@@ -42,5 +42,7 @@ export function normalizeUrl(link: string): string | null {
   const params = [...url.searchParams].filter(([name]) => !isTracking(name))
   params.sort(([a, aValue], [b, bValue]) => (a === b ? aValue.localeCompare(bValue) : a.localeCompare(b)))
   const query = params.length === 0 ? '' : `?${new URLSearchParams(params).toString()}`
-  return `${host}${port}${path}${query}`
+  // A fragment that is a route (#/article/5, #!/a) names a page of its own; any other fragment is a place in the page.
+  const route = /^#[!/]/.test(url.hash) ? url.hash : ''
+  return `${host}${port}${path}${query}${route}`
 }

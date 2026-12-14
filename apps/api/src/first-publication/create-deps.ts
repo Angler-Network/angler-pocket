@@ -28,5 +28,6 @@ export function createLiveFirstPublication(
     closes: (mint, at) => coingecko.market.minuteCloses(mint, at),
     limits: config.news,
     scope: { hours: windowHours, language: STORY_LANGUAGE },
+    now: () => new Date(),
   })
 }
