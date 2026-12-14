@@ -28,6 +28,8 @@ export function sharedWindow(
   stepSeconds: number,
 ): SharedWindow | ComparisonClosedReason {
   const series = [byTime(first), byTime(second)] as const
+  // Two candles of one time cannot both be the close of that hour: closed rather than one of them picked.
+  if (series[0].size < first.length || series[1].size < second.length) return 'candle_missing'
   const reachesBack = [first, second].every((candles) => {
     const earliest = Math.min(...candles.map((candle) => candle.time))
     return earliest < sinceSeconds

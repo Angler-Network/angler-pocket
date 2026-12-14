@@ -25,6 +25,11 @@ const second = series(range(0, 9), (hour) => 200 + 2 * hour)
 const NOW = BASE + 9 * HOUR + 1800
 
 describe('sharedWindow', () => {
+  it('is closed when a series holds two candles of one time', () => {
+    const twice = [...first, candle(4, 999)]
+    expect(sharedWindow(twice, second, BASE + 2 * HOUR + 300, NOW, HOUR)).toBe('candle_missing')
+  })
+
   it('starts at the first close after the headline and ends at the latest completed candle, the open one left out', () => {
     const window = sharedWindow(first, second, BASE + 2 * HOUR + 300, NOW, HOUR)
     expect(window).toEqual({

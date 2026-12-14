@@ -36,3 +36,5 @@ off by the older step, as for the chart.
 The recording holds the candles of the version that the feed shows. The recorder (`record-after-hours`) also reads the
 candles of the second version of each story's ticker, so a recording made after this change answers the comparison from
 the recording. A recording made before it has one series per stock, and the comparison is closed with `candle_missing`.
+
+With three or more reliable versions the two with the deepest top pool are compared; the others are left out. A failed read of the all-venue price skips the price-gap test of the guard for that read, so a comparison can show a pool that the guard did not vet against that price; the card is closed for a pool under the liquidity floor either way.
