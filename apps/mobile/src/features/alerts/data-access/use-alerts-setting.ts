@@ -82,9 +82,9 @@ export function useAlertsSetting(wallet: string | null) {
         const feed = await apiClient.getAfterHours()
         const heldMints = wallet === null ? new Set<string>() : await loadHeldMints(wallet)
         const story = feed.ok ? pickTestStory(feed.data.items, await loadFollowedTickers(), heldMints) : undefined
-        if (story !== undefined) {
+        if (feed.ok && story !== undefined) {
           if (!(await requestAlertPermission())) return 'blocked'
-          await presentAfterHoursAlert(story, heldMints.has(story.token.mint), null, true)
+          await presentAfterHoursAlert(story, heldMints.has(story.token.mint), null, feed.data, true)
           await rememberAlerted(story.id)
           await pollEarningsNight().catch(() => undefined)
           return 'test_sent'

@@ -5,10 +5,12 @@ import { AndroidImportance } from 'expo-notifications'
 import { alerts, marketClock } from '@/config'
 import { FOREGROUND_ALERT_BEHAVIOR } from '@/features/alerts/util/foreground-behavior'
 import { toAfterHoursNotification } from '@/lib/after-hours-alert'
+import { type FeedRead, makeSnapshot } from '@/lib/alert-snapshot'
 import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
 import { TRADE_ACTIONS } from '@/lib/notification-route'
 import { toNotificationContent, toNotificationSubtitle, toSummaryContent } from '@/lib/alert-notification'
 
+import { saveAlertSnapshot } from './alert-snapshots-store'
 import { saveEarningsRecords } from './earnings-store'
 
 const SUMMARY_IDENTIFIER = 'alerts-summary'
@@ -67,14 +69,20 @@ export async function presentAlert(alert: Alert, isTest = false): Promise<void> 
   })
 }
 
-/** An After Hours alert: news about a stock of the user that came out while its exchange was closed. */
+/**
+ * An After Hours alert: news about a stock of the user that came out while its exchange was closed. `read` is the feed the
+ * alert was made from: its price and stories are kept, so that the story can say later what changed since the alert.
+ */
 export async function presentAfterHoursAlert(
   item: AfterHoursItem,
   held: boolean,
   reason: string | null,
+  read: FeedRead,
   isTest = false,
 ): Promise<void> {
   await ensureChannel()
+  // The snapshot is a help for the story screen: when storage refuses it, the alert still shows.
+  await saveAlertSnapshot(makeSnapshot(item, read, new Date())).catch(() => undefined)
   const { body, data, subtitle, title } = toAfterHoursNotification(item, {
     exchangeClock: marketClock,
     isTest,

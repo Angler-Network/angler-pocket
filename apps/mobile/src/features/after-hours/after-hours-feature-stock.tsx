@@ -7,7 +7,9 @@ import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attributio
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useAlertRule } from '@/features/alerts/data-access/use-alert-rule'
+import { useSinceAlert } from '@/features/alerts/data-access/use-since-alert'
 import { AlertsUiRuleCard } from '@/features/alerts/ui/alerts-ui-rule-card'
+import { AlertsUiSinceCard } from '@/features/alerts/ui/alerts-ui-since-card'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useNextOpen } from '@/features/after-hours/data-access/use-next-open'
 import { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
@@ -115,6 +117,7 @@ export function AfterHoursStock({
   const versions = useStockVersions(subject.ticker)
   const nextOpen = useNextOpen(subject.ticker)
   const alertRule = useAlertRule(subject.ticker)
+  const sinceAlert = useSinceAlert(story?.id)
   const [infoOpen, setInfoOpen] = useState(false)
   const { address } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
@@ -156,6 +159,15 @@ export function AfterHoursStock({
       />
       <AfterHoursUiPriceSection asOfLabel={asOfLabel} chart={chart} item={subject} onInfo={() => setInfoOpen(true)} />
       {story === null ? noNews ? <AfterHoursUiNoNews /> : null : <AfterHoursUiStory item={story} now={now} />}
+      {sinceAlert === null ? null : (
+        <AlertsUiSinceCard
+          checkedAt={sinceAlert.checkedAt}
+          now={now}
+          onOpenStory={onOpenStory}
+          since={sinceAlert.since}
+          ticker={subject.ticker}
+        />
+      )}
       <AfterHoursUiWhereItTrades
         allVenues={subject.allVenues}
         venues={venues.venues}

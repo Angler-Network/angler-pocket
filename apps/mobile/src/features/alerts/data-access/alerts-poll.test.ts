@@ -34,6 +34,7 @@ function setup(
   const summaries: number[] = []
   const heldFlags: boolean[] = []
   const reasons: (string | null)[] = []
+  const reads: Parameters<AlertsPollDeps['afterHours']['present']>[3][] = []
   const fetchAlerts = vi.fn<AlertsPollDeps['fetchAlerts']>(() =>
     Promise.resolve(items === null ? { ok: false, error: { kind: 'network' } } : { ok: true, data: { items } }),
   )
@@ -65,7 +66,8 @@ function setup(
       loadRules: () => Promise.resolve(rules),
       loadHeldMints: heldMints,
       loadNightTickers: () => Promise.resolve(new Set(nights)),
-      present: (item, held, reason) => {
+      present: (item, held, reason, read) => {
+        reads.push(read)
         shown.push(item.id)
         heldFlags.push(held)
         reasons.push(reason)
@@ -73,7 +75,7 @@ function setup(
       },
     },
   }
-  return { deps, fetchAlerts, heldFlags, reasons, saved, shown, summaries }
+  return { deps, fetchAlerts, heldFlags, reads, reasons, saved, shown, summaries }
 }
 
 const enabled: AlertsState = {
@@ -190,6 +192,12 @@ describe('runAlertsPoll', () => {
       expect(await runAlertsPoll(noWallet.deps)).toBe('done')
       expect(noWallet.shown).toEqual(['s1'])
       expect(noWallet.fetchAlerts).not.toHaveBeenCalled()
+    })
+
+    it('gives each alert the feed it was made from, for the snapshot of the alert', async () => {
+      const run = setup(enabled, [], [fresh], ['NVDA'])
+      expect(await runAlertsPoll(run.deps)).toBe('done')
+      expect(run.reads).toEqual([{ asOf: NOW.toISOString(), items: [fresh] }])
     })
 
     it('leaves the story of a company with an earnings night to that notification, and remembers it', async () => {
