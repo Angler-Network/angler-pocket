@@ -10,8 +10,8 @@ export type Pending =
   /** News that came out after a buy of the wallet; `at` is its publication. */
   | { kind: 'news'; key: string; at: string; buy: WalletBuy }
 
-export const buyKey = (buy: WalletBuy): string => `buy:${buy.signature}`
-export const newsKey = (buy: WalletBuy): string => `news:${buy.signature}:${buy.news?.id ?? ''}`
+const buyKey = (buy: WalletBuy): string => `buy:${buy.signature}`
+const newsKey = (buy: WalletBuy): string => `news:${buy.signature}:${buy.news?.id ?? ''}`
 
 /**
  * The instant from which a followed wallet is read: a little before its last read, so a buy that the chain showed late

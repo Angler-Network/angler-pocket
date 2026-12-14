@@ -1,7 +1,7 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-export const activityStateSchema = z.object({
+const activityStateSchema = z.object({
   /** Per followed wallet: the instant that its transactions were last read up to. */
   sinceByWallet: z.record(solanaAddressSchema, z.iso.datetime()),
   /** The keys of the buys and the news that the user was told about, newest first. */

@@ -9,6 +9,8 @@ import { useRefreshAlertsStateOnFocus } from '@/features/alerts/data-access/use-
 import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setting'
 import { followingStatus } from '@/features/alerts/util/following-status'
 import { AlertsUiSettings } from '@/features/alerts/ui/alerts-ui-settings'
+import { useFollowedWallets } from '@/features/smart-wallets/data-access/use-followed-wallets'
+import { walletsStatus } from '@/features/smart-wallets/util/wallet-copy'
 import { SettingsUiAbout } from '@/features/settings/ui/settings-ui-about'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { SeekerFeatureCard } from '@/features/seeker/seeker-feature-card'
@@ -34,6 +36,7 @@ export function SettingsFeatureEntry() {
   const { connectedAddress: address } = useActiveWallet()
   const alerts = useAlertsSetting(address)
   const { followed } = useFollowing()
+  const followedWallets = useFollowedWallets().followed
   useRefreshAlertsStateOnFocus()
 
   return (
@@ -55,6 +58,7 @@ export function SettingsFeatureEntry() {
         onSendTest={() => void alerts.sendTest()}
         onToggle={(enabled) => void alerts.setEnabled(enabled)}
         status={followingStatus(followed.length, alerts.enabled, alerts.lastCheckedAt)}
+        walletsStatus={walletsStatus(followedWallets.length)}
       />
       <ShellUiThemeSwitcher />
       <SettingsUiAbout links={ABOUT_LINKS} version={`${app.name} ${Constants.expoConfig?.version ?? ''}`.trim()} />

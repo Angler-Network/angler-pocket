@@ -63,6 +63,7 @@ function AppStack() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="after-hours/[id]" options={{ title: 'After Hours' }} />
           <Stack.Screen name="share" options={{ title: 'Shared text' }} />
+          <Stack.Screen name="smart-wallet/[wallet]" options={{ title: 'Wallet' }} />
           <Stack.Screen name="stock/[ticker]" options={{ title: 'Stock' }} />
           <Stack.Screen name="swap/[id]" options={{ title: 'Trade' }} />
           <Stack.Screen name="token/[mint]" options={{ title: 'Token' }} />

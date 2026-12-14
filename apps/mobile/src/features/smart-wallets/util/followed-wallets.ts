@@ -2,7 +2,7 @@ import { SMART_WALLETS_FOLLOW_MAX, solanaAddressSchema } from '@angler-pocket/sh
 import { z } from 'zod'
 
 /** `followedAt` is when the user followed: a buy before it never alerts. */
-export const followedWalletsSchema = z.array(z.object({ wallet: solanaAddressSchema, followedAt: z.iso.datetime() }))
+const followedWalletsSchema = z.array(z.object({ wallet: solanaAddressSchema, followedAt: z.iso.datetime() }))
 export type FollowedWallets = z.infer<typeof followedWalletsSchema>
 
 /** The saved list; nothing saved, or data that is not a list of followed wallets, reads as none. */
@@ -25,8 +25,4 @@ export function toggleWallet(list: FollowedWallets, wallet: string, now: Date): 
   }
   if (list.length >= SMART_WALLETS_FOLLOW_MAX) return { kind: 'full', list }
   return { kind: 'followed', list: [...list, { wallet, followedAt: now.toISOString() }] }
-}
-
-export function isFollowed(list: FollowedWallets, wallet: string): boolean {
-  return list.some((entry) => entry.wallet === wallet)
 }

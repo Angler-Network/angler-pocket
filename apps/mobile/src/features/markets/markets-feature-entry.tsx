@@ -10,11 +10,12 @@ import { MarketsUiPhaseNote } from '@/features/markets/ui/markets-ui-phase-note'
 import { MarketsUiHeader } from '@/features/markets/ui/markets-ui-header'
 import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-ui-segments'
 import { MarketsUiStatusBackdrop } from '@/features/markets/ui/markets-ui-status-backdrop'
+import { SmartWalletsFeatureEntry } from '@/features/smart-wallets/smart-wallets-feature-entry'
 import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
 import { usePullRefresh } from '@/features/shell/data-access/use-pull-refresh'
 import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
 
-const REFRESH_KEYS = [['after-hours']] as const
+const REFRESH_KEYS = [['after-hours'], ['smart-wallets']] as const
 // One scroll event a frame is enough to know whether the board has left its top.
 const SCROLL_EVENT_THROTTLE_MS = 16
 
@@ -67,24 +68,28 @@ export function MarketsFeatureEntry() {
           ) : (
             <>
               <MarketsUiSegments onSelect={setSegment} selected={segment} />
-              <MarketsUiContent
-                error={board.error}
-                followed={board.followed}
-                following={board.following}
-                loaded={board.loaded}
-                moversLabel={board.moversLabel}
-                news={board.news}
-                newsLoaded={board.newsLoaded}
-                now={board.now}
-                onOpenStock={openStock}
-                onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
-                onRetry={board.refresh}
-                onToggleFollow={board.toggleFollow}
-                phase={board.phase}
-                rows={board.board}
-                segment={segment}
-                suggestions={board.suggestions}
-              />
+              {segment === 'wallets' ? (
+                <SmartWalletsFeatureEntry />
+              ) : (
+                <MarketsUiContent
+                  error={board.error}
+                  followed={board.followed}
+                  following={board.following}
+                  loaded={board.loaded}
+                  moversLabel={board.moversLabel}
+                  news={board.news}
+                  newsLoaded={board.newsLoaded}
+                  now={board.now}
+                  onOpenStock={openStock}
+                  onOpenStory={(id) => router.push({ pathname: '/after-hours/[id]', params: { id } })}
+                  onRetry={board.refresh}
+                  onToggleFollow={board.toggleFollow}
+                  phase={board.phase}
+                  rows={board.board}
+                  segment={segment}
+                  suggestions={board.suggestions}
+                />
+              )}
             </>
           )}
           <MarketsUiFooter />
