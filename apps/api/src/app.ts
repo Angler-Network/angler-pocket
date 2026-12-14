@@ -8,6 +8,7 @@ import { createAfterHoursService } from './after-hours/service'
 import { createStockDetail } from './after-hours/stock-detail'
 import { createStockSearch } from './after-hours/stock-search'
 import { createStockVersions } from './after-hours/stock-versions'
+import { createVersionComparison } from './after-hours/version-comparison'
 import { createCoingeckoData } from './coingecko'
 import { createLandingMarket } from './landing/market'
 import { landingSite } from './landing/routes'
@@ -111,6 +112,7 @@ export function createApp(config: Config) {
       ),
       createStockVersions(afterHoursDeps, config.afterHours),
       nextOpen,
+      createVersionComparison(afterHoursDeps, config.afterHours),
     ),
   )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))

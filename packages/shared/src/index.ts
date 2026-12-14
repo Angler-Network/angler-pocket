@@ -1,5 +1,6 @@
 export * from './after-hours'
 export * from './board'
+export * from './comparison'
 export * from './earnings'
 export * from './first-publication'
 export * from './identity'

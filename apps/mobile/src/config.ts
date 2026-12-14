@@ -55,6 +55,8 @@ export const identity = {
 export const links = {
   coingecko: 'https://www.coingecko.com/en/api?utm_source=angler-pocket&utm_medium=referral',
   explorerTransaction: 'https://solscan.io/tx/',
+  // A pool of Solana by its address, on the onchain pages of Coingecko.
+  pool: 'https://www.geckoterminal.com/solana/pools/',
   // The deep link of the app (the scheme of app.json), for a widget row that opens a story.
   appUrl: 'anglerpocket://',
   // The About card of Settings.
@@ -269,6 +271,9 @@ export const shareTarget = {
 
 // The versions of a stock change as slowly as its venues; the backend reads them from caches as well.
 export const STOCK_VERSIONS_QUERY_STALE_MS = 10 * 60 * 1000
+
+// Two versions moved since a headline over closed hourly candles: a quarter of an hour of staleness changes nothing.
+export const HEADLINE_COMPARISON_QUERY_STALE_MS = 15 * 60 * 1000
 
 // A version counts as one to buy when the top pool of its token holds at least this many USD.
 export const STOCK_VERSION_MIN_LIQUIDITY_USD = 100_000
