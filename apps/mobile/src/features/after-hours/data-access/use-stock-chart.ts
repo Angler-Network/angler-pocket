@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
-import { type StockRange, sinceClosePoints, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
+import {
+  headerMovePct,
+  type StockRange,
+  sinceClosePoints,
+  stockRange,
+  stockRanges,
+} from '@/features/after-hours/util/stock-range'
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
 import { periodChangePct } from '@/lib/chart-points'
@@ -24,8 +30,6 @@ export function useStockChart(item: StockSubject) {
   const range = closeUnavailable ? 'day' : chosen
   const points = closeUnavailable ? chart.dayPoints : (sinceClose ?? chart.points)
 
-  // The headline move of "Since close" is the backend's, as on the board; the other ranges read it off the line.
-  const movePct = range === 'close' ? item.moveSinceLastClosePct : periodChangePct(points)
   // The price in the header and the one the info sheet explains are this one point: its price and the time it was traded.
   const restingPoint = chart.dayPoints.at(-1) ?? chart.points.at(-1)
   const restingPrice = {
@@ -33,12 +37,16 @@ export function useStockChart(item: StockSubject) {
     /** Unix seconds; null while the price is the one of the feed item. */
     time: restingPoint?.time ?? null,
   }
+  // "Since close" is read off the price shown and the close, not the feed's own move, which can be an older read.
+  const rangeChangePct = periodChangePct(points)
+  const movePct = headerMovePct(range, restingPrice.priceUsd, item.priceAtLastCloseUsd, rangeChangePct)
   const theme = useChartTheme()
 
   return {
     isRefetching: chart.isRefetching,
     isSwitching: chart.isSwitching,
     movePct,
+    rangeChangePct,
     options: closeUnavailable ? stockRanges.filter((option) => option.id !== 'close') : stockRanges,
     points,
     // With no close range the day is drawn: its own failure must show, not a load that never ends.

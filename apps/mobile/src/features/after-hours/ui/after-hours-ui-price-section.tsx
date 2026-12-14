@@ -8,7 +8,7 @@ import { AfterHoursUiCloseLine } from '@/features/after-hours/ui/after-hours-ui-
 import { AfterHoursUiQuote } from '@/features/after-hours/ui/after-hours-ui-quote'
 import { formatChartTime } from '@/features/after-hours/util/chart-time'
 import { weekdayOf } from '@/features/after-hours/util/market-label'
-import { rangeCaption } from '@/features/after-hours/util/stock-range'
+import { headerMovePct, rangeCaption } from '@/features/after-hours/util/stock-range'
 import type { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 
@@ -26,6 +26,9 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
   const touched = activeTime === null ? undefined : chart.points.find((point) => point.time === activeTime)
   const closeWeekday = weekdayOf(item.market.lastCloseAt, marketClock.timeZone)
 
+  const priceUsd = touched?.close ?? chart.restingPrice.priceUsd
+  const movePct = headerMovePct(chart.range, priceUsd, item.priceAtLastCloseUsd, chart.rangeChangePct)
+
   return (
     <View className="gap-3">
       <AfterHoursUiQuote
@@ -34,8 +37,8 @@ export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: Aft
             ? rangeCaption(chart.range, item.market.lastCloseAt, marketClock.timeZone)
             : formatChartTime(touched.time, chart.range, marketClock)
         }
-        movePct={chart.movePct}
-        priceUsd={touched?.close ?? chart.restingPrice.priceUsd}
+        movePct={movePct}
+        priceUsd={priceUsd}
       />
       <AfterHoursUiCloseLine
         closePriceUsd={item.priceAtLastCloseUsd}

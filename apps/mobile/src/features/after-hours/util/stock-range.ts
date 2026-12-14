@@ -49,3 +49,19 @@ export function sinceClosePoints(
   const after = hourly.filter((point) => point.time > closeSeconds)
   return after.length === 0 ? null : [{ time: closeSeconds, close: priceAtCloseUsd }, ...after]
 }
+
+/**
+ * The move beside the price. "Since close" is read off the two numbers on the screen, the price shown and the close
+ * line, so a price and a move can never come from two reads of the feed. The other ranges use the move across the line.
+ */
+export function headerMovePct(
+  range: StockRange,
+  priceUsd: number | null,
+  priceAtCloseUsd: number,
+  rangeChangePct: number | null,
+): number | null {
+  if (range !== 'close') return rangeChangePct
+  if (priceUsd === null || !Number.isFinite(priceUsd) || !Number.isFinite(priceAtCloseUsd) || priceAtCloseUsd <= 0)
+    return null
+  return 100 * (priceUsd / priceAtCloseUsd - 1)
+}
