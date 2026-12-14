@@ -16,6 +16,7 @@ export function AfterHoursFeatureHeadlineMarkets({ publishedAt, ticker }: AfterH
       endAt={comparison.endAt}
       gapPp={comparison.gapPp}
       rows={comparison.rows}
+      since={comparison.since}
       startAt={comparison.startAt}
       ticker={comparison.ticker}
     />
