@@ -94,6 +94,7 @@ export const testConfig: Config = {
     maxCoinTags: 5,
     maxEquityTags: 3,
   },
+  firstPublication: { windowHours: 48, maxPages: 10, refreshSeconds: 60, overlapMinutes: 30 },
   alerts: { minImportance: 35 },
   rateLimit: {
     windowMs: 60_000,

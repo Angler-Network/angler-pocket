@@ -9,6 +9,7 @@ import {
   APP_ICON_PATH,
   ASSET_LINKS_PATH,
   earningsEventsSchema,
+  firstPublicationSchema,
   healthSchema,
   nextOpenSchema,
   newsFeedSchema,
@@ -74,6 +75,7 @@ const PROBED_ROUTES = new Set([
   'GET /stocks/:ticker/versions',
   'GET /stocks/:ticker/next-open',
   'GET /news',
+  'GET /news/first-publication',
   'GET /tokens/:mint/news',
   'GET /tokens/:mint/ohlcv',
   'GET /portfolio/:wallet',
@@ -115,6 +117,16 @@ describe('the API in demo mode, with no keys', () => {
     expect(newsFeedSchema.parse(await get(`/news?mints=${WSOL_MINT}&limit=5`)).items.length).toBeGreaterThan(0)
     expect(newsFeedSchema.parse(await get(`/tokens/${WSOL_MINT}/news?limit=5`)).items.length).toBeGreaterThan(0)
     expect(alertsSchema.parse(await get(`/alerts?wallet=${WALLET}&since=${LONG_AGO}`)).items.length).toBeGreaterThan(0)
+  })
+
+  it('leaves the answer about a shared link to the live mode: the demo has no news archive to search', async () => {
+    const link = encodeURIComponent(
+      'https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html',
+    )
+    expect(firstPublicationSchema.parse(await get(`/news/first-publication?url=${link}`))).toEqual({
+      status: 'unavailable',
+    })
+    expect((await fetch(`${API_URL}/news/first-publication?url=nothing`)).status).toBe(400)
   })
 
   it('serves the earnings events under way at the recording, each ending after it', async () => {

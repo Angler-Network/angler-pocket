@@ -173,6 +173,10 @@ const envSchema = z
     NEWS_MAX_AGE_DAYS: z.coerce.number().positive().max(MAX_NEWS_AGE_DAYS).default(30),
     NEWS_MAX_COIN_TAGS: z.coerce.number().int().positive().default(5),
     NEWS_MAX_EQUITY_TAGS: z.coerce.number().int().positive().default(3),
+    FIRST_PUBLICATION_WINDOW_HOURS: z.coerce.number().int().positive().default(48),
+    FIRST_PUBLICATION_MAX_PAGES: z.coerce.number().int().positive().default(250),
+    FIRST_PUBLICATION_REFRESH_SECONDS: z.coerce.number().int().positive().default(60),
+    FIRST_PUBLICATION_OVERLAP_MINUTES: z.coerce.number().int().positive().default(30),
     ALERTS_MIN_IMPORTANCE: z.coerce.number().int().min(0).max(MAX_IMPORTANCE).default(35),
     JUPITER_BASE_URL: z.httpUrl().default('https://api.jup.ag/swap/v2'),
     JUPITER_API_KEY: optionalSecret,
@@ -361,6 +365,17 @@ export type Config = {
     /** The same for the equities (companies with a ticker) that an item is tagged with. */
     maxEquityTags: number
   }
+  /** The scan of the recent news for the link that a user shares (`/news/first-publication`). */
+  firstPublication: {
+    /** The news of this many hours is read; a link that is in no story of this news has no match. */
+    windowHours: number
+    /** The most pages of 200 items that one read of the window may take. */
+    maxPages: number
+    /** The scan is read again after this long, from where the last one ended. */
+    refreshSeconds: number
+    /** A read starts this long before the end of the last one, as Angler lists an item under the time of its source. */
+    overlapMinutes: number
+  }
   alerts: { minImportance: number }
   rateLimit: {
     windowMs: number
@@ -492,6 +507,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxAgeMs: e.NEWS_MAX_AGE_DAYS * MS_PER_DAY,
       maxCoinTags: e.NEWS_MAX_COIN_TAGS,
       maxEquityTags: e.NEWS_MAX_EQUITY_TAGS,
+    },
+    firstPublication: {
+      windowHours: e.FIRST_PUBLICATION_WINDOW_HOURS,
+      maxPages: e.FIRST_PUBLICATION_MAX_PAGES,
+      refreshSeconds: e.FIRST_PUBLICATION_REFRESH_SECONDS,
+      overlapMinutes: e.FIRST_PUBLICATION_OVERLAP_MINUTES,
     },
     alerts: { minImportance: e.ALERTS_MIN_IMPORTANCE },
     rateLimit: {

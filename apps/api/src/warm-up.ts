@@ -4,7 +4,12 @@
  * kept answer instead of waiting for the build (which took over 10 s on 13 December 2026, long enough for the proxy in
  * front of the API to answer 502).
  */
-const WARM_UP_PATHS = ['/after-hours/board', '/after-hours'] as const
+const WARM_UP_PATHS = [
+  '/after-hours/board',
+  '/after-hours',
+  // The first ask starts the read of the news archive that a shared link is looked up in (about 10 s); the answer is `unavailable` until it is done.
+  `/news/first-publication?url=${encodeURIComponent('https://warm-up.invalid/')}`,
+] as const
 
 type Requester = { request: (path: string) => Response | Promise<Response> }
 

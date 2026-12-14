@@ -4,6 +4,7 @@ import {
   apiErrorSchema,
   boardSchema,
   earningsEventsSchema,
+  firstPublicationSchema,
   healthSchema,
   insufficientFundsBodySchema,
   newsFeedSchema,
@@ -18,6 +19,7 @@ import {
   type Alerts,
   type Board,
   type EarningsEvents,
+  type FirstPublication,
   type Health,
   type NewsFeed,
   type NextOpen,
@@ -164,6 +166,8 @@ export function createApiClient({ baseUrl, timeoutMs, fetchImpl = fetch }: ApiCl
     getBoard: (): Promise<ApiResult<Board>> => get('/after-hours/board', boardSchema),
     searchStocks: (query: string): Promise<ApiResult<StockSearch>> =>
       get(`/stocks/search?q=${encodeURIComponent(query)}`, stockSearchSchema),
+    getFirstPublication: (link: string): Promise<ApiResult<FirstPublication>> =>
+      get(`/news/first-publication?url=${encodeURIComponent(link)}`, firstPublicationSchema),
     getStockVenues: (ticker: string): Promise<ApiResult<StockVenuesResponse>> =>
       get(`/stocks/${encodeURIComponent(ticker)}/venues`, stockVenuesResponseSchema),
     getStockVersions: (ticker: string): Promise<ApiResult<StockVersions>> =>
