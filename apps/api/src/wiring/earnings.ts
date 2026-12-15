@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import { HOURLY_TIMEFRAME } from '../news/coingecko-market'
 import type { LiveSources } from './live-sources'
 import { findTokens } from '../ticker-map/build'
@@ -10,10 +10,7 @@ const FINE_TIMEFRAME = '24h'
 const MS_PER_DAY = 86_400_000
 
 /** The SEC for the companies and their filings, Coingecko for the tokens and their prices. */
-export function createLiveEarningsDeps(
-  { market }: CoingeckoData,
-  { sec, tickerMap, reference }: LiveSources,
-): EarningsDeps {
+export function createLiveEarningsDeps(market: Market, { sec, tickerMap, reference }: LiveSources): EarningsDeps {
   return {
     now: () => new Date(),
     company: (ticker) => sec.company(ticker),
@@ -27,6 +24,6 @@ export function createLiveEarningsDeps(
 }
 
 /** Demo mode replays the recording; live mode reads the services. */
-export function createEarningsDeps(coingecko: CoingeckoData, sources: LiveSources | null): EarningsDeps {
-  return sources === null ? createDemoEarningsDeps() : createLiveEarningsDeps(coingecko, sources)
+export function createEarningsDeps(market: Market, sources: LiveSources | null): EarningsDeps {
+  return sources === null ? createDemoEarningsDeps() : createLiveEarningsDeps(market, sources)
 }

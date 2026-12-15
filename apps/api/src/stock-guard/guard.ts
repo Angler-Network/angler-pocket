@@ -1,6 +1,6 @@
 import type { AllVenues, UnreliableReason } from '@angler-pocket/shared'
 
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { ReferencePrices } from '../ticker-map/reference-prices'
 import type { Config } from '../core/config'
 import type { SnapshotMap, TokenSnapshot } from '../core/token-types'
@@ -113,10 +113,6 @@ export function createStockGuard(reads: GuardReads, settings: GuardSettings) {
 export type StockGuard = ReturnType<typeof createStockGuard>
 
 /** The guard of the live backend: the pool snapshots and the all-venue prices of Coingecko, with the limits of the config. */
-export function createLiveStockGuard(
-  config: Config,
-  { market }: CoingeckoData,
-  referencePrices: ReferencePrices,
-): StockGuard {
+export function createLiveStockGuard(config: Config, market: Market, referencePrices: ReferencePrices): StockGuard {
   return createStockGuard({ snapshots: (mints) => market.snapshots(mints), referencePrices }, config.afterHours)
 }

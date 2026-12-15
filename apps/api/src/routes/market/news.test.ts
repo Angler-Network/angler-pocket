@@ -2,7 +2,7 @@ import { afterHoursFeedSchema, newsFeedSchema, solanaAddressSchema } from '@angl
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../../app'
-import { createCoingeckoData } from '../../coingecko'
+import { createCoingeckoMarket } from '../../coingecko'
 import { createNewsDeps } from '../../wiring/news'
 import { createLiveSources } from '../../wiring/live-sources'
 import { WSOL_MINT } from '../../solana/constants'
@@ -79,7 +79,7 @@ describe('news routes in live mode', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const live = { ...testConfig, demo: false, angler: { baseUrl: 'https://angler.test', apiKey: 'k' } }
     const down = () => Promise.resolve(jsonResponse({}, 401))
-    const deps = createNewsDeps(live, createCoingeckoData(live, down), createLiveSources(live, down))
+    const deps = createNewsDeps(live, createCoingeckoMarket(live, down), createLiveSources(live, down))
     const response = await newsRoutes(live, deps).request(`/tokens/${address(1)}/news`)
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ error: 'upstream_unavailable' })

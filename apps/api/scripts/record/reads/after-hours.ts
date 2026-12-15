@@ -4,7 +4,7 @@ import type { AfterHoursDeps } from '../../../src/after-hours/deps'
 import type { EquityNewsItem } from '../../../src/after-hours/equity-news'
 import { createAfterHoursService } from '../../../src/after-hours/service'
 import { createVersionComparison } from '../../../src/after-hours/versions/version-comparison'
-import type { CoingeckoData } from '../../../src/coingecko'
+import type { Market } from '../../../src/coingecko/market/market'
 import type { Config } from '../../../src/core/config'
 import { loadMarketState } from '../../../src/market/state'
 import { createLiveSources } from '../../../src/wiring/live-sources'
@@ -65,13 +65,9 @@ type AfterHoursRecording = {
 }
 
 /** Runs the live feed once, through the recorder, and returns what it read. The feed must have a closed-hours item. */
-export async function recordAfterHours(
-  config: Config,
-  coingecko: CoingeckoData,
-  fetchImpl: Fetch,
-): Promise<AfterHoursRecording> {
+export async function recordAfterHours(config: Config, market: Market, fetchImpl: Fetch): Promise<AfterHoursRecording> {
   const recording = recordDeps(
-    createLiveAfterHoursDeps(config, coingecko, createLiveSources(config, fetchImpl), fetchImpl),
+    createLiveAfterHoursDeps(config, market, createLiveSources(config, fetchImpl), fetchImpl),
   )
   const feed = await createAfterHoursService(
     { ...config, cacheTtlSeconds: 1 },

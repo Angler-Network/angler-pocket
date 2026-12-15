@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
 import { HOURLY_TIMEFRAME } from '../news/coingecko-market'
 import type { LiveSources } from './live-sources'
@@ -11,7 +11,7 @@ import { createAnglerEquityNews } from '../after-hours/equity-news'
 /** Angler news, the SEC list, the Coingecko ticker map, snapshots and candles. The recorder passes its retrying fetch. */
 export function createLiveAfterHoursDeps(
   config: Config,
-  { market }: CoingeckoData,
+  market: Market,
   { sec, tickerMap, reference }: LiveSources,
   fetchImpl: Fetch = fetch,
 ): AfterHoursDeps {
@@ -30,10 +30,6 @@ export function createLiveAfterHoursDeps(
 }
 
 /** Demo mode (no live sources) serves the recording; live mode reads the services. */
-export function createAfterHoursDeps(
-  config: Config,
-  coingecko: CoingeckoData,
-  sources: LiveSources | null,
-): AfterHoursDeps {
-  return sources === null ? createDemoAfterHoursDeps() : createLiveAfterHoursDeps(config, coingecko, sources)
+export function createAfterHoursDeps(config: Config, market: Market, sources: LiveSources | null): AfterHoursDeps {
+  return sources === null ? createDemoAfterHoursDeps() : createLiveAfterHoursDeps(config, market, sources)
 }

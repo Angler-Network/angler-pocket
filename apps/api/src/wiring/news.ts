@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
 import type { LiveSources } from './live-sources'
 import { createAnglerClient } from '../angler/client'
@@ -12,14 +12,14 @@ import { stockCompanies } from '../news/story/stock-company'
 import type { NewsDeps } from '../news/service'
 
 /** Demo mode (no live sources) serves the recorded news, tokens and prices; live mode uses Angler and Coingecko. */
-export function createNewsDeps(config: Config, coingecko: CoingeckoData, sources: LiveSources | null): NewsDeps {
+export function createNewsDeps(config: Config, market: Market, sources: LiveSources | null): NewsDeps {
   if (sources === null) return createDemoDeps(config.afterHours.minImportance)
   return {
     source: cachedSource(createAnglerClient(config), config.cacheTtlSeconds),
     market: createCoingeckoNewsMarket(
-      coingecko,
+      market,
       sources.stablecoins,
-      createPriceCheck(createStockMints(sources), createLiveStockGuard(config, coingecko, sources.reference.prices)),
+      createPriceCheck(createStockMints(sources), createLiveStockGuard(config, market, sources.reference.prices)),
       stockCompanies(sources.tickerMap),
     ),
   }
