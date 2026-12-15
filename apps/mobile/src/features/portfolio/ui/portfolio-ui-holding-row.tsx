@@ -6,7 +6,7 @@ import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
 import { TokenLogo } from '@/components/brand/token-logo'
 import { TableRow } from '@/components/ui/data/table'
-import { amountKindOf } from '@/features/swap/util/amount/amount-text'
+import { amountKindOf } from '@/features/portfolio/util/amount-text'
 import { formatAmount, formatUsd, UNPRICED } from '@/lib/format/format'
 
 /** The value and move columns, the same width in the header and the rows. */

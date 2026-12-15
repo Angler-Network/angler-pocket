@@ -1,4 +1,4 @@
-import { WelcomeFeatureEntry } from '@/features/welcome/welcome-feature-entry'
+import { WelcomeFeatureEntry } from '@/views/welcome/welcome-feature-entry'
 
 export default function Welcome() {
   return <WelcomeFeatureEntry />

@@ -1,7 +1,7 @@
 import { ohlcvTimeframeSchema } from '@angler-pocket/shared'
 
-import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
-import { useTokenChart } from '@/features/token/data-access/use-token-chart'
+import { useChartTheme } from '@/features/after-hours/data-access/chart/use-chart-theme'
+import { useTokenChart } from '@/features/after-hours/data-access/chart/use-token-chart'
 import { change24hOf, periodChangePct } from '@/lib/chart/chart-points'
 import { timeframePhrase } from '@/lib/format/timeframe-phrase'
 

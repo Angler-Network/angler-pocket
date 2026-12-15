@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
 import { MARKET_REFRESH_RETRY_MS } from '@/config'
-import { refreshDelayMs } from '@/features/markets/util/market-clock'
+import { refreshDelayMs } from '@/features/after-hours/util/phase/market-clock'
 
 /**
  * Refetches the feed at the next bell, open or close, so a user who stays on the screen sees the new state at once.

@@ -1,4 +1,4 @@
-import { SettingsFeatureEntry } from '@/features/settings/settings-feature-entry'
+import { SettingsFeatureEntry } from '@/views/settings/settings-feature-entry'
 
 export default function Settings() {
   return <SettingsFeatureEntry />

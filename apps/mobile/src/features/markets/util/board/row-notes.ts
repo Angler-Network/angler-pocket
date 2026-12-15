@@ -1,7 +1,7 @@
 import { formatChange } from '../../../../lib/format/change'
 import { formatPrice, formatUsdCompact } from '../../../../lib/format/format'
 import { type BoardRow, rowMove } from './market-board'
-import type { MarketPhase } from '../market-phase'
+import type { MarketPhase } from '../../../after-hours/util/phase/market-phase'
 
 const GAP_DECIMALS = 1
 

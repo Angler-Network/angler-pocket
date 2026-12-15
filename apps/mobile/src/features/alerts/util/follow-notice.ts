@@ -1,4 +1,5 @@
-import type { AlertsNotice } from '../data-access/use-alerts-setting'
+/** `test_none`: the news loaded and has nothing to alert on; `test_unloaded`: the news did not load. */
+export type AlertsNotice = 'blocked' | 'unavailable' | 'failed' | 'test_sent' | 'test_none' | 'test_unloaded'
 
 /** What the sheet of a first Follow says about the outcome of Allow or of the sample alert. */
 const FOLLOW_NOTICE_TEXT: Partial<Record<AlertsNotice, string>> = {

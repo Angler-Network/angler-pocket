@@ -4,7 +4,7 @@ import { AFTER_HOURS_QUERY_STALE_MS, JUST_CLOSED_MS, JUST_CLOSED_REFETCH_MS } fr
 import { apiClient } from '@/platform/api/api'
 import { unwrap } from '@/platform/api/api-client'
 import { useApiQuery } from '@/platform/api/use-api-query'
-import { marketPhase } from '@/features/markets/util/market-phase'
+import { marketPhase } from '@/features/after-hours/util/phase/market-phase'
 
 /** The first minutes after the bell have no moves yet: read again until they have. False for any other state. */
 export function refetchWhileJustClosed(market: MarketState | undefined): number | false {

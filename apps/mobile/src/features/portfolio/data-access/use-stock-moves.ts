@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import type { ApiError } from '@/platform/api/api-client'
-import { useBoard } from '@/features/markets/data-access/use-board'
+import { useBoard } from '@/features/after-hours/data-access/use-board'
 import type { StockMove } from '@/features/portfolio/util/split-holdings'
 
 type StockMoves = {

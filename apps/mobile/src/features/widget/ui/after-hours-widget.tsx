@@ -5,7 +5,7 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { links } from '@/config'
 import { formatEstimatePct } from '@/features/after-hours/util/market/next-open-copy'
-import { formatCountdown, formatExchangeTime } from '@/features/markets/util/market-clock'
+import { formatCountdown, formatExchangeTime } from '@/features/after-hours/util/phase/market-clock'
 import { isCompact, visibleRows, widgetMarketLine } from '@/features/widget/util/widget-layout'
 import { afterHoursRowsLabel } from '@/features/widget/util/after-hours-rows'
 import type { AfterHoursRow, WidgetSnapshot } from '@/features/widget/util/widget-model'

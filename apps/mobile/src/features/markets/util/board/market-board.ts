@@ -1,7 +1,7 @@
 import type { AfterHoursItem, MarketState, TokenizedStock } from '@angler-pocket/shared'
 
 import { isSinceClose } from '../../../../lib/market/since-close'
-import type { MarketPhase } from '../market-phase'
+import type { MarketPhase } from '../../../after-hours/util/phase/market-phase'
 
 export type BoardRow = {
   ticker: string

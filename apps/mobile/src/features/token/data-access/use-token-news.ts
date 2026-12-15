@@ -5,7 +5,7 @@ import { TOKEN_QUERY_STALE_MS } from '@/config'
 import { apiClient } from '@/platform/api/api'
 import { unwrap } from '@/platform/api/api-client'
 import { useApiQuery } from '@/platform/api/use-api-query'
-import { retryTokenQuery } from '@/features/token/data-access/token-query-retry'
+import { retryTokenQuery } from '@/features/after-hours/data-access/chart/token-query-retry'
 
 /** Disabled while `mint` is null. */
 export function useTokenNews(mint: string | null) {

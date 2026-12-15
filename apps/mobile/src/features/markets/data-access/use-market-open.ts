@@ -2,7 +2,7 @@ import type { MarketState } from '@angler-pocket/shared'
 
 import { MARKET_CLOCK_MS } from '@/config'
 import { useApiHealth } from '@/platform/api/use-api-health'
-import { isMarketOpenAt } from '@/features/markets/util/market-phase'
+import { isMarketOpenAt } from '@/features/after-hours/util/phase/market-phase'
 import { useNow } from '@/platform/shell/use-now'
 
 /**

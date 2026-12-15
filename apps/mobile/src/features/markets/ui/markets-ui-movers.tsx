@@ -4,7 +4,7 @@ import { ListCard } from '@/components/ui/data/list-card'
 import { MarketsUiLastNightRow } from '@/features/markets/ui/row/markets-ui-last-night-row'
 import { MarketsUiRow } from '@/features/markets/ui/row/markets-ui-row'
 import type { BoardRow } from '@/features/markets/util/board/market-board'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 
 type MarketsUiMoversProps = {
   phase: MarketPhase
