@@ -3,6 +3,7 @@ import type { WalletActivity, WalletBuy } from '@angler-pocket/shared'
 import type { ApiResult } from '@/platform/api/api-client'
 
 import { nextActivityState, type Pending, pendingNotifications, requestSince } from '../util/activity-plan'
+import { type PollOutcome, presentCapped } from '../../alerts/data-access/poll/poll-common'
 import type { ActivityState } from '../util/activity-state'
 import type { FollowedWallets } from '../util/followed-wallets'
 
@@ -23,8 +24,6 @@ export type SmartWalletsPollDeps = {
   limits: { lookbackMinutes: number; rememberedKeys: number; maxPerPoll: number }
 }
 
-type SmartWalletsPollOutcome = 'skipped' | 'failed' | 'done'
-
 const show = (deps: SmartWalletsPollDeps, entry: Pending) =>
   entry.kind === 'buy' ? deps.presentBuy(entry.buy) : deps.presentNews(entry.buy)
 
@@ -34,7 +33,7 @@ const show = (deps: SmartWalletsPollDeps, entry: Pending) =>
  * read up to. It runs only when alerts are on, the notifications are allowed and the wallet of the poll is the one that
  * signed in. A failed read changes nothing, so the next poll covers the gap.
  */
-export async function runSmartWalletsPoll(deps: SmartWalletsPollDeps): Promise<SmartWalletsPollOutcome> {
+export async function runSmartWalletsPoll(deps: SmartWalletsPollDeps): Promise<PollOutcome> {
   const alerts = await deps.loadAlerts()
   if (!alerts.enabled || alerts.wallet === null) return 'skipped'
   if ((await deps.loadSignedInWallet()) !== alerts.wallet || !(await deps.notificationsAllowed())) return 'skipped'
@@ -51,10 +50,7 @@ export async function runSmartWalletsPoll(deps: SmartWalletsPollDeps): Promise<S
   if (!result.ok) return 'failed'
 
   const pending = pendingNotifications(result.data, followed, state, alerts.enabledAt, lookbackMinutes)
-  const shown = pending.slice(0, maxPerPoll)
-  // Oldest first, so the newest ends on top of the notification list.
-  for (const entry of [...shown].reverse()) await show(deps, entry)
-  if (pending.length > shown.length) await deps.presentSummary(pending.length - shown.length)
+  await presentCapped(pending, maxPerPoll, (entry) => show(deps, entry), deps.presentSummary)
 
   await deps.saveState(
     nextActivityState(

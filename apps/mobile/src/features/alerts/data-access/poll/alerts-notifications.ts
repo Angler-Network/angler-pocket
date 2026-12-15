@@ -23,11 +23,20 @@ const SUMMARY_IDENTIFIER = 'alerts-summary'
  * Android needs the channel before the permission prompt (Android 13+) and before the first notification. High
  * importance: the alert pops up as a banner over the screen, not only as an icon in the status bar.
  */
-export async function ensureChannel(): Promise<void> {
+async function ensureChannel(): Promise<void> {
   await Notifications.setNotificationChannelAsync(alerts.channelId, {
     name: alerts.channelName,
     importance: AndroidImportance.HIGH,
   })
+}
+
+/** Shows a notification on the alerts channel. The same identifier replaces the notification instead of stacking another. */
+export async function scheduleOnAlertsChannel(
+  identifier: string,
+  content: Notifications.NotificationContentInput,
+): Promise<void> {
+  await ensureChannel()
+  await Notifications.scheduleNotificationAsync({ identifier, content, trigger: { channelId: alerts.channelId } })
 }
 
 /** Removes the channel of an older install, which kept its default importance; deleting a channel that is not there does nothing. */
@@ -63,14 +72,9 @@ export async function requestAlertPermission(): Promise<boolean> {
 
 /** The one path that shows an alert: the background poll and the test button both end here. */
 export async function presentAlert(alert: Alert, isTest = false): Promise<void> {
-  await ensureChannel()
   const { body, data, title } = toNotificationContent(alert)
-  await Notifications.scheduleNotificationAsync({
-    // The news id as identifier: showing the same alert twice replaces it instead of stacking.
-    identifier: alert.id,
-    content: { title, body, data, ...toNotificationSubtitle(isTest) },
-    trigger: { channelId: alerts.channelId },
-  })
+  // The news id as identifier: showing the same alert twice replaces it instead of stacking.
+  await scheduleOnAlertsChannel(alert.id, { title, body, data, ...toNotificationSubtitle(isTest) })
 }
 
 /**
@@ -86,7 +90,6 @@ export async function presentAfterHoursAlert(
 ): Promise<void> {
   // The snapshot is a help for the story screen: it is saved beside the alert, and when storage refuses it the alert still shows.
   const saved = saveAlertSnapshot(makeSnapshot(item, read, new Date())).catch(() => undefined)
-  await ensureChannel()
   const { body, data, subtitle, title } = toAfterHoursNotification(item, {
     exchangeClock: marketClock,
     isTest,
@@ -94,28 +97,19 @@ export async function presentAfterHoursAlert(
     nowMs: Date.now(),
     reason,
   })
-  await Notifications.scheduleNotificationAsync({
-    identifier: item.id,
-    content: {
-      title,
-      body,
-      subtitle,
-      data,
-      categoryIdentifier: held ? alerts.tradeCategoryId : alerts.buyCategoryId,
-    },
-    trigger: { channelId: alerts.channelId },
+  await scheduleOnAlertsChannel(item.id, {
+    title,
+    body,
+    subtitle,
+    data,
+    categoryIdentifier: held ? alerts.tradeCategoryId : alerts.buyCategoryId,
   })
   await saved
 }
 
 export async function presentSummary(count: number): Promise<void> {
-  await ensureChannel()
-  await Notifications.scheduleNotificationAsync({
-    // One summary at a time: a newer one replaces the older.
-    identifier: SUMMARY_IDENTIFIER,
-    content: toSummaryContent(count),
-    trigger: { channelId: alerts.channelId },
-  })
+  // One summary at a time: a newer one replaces the older.
+  await scheduleOnAlertsChannel(SUMMARY_IDENTIFIER, toSummaryContent(count))
 }
 
 /** While the app is open an alert still drops down as a banner. */

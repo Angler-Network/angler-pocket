@@ -7,6 +7,7 @@ import { type AlertRules, ruleReason } from '../../util/alert-rules'
 
 import type { AlertsState } from '../stores/alerts-state'
 import { MS_PER_MINUTE } from '../../../../lib/format/time-units'
+import { heldMintsOrNone, type PollOutcome, presentCapped } from './poll-common'
 
 export type AlertsPollDeps = {
   now: () => Date
@@ -35,8 +36,6 @@ export type AlertsPollDeps = {
     loadNightTickers: () => Promise<ReadonlySet<string>>
   }
 }
-
-type AlertsPollOutcome = 'skipped' | 'failed' | 'done'
 
 const NO_TOKEN_ALERTS: ApiResult<Alerts> = { ok: true, data: { items: [] } }
 
@@ -70,7 +69,7 @@ async function afterHoursAlerts(
     const [feed, followed, heldMints, nights, rules] = await Promise.all([
       deps.afterHours.fetchFeed(),
       deps.afterHours.loadFollowed(),
-      wallet === null ? new Set<string>() : deps.afterHours.loadHeldMints(wallet).catch(() => new Set<string>()),
+      heldMintsOrNone(wallet, deps.afterHours.loadHeldMints),
       deps.afterHours.loadNightTickers().catch(() => new Set<string>()),
       deps.afterHours.loadRules(),
     ])
@@ -100,7 +99,7 @@ async function afterHoursAlerts(
  * ids. The last check moves to the time the requests started only when both answered; a failed request leaves it, so the
  * next poll covers the gap, and the remembered ids keep what was shown from repeating.
  */
-export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOutcome> {
+export async function runAlertsPoll(deps: AlertsPollDeps): Promise<PollOutcome> {
   const state = await deps.load()
   if (!state.enabled) return 'skipped'
 
@@ -136,11 +135,7 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<AlertsPollOut
             ),
         }))),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-  const shown = candidates.slice(0, deps.limits.maxPerPoll)
-
-  // Oldest first, so the newest ends on top of the notification list.
-  for (const candidate of [...shown].reverse()) await candidate.show()
-  if (candidates.length > shown.length) await deps.presentSummary(candidates.length - shown.length)
+  await presentCapped(candidates, deps.limits.maxPerPoll, (candidate) => candidate.show(), deps.presentSummary)
 
   await deps.save({
     ...state,

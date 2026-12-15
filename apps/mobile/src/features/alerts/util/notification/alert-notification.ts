@@ -2,9 +2,10 @@ import { type Alert, solanaAddressSchema } from '@angler-pocket/shared'
 
 import { formatChange } from '../../../../lib/format/change'
 
-type NotificationContent = {
+export type NotificationContent = {
   title: string
   body: string
+  /** The mint: a tap opens the token screen. */
   data: { mint: string }
 }
 
@@ -24,12 +25,15 @@ export function toNotificationSubtitle(isTest: boolean): { subtitle: string } | 
   return isTest ? { subtitle: TEST_ALERT_LABEL } : {}
 }
 
+/** One notification for the items that came beyond the per-poll cap; `action` ends in the verb: "Open the app to read". */
+export function toCountedSummary(title: string, action: string, count: number): { title: string; body: string } {
+  const one = count === 1
+  return { title, body: `${count} more ${one ? 'item' : 'items'}. ${action} ${one ? 'it' : 'them'}.` }
+}
+
 /** One notification for the news items that came beyond the per-poll cap. */
 export function toSummaryContent(count: number): { title: string; body: string } {
-  return {
-    title: 'News about your tokens',
-    body: `${count} more ${count === 1 ? 'item' : 'items'}. Open the app to read ${count === 1 ? 'it' : 'them'}.`,
-  }
+  return toCountedSummary('News about your tokens', 'Open the app to read', count)
 }
 
 /** The mint a tapped notification carries, or null when the data is not ours. */

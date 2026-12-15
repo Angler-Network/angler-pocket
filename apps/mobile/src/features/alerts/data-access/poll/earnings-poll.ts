@@ -11,6 +11,7 @@ import {
 import { planNights, undoFailedPresents } from '../../util/notification/earnings-plan'
 
 import type { AlertsState } from '../stores/alerts-state'
+import { heldMintsOrNone, type PollOutcome } from './poll-common'
 
 type ExpireDeps = {
   now: () => Date
@@ -36,8 +37,6 @@ export type EarningsPollDeps = ExpireDeps & {
   recordedAfterMs: number
 }
 
-type EarningsPollOutcome = 'skipped' | 'failed' | 'done'
-
 /**
  * Removes the nights that are over by the clock of the phone, with no request: the end does not wait for the backend or
  * for a network. Runs on every poll and when the app comes to the foreground. Returns the nights that go on.
@@ -57,7 +56,7 @@ export async function expireEarningsNights(deps: ExpireDeps): Promise<EarningsRe
  * swiped away stays away until the event ends. Any request that fails leaves every notification as it is: an outage must
  * not clear an earnings night that is still going on.
  */
-export async function runEarningsPoll(deps: EarningsPollDeps): Promise<EarningsPollOutcome> {
+export async function runEarningsPoll(deps: EarningsPollDeps): Promise<PollOutcome> {
   const state = await deps.load()
   if (!state.enabled) return 'skipped'
   const running = await expireEarningsNights(deps)
@@ -71,8 +70,7 @@ export async function runEarningsPoll(deps: EarningsPollDeps): Promise<EarningsP
     return 'failed'
   }
   if (!feed.ok) return 'failed'
-  const heldMints =
-    state.wallet === null ? new Set<string>() : await deps.loadHeldMints(state.wallet).catch(() => new Set<string>())
+  const heldMints = await heldMintsOrNone(state.wallet, deps.loadHeldMints)
 
   const tickers = watchedTickers(followed, feed.data.items, heldMints, running, deps.maxTickers)
   let found: EarningsEvents = { events: [], unavailable: [], asOf: deps.now().toISOString() }
