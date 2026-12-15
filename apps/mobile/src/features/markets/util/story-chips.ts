@@ -8,7 +8,7 @@ type StoryMoves = Pick<
   'market' | 'moveSessionPct' | 'moveSinceLastClosePct' | 'moveSincePublishPct' | 'moveToOpenPct'
 >
 
-export type MoveChip = { changePct: number; since: string }
+type MoveChip = { changePct: number; since: string }
 
 /**
  * The moves under a headline, each with what it is since. Closed: since the last close ("since Fri close"). Just after

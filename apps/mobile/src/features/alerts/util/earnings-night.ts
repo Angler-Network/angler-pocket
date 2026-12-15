@@ -58,7 +58,7 @@ export function latestNewsOf(ticker: string, items: readonly AfterHoursItem[]): 
   return latest
 }
 
-export type EarningsNotificationContent = {
+type EarningsNotificationContent = {
   title: string
   body: string
   data: { ticker: string; mint: string; storyId?: string }

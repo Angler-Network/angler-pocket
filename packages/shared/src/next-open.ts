@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { marketStateSchema } from './after-hours'
 
 /** How the estimates of a stock (or of all stocks) did against the open: only opens that have been graded. */
-export const gapTrackRecordSchema = z.object({
+const gapTrackRecordSchema = z.object({
   /** Opens with a graded estimate. */
   n: z.number().int().nonnegative(),
   /** The share of those opens where the estimate had the direction of the gap right; null with no open. */
@@ -15,7 +15,7 @@ export const gapTrackRecordSchema = z.object({
 })
 export type GapTrackRecord = z.infer<typeof gapTrackRecordSchema>
 
-export const nextOpenStatusSchema = z.enum([
+const nextOpenStatusSchema = z.enum([
   'estimate',
   /** The exchange is open: the estimate is for a gap that is already known. */
   'market-open',

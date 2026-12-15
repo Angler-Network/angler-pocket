@@ -14,7 +14,7 @@ const themes: ThemeOption[] = [
 ]
 
 // Colors for props that cannot take a className (navigation, icons). The values come from the tokens in global.css.
-export interface UseThemeResult {
+interface UseThemeResult {
   /** Angler Navy: the icon of the selected tab, as in the Angler Trade tab bar. */
   accentColor: string
   activeTheme: Theme

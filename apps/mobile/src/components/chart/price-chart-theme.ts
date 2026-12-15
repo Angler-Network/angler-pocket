@@ -24,7 +24,7 @@ export type PriceChartTheme = {
 }
 
 /** The colour tokens of the app the chart is built from, as `useCSSVariable` reads them. */
-export type ChartTokens = {
+type ChartTokens = {
   card: string
   muted: string
   faint: string

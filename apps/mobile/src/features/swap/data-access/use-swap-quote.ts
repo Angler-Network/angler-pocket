@@ -5,7 +5,7 @@ import { apiClient } from '@/platform/api/api'
 import { type ApiFailure, unwrap } from '@/platform/api/api-client'
 
 /** The answer, with the moment it arrived on the monotonic clock of the phone: the quote expires from that moment. */
-export type TimedSwap = SwapResponse & { arrivedAt: number }
+type TimedSwap = SwapResponse & { arrivedAt: number }
 
 /** A quote is asked for on purpose, with the amount the user typed, and it expires: a mutation, not a cached query. */
 export function useSwapQuote() {

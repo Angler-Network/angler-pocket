@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { solanaAddressSchema } from './schemas'
 
 /** One tokenized version of the stock in the comparison: how far its pool moved over the shared window. */
-export const comparisonRowSchema = z.object({
+const comparisonRowSchema = z.object({
   mint: solanaAddressSchema,
   symbol: z.string(),
   issuerName: z.string(),
@@ -19,7 +19,7 @@ export const comparisonRowSchema = z.object({
 export type ComparisonRow = z.infer<typeof comparisonRowSchema>
 
 /** Why a comparison is not shown. The apps show nothing for any of them. */
-export const comparisonClosedReasonSchema = z.enum([
+const comparisonClosedReasonSchema = z.enum([
   /** Fewer than two versions of the stock have a reliable price. */
   'fewer_than_two_versions',
   /** A candle that the window needs is missing from one of the two series, or the headline is older than the series. */

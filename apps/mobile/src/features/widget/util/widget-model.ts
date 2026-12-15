@@ -18,7 +18,7 @@ const portfolioViewSchema = z.object({
     .array(z.object({ symbol: z.string(), valueUsd: z.number(), change24hPct: z.number().nullable() }))
     .default([]),
 })
-export type PortfolioView = z.infer<typeof portfolioViewSchema>
+type PortfolioView = z.infer<typeof portfolioViewSchema>
 
 const marketSchema = z.object({
   exchange: z.string(),

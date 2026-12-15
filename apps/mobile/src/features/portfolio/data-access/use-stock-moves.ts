@@ -5,7 +5,7 @@ import type { ApiError } from '@/platform/api/api-client'
 import { useBoard } from '@/features/markets/data-access/use-board'
 import type { StockMove } from '@/features/portfolio/util/split-holdings'
 
-export type StockMoves = {
+type StockMoves = {
   /** The moves by mint. */
   moves: ReadonlyMap<string, StockMove>
   /** Set when neither the board nor the feed loaded: the app cannot tell which holdings are stocks. */

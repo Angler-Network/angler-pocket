@@ -5,7 +5,7 @@ export class FeePayerMismatchError extends Error {
   }
 }
 
-export type WalletErrorKind = 'cancelled' | 'wrong_wallet' | 'other'
+type WalletErrorKind = 'cancelled' | 'wrong_wallet' | 'other'
 
 // Codes of the Mobile Wallet Adapter protocol: the wallet answers ERROR_NOT_SIGNED (-3) when the user declines a signing
 // prompt, ERROR_AUTHORIZATION_FAILED (-1) when the user declines the connect prompt, and the session answers

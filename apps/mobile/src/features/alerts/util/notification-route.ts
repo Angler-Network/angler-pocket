@@ -6,7 +6,7 @@ import { mintFromNotificationData } from './alert-notification'
 /** The buttons of an After Hours alert. The identifiers are what the response of a tap carries. */
 export const TRADE_ACTIONS = { buy: 'buy', sell: 'sell' } as const satisfies Record<SwapSide, string>
 
-export type NotificationRoute =
+type NotificationRoute =
   | { pathname: '/after-hours/[id]'; params: { id: string } }
   // `prepared` makes the swap screen set the amount and ask for the quote. The wallet opens only when the user taps.
   | { pathname: '/swap/[id]'; params: { id: string; side: SwapSide; prepared: '1' } }
