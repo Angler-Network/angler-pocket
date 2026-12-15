@@ -1,21 +1,19 @@
 import type { StockVenues } from '@angler-pocket/shared'
-import { useQuery } from '@tanstack/react-query'
 
 import { STOCK_VENUES_QUERY_STALE_MS } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 
 /**
  * Where a stock trades now. `venues` is null when the backend has none (demo mode, a key without the RWA data, a stock that
  * is not listed) and when the read failed: the stock screen then leaves the list out and says nothing.
  */
 export function useStockVenues(ticker: string): { venues: StockVenues | null; isLoading: boolean } {
-  const result = useQuery<StockVenues | null, ApiFailure>({
+  const result = useApiQuery<StockVenues | null>({
     queryKey: ['stock-venues', ticker],
     queryFn: async () => unwrap(await apiClient.getStockVenues(ticker)).venues,
     staleTime: STOCK_VENUES_QUERY_STALE_MS,
-    retry: retryApiQuery,
   })
   return { venues: result.data ?? null, isLoading: result.isPending }
 }

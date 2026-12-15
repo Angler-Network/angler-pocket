@@ -1,14 +1,15 @@
 import type { NewsFeed } from '@angler-pocket/shared'
-import { skipToken, useQuery } from '@tanstack/react-query'
+import { skipToken } from '@tanstack/react-query'
 
 import { TOKEN_QUERY_STALE_MS } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 import { retryTokenQuery } from '@/features/token/data-access/token-query-retry'
 
 /** Disabled while `mint` is null. */
 export function useTokenNews(mint: string | null) {
-  return useQuery<NewsFeed, ApiFailure>({
+  return useApiQuery<NewsFeed>({
     queryKey: ['token-news', mint],
     queryFn: mint === null ? skipToken : async () => unwrap(await apiClient.getTokenNews(mint)),
     staleTime: TOKEN_QUERY_STALE_MS,

@@ -1,10 +1,9 @@
 import type { AfterHoursFeed, MarketState } from '@angler-pocket/shared'
-import { useQuery } from '@tanstack/react-query'
 
 import { AFTER_HOURS_QUERY_STALE_MS, JUST_CLOSED_MS, JUST_CLOSED_REFETCH_MS } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 import { marketPhase } from '@/features/markets/util/market-phase'
 
 /** The first minutes after the bell have no moves yet: read again until they have. False for any other state. */
@@ -16,11 +15,10 @@ export function refetchWhileJustClosed(market: MarketState | undefined): number 
 
 /** A failed refresh keeps the last feed in `data` next to `error`; the screen decides which to show. */
 export function useAfterHours() {
-  return useQuery<AfterHoursFeed, ApiFailure>({
+  return useApiQuery<AfterHoursFeed>({
     queryKey: ['after-hours'],
     queryFn: async () => unwrap(await apiClient.getAfterHours()),
     staleTime: AFTER_HOURS_QUERY_STALE_MS,
     refetchInterval: (query) => refetchWhileJustClosed(query.state.data?.items[0]?.market),
-    retry: retryApiQuery,
   })
 }
