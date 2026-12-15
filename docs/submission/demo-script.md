@@ -21,7 +21,7 @@ Rules for the take:
 ## Prepare the emulator (once, 10 minutes before)
 
 Use a fresh emulator: Pixel 8 profile (1080 x 2400), Android 16 (API 36), x86_64 image with Google APIs, wiped. The release
-APK and the Fake Wallet come from [the quickstart in the README](../README.md#quickstart-2-minutes). Do not use the emulator
+APK and the Fake Wallet come from [the quickstart in the README](../../README.md#quickstart-2-minutes). Do not use the emulator
 that holds a funded wallet for this part, and never press Disconnect on that one: the Fake Wallet makes a new key on
 every connect.
 
@@ -73,7 +73,7 @@ adb shell locksettings set-disabled false                 # so that Sleep and Wa
 
 This is a real run of the background check, not an edit. It needs a story that came out after the moment you turn alerts on,
 so the emulator clock is set back first. Use the story of `STOCK` from step 2 above; `T` is a time of day before its
-`publishedAt`. The result of a run of this on the emulator is in [docs/device-checklist.md](device-checklist.md).
+`publishedAt`. The result of a run of this on the emulator is in [docs/operate/device-checklist.md](../operate/device-checklist.md).
 
 ```bash
 adb root; adb shell settings put global auto_time 0
@@ -104,7 +104,7 @@ connect and sign-in shot (0:35 to 1:05) on a second, fresh emulator and cut it i
 - The quote is more than 0.5% from the price on screen: use another stock.
 - The widget shows an older time: Android refreshes it at most every 30 minutes. Open the app once first.
 - The wallet sheet says "Verification failed": the identity file does not match the APK. Stop and check
-  [docs/identity.md](identity.md); the release workflow checks it, so a published release should never say so.
+  [docs/features/identity.md](../features/identity.md); the release workflow checks it, so a published release should never say so.
 
 ## Optional inserts new in v0.2.7 (each about 15 s)
 

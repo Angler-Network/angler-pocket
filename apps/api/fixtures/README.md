@@ -39,7 +39,7 @@ directory and moves the result in at the end, so a failed run keeps the old reco
 - `portfolio/snapshots.json`: the Coingecko onchain snapshots (price, 24 hour change, reserve, top pool) of those tokens
   and of the news tokens. The prices and the candles of every file are per UI token (the onchain price divided by the
   multiplier at its own time); a snapshot also holds `rawPriceUsd`, `multiplier` and `multiplierSource` as recorded,
-  see `docs/scaled-ui-amount.md`.
+  see `docs/features/scaled-ui-amount.md`.
 
 The demo has the shapes of live mode. What differs: the data is as of the recording, so prices do not move, and no time
 is shifted: an article has the time it was recorded at on every route (`/after-hours`, `/news`, `/tokens/:mint/news`,

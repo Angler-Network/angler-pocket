@@ -9,4 +9,4 @@ are data by [CoinGecko](https://www.coingecko.com/en/api). The E2E run also take
 | <img src="screenshots/01-after-hours.png" alt="Markets: Wall Street is closed, the Closed pill with the time to the open, the Movers card with price, sparkline and move since the Friday close" width="220"> | <img src="screenshots/02-story.png" alt="NVIDIA: price, move since the Friday close, the chart since the close, and the next open estimate on Solana with its range" width="220"> | <img src="screenshots/03-buy-quote.png" alt="Buy NVIDIA: 10 USDC, the quote for 0.0781 NVDAx and the price per share against the pool price" width="220"> | <img src="screenshots/04-portfolio.png" alt="The sample wallet: total value, the Seeker row, and Your stocks, after hours with SPYx, GOOGLx and NVDAx" width="220"> |
 
 The stock screen in the second still shows the next open estimate. Since the release after these stills, that card sits below
-the story and is marked experimental; see the [README](../README.md#next-open-estimate-experimental).
+the story and is marked experimental; see the [README](../../README.md#next-open-estimate-experimental).

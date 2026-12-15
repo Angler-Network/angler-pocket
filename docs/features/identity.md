@@ -82,7 +82,7 @@ curl -sI https://pocket-api.angler.network//app-icon.png | head -n 1   # 404: th
 ```
 
 On a device: connect the app to the Fake Wallet, Phantom or the Seeker wallet. The sheet shows the icon, the name and the
-host `pocket-api.angler.network` (`docs/device-checklist.md`, 2.0). Read `adb logcat -s ClientTrustUseCase` for the
+host `pocket-api.angler.network` (`docs/operate/device-checklist.md`, 2.0). Read `adb logcat -s ClientTrustUseCase` for the
 verdict of the Fake Wallet: an emulator with no network, or with a wrong clock (the TLS handshake fails), fails the same
 way as a wrong fingerprint. "App-scoped authorization failed" with no "Package verification failed" before it means that
 the file loaded and no fingerprint in it matched the certificate of the installed app.
