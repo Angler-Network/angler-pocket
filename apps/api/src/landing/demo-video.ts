@@ -1,4 +1,4 @@
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { escapeHtml } from './sections'
 
 type Embeds = Config['landing']['embeds']

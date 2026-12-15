@@ -1,9 +1,9 @@
 import type { NewsItem, PriceReaction } from '@angler-pocket/shared'
 
 import type { AnglerNewsItem } from '../angler/schema'
-import { cleanHeadline } from './headline'
-import type { Company } from './names-company'
-import { publisherOf } from './publisher'
+import { cleanHeadline } from './story/headline'
+import type { Company } from './story/names-company'
+import { publisherOf } from './story/publisher'
 
 export function mapNewsItem(item: AnglerNewsItem, reaction: PriceReaction | null, company?: Company): NewsItem {
   const englishTitle = item.translations?.en?.title?.trim()

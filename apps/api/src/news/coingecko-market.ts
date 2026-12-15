@@ -2,13 +2,13 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { CoingeckoData } from '../coingecko'
 import type { StablecoinMints } from '../coingecko/stablecoins'
-import { priceFromCandles } from '../coingecko/price-history'
+import { priceFromCandles } from '../coingecko/market/price-history'
 import type { PriceCheck } from '../stock-guard/price-check'
 import type { SnapshotMap } from '../core/token-types'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../core/upstream'
-import type { Market, PriceSeries } from './market'
-import type { Company } from './names-company'
+import type { Market, PriceSeries } from './market-types'
+import type { Company } from './story/names-company'
 
 const MS_PER_SECOND = 1000
 const HOUR_SECONDS = 3600

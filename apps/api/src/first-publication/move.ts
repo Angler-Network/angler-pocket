@@ -1,6 +1,6 @@
 import type { FirstPublicationMove } from '@angler-pocket/shared'
 
-import { MINUTE_SECONDS, type MinuteCloses } from '../coingecko/minute-closes'
+import { MINUTE_SECONDS, type MinuteCloses } from '../coingecko/market/minute-closes'
 
 const MS_PER_SECOND = 1000
 const PERCENT = 100

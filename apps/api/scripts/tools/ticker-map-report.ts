@@ -1,5 +1,5 @@
 import { createCoingeckoClient } from '../../src/coingecko/client'
-import { loadConfig } from '../../src/config'
+import { loadConfig } from '../../src/core/config'
 import { createTickerMap } from '../../src/ticker-map/service'
 
 const SAMPLE_SIZE = 12

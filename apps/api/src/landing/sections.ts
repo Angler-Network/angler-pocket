@@ -1,4 +1,4 @@
-import type { AlertCard, MarqueeStock } from './market'
+import type { AlertCard, MarqueeStock } from './landing-market'
 
 const MINUS = '−'
 // The band draws each row's stocks this many times, so the slide of half its width loops with no gap on a wide screen.

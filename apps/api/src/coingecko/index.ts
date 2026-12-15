@@ -1,9 +1,9 @@
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { createMintMultipliers } from '../solana/mint-multipliers'
 import type { Fetch } from '../core/upstream'
 import { createCoingeckoClient } from './client'
-import { createMarket } from './market'
-import { createNativeCoin } from './native-coin'
+import { createMarket } from './market/market'
+import { createNativeCoin } from './market/native-coin'
 
 const MS_PER_SECOND = 1000
 

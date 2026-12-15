@@ -2,7 +2,7 @@ import type { StockHit } from '@angler-pocket/shared'
 
 import { searchStocks } from '../ticker-map/search'
 import { tickerKey } from '../ticker-map/rules'
-import type { BoardService } from './board'
+import type { BoardService } from './board/board'
 import type { AfterHoursDeps } from './deps'
 
 /** The tickers on the board; empty when the board cannot be built, so a search still answers from the ticker map. */

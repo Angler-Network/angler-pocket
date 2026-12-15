@@ -1,5 +1,5 @@
 import type { CoingeckoData } from '../coingecko'
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { createAnglerStoryFeed, STORY_LANGUAGE } from './angler-feed'
 import { createFirstPublication } from './service'
 import { createUrlIndex } from './url-index'

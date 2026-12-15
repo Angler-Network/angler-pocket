@@ -1,7 +1,7 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 import type { z } from 'zod'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { fetchJson, type Fetch } from '../core/upstream'
 import { coingeckoCalls } from './usage'
 import {

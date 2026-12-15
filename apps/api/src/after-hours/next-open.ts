@@ -1,7 +1,7 @@
 import type { Board, GapTrackRecord, NextOpen, NextOpenStatus } from '@angler-pocket/shared'
 
 import type { AfterHoursDeps } from './deps'
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { tickerKey } from '../ticker-map/rules'
 import { bellPrice } from '../gap/bell'
 import { estimateGap } from '../gap/estimate'

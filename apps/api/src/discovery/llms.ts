@@ -1,4 +1,4 @@
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { COINGECKO_ATTRIBUTION } from './attribution'
 import { appRoutesOf } from './index-doc'
 import { openApiPath } from './openapi-path'

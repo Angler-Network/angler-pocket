@@ -4,7 +4,7 @@ import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { unhandledError } from '../routes/errors'
 import { testConfig } from '../../test-support/helpers'
 import { boardExample, stockExample } from './examples'

@@ -1,6 +1,6 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 
 /** A story the page shows, with the move it is shown with and what that move is measured from. */
 export type PickedStory = { item: AfterHoursItem; movePct: number; since: 'close' | 'news' }

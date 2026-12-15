@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { TtlCache } from '../core/cache'
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { fetchJson, type Fetch } from '../core/upstream'
 import { SEC_HOSTS } from '../core/sec-hosts'
 

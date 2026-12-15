@@ -1,13 +1,13 @@
 import type { SwapQuote, SwapRequest, SwapResponse } from '@angler-pocket/shared'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { UpstreamError } from '../core/upstream'
 import { fromRawUnits, toRawUnits } from './amount'
 import type { Chain } from './chain'
 import type { JupiterClient, JupiterOrder } from './jupiter'
 import type { MintReader } from './mint-info'
 import type { StockGuard } from '../stock-guard/guard'
-import type { StockMints } from './stock-mints'
+import type { StockMints } from '../stock-guard/stock-mints'
 import { SwapRefused } from './refused'
 import { prepareWalletTransaction } from './wallet-transaction'
 

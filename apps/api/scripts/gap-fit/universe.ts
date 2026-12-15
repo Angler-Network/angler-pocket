@@ -1,5 +1,5 @@
-import type { Config } from '../../src/config'
-import type { Market } from '../../src/coingecko/market'
+import type { Config } from '../../src/core/config'
+import type { Market } from '../../src/coingecko/market/market'
 import { createTickerMap } from '../../src/ticker-map/service'
 import type { CoingeckoClient } from '../../src/coingecko/client'
 import type { TickerMapRow } from '../../src/ticker-map/build'

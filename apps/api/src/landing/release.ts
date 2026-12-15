@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { fetchJson, type Fetch, UpstreamError } from '../core/upstream'
 

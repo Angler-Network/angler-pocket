@@ -1,7 +1,7 @@
 import type { NewsItem, WalletActivity, WalletBuy } from '@angler-pocket/shared'
 
 import { TtlCache } from '../core/cache'
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import type { StablecoinMints } from '../coingecko/stablecoins'
 import type { SnapshotMap } from '../core/token-types'
 import { WSOL_MINT } from '../solana/constants'

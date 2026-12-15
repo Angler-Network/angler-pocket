@@ -8,10 +8,10 @@ import type {
 } from '@angler-pocket/shared'
 
 import type { EquityEntity } from '../after-hours/equity-news'
-import type { MinuteCloses } from '../coingecko/minute-closes'
+import type { MinuteCloses } from '../coingecko/market/minute-closes'
 import { COINGECKO_ATTRIBUTION } from '../discovery/attribution'
-import type { Config } from '../config'
-import { publisherOf } from '../news/publisher'
+import type { Config } from '../core/config'
+import { publisherOf } from '../news/story/publisher'
 import { tickerKey } from '../ticker-map/rules'
 import type { StoryFeed, StoryItem } from './angler-feed'
 import { moveBetween } from './move'

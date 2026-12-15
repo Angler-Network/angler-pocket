@@ -1,7 +1,7 @@
 import { smartWalletSchema, type SmartWallets } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { fetchJson, type Fetch } from '../core/upstream'
 

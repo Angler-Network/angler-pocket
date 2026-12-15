@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { address } from '@solana/kit'
 
-import { afterHoursFixtureSchema } from '../src/after-hours/demo'
+import { afterHoursFixtureSchema } from '../src/demo/after-hours'
 import { loadDataset } from '../src/demo/load'
 import { fixturesDir } from '../src/demo/schema'
 import { OHLCV_QUERIES } from '../src/coingecko/timeframes'

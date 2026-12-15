@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import { priceFromCandles } from '../../src/coingecko/price-history'
+import { priceFromCandles } from '../../src/coingecko/market/price-history'
 import { bellPrice } from '../../src/gap/bell'
 
 const MS_PER_SECOND = 1000

@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import type { Market } from '../coingecko/market'
+import type { Market } from '../coingecko/market/market'
 import { candleFromRow } from '../coingecko/schemas'
 import type { SnapshotMap } from '../core/token-types'
 import type { DemoDataset } from './load'

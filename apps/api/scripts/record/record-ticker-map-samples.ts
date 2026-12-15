@@ -1,9 +1,9 @@
 import { writeFileSync } from 'node:fs'
 
 import { createCoingeckoClient } from '../../src/coingecko/client'
-import { loadConfig } from '../../src/config'
+import { loadConfig } from '../../src/core/config'
 import { readTokenizedCoins } from '../../src/ticker-map/service'
-import { pickTickerSamples } from './pick-ticker-samples'
+import { pickTickerSamples } from './picks/pick-ticker-samples'
 
 const SAMPLES_FILE = new URL('../../test-support/samples/ticker-map/coingecko-samples.json', import.meta.url)
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
 import { testConfig } from '../../test-support/helpers'
-import { toLandingMarket } from './market'
+import { toLandingMarket } from './landing-market'
 import { releaseLine, renderPage } from './page'
 import { formatMove, marqueeHtml } from './sections'
 

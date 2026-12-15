@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from '../coingecko/client'
-import { createMarket } from '../coingecko/market'
+import { createMarket } from '../coingecko/market/market'
 import { createBalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
 import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
