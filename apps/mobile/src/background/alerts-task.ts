@@ -12,6 +12,7 @@ import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-sto
 import { readAlertRules } from '../features/alerts/data-access/stores/alert-rules-store'
 import { runAlertsPoll } from '../features/alerts/data-access/poll/alerts-poll'
 import { expireEarningsNights, runEarningsPoll } from '../features/alerts/data-access/poll/earnings-poll'
+import type { PollOutcome } from '../features/alerts/data-access/poll/poll-common'
 import {
   deleteRetiredChannel,
   dismissNotifications,
@@ -59,10 +60,8 @@ export function expireEarningsNightsNow() {
   return expireEarningsNights(earningsClock)
 }
 
-type StepOutcome = 'skipped' | 'failed' | 'done'
-
 /** Each step of a poll is settled on its own: one that throws must not take the other down with it. */
-async function settle(name: string, step: () => Promise<StepOutcome>): Promise<StepOutcome> {
+async function settle(name: string, step: () => Promise<PollOutcome>): Promise<PollOutcome> {
   try {
     return await step()
   } catch (error) {
