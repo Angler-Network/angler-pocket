@@ -5,11 +5,6 @@ import { formatPrice } from '../../../../lib/format/format'
 import { exchangeWeekday } from './market-clock'
 import type { MarketPhase } from './market-phase'
 
-/** "Solana price since Fri close": the reference of the move on the board. */
-export function formatSinceCloseLabel(lastCloseAt: string): string {
-  return `Solana price since ${exchangeWeekday(lastCloseAt)} close`
-}
-
 /** "After hours · Thu · Reuters": when the story came out, on the clock of the exchange, and who published it. */
 export function formatStoryWhen(item: Pick<AfterHoursItem, 'closedAtPublish' | 'publishedAt' | 'source'>): string {
   const day = exchangeWeekday(item.publishedAt)

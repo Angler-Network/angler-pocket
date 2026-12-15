@@ -39,6 +39,11 @@ export function exchangeWeekday(iso: string): string {
   return weekdayAt(iso, marketClock.timeZone)
 }
 
+/** "Solana price since Fri close": the reference of the move on the board. */
+export function formatSinceCloseLabel(lastCloseAt: string): string {
+  return `Solana price since ${exchangeWeekday(lastCloseAt)} close`
+}
+
 /**
  * How long until the feed is stale: the milliseconds to the next bell (the close of an open exchange, the open of a closed
  * one), or `retryMs` once that instant has passed and the payload still shows the old state.

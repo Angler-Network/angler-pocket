@@ -1,7 +1,8 @@
 import type { NextOpen } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { AfterHoursRow, WidgetSnapshot } from '../util/widget-model'
+import type { AfterHoursRow } from '../util/after-hours-row'
+import type { WidgetSnapshot } from '../util/widget-model'
 import { withNextOpen } from './widget-next-open'
 
 const market = {

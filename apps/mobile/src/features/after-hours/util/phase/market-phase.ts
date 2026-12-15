@@ -1,6 +1,6 @@
 import type { MarketState } from '@angler-pocket/shared'
 
-import { formatSinceCloseLabel } from './news-line'
+import { formatSinceCloseLabel } from './market-clock'
 import { MS_PER_MINUTE } from '../../../../lib/format/time-units'
 
 /** What the exchange is doing: its session, the minutes after the bell with no moves yet, or its closed hours. */

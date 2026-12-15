@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/config', () => ({ marketClock: { timeZone: 'America/New_York', zoneLabel: 'ET' } }))
 
-const { formatSinceCloseLabel, formatStoryMoves, formatStoryWhen } = await import('./news-line')
+const { formatSinceCloseLabel } = await import('./market-clock')
+const { formatStoryMoves, formatStoryWhen } = await import('./news-line')
 
 const CLOSE = '2026-12-11T21:00:00.000Z'
 // 9 PM New York on Friday is already Saturday 02:00 in UTC: a weekday read in the zone of the device says Sat.

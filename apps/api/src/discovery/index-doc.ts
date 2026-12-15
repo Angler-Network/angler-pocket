@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { COINGECKO_ATTRIBUTION } from './attribution'
 import { openApiPath } from './openapi-path'
-import type { RouteDoc } from './route-table'
+import type { RouteDoc } from './route-doc'
 
 export const DOCS_PATH = '/llms.txt'
 const OPENAPI_PATH = '/openapi.json'
