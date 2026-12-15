@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { formatAge } from '@/lib/time-ago'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 

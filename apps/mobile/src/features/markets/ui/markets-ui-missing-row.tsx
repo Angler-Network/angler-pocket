@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native'
 
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
-import { TokenLogo } from '@/components/token-logo'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
+import { TokenLogo } from '@/components/brand/token-logo'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 
 const NO_PRICE_NOTE = 'No reliable price on Solana right now'

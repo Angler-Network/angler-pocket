@@ -2,7 +2,7 @@ import type { Publication } from '@angler-pocket/shared'
 import { openBrowserAsync } from 'expo-web-browser'
 import { Pressable } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
 import { formatUtcMoment } from '@/lib/utc-clock'
 

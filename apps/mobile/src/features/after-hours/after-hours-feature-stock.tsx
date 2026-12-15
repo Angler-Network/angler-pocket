@@ -3,7 +3,7 @@ import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-rou
 import { useCallback, useState } from 'react'
 import { RefreshControl } from 'react-native'
 
-import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
+import { CoingeckoLogoAttribution } from '@/components/brand/coingecko-logo-attribution'
 import { NEWS_CLOCK_MS } from '@/config'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useAlertRule } from '@/features/alerts/data-access/use-alert-rule'

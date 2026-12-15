@@ -1,8 +1,8 @@
 import type { Holding, NewsItem } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Button } from '@/components/button'
-import { NewsSkeleton } from '@/components/news-skeleton'
+import { Button } from '@/components/ui/button'
+import { NewsSkeleton } from '@/components/ui/news-skeleton'
 import { Card, CardHeader } from '@/components/ui/card'
 import { StateFrame } from '@/components/ui/state-frame'
 import type { ApiError } from '@/platform/api/api-client'

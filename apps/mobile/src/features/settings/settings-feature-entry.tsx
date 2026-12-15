@@ -2,7 +2,7 @@ import Constants from 'expo-constants'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Linking, View } from 'react-native'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
+import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
 import { app, links } from '@/config'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useRefreshAlertsStateOnFocus } from '@/features/alerts/data-access/use-alerts-state'

@@ -1,8 +1,8 @@
 import type { FirstPublicationMove } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { Text } from '@/components/text'
+import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
+import { Text } from '@/components/ui/text'
 import { PriceSince } from '@/components/ui/price-since'
 import { formatPrice } from '@/lib/format'
 import { formatUtcWindow } from '@/lib/utc-clock'

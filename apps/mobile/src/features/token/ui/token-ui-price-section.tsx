@@ -2,7 +2,7 @@ import type { OhlcvTimeframe } from '@angler-pocket/shared'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import type { PriceChartTheme } from '@/components/price-chart-theme'
+import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
 import { TokenUiChart } from '@/features/token/ui/token-ui-chart'
 import { TokenUiHeader } from '@/features/token/ui/token-ui-header'

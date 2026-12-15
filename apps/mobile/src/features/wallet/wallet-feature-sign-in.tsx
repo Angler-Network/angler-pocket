@@ -1,10 +1,10 @@
 import type { Account, SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { View } from 'react-native'
 
 import { Card, CardHeader } from '@/components/ui/card'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { signIn as signInConfig } from '@/config'
 import { classifyWalletError } from '@/features/wallet/util/wallet-error'
 import { appCluster } from '@/features/wallet/data-access/app-cluster'

@@ -1,9 +1,9 @@
 import { Image, Linking, Pressable, View } from 'react-native'
 
-import logoOnDark from '../../assets/images/coingecko-logo-dark.png'
-import logoOnLight from '../../assets/images/coingecko-logo-light.png'
+import logoOnDark from '../../../assets/images/coingecko-logo-dark.png'
+import logoOnLight from '../../../assets/images/coingecko-logo-light.png'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { links } from '@/config'
 import { useTheme } from '@/platform/shell/use-theme'
 import { cn } from '@/lib/cn'

@@ -1,6 +1,6 @@
 import { Linking, Pressable } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { links } from '@/config'
 import { cn } from '@/lib/cn'
 

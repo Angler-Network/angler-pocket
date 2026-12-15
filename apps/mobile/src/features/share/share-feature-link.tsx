@@ -1,7 +1,7 @@
 import { Stack, useRouter } from 'expo-router'
 import { useState } from 'react'
 
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { ApiUiPending } from '@/platform/api/api-ui-pending'
 import { useFirstPublication } from '@/features/share/data-access/use-first-publication'
 import { ShareFeatureText } from '@/features/share/share-feature-text'

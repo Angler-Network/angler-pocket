@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pressable } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 
 // The chip is 32 tall on a phone; the hit area reaches 44.

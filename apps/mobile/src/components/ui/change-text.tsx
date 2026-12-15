@@ -1,4 +1,4 @@
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 import { formatChange, getChangeDirection } from '@/lib/change'
 import { UNPRICED } from '@/lib/format'

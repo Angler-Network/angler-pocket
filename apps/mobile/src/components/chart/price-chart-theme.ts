@@ -1,4 +1,4 @@
-import { withAlpha } from '../lib/color'
+import { withAlpha } from '../../lib/color'
 
 /** Skia takes color strings, not classNames; the values come from the theme tokens (see use-chart-theme). */
 export type PriceChartTheme = {

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card } from '@/components/ui/card'
 import { StateFrame } from '@/components/ui/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'

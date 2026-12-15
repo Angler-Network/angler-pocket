@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 type AfterHoursUiActionsProps = {
   onBuy: () => void

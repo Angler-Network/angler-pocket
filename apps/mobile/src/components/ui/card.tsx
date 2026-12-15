@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 
 type CardProps = PropsWithChildren<{ className?: string; testID?: string }>

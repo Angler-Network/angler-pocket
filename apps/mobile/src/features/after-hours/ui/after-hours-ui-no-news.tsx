@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 /** In place of the story card of a stock that has no story: the screen is the price, the chart and the trade. */
 export function AfterHoursUiNoNews() {

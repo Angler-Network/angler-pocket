@@ -1,4 +1,4 @@
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 const LIMITS_TEXT =
   'Small samples, a one-hour window. The price following the buy is a correlation, not knowledge of anything.'

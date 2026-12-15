@@ -1,5 +1,5 @@
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
+import { ChangeText } from '@/components/ui/change-text'
+import { Text } from '@/components/ui/text'
 import { type BoardRow, rowMove } from '@/features/markets/util/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { formatChange } from '@/lib/change'

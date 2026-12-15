@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 
 export type Segment = 'movers' | 'news' | 'following' | 'wallets'

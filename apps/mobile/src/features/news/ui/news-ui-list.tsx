@@ -1,6 +1,6 @@
 import type { NewsItem } from '@angler-pocket/shared'
 
-import { NewsReactionRow } from '@/components/news-reaction-row'
+import { NewsReactionRow } from '@/components/ui/news-reaction-row'
 import { StateFrame } from '@/components/ui/state-frame'
 
 type NewsUiListProps = {

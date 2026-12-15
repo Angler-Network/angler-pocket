@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { RefreshControl, View } from 'react-native'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
+import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
 import { PortfolioFeatureNews } from '@/features/portfolio/portfolio-feature-news'
 import { PortfolioFeatureSeekerHeader } from '@/features/portfolio/portfolio-feature-seeker-header'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'

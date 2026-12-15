@@ -2,7 +2,7 @@ import type { Holding } from '@angler-pocket/shared'
 import { useState } from 'react'
 import { Pressable } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card, CardHeader } from '@/components/ui/card'
 import { TableHeader } from '@/components/ui/table'
 import { PORTFOLIO_VISIBLE_ROWS } from '@/config'

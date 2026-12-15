@@ -1,7 +1,7 @@
 import type { SwapQuote } from '@angler-pocket/shared'
 
 import { Card } from '@/components/ui/card'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { DetailBox, DetailRow } from '@/components/ui/detail-row'
 import { StatTile } from '@/components/ui/stat-tile'
 import { formatAmountWithSymbol } from '@/lib/amount-text'

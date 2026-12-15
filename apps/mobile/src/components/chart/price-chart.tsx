@@ -4,9 +4,9 @@ import { View } from 'react-native'
 import { runOnJS, useAnimatedReaction } from 'react-native-reanimated'
 import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
 
-import { Crosshair, CrosshairLabel } from '@/components/price-chart-crosshair'
-import { PriceScaleLayer, SCALE_GAP, usePriceScaleText } from '@/components/price-chart-scale'
-import type { PriceChartTheme } from '@/components/price-chart-theme'
+import { Crosshair, CrosshairLabel } from '@/components/chart/price-chart-crosshair'
+import { PriceScaleLayer, SCALE_GAP, usePriceScaleText } from '@/components/chart/price-chart-scale'
+import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import type { ChartPoint } from '@/lib/chart-points'
 import { priceTicks } from '@/lib/price-scale'
 

@@ -1,4 +1,4 @@
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import type { PropsWithChildren } from 'react'
 
 import { SectionHeader } from '@/features/wallet/ui/wallet-ui-section-header'

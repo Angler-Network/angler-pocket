@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 
-import { CoingeckoLogoAttribution } from '@/components/coingecko-logo-attribution'
-import { Text } from '@/components/text'
+import { CoingeckoLogoAttribution } from '@/components/brand/coingecko-logo-attribution'
+import { Text } from '@/components/ui/text'
 
 export function MarketsUiFooter() {
   return (

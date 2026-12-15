@@ -2,7 +2,7 @@ import { Stack, useRouter } from 'expo-router'
 import { useEffect } from 'react'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { ApiUiPending } from '@/platform/api/api-ui-pending'
 import { useMarketsBoard } from '@/features/markets/data-access/use-markets-board'
 import { MarketsUiSearchResults } from '@/features/markets/ui/markets-ui-search-results'

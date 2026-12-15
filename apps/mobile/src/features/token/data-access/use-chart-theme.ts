@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useCSSVariable, useUniwind } from 'uniwind'
 
-import { type PriceChartTheme, priceChartTheme } from '@/components/price-chart-theme'
+import { type PriceChartTheme, priceChartTheme } from '@/components/chart/price-chart-theme'
 
 function asColor(value: string | number | undefined): string {
   return typeof value === 'string' ? value : 'transparent'

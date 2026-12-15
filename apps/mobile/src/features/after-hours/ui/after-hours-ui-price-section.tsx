@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { marketClock } from '@/config'
 import { AfterHoursUiChart } from '@/features/after-hours/ui/after-hours-ui-chart'
 import { AfterHoursUiCloseLine } from '@/features/after-hours/ui/after-hours-ui-close-line'

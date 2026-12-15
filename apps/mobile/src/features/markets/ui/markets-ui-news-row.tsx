@@ -1,6 +1,6 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-import { TokenLogo } from '@/components/token-logo'
+import { TokenLogo } from '@/components/brand/token-logo'
 import { NewsRow } from '@/components/ui/news-row'
 import { PriceSince } from '@/components/ui/price-since'
 import { SymbolChip } from '@/components/ui/symbol-chip'

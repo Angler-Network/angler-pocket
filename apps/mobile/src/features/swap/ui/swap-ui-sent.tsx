@@ -1,9 +1,9 @@
 import { Linking, Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button } from '@/components/button'
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { Button } from '@/components/ui/button'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 import { links } from '@/config'
 
 type SwapUiSentProps = {

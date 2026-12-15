@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Card } from '@/components/ui/card'
 import { StateFrame } from '@/components/ui/state-frame'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 /**
  * What a screen shows when it throws while it draws: the error tile of the app and one Try again, which draws the screen

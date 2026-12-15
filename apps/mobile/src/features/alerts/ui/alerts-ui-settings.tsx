@@ -1,10 +1,10 @@
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { Switch } from 'heroui-native/switch'
 import { View } from 'react-native'
 
 import { Card, CardHeader } from '@/components/ui/card'
 import { TableRow } from '@/components/ui/table'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { alerts } from '@/config'
 import type { AlertsNotice } from '@/features/alerts/data-access/use-alerts-setting'
 

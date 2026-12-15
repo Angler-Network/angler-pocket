@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { Icon, type IconName } from '@/components/icon'
-import { Text } from '@/components/text'
+import { Icon, type IconName } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 
 type StateFrameProps = {

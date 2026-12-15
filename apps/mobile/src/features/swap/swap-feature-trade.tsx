@@ -2,7 +2,7 @@ import type { SwapSide } from '@angler-pocket/shared'
 import { Stack, useIsFocused, useRouter } from 'expo-router'
 import { Keyboard } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { NEWS_CLOCK_MS, swap } from '@/config'
 import { useSinceAlert } from '@/features/alerts/data-access/use-since-alert'
 import { AlertsUiSinceCard } from '@/features/alerts/ui/alerts-ui-since-card'

@@ -1,8 +1,8 @@
 import { View } from 'react-native'
 
 import { Card } from '@/components/ui/card'
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 import type { SeekerView } from '@/features/seeker/seeker-lines'
 
 type SeekerUiCardProps = {

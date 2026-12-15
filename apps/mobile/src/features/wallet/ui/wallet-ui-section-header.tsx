@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 type SectionHeaderProps = {
   actionLabel?: string

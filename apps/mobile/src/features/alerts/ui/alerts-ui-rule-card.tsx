@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card, CardHeader } from '@/components/ui/card'
 import { FilterChip } from '@/components/ui/filter-chip'
 import { alertRules } from '@/config'
