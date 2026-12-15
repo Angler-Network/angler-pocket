@@ -2,7 +2,7 @@
 
 Run from apps/api, with the pinned package version:
 
-    uv run --with exchange_calendars==4.13.4 python scripts/generate-market-sessions.py
+    uv run --with exchange_calendars==4.13.4 python scripts/tools/generate-market-sessions.py
 
 The sessions come from the maintained exchange_calendars package: weekends, holidays and early closes are its data,
 not ours. The window is rolling and depends only on the day of the run: it starts HISTORY_DAYS before that day, so the
@@ -21,7 +21,7 @@ EXCHANGES = ["XNYS"]
 PINNED_VERSION = "4.13.4"
 HISTORY_DAYS = 400
 FUTURE_DAYS = 365
-OUTPUT = Path(__file__).resolve().parent.parent / "data" / "market-sessions.json"
+OUTPUT = Path(__file__).resolve().parent.parent.parent / "data" / "market-sessions.json"
 
 
 def utc(timestamp) -> str:

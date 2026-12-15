@@ -70,7 +70,7 @@ corporate action is announced.
 
 ## Guard on the public URL
 
-The hourly live smoke (`apps/api/scripts/live-smoke.ts`, workflow `live-smoke`) reads `/after-hours`, picks the tokenized
+The hourly live smoke (`apps/api/scripts/live-smoke/live-smoke.ts`, workflow `live-smoke`) reads `/after-hours`, picks the tokenized
 stocks of the response whose multiplier is not 1, and compares the price shown with the CoinGecko all-venue price of the
 same stock (`/rwas/markets` by ticker, which is per share). A price off by more than `LIVE_SMOKE_PRICE_TOLERANCE_PCT`
 (default 5) fails the check, and the issue that the workflow opens names the token, both prices and the multiplier.
