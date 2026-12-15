@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { StateFrame } from '@/components/ui/state-frame'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
+import { Card, CardHeader } from '@/components/ui/data/card'
 import { QUIET_NEWS_BELOW } from '@/config'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
-import type { NewsSections } from '@/features/markets/util/market-board'
+import type { NewsSections } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 import { cn } from '@/lib/cn'
 

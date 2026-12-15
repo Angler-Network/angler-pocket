@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { readAlertRules, saveAlertRule } from '@/features/alerts/data-access/alert-rules-store'
+import { readAlertRules, saveAlertRule } from '@/features/alerts/data-access/stores/alert-rules-store'
 import { type AlertRule, NO_RULES } from '@/features/alerts/util/alert-rules'
 
 const rulesKey = ['alert-rules'] as const

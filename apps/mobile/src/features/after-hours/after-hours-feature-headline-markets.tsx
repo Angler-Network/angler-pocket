@@ -1,5 +1,5 @@
 import { useHeadlineComparison } from '@/features/after-hours/data-access/use-headline-comparison'
-import { AfterHoursUiHeadlineMarkets } from '@/features/after-hours/ui/after-hours-ui-headline-markets'
+import { AfterHoursUiHeadlineMarkets } from '@/features/after-hours/ui/venues/after-hours-ui-headline-markets'
 
 type AfterHoursFeatureHeadlineMarketsProps = {
   ticker: string

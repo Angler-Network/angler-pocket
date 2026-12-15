@@ -6,21 +6,21 @@ import { useAfterHours } from '@/features/after-hours/data-access/use-after-hour
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
 import { useFollowing } from '@/features/after-hours/data-access/use-following'
 import { useBoard } from '@/features/markets/data-access/use-board'
-import { orderMovers, rowsFromBoard } from '@/features/markets/util/board-rows'
+import { orderMovers, rowsFromBoard } from '@/features/markets/util/board/board-rows'
 import {
   buildBoard,
   buildNewsSections,
   feedMarket,
   followingList,
   mostLiquid,
-} from '@/features/markets/util/market-board'
+} from '@/features/markets/util/board/market-board'
 import { useRefreshAtBell } from '@/features/markets/data-access/use-refresh-at-bell'
 import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
 import { countLine, marketPhase, moversLabel, phaseNote } from '@/features/markets/util/market-phase'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { useNow } from '@/platform/shell/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
-import { formatTimeAgo } from '@/lib/time-ago'
+import { formatTimeAgo } from '@/lib/format/time-ago'
 
 const NO_STATE: MarketHeaderText = { isOpen: null, title: 'Markets', label: 'No stock news right now' }
 const NO_ANSWER: MarketHeaderText = { isOpen: null, title: 'Markets', label: 'Could not load the market' }

@@ -1,6 +1,6 @@
 import { Pressable } from 'react-native'
 
-import { AddressText } from '@/components/ui/address-text'
+import { AddressText } from '@/components/ui/data/address-text'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 

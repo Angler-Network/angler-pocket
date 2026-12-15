@@ -3,8 +3,8 @@
 
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
 
-import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/change'
-import { UNPRICED } from '@/lib/format'
+import { type ChangeDirection, formatChange, getChangeDirection } from '@/lib/format/change'
+import { UNPRICED } from '@/lib/format/format'
 
 import {
   type WidgetPalette,

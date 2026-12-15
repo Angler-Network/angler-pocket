@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { formatLiquidity } from '@/features/after-hours/util/format-liquidity'
-import { formatPrice } from '@/lib/format'
+import { formatPrice } from '@/lib/format/format'
 
 type AfterHoursUiCloseLineProps = {
   /** The token price on Solana at the last exchange close. */

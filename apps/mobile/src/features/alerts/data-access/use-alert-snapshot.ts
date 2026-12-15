@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type { AlertSnapshot, AlertSnapshots } from '../util/alert-snapshot'
-import { readAlertSnapshots } from './alert-snapshots-store'
+import type { AlertSnapshot, AlertSnapshots } from '../util/notification/alert-snapshot'
+import { readAlertSnapshots } from './stores/alert-snapshots-store'
 
 /** What the alert of a story read when it was made; null when the story had no alert on this phone, or none that was saved. */
 export function useAlertSnapshot(storyId: string | undefined): AlertSnapshot | null {

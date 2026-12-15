@@ -1,8 +1,8 @@
 import { View } from 'react-native'
 
-import { ChangeText } from '@/components/ui/change-text'
+import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
-import { formatPrice, UNPRICED } from '@/lib/format'
+import { formatPrice, UNPRICED } from '@/lib/format/format'
 
 type AfterHoursUiQuoteProps = {
   priceUsd: number | null

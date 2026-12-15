@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { PRICE_CHART_HEIGHT } from '@/components/chart/price-chart'
-import { ChartAreaSkeleton, SkeletonPulse } from '@/components/ui/skeleton'
+import { ChartAreaSkeleton, SkeletonPulse } from '@/components/ui/feedback/skeleton'
 import { Text } from '@/components/ui/text'
 
 type ChartProblemKind = 'loading' | 'no_market' | 'unavailable'

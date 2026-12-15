@@ -1,9 +1,9 @@
 import { View } from 'react-native'
 
-import { ListCard } from '@/components/ui/list-card'
-import { MarketsUiLastNightRow } from '@/features/markets/ui/markets-ui-last-night-row'
-import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import { ListCard } from '@/components/ui/data/list-card'
+import { MarketsUiLastNightRow } from '@/features/markets/ui/row/markets-ui-last-night-row'
+import { MarketsUiRow } from '@/features/markets/ui/row/markets-ui-row'
+import type { BoardRow } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiMoversProps = {

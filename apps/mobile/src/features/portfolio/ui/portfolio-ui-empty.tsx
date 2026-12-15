@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { StateFrame } from '@/components/ui/state-frame'
+import { Card } from '@/components/ui/data/card'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import { View } from 'react-native'
 
 type PortfolioUiEmptyProps = {

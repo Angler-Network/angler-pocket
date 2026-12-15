@@ -1,6 +1,6 @@
 import type { BoardEntry, Holding } from '@angler-pocket/shared'
 
-import { formatStockSymbol } from '../../../lib/stock-symbol'
+import { formatStockSymbol } from '../../../lib/market/stock-symbol'
 
 /** What the board knows of a stock that names its token. */
 type StockOfBoard = Pick<BoardEntry, 'ticker'> & { token: Pick<BoardEntry['token'], 'mint' | 'symbol' | 'name'> }

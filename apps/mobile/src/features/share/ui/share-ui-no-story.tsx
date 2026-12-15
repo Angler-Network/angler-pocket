@@ -1,7 +1,7 @@
 import type { FirstPublicationScope } from '@angler-pocket/shared'
 
 import { Text } from '@/components/ui/text'
-import { Card } from '@/components/ui/card'
+import { Card } from '@/components/ui/data/card'
 import { scopeLine } from '@/features/share/util/scope-line'
 
 type ShareUiNoStoryProps = { scope: FirstPublicationScope }

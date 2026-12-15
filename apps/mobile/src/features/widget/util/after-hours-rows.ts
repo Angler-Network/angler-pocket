@@ -1,6 +1,6 @@
 import type { AfterHoursFeed, AfterHoursItem, Board, BoardEntry, MarketState } from '@angler-pocket/shared'
 
-import { isSinceClose } from '../../../lib/since-close'
+import { isSinceClose } from '../../../lib/market/since-close'
 import type { AfterHoursRow } from './widget-model'
 
 type RowSources = {

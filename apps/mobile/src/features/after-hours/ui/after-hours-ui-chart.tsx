@@ -1,16 +1,16 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
+import { Card } from '@/components/ui/data/card'
 import { ChartPlaceholder } from '@/components/chart/chart-placeholder'
 import { PriceChart } from '@/components/chart/price-chart'
 import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import { Text } from '@/components/ui/text'
-import { Segmented } from '@/components/ui/segmented'
+import { Segmented } from '@/components/ui/chips/segmented'
 import { marketClock } from '@/config'
 import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
-import { formatChartTime } from '@/features/after-hours/util/chart-time'
-import { type StockRange, stockRange, stockRanges } from '@/features/after-hours/util/stock-range'
-import type { ChartPoint } from '@/lib/chart-points'
+import { formatChartTime } from '@/features/after-hours/util/market/chart-time'
+import { type StockRange, stockRange, stockRanges } from '@/features/after-hours/util/market/stock-range'
+import type { ChartPoint } from '@/lib/chart/chart-points'
 
 type AfterHoursUiChartProps = {
   onActiveTimeChange: (time: number | null) => void

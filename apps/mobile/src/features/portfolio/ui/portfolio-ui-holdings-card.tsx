@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { Pressable } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
-import { TableHeader } from '@/components/ui/table'
+import { Card, CardHeader } from '@/components/ui/data/card'
+import { TableHeader } from '@/components/ui/data/table'
 import { PORTFOLIO_VISIBLE_ROWS } from '@/config'
 import { HOLDING_COLUMNS, PortfolioUiHoldingRow } from '@/features/portfolio/ui/portfolio-ui-holding-row'
 

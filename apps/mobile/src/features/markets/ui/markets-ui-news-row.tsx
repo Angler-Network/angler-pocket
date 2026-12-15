@@ -1,10 +1,10 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
 import { TokenLogo } from '@/components/brand/token-logo'
-import { NewsRow } from '@/components/ui/news-row'
-import { PriceSince } from '@/components/ui/price-since'
-import { SymbolChip } from '@/components/ui/symbol-chip'
-import { storyMoveChips } from '@/features/markets/util/story-chips'
+import { NewsRow } from '@/components/ui/data/news-row'
+import { PriceSince } from '@/components/ui/data/price-since'
+import { SymbolChip } from '@/components/ui/chips/symbol-chip'
+import { storyMoveChips } from '@/features/markets/util/board/story-chips'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiNewsRowProps = {

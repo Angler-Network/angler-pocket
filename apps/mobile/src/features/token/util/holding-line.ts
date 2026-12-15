@@ -1,6 +1,6 @@
 import type { Holding } from '@angler-pocket/shared'
 
-import { formatAmount, formatUsdWhole } from '../../../lib/format'
+import { formatAmount, formatUsdWhole } from '../../../lib/format/format'
 
 /**
  * "You hold 1.86M GRASS · $602,710"; without the value while the token has no price. `kind` is `cash` for a dollar

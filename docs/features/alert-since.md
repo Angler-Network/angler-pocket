@@ -11,4 +11,4 @@ The story screen and the quote screen of that story show a card "Since your aler
 - New stories: the stories about the stock that are in the feed now, were not in the snapshot, and were published at or before the feed read. At most three are listed, newest first; the rest are counted. A story published before the feed that the alert read, but not in it then, is labelled "Published before the alert, added later".
 - Nothing new: the card says so and names the feed read it checked. That is a real empty answer.
 
-The code is in `apps/mobile/src/features/alerts/util/alert-snapshot.ts`; the numbers are tested in `alert-snapshot.test.ts`. The card sits in `features/alerts/ui/alerts-ui-since-card.tsx`. No order, arm or swap logic is touched.
+The code is in `apps/mobile/src/features/alerts/util/notification/alert-snapshot.ts`; the numbers are tested in `alert-snapshot.test.ts`. The card sits in `features/alerts/ui/alerts-ui-since-card.tsx`. No order, arm or swap logic is touched.

@@ -5,7 +5,7 @@ import { stockSearch } from '@/config'
 import { apiClient } from '@/platform/api/api'
 import { unwrap } from '@/platform/api/api-client'
 import { useApiQuery } from '@/platform/api/use-api-query'
-import { searchQuery } from '@/features/markets/util/stock-search'
+import { searchQuery } from '@/features/markets/util/board/stock-search'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 /** The stocks that match what the user typed, asked once they stop typing. */

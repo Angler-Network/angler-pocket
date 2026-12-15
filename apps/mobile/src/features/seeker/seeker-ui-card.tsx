@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
+import { Card } from '@/components/ui/data/card'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import type { SeekerView } from '@/features/seeker/seeker-lines'

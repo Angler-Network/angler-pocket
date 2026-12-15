@@ -2,8 +2,8 @@ import type { SmartWalletNote, WalletBuy } from '@angler-pocket/shared'
 import * as Notifications from 'expo-notifications'
 
 import { alerts } from '@/config'
-import { ensureChannel } from '@/features/alerts/data-access/alerts-notifications'
-import { toNotificationSubtitle } from '@/features/alerts/util/alert-notification'
+import { ensureChannel } from '@/features/alerts/data-access/poll/alerts-notifications'
+import { toNotificationSubtitle } from '@/features/alerts/util/notification/alert-notification'
 import {
   toBuyContent,
   toNewsAfterBuyContent,

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { explainPrice } from '@/features/after-hours/util/price-explainer'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
-import { isScaled } from '@/lib/multiplier-label'
-import { formatStockSymbol } from '@/lib/stock-symbol'
+import { isScaled } from '@/lib/format/multiplier-label'
+import { formatStockSymbol } from '@/lib/market/stock-symbol'
 
 type AfterHoursUiInfoSheetProps = {
   item: StockSubject

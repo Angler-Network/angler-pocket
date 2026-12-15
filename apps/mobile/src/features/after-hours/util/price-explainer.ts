@@ -1,10 +1,10 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-import { formatPrice, UNPRICED } from '../../../lib/format'
-import { isScaled } from '../../../lib/multiplier-label'
-import { formatChange } from '../../../lib/change'
+import { formatPrice, UNPRICED } from '../../../lib/format/format'
+import { isScaled } from '../../../lib/format/multiplier-label'
+import { formatChange } from '../../../lib/format/change'
 import { formatLiquidity } from './format-liquidity'
-import { formatAsOf } from './market-label'
+import { formatAsOf } from './market/market-label'
 
 const MULTIPLIER_DIGITS = 4
 const SAME_MOMENT_MS = 5 * 60 * 1000

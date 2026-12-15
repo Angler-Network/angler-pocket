@@ -1,11 +1,11 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
-import { FilterChip } from '@/components/ui/filter-chip'
+import { Card, CardHeader } from '@/components/ui/data/card'
+import { FilterChip } from '@/components/ui/chips/filter-chip'
 import { alertRules } from '@/config'
 import type { AlertRule } from '@/features/alerts/util/alert-rules'
-import { formatUsdCompact } from '@/lib/format'
+import { formatUsdCompact } from '@/lib/format/format'
 
 type AlertsUiRuleCardProps = {
   ticker: string

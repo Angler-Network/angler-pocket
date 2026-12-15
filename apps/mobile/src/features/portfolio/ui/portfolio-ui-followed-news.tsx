@@ -1,5 +1,5 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
-import { Card, CardHeader } from '@/components/ui/card'
+import { Card, CardHeader } from '@/components/ui/data/card'
 import { Text } from '@/components/ui/text'
 import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
 import type { MarketPhase } from '@/features/markets/util/market-phase'

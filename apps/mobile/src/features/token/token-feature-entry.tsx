@@ -2,9 +2,9 @@ import { solanaAddressSchema } from '@angler-pocket/shared'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { RefreshControl } from 'react-native'
 
-import { StateFrame } from '@/components/ui/state-frame'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'
-import { ShellUiPage } from '@/platform/shell/shell-ui-page'
+import { ShellUiPage } from '@/components/shell/shell-ui-page'
 import { useCachedHolding } from '@/features/token/data-access/use-cached-holding'
 import { useTokenIdentity } from '@/features/token/data-access/use-token-identity'
 import { useNow } from '@/platform/shell/use-now'
@@ -13,7 +13,7 @@ import { useTokenPriceView } from '@/features/token/data-access/use-token-price-
 import { TokenUiNews } from '@/features/token/ui/token-ui-news'
 import { TokenUiPriceSection } from '@/features/token/ui/token-ui-price-section'
 import { holdingLine } from '@/features/token/util/holding-line'
-import { amountKindOf } from '@/lib/amount-text'
+import { amountKindOf } from '@/features/swap/util/amount/amount-text'
 
 type TokenParams = { mint?: string }
 

@@ -1,6 +1,6 @@
 import type { SwapSide } from '@angler-pocket/shared'
 
-import { formatAmount } from '../../../lib/format'
+import { formatAmount } from '../../../lib/format/format'
 
 /**
  * The line under the amount: what the wallet holds of what is spent. A wallet that holds too little is an expected state,

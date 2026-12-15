@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 
 import { isNotFound } from '@/features/token/data-access/token-query-retry'
 import { useTokenOhlcv } from '@/features/token/data-access/use-token-ohlcv'
-import { type ChartPoint, toChartPoints } from '@/lib/chart-points'
+import { type ChartPoint, toChartPoints } from '@/lib/chart/chart-points'
 
 const DEFAULT_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 

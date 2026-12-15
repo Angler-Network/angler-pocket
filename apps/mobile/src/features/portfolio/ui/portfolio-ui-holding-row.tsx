@@ -2,12 +2,12 @@ import type { Holding } from '@angler-pocket/shared'
 import { useRouter } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/ui/change-text'
+import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
 import { TokenLogo } from '@/components/brand/token-logo'
-import { TableRow } from '@/components/ui/table'
-import { amountKindOf } from '@/lib/amount-text'
-import { formatAmount, formatUsd, UNPRICED } from '@/lib/format'
+import { TableRow } from '@/components/ui/data/table'
+import { amountKindOf } from '@/features/swap/util/amount/amount-text'
+import { formatAmount, formatUsd, UNPRICED } from '@/lib/format/format'
 
 /** The value and move columns, the same width in the header and the rows. */
 export const HOLDING_COLUMNS = { value: 'w-24 text-right', move: 'w-20 text-right' } as const

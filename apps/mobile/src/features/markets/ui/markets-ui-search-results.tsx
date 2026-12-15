@@ -1,15 +1,15 @@
 import type { StockHit } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
-import { StateFrame } from '@/components/ui/state-frame'
-import { LoadingState } from '@/components/ui/loading-state'
+import { Card } from '@/components/ui/data/card'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
+import { LoadingState } from '@/components/ui/feedback/loading-state'
 import { Text } from '@/components/ui/text'
 import type { ApiError } from '@/platform/api/api-client'
-import { ApiUiError } from '@/platform/api/api-ui-error'
-import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
-import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import { ApiUiError } from '@/components/api/api-ui-error'
+import { MarketsUiMissingRow } from '@/features/markets/ui/row/markets-ui-missing-row'
+import { MarketsUiRow } from '@/features/markets/ui/row/markets-ui-row'
+import type { BoardRow } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiSearchResultsProps = {

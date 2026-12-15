@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { FilterChip } from '@/components/ui/filter-chip'
+import { FilterChip } from '@/components/ui/chips/filter-chip'
 import { cn } from '@/lib/cn'
 
 export type AmountChip = {

@@ -1,7 +1,7 @@
 import type { SmartWallet } from '@angler-pocket/shared'
 import { useCallback, useState } from 'react'
 
-import { requestAlertPermission } from '@/features/alerts/data-access/alerts-notifications'
+import { requestAlertPermission } from '@/features/alerts/data-access/poll/alerts-notifications'
 
 import { newestFirst } from '../util/wallet-list'
 import { presentWalletSample } from './smart-wallets-notifications'

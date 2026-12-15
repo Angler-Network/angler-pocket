@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFocusEffect } from 'expo-router'
 import { useCallback } from 'react'
 
-import type { AlertsState } from './alerts-state'
-import { loadAlertsState, saveAlertsState } from './alerts-store'
+import type { AlertsState } from './stores/alerts-state'
+import { loadAlertsState, saveAlertsState } from './stores/alerts-store'
 
 const alertsStateKey = ['alerts-state'] as const
 
