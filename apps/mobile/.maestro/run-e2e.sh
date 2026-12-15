@@ -42,23 +42,23 @@ adb reverse tcp:8081 tcp:8081
 # Android 13 asks for this at the first notification; a granted permission keeps the flows to the app.
 adb shell pm grant network.angler.pocket android.permission.POST_NOTIFICATIONS || true
 
-# The Fake Wallet makes its key when it is opened once. It is waited for, not guessed at: its process must be running.
-adb shell monkey -p "$fakewallet" -c android.intent.category.LAUNCHER 1
-for _ in $(seq 1 30); do
-  [ -n "$(adb shell pidof "$fakewallet" | tr -d '\r')" ] && break
-  sleep 1
-done
-if [ -z "$(adb shell pidof "$fakewallet" | tr -d '\r')" ]; then
+# The Fake Wallet makes its key when it is opened once. It is waited for, not guessed at: its screen must be in front.
+# shellcheck source=open-fake-wallet.sh
+. "$root/apps/mobile/.maestro/open-fake-wallet.sh"
+if ! open_fake_wallet "$fakewallet"; then
   echo "the Fake Wallet did not start" >&2
-  adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" >&2 || true
   exit 1
 fi
 # Its first screen needs a moment to draw before the app goes on top of it.
 sleep 3
 adb shell input keyevent KEYCODE_HOME
 
+# shellcheck source=wait-for-maestro.sh
+. "$root/apps/mobile/.maestro/wait-for-maestro.sh"
+wait_for_maestro || exit 1
+
 status=0
-maestro test --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
+maestro test --no-reinstall-driver --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
 
 # The screenshots of the README, from the same app and API; a failure fails the run like any flow.
 apps/mobile/.maestro/readme-screenshots.sh || status=$?
