@@ -1,5 +1,11 @@
 # Architecture
 
+## Why TypeScript and Hono
+
+The app and the backend are both TypeScript. They parse with the same zod schemas in `packages/shared`, so a field is described once and both sides check it.
+
+The backend is a small JSON API with 25 routes and no database: what it keeps is a cache and the rate-limit counters, in memory. A thin router such as Hono is enough for that. A larger framework would add structure that nothing here uses.
+
 ## Components
 
 ```

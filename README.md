@@ -224,6 +224,45 @@ Everything else is new.
 - **CoinGecko API**: prices, onchain data and charts. See "How CoinGecko API is used".
 - **Jupiter** (Powered by Jupiter · Swap API v2): the quote and the transaction of a buy or a sell of a tokenized stock. Our backend asks for them; your wallet signs and sends the transaction. The backend holds no key of yours.
 
+## Project structure
+
+```
+apps/
+  api/                  The backend (Hono, TypeScript). Holds the Coingecko and Angler keys.
+    src/
+      app.ts, main.ts   The app factory and the server entry (warm-up.ts primes the caches at start)
+      core/             Plumbing every feature uses: config, upstream fetch, caches, rate limit, shared token types
+      wiring/           Builds the feature services from the config and the live sources
+      demo/             Demo mode: the recorded fixtures behind every feature
+      routes/           HTTP routes: market/ (stocks, news, feed, first publication, earnings), wallet/ (portfolio, swap, alerts, smart wallets, rpc), site/ (landing, identity, discovery)
+      after-hours/      The After Hours feed, the board, a stock with its versions and its next open
+      angler/           The Angler news API client
+      coingecko/        The Coingecko client and the market reads built on it
+      news/, earnings/, alerts/, first-publication/, smart-wallets/, swap/, stock-guard/, ticker-map/,
+      portfolio/, solana/, sec/, gap/, market/, landing/, discovery/   One feature or source each
+    scripts/            record/, gap-fit/, gap-log/, live-smoke/, tools/ (not part of the server image)
+    test-support/       Test helpers and sample data (not part of the server image)
+    fixtures/, data/    Recorded demo data and the generated exchange sessions and gap model
+    public/             Static files of the landing page and the wallet identity files
+  mobile/               The Android app (Expo, React Native)
+    src/
+      app/              Routes of the app (Expo Router); a route file mounts a view or lays out the app
+      views/            One folder per screen: the blocks that compose it (`<feature>-feature-*.tsx`) and the hooks only it uses
+      features/         One folder per feature: data-access/ (hooks, stores), ui/ (components), util/ (pure code); a small feature keeps its files flat
+      components/       Shared UI: ui/ (cards, chips, text), chart/, brand/, api/, shell/
+      platform/         Code with no view that every feature uses: api/ (client, query hook), shell/ (theme, clocks), storage/ (JSON stores)
+      providers/        The app root: providers and the app focus hook
+      background/       The background task of the alerts
+      lib/              Pure helpers: format/, chart/, market/
+      config.ts         The one typed configuration module
+packages/
+  shared/               The zod schemas and types that the app and the backend share
+docs/                   One topic per file: features/, operate/, submission/ (index in docs/README.md)
+dapp-store/             The listing text and images for the Solana dApp Store
+```
+
+Dependencies point one way: `core` and the sources (`coingecko`, `angler`, `solana`, `sec`) are below the features, `demo` and `wiring` are above them, `routes` and `app.ts` are on top. In the app, `features` never import `views`, `views` and `app` sit on top. No import cycle exists between these folders in the code that runs (the tests next to the code import the app and the wiring, so they are left out).
+
 ## Setup
 
 Requirements: Node 24, pnpm 12 (`corepack enable pnpm`), [gitleaks](https://github.com/gitleaks/gitleaks) 8.30 for the pre-commit hook, and for the app the Android SDK with an emulator or a device.
