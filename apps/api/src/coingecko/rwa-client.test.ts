@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { jsonResponse, requestUrl, testConfig } from '../testing'
+import { jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { createCoingeckoClient, MAX_RWA_IDS_PER_REQUEST } from './client'
-import { rwaSamples } from './samples'
+import { rwaSamples } from '../../test-support/samples/coingecko'
 
 const client = (fetchImpl: Parameters<typeof createCoingeckoClient>[1]) => createCoingeckoClient(testConfig, fetchImpl)
 const ticker = rwaSamples.tickers.tickers[0]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { address, jsonResponse } from '../testing'
+import { address, jsonResponse } from '../../test-support/helpers'
 import { createBalanceReader } from './balances'
 import { LAMPORTS_PER_SOL, WSOL_MINT } from './constants'
 

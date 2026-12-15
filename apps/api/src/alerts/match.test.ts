@@ -1,7 +1,7 @@
 import type { NewsItem } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { dropSymbolCollisions, type HeldToken, matchAlerts } from './match'
 
 const SOL = address(1)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { fixturesDir } from '../demo/schema'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { createDemoSwapService } from './demo-quote'
 
 import { readFileSync } from 'node:fs'

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { buildTickerMap, findTokens, type TokenizedCoin } from './build'
-import { samples } from './samples'
+import { samples } from '../../test-support/samples/ticker-map'
 
 const builtAt = new Date('2026-12-08T12:00:00Z')
 

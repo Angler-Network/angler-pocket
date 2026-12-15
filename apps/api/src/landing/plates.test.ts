@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { toLandingMarket } from './market'
 import { NO_PLATES, type Plates, toPlates } from './plates'
 import { platesHtml } from './plates-html'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createLiveSources } from '../sources'
-import { jsonResponse, testConfig } from '../testing'
+import { jsonResponse, testConfig } from '../../test-support/helpers'
 import type { TickerMap } from '../ticker-map/build'
 import { TOKENIZED_STOCK_CATEGORIES } from '../ticker-map/rules'
 import type { Fetch } from '../upstream'

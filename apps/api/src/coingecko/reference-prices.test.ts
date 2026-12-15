@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { address, testConfig } from '../testing'
+import { address, testConfig } from '../../test-support/helpers'
 import { buildTickerMap } from '../ticker-map/build'
-import { samples } from '../ticker-map/samples'
+import { samples } from '../../test-support/samples/ticker-map'
 import { MAX_RWA_IDS_PER_REQUEST } from './client'
 import { createRwaReference } from './reference-prices'
-import { rwaSamples } from './samples'
+import { rwaSamples } from '../../test-support/samples/coingecko'
 
 const coins = samples.map(({ id, symbol, name, image }) => ({ id, symbol, name, image }))
 const mints = new Map(samples.flatMap((coin) => (coin.solanaMint ? [[coin.id, coin.solanaMint] as const] : [])))

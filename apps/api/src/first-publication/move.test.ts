@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { moveBetween } from './move'
 
 const candle = (time: number, close: number): OhlcvCandle => ({

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { createLatestApk } from './release'
 
 const MS_PER_SECOND = 1000

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { renderPage } from './page'
 import { createGithubStars, formatStars } from './stars'
 

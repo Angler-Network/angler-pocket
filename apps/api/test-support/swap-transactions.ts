@@ -17,7 +17,7 @@ import {
   setTransactionMessageLifetimeUsingBlockhash,
 } from '@solana/kit'
 
-import type { Chain, Simulation } from './chain'
+import type { Chain, Simulation } from '../src/swap/chain'
 import {
   COMPUTE_BUDGET_PROGRAM,
   isComputeBudget,
@@ -26,7 +26,7 @@ import {
   setComputeUnitPrice,
   setLoadedAccountsDataSizeLimit,
   unitLimitOf,
-} from './limits'
+} from '../src/swap/limits'
 
 export { setComputeUnitLimit, setComputeUnitPrice, setLoadedAccountsDataSizeLimit }
 

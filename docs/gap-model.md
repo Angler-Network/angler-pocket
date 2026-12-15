@@ -114,14 +114,14 @@ Commit the new `gap-model.json` and the README table together.
 
 ## Files
 
-| File                                    | What                                                      |
-| --------------------------------------- | --------------------------------------------------------- |
-| `apps/api/src/gap/bell.ts`              | The bell price from 15 minute candles                     |
-| `apps/api/src/gap/samples.ts`           | The samples of one session, from the candles              |
-| `apps/api/src/gap/fit.ts`               | Least squares, the split by time, the scores and ranges   |
-| `apps/api/src/gap/range-scale.ts`       | The scale of each stock, and the share inside the range   |
-| `apps/api/src/gap/estimate.ts`          | The estimate from the model, and the grade of an estimate |
-| `apps/api/src/gap/model.ts`             | The schema of `gap-model.json`                            |
-| `apps/api/scripts/fit-gap-model.ts`     | The script that reads the candles and writes the model    |
-| `apps/api/scripts/gap-fit/`             | Its pieces: history reader, stock list, score table       |
-| `apps/api/src/gap/samples/` (test data) | Recorded candles of one real session, for the unit tests  |
+| File                                            | What                                                      |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| `apps/api/src/gap/bell.ts`                      | The bell price from 15 minute candles                     |
+| `apps/api/scripts/gap-fit/samples.ts`           | The samples of one session, from the candles              |
+| `apps/api/scripts/gap-fit/fit.ts`               | Least squares, the split by time, the scores and ranges   |
+| `apps/api/scripts/gap-fit/range-scale.ts`       | The scale of each stock, and the share inside the range   |
+| `apps/api/src/gap/estimate.ts`                  | The estimate from the model, and the grade of an estimate |
+| `apps/api/src/gap/model.ts`                     | The schema of `gap-model.json`                            |
+| `apps/api/scripts/fit-gap-model.ts`             | The script that reads the candles and writes the model    |
+| `apps/api/scripts/gap-fit/`                     | Its pieces: history reader, stock list, score table       |
+| `apps/api/scripts/gap-fit/samples/` (test data) | Recorded candles of one real session, for the unit tests  |

@@ -6,7 +6,7 @@ import { createCoingeckoData } from '../coingecko'
 import { createNewsDeps } from '../news/create-deps'
 import { createLiveSources } from '../sources'
 import { WSOL_MINT } from '../solana/constants'
-import { address, jsonResponse, testConfig } from '../testing'
+import { address, jsonResponse, testConfig } from '../../test-support/helpers'
 import { newsRoutes } from './news'
 
 const app = createApp(testConfig)

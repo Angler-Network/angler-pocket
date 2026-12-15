@@ -1,9 +1,9 @@
-import { createCoingeckoData } from './coingecko'
-import type { Config } from './config'
-import { portfolioRoutes } from './routes/portfolio'
-import type { MintMultipliers } from './solana/mint-multipliers'
-import type { ScaledUiAmount } from './solana/scaled-ui'
-import type { Fetch } from './upstream'
+import { createCoingeckoData } from '../src/coingecko'
+import type { Config } from '../src/config'
+import { portfolioRoutes } from '../src/routes/portfolio'
+import type { MintMultipliers } from '../src/solana/mint-multipliers'
+import type { ScaledUiAmount } from '../src/solana/scaled-ui'
+import type { Fetch } from '../src/upstream'
 
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const ADDRESS_LENGTH = 44

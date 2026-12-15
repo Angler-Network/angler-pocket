@@ -1,7 +1,7 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { createHeldTokens } from './held-tokens'
 
 const holding = (mint: string, symbol: string): Holding => ({

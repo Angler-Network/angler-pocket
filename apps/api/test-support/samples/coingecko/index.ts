@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { rwaListSchema, rwaMarketRowSchema, rwaTickersSchema, tokenPoolsSchema } from '../schemas'
+import { rwaListSchema, rwaMarketRowSchema, rwaTickersSchema, tokenPoolsSchema } from '../../../src/coingecko/schemas'
 import raw from './rwa.json'
 import wsolPoolsRaw from './wsol-pools.json'
 

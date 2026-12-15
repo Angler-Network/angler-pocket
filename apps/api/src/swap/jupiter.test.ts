@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { jsonResponse, requestUrl } from '../testing'
+import { jsonResponse, requestUrl } from '../../test-support/helpers'
 import { createJupiterClient } from './jupiter'
 
 const order = {

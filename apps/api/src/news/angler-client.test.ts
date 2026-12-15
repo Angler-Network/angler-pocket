@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../upstream'
 import { createAnglerClient } from './angler-client'
 

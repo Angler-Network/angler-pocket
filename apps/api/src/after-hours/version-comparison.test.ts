@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
 import type { TickerMapRow } from '../ticker-map/build'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { createVersionComparison } from './version-comparison'
 
 const HOUR = 3600

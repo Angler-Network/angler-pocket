@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { jsonResponse, testConfig } from '../testing'
+import { jsonResponse, testConfig } from '../../test-support/helpers'
 import { createSecClient, SecBusyError, secSpelling } from './client'
 
 const companyTickers = {

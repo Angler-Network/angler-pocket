@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app'
 import { loadDataset } from '../demo/load'
 import { fixturesDir } from '../demo/schema'
-import { address, jsonResponse, requestUrl, routesWith, testConfig } from '../testing'
+import { address, jsonResponse, requestUrl, routesWith, testConfig } from '../../test-support/helpers'
 
 const unreachable = () => Promise.reject(new Error('no upstream call expected'))
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createApp } from './app'
 import { clientKey, createRateLimiter } from './rate-limit'
-import { testConfig } from './testing'
+import { testConfig } from '../test-support/helpers'
 
 describe('createRateLimiter', () => {
   it('allows the maximum per window, refuses the rest with the wait, and starts a new window', () => {

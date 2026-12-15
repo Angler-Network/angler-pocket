@@ -2,10 +2,10 @@ import type { Board, BoardEntry, OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { boardExample } from '../discovery/examples'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import type { StoryItem } from './angler-feed'
 import { createFirstPublication, type FirstPublicationDeps } from './service'
-import { storyItem } from './story-item.testing'
+import { storyItem } from '../../test-support/story-item'
 
 const MSFT_MINT = address(7)
 const [base] = boardExample.items

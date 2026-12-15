@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { ScaledUiAmount } from '../solana/scaled-ui'
-import { address, fixedMultipliers } from '../testing'
+import { address, fixedMultipliers } from '../../test-support/helpers'
 import { createMinuteCloses } from './minute-closes'
 
 const MINT = address(1)
