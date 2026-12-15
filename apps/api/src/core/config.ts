@@ -3,13 +3,12 @@ import { z } from 'zod'
 
 import { SEC_HOSTS } from './sec-hosts'
 import { MAX_COMPUTE_UNITS } from './compute-ceiling'
+import { MS_PER_DAY, MS_PER_SECOND } from './time'
 
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100
 // The moves of the After Hours feed come from 7 days of hourly candles.
 const MAX_WINDOW_HOURS = 168
-const MS_PER_SECOND = 1000
-const MS_PER_DAY = 86_400_000
 const MAX_NEWS_AGE_DAYS = 3650
 const MAX_BPS = 10_000
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000
@@ -35,6 +34,12 @@ const COINGECKO_KEY_HEADERS = {
 const PRO_HOST_PREFIX = 'pro-api.'
 
 const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value)
+
+const csv = (value: string): string[] =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '')
 
 const optionalSecret = z.preprocess(blankToUndefined, z.string().trim().optional())
 
@@ -109,16 +114,7 @@ const envSchema = z
     GAP_LOG_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
     GAP_LOG_LOOKBACK_DAYS: z.coerce.number().int().positive().default(90),
     TICKER_MAP_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
-    STABLECOIN_CATEGORIES: z
-      .string()
-      .default('stablecoins')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((category) => category.trim())
-          .filter((category) => category !== ''),
-      )
-      .pipe(z.array(z.string()).min(1)),
+    STABLECOIN_CATEGORIES: z.string().default('stablecoins').transform(csv).pipe(z.array(z.string()).min(1)),
     STABLECOIN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
     NATIVE_COIN_MAX_POOL_GAP_PCT: z.coerce.number().positive().default(1),
     NATIVE_COIN_POOL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
@@ -137,11 +133,7 @@ const envSchema = z
       .default(DEFAULT_ALERT_SKIP_PATTERNS)
       .transform((value, ctx) => {
         try {
-          return value
-            .split(',')
-            .map((pattern) => pattern.trim())
-            .filter((pattern) => pattern !== '')
-            .map((pattern) => new RegExp(pattern, 'i'))
+          return csv(value).map((pattern) => new RegExp(pattern, 'i'))
         } catch (error) {
           ctx.addIssue({ code: 'custom', message: `not a regular expression: ${String(error)}` })
           return z.NEVER
@@ -165,12 +157,7 @@ const envSchema = z
     NEWS_LANGUAGES: z
       .string()
       .default('en')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((language) => language.trim().toLowerCase())
-          .filter((language) => language !== ''),
-      )
+      .transform((value) => csv(value).map((language) => language.toLowerCase()))
       .pipe(z.array(z.string()).min(1)),
     NEWS_MAX_AGE_DAYS: z.coerce.number().positive().max(MAX_NEWS_AGE_DAYS).default(30),
     NEWS_MAX_COIN_TAGS: z.coerce.number().int().positive().default(5),
