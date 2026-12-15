@@ -5,7 +5,7 @@ import { Text } from '@/components/ui/text'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Card, CardHeader } from '@/components/ui/card'
 import { TableHeader, TableRow } from '@/components/ui/table'
-import { formatGapPct } from '@/features/after-hours/util/format-gap'
+import { formatChange } from '@/lib/change'
 import { cheapestWithLiquidity } from '@/features/after-hours/util/stock-versions'
 import { formatPrice, formatUsdCompact, UNPRICED } from '@/lib/format'
 import { formatStockSymbol } from '@/lib/stock-symbol'
@@ -80,7 +80,7 @@ function Row({ isCheapest, last, onOpen, ticker, version }: RowProps) {
           {!reliable || token.priceUsd === null ? UNPRICED : formatPrice(token.priceUsd)}
         </Text>
         <Text className={`${GAP_COLUMN} text-label text-app-muted`} numberOfLines={1}>
-          {!reliable || version.gapPct === null ? UNPRICED : formatGapPct(version.gapPct)}
+          {!reliable || version.gapPct === null ? UNPRICED : formatChange(version.gapPct)}
         </Text>
         <Text className={`${VOLUME_COLUMN} text-label text-app-muted`} numberOfLines={1}>
           {version.volume24hUsd === null ? UNPRICED : formatUsdCompact(version.volume24hUsd)}

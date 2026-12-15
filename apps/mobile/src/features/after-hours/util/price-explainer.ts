@@ -2,7 +2,7 @@ import type { AfterHoursItem } from '@angler-pocket/shared'
 
 import { formatPrice, UNPRICED } from '../../../lib/format'
 import { isScaled } from '../../../lib/multiplier-label'
-import { formatGapPct } from './format-gap'
+import { formatChange } from '../../../lib/change'
 import { formatLiquidity } from './format-liquidity'
 import { formatAsOf } from './market-label'
 
@@ -45,7 +45,7 @@ export function explainPrice(
   })
   rows.push({ label: 'Liquidity in the pool', value: formatLiquidity(token.liquidityUsd) })
   if (allVenues !== undefined && allVenues !== null) {
-    rows.push({ label: 'Pool against all venues', value: `${formatGapPct(allVenues.poolGapPct)} (our calculation)` })
+    rows.push({ label: 'Pool against all venues', value: `${formatChange(allVenues.poolGapPct)} (our calculation)` })
   }
   const apart =
     feedAsOf !== null && priceAt !== null && Math.abs(Date.parse(feedAsOf) - Date.parse(priceAt)) >= SAME_MOMENT_MS

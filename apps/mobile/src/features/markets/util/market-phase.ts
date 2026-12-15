@@ -1,8 +1,7 @@
 import type { MarketState } from '@angler-pocket/shared'
 
 import { formatSinceCloseLabel } from './news-line'
-
-const MINUTE_MS = 60_000
+import { MS_PER_MINUTE } from '../../../lib/time-units'
 
 /** What the exchange is doing: its session, the minutes after the bell with no moves yet, or its closed hours. */
 export type MarketPhase = 'open' | 'just-closed' | 'closed'
@@ -22,7 +21,7 @@ export function isMarketOpenAt(market: MarketState, nowMs: number): boolean {
 }
 
 function formatMinutes(ms: number): string {
-  const minutes = Math.floor(ms / MINUTE_MS)
+  const minutes = Math.floor(ms / MS_PER_MINUTE)
   if (minutes < 1) return 'less than a minute'
   return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`
 }
