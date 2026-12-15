@@ -1,7 +1,7 @@
 import { versionComparisonSchema, type OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import type { TickerMapRow } from '../ticker-map/build'
 import { address } from '../../test-support/helpers'
 import { createVersionComparison } from './version-comparison'

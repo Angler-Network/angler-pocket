@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { address } from '../../test-support/helpers'
 import { SKR_MINT, WSOL_MINT } from '../solana/constants'
 import { buildPortfolio } from './math'
-import type { SnapshotMap, TokenSnapshot } from './types'
+import type { SnapshotMap, TokenSnapshot } from '../core/token-types'
 
 const rules = { minValueUsd: 1, minLiquidityUsd: 1000 }
 const now = new Date('2026-12-08T10:00:00Z')

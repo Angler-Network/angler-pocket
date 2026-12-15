@@ -1,7 +1,8 @@
 import type { Holding, Portfolio } from '@angler-pocket/shared'
 
 import { SKR_MINT, WSOL_MINT } from '../solana/constants'
-import type { PortfolioRules, RawBalance, SnapshotMap, TokenSnapshot } from './types'
+import type { RawBalance, SnapshotMap, TokenSnapshot } from '../core/token-types'
+import type { PortfolioRules } from './types'
 
 const NATIVE_SOL = { symbol: 'SOL', name: 'Solana' }
 const SHORT_MINT_LENGTH = 4

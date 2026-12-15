@@ -1,6 +1,6 @@
 import type { TokenizedStock } from '@angler-pocket/shared'
 
-import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
+import type { SnapshotMap, TokenSnapshot } from '../core/token-types'
 import type { TickerMapRow } from './build'
 
 /** The token of a ticker whose top pool is the deepest; with no known pool depth, the first one. */

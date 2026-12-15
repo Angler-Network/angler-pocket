@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import { allVenuesOf, createStockGuard, unreliableReason, type GuardSettings } from './guard'
 
 const settings: GuardSettings = { liquidityFloorUsd: 10_000, maxReferenceGapPct: 5, noteReferenceGapPct: 1 }

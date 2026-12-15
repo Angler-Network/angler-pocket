@@ -2,7 +2,7 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import type { AfterHoursDeps } from '../../src/after-hours/deps'
 import type { OhlcvRow } from '../../src/coingecko/schemas'
-import type { TokenSnapshot } from '../../src/portfolio/types'
+import type { TokenSnapshot } from '../../src/core/token-types'
 import type { TickerMapRow } from '../../src/ticker-map/build'
 
 type MarketReads<Args extends unknown[]> = Pick<AfterHoursDeps, 'tokens' | 'snapshots'> & {

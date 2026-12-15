@@ -1,5 +1,5 @@
 import type { Config } from '../config'
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import { createRefreshing } from '../core/refreshing'
 import { WSOL_MINT } from '../solana/constants'
 import { UpstreamError } from '../core/upstream'
