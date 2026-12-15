@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 import type { Config } from '../config'
-import { fetchJson, type Fetch } from '../upstream'
+import { fetchJson, type Fetch } from '../core/upstream'
 import {
   anglerNewsItemSchema,
   anglerNewsPageSchema,

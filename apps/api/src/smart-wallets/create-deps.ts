@@ -2,12 +2,12 @@ import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import type { NewsDeps } from '../news/service'
 import { MAX_NEWS_LIMIT, newsForMint } from '../news/service'
-import type { LiveSources } from '../sources'
-import type { Fetch } from '../upstream'
+import type { LiveSources } from '../live-sources'
+import type { Fetch } from '../core/upstream'
 import { createActivityService, type ActivityService } from './activity'
 import { createWalletChain } from './chain'
 import { createDemoActivity, createDemoTrackRecord } from './demo'
-import { createTrackRecord, type TrackRecord } from './track-record'
+import { createTrackRecord, type TrackRecord } from './movers-track-record'
 
 export type SmartWalletsDeps = {
   trackRecord: TrackRecord

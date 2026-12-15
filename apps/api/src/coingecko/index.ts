@@ -1,6 +1,6 @@
 import type { Config } from '../config'
 import { createMintMultipliers } from '../solana/mint-multipliers'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { createCoingeckoClient } from './client'
 import { createMarket } from './market'
 import { createNativeCoin } from './native-coin'

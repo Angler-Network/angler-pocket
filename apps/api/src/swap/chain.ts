@@ -2,7 +2,7 @@ import { type Address, address, getAddressDecoder, getBase64Encoder } from '@sol
 import { z } from 'zod'
 
 import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from '../solana/rpc'
-import { UpstreamError, type Fetch } from '../upstream'
+import { UpstreamError, type Fetch } from '../core/upstream'
 
 // An address lookup table account: a header of this many bytes, then 32 bytes for each address it holds.
 const LOOKUP_TABLE_HEADER_BYTES = 56

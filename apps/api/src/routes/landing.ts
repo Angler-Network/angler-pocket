@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url'
 import type { Context, MiddlewareHandler } from 'hono'
 
 import type { Config } from '../config'
-import { byteRange } from './byte-range'
-import type { LandingMarket } from './market'
-import { renderPage } from './page'
-import type { LatestApk } from './release'
+import { byteRange } from '../landing/byte-range'
+import type { LandingMarket } from '../landing/market'
+import { renderPage } from '../landing/page'
+import type { LatestApk } from '../landing/release'
 
 const LANDING_DIR = new URL('../../public/landing/', import.meta.url)
 const TYPES: Record<string, string> = {

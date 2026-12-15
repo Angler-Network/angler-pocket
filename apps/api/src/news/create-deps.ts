@@ -1,6 +1,6 @@
 import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
-import type { LiveSources } from '../sources'
+import type { LiveSources } from '../live-sources'
 import { createAnglerClient } from './angler-client'
 import { cachedSource } from './cached-source'
 import { createLiveStockGuard } from '../stock-guard/guard'

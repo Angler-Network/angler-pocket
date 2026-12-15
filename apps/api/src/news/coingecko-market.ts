@@ -6,7 +6,7 @@ import { priceFromCandles } from '../coingecko/price-history'
 import type { PriceCheck } from '../stock-guard/price-check'
 import type { SnapshotMap } from '../portfolio/types'
 import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { Market, PriceSeries } from './market'
 import type { Company } from './names-company'
 

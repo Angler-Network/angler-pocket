@@ -1,6 +1,6 @@
 import type { CoingeckoData } from '../coingecko'
 import { HOURLY_TIMEFRAME } from '../news/coingecko-market'
-import type { LiveSources } from '../sources'
+import type { LiveSources } from '../live-sources'
 import { findTokens } from '../ticker-map/build'
 import { createDemoEarningsDeps } from './demo'
 import type { EarningsDeps } from './deps'

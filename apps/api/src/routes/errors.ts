@@ -4,7 +4,7 @@ import { HTTPException } from 'hono/http-exception'
 import { DOCS_PATH } from '../discovery/index-doc'
 
 import { MarketCalendarRangeError } from '../market/state'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 
 /** An upstream that fails is a 502 for the app; any other error is a bug and goes on to Hono. */
 export const upstreamErrors: ErrorHandler = (error, c) => {

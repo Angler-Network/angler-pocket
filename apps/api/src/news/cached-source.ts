@@ -1,4 +1,4 @@
-import { TtlCache } from '../cache'
+import { TtlCache } from '../core/cache'
 import type { AnglerNewsItem } from './angler-schema'
 import type { NewsSource } from './source'
 

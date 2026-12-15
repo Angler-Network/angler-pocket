@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { jsonResponse } from '../../test-support/helpers'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { createWalletChain } from './chain'
 
 const settings = { url: 'https://rpc.test', timeoutMs: 1000, concurrency: 2, maxPending: 10 }

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { Config } from '../config'
 import { fetchAnglerItems } from '../news/angler-client'
 import { anglerItemBaseSchema } from '../news/angler-schema'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 
 const equityEntitySchema = z.object({
   type: z.literal('equity'),

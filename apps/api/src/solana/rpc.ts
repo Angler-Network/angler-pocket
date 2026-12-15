@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { fetchJson, type Fetch } from '../upstream'
+import { fetchJson, type Fetch } from '../core/upstream'
 
 export const RPC_SERVICE = 'solana-rpc'
 

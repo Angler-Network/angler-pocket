@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createCoingeckoData } from '../coingecko'
 import { WSOL_MINT } from '../solana/constants'
 import { address, jsonResponse, requestUrl, testConfig, withChainReads } from '../../test-support/helpers'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { createCoingeckoNewsMarket } from './coingecko-market'
 
 const HOUR = 3600

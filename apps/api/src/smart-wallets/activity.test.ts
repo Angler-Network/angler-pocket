@@ -2,7 +2,7 @@ import type { NewsItem } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { address } from '../../test-support/helpers'
 import { createActivityService, type ActivityDeps } from './activity'
 import { RpcBusyError } from './limiter'

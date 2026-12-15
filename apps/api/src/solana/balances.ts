@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { UpstreamError, type Fetch } from '../upstream'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './constants'
 import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from './rpc'
 import type { RawBalance } from '../portfolio/types'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { RPC_SERVICE } from './rpc'
 
 const MS_PER_SECOND = 1000

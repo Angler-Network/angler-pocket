@@ -1,7 +1,7 @@
 import type { SwapQuote, SwapRequest, SwapResponse } from '@angler-pocket/shared'
 
 import type { Config } from '../config'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { fromRawUnits, toRawUnits } from './amount'
 import type { Chain } from './chain'
 import type { JupiterClient, JupiterOrder } from './jupiter'

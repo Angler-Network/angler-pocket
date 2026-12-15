@@ -16,7 +16,7 @@ import { fixturesDir } from '../demo/schema'
 import { recordedUpstreams } from '../../test-support/recorded-upstreams'
 import { WSOL_MINT } from '../solana/constants'
 import { testConfig } from '../../test-support/helpers'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 
 /**
  * Live mode through the real handlers, with the network boundary (Coingecko, Angler, the Solana RPC, Jupiter and the SEC)

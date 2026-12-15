@@ -6,7 +6,7 @@ import { createSwapService } from '../swap/service'
 import { fakeChain } from '../../test-support/swap-transactions'
 import { SwapRefused, type SwapRefusal } from '../swap/refused'
 import { testConfig } from '../../test-support/helpers'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { swapRoutes } from './swap'
 
 const body = {

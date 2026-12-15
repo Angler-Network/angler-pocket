@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { TtlCache } from '../cache'
-import { UpstreamError, type Fetch } from '../upstream'
+import { TtlCache } from '../core/cache'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { RPC_SERVICE, rpcRequest } from './rpc'
 import { extensionSchema, scaledUiAmountOf, type ScaledUiAmount } from './scaled-ui'
 

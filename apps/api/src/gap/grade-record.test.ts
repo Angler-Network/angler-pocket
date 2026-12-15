@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { formatLine, type EstimateRecord, type GradeRecord } from './log'
-import { createTrackRecords } from './track-record'
+import { createTrackRecords } from './grade-record'
 
 const OPEN = Date.parse('2026-12-14T14:30:00Z')
 const NOW = Date.parse('2026-12-14T15:30:00Z')

@@ -9,8 +9,8 @@ import {
   type UnreliableStory,
 } from '@angler-pocket/shared'
 
-import { readCandles } from '../batch'
-import { TtlCache } from '../cache'
+import { readCandles } from '../core/batch'
+import { TtlCache } from '../core/cache'
 import type { Config } from '../config'
 import { TOKENIZED_STOCK_EXCHANGE } from '../market/exchange'
 import { bellPrice } from '../gap/bell'
@@ -21,7 +21,7 @@ import { publisherOf } from '../news/publisher'
 import { computeReaction } from '../news/reaction'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { allVenuesOf, createStockGuard } from '../stock-guard/guard'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { AfterHoursDeps } from './deps'
 import { pickCompanies, type CompanyPick } from './pick'
 

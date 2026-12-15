@@ -3,8 +3,8 @@ import { renameSync, writeFileSync } from 'node:fs'
 import type { Config } from '../../src/config'
 import { fixturesDir } from '../../src/demo/schema'
 import { SMART_WALLETS_FIXTURE } from '../../src/smart-wallets/demo'
-import { fetchTrackRecord } from '../../src/smart-wallets/track-record'
-import type { Fetch } from '../../src/upstream'
+import { fetchTrackRecord } from '../../src/smart-wallets/movers-track-record'
+import type { Fetch } from '../../src/core/upstream'
 
 /** Reads the track records from the Movers API and writes them as the demo fixture. The old file stays when the read fails. */
 export async function recordSmartWallets(config: Config, fetchImpl: Fetch): Promise<number> {

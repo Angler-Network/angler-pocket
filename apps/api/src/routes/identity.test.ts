@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { loadIdentityFiles, parseAssetLinks } from '../identity/files'
+import { loadIdentityFiles, parseAssetLinks } from './identity-files'
 import { identityRoutes } from './identity'
 
 const APP_JSON = fileURLToPath(new URL('../../../mobile/app.json', import.meta.url))

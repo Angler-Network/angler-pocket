@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { multiplierAt, type ScaledUiAmount } from '../solana/scaled-ui'
 
 const MS_PER_SECOND = 1000

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { AFTER_HOURS_FIXTURE, afterHoursFixtureSchema } from '../after-hours/demo'
 import { fixturesDir } from '../demo/schema'
-import type { LiveSources } from '../sources'
+import type { LiveSources } from '../live-sources'
 import type { TickerMap } from '../ticker-map/build'
 
 export type StockMints = {

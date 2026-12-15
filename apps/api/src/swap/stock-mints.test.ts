@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { createLiveSources } from '../sources'
+import { createLiveSources } from '../live-sources'
 import { jsonResponse, testConfig } from '../../test-support/helpers'
 import type { TickerMap } from '../ticker-map/build'
 import { TOKENIZED_STOCK_CATEGORIES } from '../ticker-map/rules'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { createStockMints, stockMintsOf } from './stock-mints'
 
 const row = (ticker: string, mint: string) => ({

@@ -3,10 +3,10 @@ import { createRwaReference } from './coingecko/reference-prices'
 import { createStablecoinMints } from './coingecko/stablecoins'
 import { withOrigin } from './coingecko/usage'
 import type { Config } from './config'
-import { createRefreshing } from './refreshing'
+import { createRefreshing } from './core/refreshing'
 import { createSecClient } from './sec/client'
 import { createTickerMap } from './ticker-map/service'
-import type { Fetch } from './upstream'
+import type { Fetch } from './core/upstream'
 
 const MS_PER_SECOND = 1000
 

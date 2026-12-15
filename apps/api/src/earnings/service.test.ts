@@ -7,7 +7,7 @@ import { SecBusyError, type EarningsFiling } from '../sec/client'
 import type { TickerMapRow } from '../ticker-map/build'
 import { address, testConfig } from '../../test-support/helpers'
 import type { EarningsDeps } from './deps'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { createEarningsService, priceAtNow, priceAtRelease } from './service'
 
 const marketState = loadMarketState()

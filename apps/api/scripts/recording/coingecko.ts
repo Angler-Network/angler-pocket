@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { createCoingeckoGet } from '../../src/coingecko/client'
 import type { Config } from '../../src/config'
-import type { Fetch } from '../../src/upstream'
+import type { Fetch } from '../../src/core/upstream'
 import { RECORDER } from './config'
 import { sleep } from './retry'
 
