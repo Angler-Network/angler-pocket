@@ -14,6 +14,12 @@ export class UpstreamError extends Error {
   }
 }
 
+/** The error for a body that broke its schema; `subject` is the start of the message, e.g. `jupiter response`. */
+export function invalidResponse(service: string, subject: string, error: z.ZodError): UpstreamError {
+  const fields = error.issues.map((issue) => issue.path.join('.')).join(', ')
+  return new UpstreamError(service, `${subject} failed validation: ${fields}`)
+}
+
 type FetchJsonOptions<T> = {
   fetchImpl: Fetch
   service: string
@@ -21,6 +27,8 @@ type FetchJsonOptions<T> = {
   init?: RequestInit
   schema: z.ZodType<T>
   timeoutMs: number
+  /** Builds the error for a status that is not 2xx; the default says only the status. */
+  httpError?: (response: Response) => Promise<Error>
 }
 
 export async function fetchJson<T>({
@@ -30,6 +38,7 @@ export async function fetchJson<T>({
   init,
   schema,
   timeoutMs,
+  httpError,
 }: FetchJsonOptions<T>): Promise<T> {
   let response: Response
   try {
@@ -38,12 +47,11 @@ export async function fetchJson<T>({
     throw new UpstreamError(service, `${service} is unreachable`, null, { cause })
   }
   if (!response.ok) {
-    throw new UpstreamError(service, `${service} responded ${response.status}`, response.status)
+    throw httpError
+      ? await httpError(response)
+      : new UpstreamError(service, `${service} responded ${response.status}`, response.status)
   }
   const parsed = schema.safeParse(await response.json().catch(() => null))
-  if (!parsed.success) {
-    const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
-    throw new UpstreamError(service, `${service} response failed validation: ${fields}`)
-  }
+  if (!parsed.success) throw invalidResponse(service, `${service} response`, parsed.error)
   return parsed.data
 }

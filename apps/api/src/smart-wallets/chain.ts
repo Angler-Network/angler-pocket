@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { UpstreamError, type Fetch } from '../core/upstream'
-import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from '../solana/rpc'
+import type { Fetch } from '../core/upstream'
+import { rpcResult } from '../solana/rpc'
 import { createLimiter } from './limiter'
 import { rpcTransactionSchema, type RpcTransaction } from './parse-buys'
 
@@ -31,14 +31,7 @@ export function createWalletChain(
   const limited = createLimiter(concurrency, maxPending)
 
   function call<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
-    return limited(async () => {
-      const envelope = await rpcRequest({ fetchImpl, url, timeoutMs, method, params, schema: rpcEnvelopeSchema })
-      if (envelope.error)
-        throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} error on ${method}: ${envelope.error.message}`)
-      const parsed = schema.safeParse(envelope.result)
-      if (!parsed.success) throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} ${method} result failed validation`)
-      return parsed.data
-    })
+    return limited(() => rpcResult({ fetchImpl, url, timeoutMs, method, params, resultSchema: schema }))
   }
 
   return {

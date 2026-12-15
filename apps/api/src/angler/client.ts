@@ -6,6 +6,9 @@ import { anglerNewsItemSchema, anglerNewsPageSchema, anglerTaggedItemSchema, typ
 import type { NewsSource } from './source'
 
 const SERVICE = 'angler'
+export const NEWS_LANGUAGE = 'en'
+// The largest page that Angler sends.
+const PAGE_SIZE = 200
 
 /** One page of the Angler list at `path` and the cursor of the next one. Items are validated one by one: an invalid one is skipped. */
 export async function fetchAnglerPage<T>(
@@ -40,13 +43,56 @@ export async function fetchAnglerPage<T>(
 }
 
 /** One page of Angler news and the cursor of the next one. */
-export function fetchAnglerItems<T>(
+function fetchAnglerItems<T>(
   config: Config,
   fetchImpl: Fetch,
   params: Record<string, string>,
   itemSchema: z.ZodType<T>,
 ) {
   return fetchAnglerPage(config, fetchImpl, '/v1/news', params, itemSchema)
+}
+
+type PagesRequest<T> = {
+  config: Config
+  fetchImpl: Fetch
+  /** The filters of the list, after the page size and the language. */
+  params: Record<string, string>
+  itemSchema: z.ZodType<T>
+  maxPages: number
+  /** The start of the warning when the pages run out before the window is read. */
+  label: string
+  /** Items that fail this are left out and do not count toward `limit`. */
+  keep?: (item: T) => boolean
+  /** Stops reading when this many items are kept; the last page may bring more. */
+  limit?: number
+}
+
+/** The English news of a window, newest first, page by page along the cursor, at most `maxPages` pages. */
+export async function fetchAnglerPages<T>({
+  config,
+  fetchImpl,
+  params,
+  itemSchema,
+  maxPages,
+  label,
+  keep = () => true,
+  limit = Number.POSITIVE_INFINITY,
+}: PagesRequest<T>): Promise<T[]> {
+  const items: T[] = []
+  let cursor: string | null = null
+  let page = 1
+  for (; page <= maxPages && items.length < limit; page++) {
+    const query: Record<string, string> = { limit: String(PAGE_SIZE), lang: NEWS_LANGUAGE, ...params }
+    if (cursor !== null) query.cursor = cursor
+    const result = await fetchAnglerItems(config, fetchImpl, query, itemSchema)
+    items.push(...result.items.filter(keep))
+    cursor = result.nextCursor
+    if (cursor === null) return items
+  }
+  if (page > maxPages) {
+    console.warn(`${label}: stopped at ${maxPages} pages of news, the window is not read to its start`)
+  }
+  return items
 }
 
 /** The language that Angler reports for the item is one that the app shows, or the title is translated to English. */

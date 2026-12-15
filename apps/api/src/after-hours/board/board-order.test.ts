@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isDeepPool, rankBoard } from './board-order'
+import { boardEntryOf, isDeepPool, rankBoard } from './board-order'
 
 const DEEP = 250_000
 
@@ -33,5 +33,15 @@ describe('rankBoard, the board of 12 December 2026', () => {
   it('counts a pool with no all-venue price by its depth alone, and an unknown depth as shallow', () => {
     expect(isDeepPool({ token: { liquidityUsd: DEEP }, allVenues: null }, DEEP)).toBe(true)
     expect(isDeepPool({ token: { liquidityUsd: null }, allVenues: null }, DEEP)).toBe(false)
+  })
+})
+
+describe('boardEntryOf', () => {
+  const items = [{ ticker: 'BF.B' }, { ticker: 'NVDA' }] as Parameters<typeof boardEntryOf>[0]['items']
+
+  it('finds a ticker in either spelling and says undefined for one that is not listed', () => {
+    expect(boardEntryOf({ items }, 'BF-B')?.ticker).toBe('BF.B')
+    expect(boardEntryOf({ items }, 'nvda')?.ticker).toBe('NVDA')
+    expect(boardEntryOf({ items }, 'AAPL')).toBeUndefined()
   })
 })

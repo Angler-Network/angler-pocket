@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { testConfig } from '../../test-support/helpers'
+import { requestUrl, testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../core/upstream'
-import { createAnglerClient } from './client'
+import { z } from 'zod'
+
+import { createAnglerClient, fetchAnglerPages } from './client'
 
 const config = { ...testConfig, angler: { baseUrl: 'https://angler.example', apiKey: 'test-key' } }
 const item = {
@@ -131,5 +133,29 @@ describe('createAnglerClient', () => {
       )
       expect((await lax.latest('JUP', 10)).map((entry) => entry.id)).toEqual([1, 2, 3, 6])
     })
+  })
+})
+
+describe('fetchAnglerPages', () => {
+  it('follows the cursor, asks for English pages of 200, and sends the cursor last', async () => {
+    const urls: string[] = []
+    const fetchImpl: typeof fetch = (input) => {
+      urls.push(requestUrl(input).toString())
+      const first = urls.length === 1
+      return Promise.resolve(Response.json({ items: [{ id: urls.length }], next_cursor: first ? 'next' : null }))
+    }
+    const items = await fetchAnglerPages({
+      config,
+      fetchImpl,
+      params: { from: 'x' },
+      itemSchema: z.object({ id: z.number() }),
+      maxPages: 5,
+      label: 'test',
+    })
+    expect(items).toEqual([{ id: 1 }, { id: 2 }])
+    expect(urls).toEqual([
+      'https://angler.example/v1/news?limit=200&lang=en&from=x',
+      'https://angler.example/v1/news?limit=200&lang=en&from=x&cursor=next',
+    ])
   })
 })

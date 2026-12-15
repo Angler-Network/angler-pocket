@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { fetchJson, type Fetch } from '../core/upstream'
+import { fetchJson, UpstreamError, type Fetch } from '../core/upstream'
 
 export const RPC_SERVICE = 'solana-rpc'
 
@@ -34,4 +34,25 @@ export function rpcRequest<T>({ fetchImpl, url, timeoutMs, method, params, schem
     schema,
     timeoutMs,
   })
+}
+
+/** One call whose answer is the `result` field, checked by `resultSchema`. A node error or a bad result is an UpstreamError. */
+export async function rpcResult<T>(
+  request: Omit<RpcRequest<unknown>, 'schema'> & { resultSchema: z.ZodType<T> },
+): Promise<T> {
+  const { resultSchema, ...call } = request
+  const envelope = await rpcRequest({ ...call, schema: rpcEnvelopeSchema })
+  if (envelope.error) {
+    throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} error on ${call.method}: ${envelope.error.message}`)
+  }
+  const parsed = resultSchema.safeParse(envelope.result)
+  if (!parsed.success) {
+    throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} ${call.method} result failed validation`)
+  }
+  return parsed.data
+}
+
+/** The error for an answer that has no usable result; `message` is the error text of the node, if it sent one. */
+export function rpcFailed(what: string, message: string | undefined): UpstreamError {
+  return new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} could not ${what}: ${message ?? 'no result'}`)
 }

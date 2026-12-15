@@ -3,6 +3,7 @@ import type { AfterHoursFeed, Board, Stock } from '@angler-pocket/shared'
 import type { NextOpenService } from './next-open'
 import { COINGECKO_ATTRIBUTION } from '../discovery/attribution'
 import { tickerKey } from '../ticker-map/rules'
+import { boardEntryOf } from './board/board-order'
 
 /**
  * One stock of the board with its stories since the last close, from the board and the feed that the other routes serve:
@@ -14,8 +15,9 @@ export function createStockDetail(
   nextOpen: NextOpenService,
 ) {
   return async (ticker: string): Promise<Stock | null> => {
-    const { items, market, asOf } = await board()
-    const stock = items.find((entry) => tickerKey(entry.ticker) === tickerKey(ticker))
+    const current = await board()
+    const { market, asOf } = current
+    const stock = boardEntryOf(current, ticker)
     if (stock === undefined) return null
     const since = Date.parse(market.lastCloseAt)
     const stories = (await feed()).items.filter(

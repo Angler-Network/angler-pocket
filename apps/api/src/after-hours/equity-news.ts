@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import type { Config } from '../core/config'
-import { fetchAnglerItems } from '../angler/client'
+import { fetchAnglerPages } from '../angler/client'
 import { anglerItemBaseSchema } from '../angler/schema'
 import type { Fetch } from '../core/upstream'
 
@@ -31,10 +31,6 @@ export const equityNewsItemSchema = anglerItemBaseSchema.extend({
 })
 export type EquityNewsItem = z.infer<typeof equityNewsItemSchema>
 
-const NEWS_LANGUAGE = 'en'
-// The largest page that Angler sends.
-const PAGE_SIZE = 200
-
 interface EquityNewsSource {
   /** The newest news since `from` that is at least this important, at most `limit` items, newest first. */
   latest(from: Date, limit: number): Promise<EquityNewsItem[]>
@@ -45,23 +41,16 @@ export function createAnglerEquityNews(config: Config, fetchImpl: Fetch = fetch)
   const { maxPages, minImportance } = config.afterHours
   return {
     async latest(from, limit) {
-      const items: EquityNewsItem[] = []
-      let cursor: string | null = null
-      for (let page = 1; page <= maxPages && items.length < limit; page++) {
-        const params: Record<string, string> = {
-          limit: String(PAGE_SIZE),
-          lang: NEWS_LANGUAGE,
-          from: from.toISOString(),
-          min_importance: String(minImportance),
-        }
-        if (cursor !== null) params.cursor = cursor
-        const result = await fetchAnglerItems(config, fetchImpl, params, equityNewsItemSchema)
-        items.push(...result.items.filter((item) => item.entities.length > 0))
-        cursor = result.nextCursor
-        if (cursor === null) break
-        if (page === maxPages)
-          console.warn(`after hours: stopped at ${maxPages} pages of news, the window is not read to its start`)
-      }
+      const items = await fetchAnglerPages({
+        config,
+        fetchImpl,
+        params: { from: from.toISOString(), min_importance: String(minImportance) },
+        itemSchema: equityNewsItemSchema,
+        maxPages,
+        label: 'after hours',
+        keep: (item) => item.entities.length > 0,
+        limit,
+      })
       return items.slice(0, limit)
     },
   }

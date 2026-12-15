@@ -11,7 +11,7 @@ import {
 
 import { readCandles } from '../coingecko/read-candles'
 import type { SnapshotMap } from '../core/token-types'
-import { UpstreamError } from '../core/upstream'
+import { invalidResponse } from '../core/upstream'
 import { bellPrice } from '../gap/bell'
 import { TOKENIZED_STOCK_EXCHANGE } from '../market/exchange'
 import { MarketCalendarRangeError, type MarketState } from '../market/state'
@@ -223,10 +223,7 @@ function newestFirst(items: readonly AfterHoursItem[]): AfterHoursItem[] {
 
 export function parseFeed(items: readonly AfterHoursItem[], unreliable: UnreliableStory[], asOf: Date): AfterHoursFeed {
   const parsed = afterHoursFeedSchema.safeParse({ items: newestFirst(items), unreliable, asOf: asOf.toISOString() })
-  if (!parsed.success) {
-    const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
-    throw new UpstreamError('after-hours', `feed failed validation: ${fields}`)
-  }
+  if (!parsed.success) throw invalidResponse('after-hours', 'feed', parsed.error)
   return parsed.data
 }
 

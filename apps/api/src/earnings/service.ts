@@ -11,7 +11,7 @@ import type { TickerMapRow } from '../ticker-map/build'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { tickerKey } from '../ticker-map/rules'
 import { createStockGuard, type GuardSettings } from '../stock-guard/guard'
-import { UpstreamError } from '../core/upstream'
+import { UpstreamError, invalidResponse } from '../core/upstream'
 import type { EarningsDeps } from './deps'
 
 const MS_PER_SECOND = 1000
@@ -155,10 +155,7 @@ export function createEarningsService(
       const events = (await eventsOf(releases, asOf)).sort((a, b) => b.releasedAt.localeCompare(a.releasedAt))
 
       const parsed = earningsEventsSchema.safeParse({ events, unavailable, asOf: asOf.toISOString() })
-      if (!parsed.success) {
-        const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
-        throw new UpstreamError('earnings', `events failed validation: ${fields}`)
-      }
+      if (!parsed.success) throw invalidResponse('earnings', 'events', parsed.error)
       // Every ticker that needed the SEC failed: the SEC is down, and the answer would only look like "no release".
       if (unavailable.length > 0 && unavailable.length === distinct.length) {
         throw new UpstreamError('sec', 'the SEC could not be read for any ticker')

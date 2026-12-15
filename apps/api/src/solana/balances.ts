@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { UpstreamError, type Fetch } from '../core/upstream'
+import type { Fetch } from '../core/upstream'
 import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './constants'
-import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from './rpc'
+import { rpcResult } from './rpc'
 import type { RawBalance } from '../core/token-types'
 
 const lamportsSchema = z.object({ value: z.number().int().nonnegative() })
@@ -28,12 +28,7 @@ type RpcConfig = { url: string; timeoutMs: number }
 
 export function createBalanceReader({ url, timeoutMs }: RpcConfig, fetchImpl: Fetch) {
   async function call<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
-    const envelope = await rpcRequest({ fetchImpl, url, timeoutMs, method, params, schema: rpcEnvelopeSchema })
-    if (envelope.error)
-      throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} error on ${method}: ${envelope.error.message}`)
-    const parsed = schema.safeParse(envelope.result)
-    if (!parsed.success) throw new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} ${method} result failed validation`)
-    return parsed.data
+    return rpcResult({ fetchImpl, url, timeoutMs, method, params, resultSchema: schema })
   }
 
   async function tokenBalances(wallet: string, programId: string): Promise<RawBalance[]> {

@@ -11,7 +11,7 @@ import { allVenuesOf, createStockGuard } from '../../stock-guard/guard'
 import { mostLiquid, tokenOf } from '../../ticker-map/choose'
 import { companyOf, tickerKey } from '../../ticker-map/rules'
 import type { TickerMapRow } from '../../ticker-map/build'
-import { UpstreamError } from '../../core/upstream'
+import { invalidResponse } from '../../core/upstream'
 import { isDeepPool, rankBoard } from './board-order'
 import type { AfterHoursDeps } from '../deps'
 import { marketOf } from '../service'
@@ -114,10 +114,7 @@ export function createBoardService(
       asOf: asOf.toISOString(),
       deepPoolUsd: boardDeepPoolUsd,
     })
-    if (!parsed.success) {
-      const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
-      throw new UpstreamError('board', `board failed validation: ${fields}`)
-    }
+    if (!parsed.success) throw invalidResponse('board', 'board', parsed.error)
     console.log(
       `board: ${grouped.size} tickers, ${chosen.length} with a pool, ${assessment.unreliable.size} with no reliable price, ` +
         `${assessment.unreadable.size} not read, ${noMove} with no move since the close, ${items.length} on the board; ` +

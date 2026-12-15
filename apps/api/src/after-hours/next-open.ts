@@ -2,7 +2,7 @@ import type { Board, GapTrackRecord, NextOpen, NextOpenStatus } from '@angler-po
 
 import type { AfterHoursDeps } from './deps'
 import type { Config } from '../core/config'
-import { tickerKey } from '../ticker-map/rules'
+import { boardEntryOf } from './board/board-order'
 import { bellPrice } from '../gap/bell'
 import { estimateGap } from '../gap/estimate'
 import type { GapModel } from '../gap/model'
@@ -73,7 +73,7 @@ export function createNextOpenService(config: Config['gap'], deps: Deps) {
 
   return async function nextOpen(ticker: string): Promise<NextOpen | null> {
     const board = await deps.board()
-    const entry = board.items.find((item) => tickerKey(item.ticker) === tickerKey(ticker))
+    const entry = boardEntryOf(board, ticker)
     if (entry === undefined) return null
     const [priceUsd, own, all]: [number | null, GapTrackRecord, GapTrackRecord] = await Promise.all([
       lastOpenPrice(entry, board),
