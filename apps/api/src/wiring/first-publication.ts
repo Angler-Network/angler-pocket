@@ -1,8 +1,8 @@
 import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
-import { createAnglerStoryFeed, STORY_LANGUAGE } from './angler-feed'
-import { createFirstPublication } from './service'
-import { createUrlIndex } from './url-index'
+import { createAnglerStoryFeed, STORY_LANGUAGE } from '../first-publication/angler-feed'
+import { createFirstPublication } from '../first-publication/service'
+import { createUrlIndex } from '../first-publication/url-index'
 import type { Board, FirstPublication } from '@angler-pocket/shared'
 
 const MS_PER_HOUR = 3_600_000

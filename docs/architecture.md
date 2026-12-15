@@ -183,8 +183,8 @@ The headline feature. Issues #30 to #35.
    same stock on other chains are not listed (the ticker map keeps Solana mints only). The stock screen shows them in a table
    under the venues and marks the cheapest version whose pool holds `STOCK_VERSION_MIN_LIQUIDITY_USD`; a tap opens the quote of
    that mint (`/swap/<ticker>?by=ticker&mint=<mint>`).
-   `GET /after-hours/board` (`after-hours/board.ts`) lists every stock of the ticker map that passes the same guard and has a
-   move since the last close: the deep pools first (`BOARD_DEEP_POOL_USD` and no gap note, `after-hours/board-order.ts`, flag
+   `GET /after-hours/board` (`after-hours/board/board.ts`) lists every stock of the ticker map that passes the same guard and has a
+   move since the last close: the deep pools first (`BOARD_DEEP_POOL_USD` and no gap note, `after-hours/board/board-order.ts`, flag
    `deepPool`), then the smaller pools, each group by the largest move: price now, the price at the close, the series from the close to now
    (`BOARD_SPARKLINE_POINTS` at most, thinned from the hourly candles of the feed), the liquidity, the count of feed stories
    since the close, and `allVenues`. It is a `createRefreshing` value: shared by all clients, served stale while it builds,
@@ -237,7 +237,7 @@ The headline feature. Issues #30 to #35.
   answers `422 insufficient_sol`, or `422 insufficient_funds` with the quote of the order in the body (`quote`), so the app can show what the swap would cost; the refusal stays and no transaction is handed out. `/order` charges Jupiter's own fee (10 bps in the order of
   8 December 2026), which is in the quoted amounts.
 - **Demo mode hands out no transaction.** Without live sources `POST /swap` answers a quote at the recorded price of the stock
-  (`swap/demo-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null` and `priceImpactPct: null` (the screen says "Not measured in demo mode"). The swap screen shows that quote, a note
+  (`demo/swap-quote.ts`: it asks neither Jupiter nor the chain) with `transaction: null` and `priceImpactPct: null` (the screen says "Not measured in demo mode"). The swap screen shows that quote, a note
   "Demo mode: no swap is sent" and a Confirm button that is off, so nobody can spend real money from a demo.
 - **The transaction for the wallet.** Phantom refuses to sign what it cannot simulate, what another account pays for or signs,
   and what has no explicit limits ("This dApp could be malicious"). Our Angler Terminal found this recipe, and the backend

@@ -56,15 +56,15 @@ an app that starts the wallet with `startActivityForResult` (ours does) it runs 
 The sheet says "Verification failed" when any of these is not met (the sources are in
 [`digital-asset-links-android`](https://github.com/solana-mobile/digital-asset-links-android/tree/55f8cce3f5b4b310b6738a2daa65b74c8ed2f640/digitalassetlinks/src/main/java/com/solana/digitalassetlinks)):
 
-| Condition                                                                                                 | Ours                                                        |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| The identity URI is `https` (`AndroidAppPackageVerifier` L56)                                             | `https://pocket-api.angler.network`                         |
-| `https://<host>/.well-known/assetlinks.json` answers 200, with no redirect (`URISourceVerifier` L141)     | 200, no redirect                                            |
-| The content type is exactly `application/json`, no charset (`URISourceVerifier` L147-L150)                | `application/json`, tested in `routes/identity.test.ts`     |
-| The document is at most 50 KB, and it comes within 1 second to connect and 1 second to read (L21-L22)     | 0.3 KB                                                      |
-| A statement with `delegate_permission/common.handle_all_urls`, namespace `android_app`, the package       | `network.angler.pocket` (tested against `app.json`)         |
-| The SHA-256 of the signing certificate of the installed app is in `sha256_cert_fingerprints`              | The release key; a debug or CI-signed build has another one |
-| All of it is done within 3 seconds, else the state is "failed" (`MobileWalletAdapterViewModel` L571-L573) | One request, about 0.2 s from a fast network                |
+| Condition                                                                                                 | Ours                                                         |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| The identity URI is `https` (`AndroidAppPackageVerifier` L56)                                             | `https://pocket-api.angler.network`                          |
+| `https://<host>/.well-known/assetlinks.json` answers 200, with no redirect (`URISourceVerifier` L141)     | 200, no redirect                                             |
+| The content type is exactly `application/json`, no charset (`URISourceVerifier` L147-L150)                | `application/json`, tested in `routes/site/identity.test.ts` |
+| The document is at most 50 KB, and it comes within 1 second to connect and 1 second to read (L21-L22)     | 0.3 KB                                                       |
+| A statement with `delegate_permission/common.handle_all_urls`, namespace `android_app`, the package       | `network.angler.pocket` (tested against `app.json`)          |
+| The SHA-256 of the signing certificate of the installed app is in `sha256_cert_fingerprints`              | The release key; a debug or CI-signed build has another one  |
+| All of it is done within 3 seconds, else the state is "failed" (`MobileWalletAdapterViewModel` L571-L573) | One request, about 0.2 s from a fast network                 |
 
 The Fake Wallet logs the branch it took, under the tag `ClientTrustUseCase`: "Package verification failed" (an
 exception: network, certificate, or the file), "App-scoped authorization failed" (the check ran and the fingerprint or the
