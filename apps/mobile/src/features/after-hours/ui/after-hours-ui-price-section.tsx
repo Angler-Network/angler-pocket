@@ -9,7 +9,7 @@ import { AfterHoursUiQuote } from '@/features/after-hours/ui/after-hours-ui-quot
 import { formatChartTime } from '@/features/after-hours/util/market/chart-time'
 import { weekdayAt } from '@/lib/market/exchange-time'
 import { headerMovePct, rangeCaption } from '@/features/after-hours/util/market/stock-range'
-import type { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
+import type { useStockChart } from '@/features/after-hours/data-access/chart/use-stock-chart'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 
 type AfterHoursUiPriceSectionProps = {

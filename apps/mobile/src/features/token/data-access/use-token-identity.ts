@@ -1,4 +1,4 @@
-import { useBoard } from '@/features/markets/data-access/use-board'
+import { useBoard } from '@/features/after-hours/data-access/use-board'
 import { useCachedHolding } from '@/features/token/data-access/use-cached-holding'
 import { type TokenIdentity, tokenIdentity } from '@/features/token/util/token-identity'
 

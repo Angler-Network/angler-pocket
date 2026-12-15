@@ -6,7 +6,7 @@ import { Card, CardHeader } from '@/components/ui/data/card'
 import { TableRow } from '@/components/ui/data/table'
 import { Text } from '@/components/ui/text'
 import { alerts } from '@/config'
-import type { AlertsNotice } from '@/features/alerts/data-access/use-alerts-setting'
+import type { AlertsNotice } from '@/features/alerts/util/follow-notice'
 
 const noticeText: Record<AlertsNotice, string> = {
   blocked: 'Allow notifications for Angler Pocket in the system settings.',

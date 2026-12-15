@@ -5,8 +5,8 @@ import { ShareIntentProvider } from 'expo-share-intent'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
-import { AlertsFeatureFollowPrompt } from '@/features/alerts/alerts-feature-follow-prompt'
-import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire-earnings-night'
+import { AlertsFeatureFollowPrompt } from '@/views/alerts/alerts-feature-follow-prompt'
+import { useExpireEarningsNight } from '@/views/alerts/use-expire-earnings-night'
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
 import { AppProviders } from '@/providers/app-providers'
@@ -15,7 +15,7 @@ import { applyInitialTheme, useSavedTheme } from '@/platform/shell/use-saved-the
 import { useTheme } from '@/platform/shell/use-theme'
 import { ShellUiErrorBoundary } from '@/components/shell/shell-ui-error-boundary'
 import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
-import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
+import { useWidgetSync } from '@/views/widget/use-widget-sync'
 
 applyInitialTheme()
 

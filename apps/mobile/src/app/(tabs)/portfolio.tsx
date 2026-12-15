@@ -1,4 +1,4 @@
-import { PortfolioFeatureEntry } from '@/features/portfolio/portfolio-feature-entry'
+import { PortfolioFeatureEntry } from '@/views/portfolio/portfolio-feature-entry'
 
 export default function Portfolio() {
   return <PortfolioFeatureEntry />

@@ -9,7 +9,7 @@ import { MarketsUiRowNotes } from '@/features/markets/ui/row/markets-ui-row-note
 import { MarketsUiSparkline } from '@/features/markets/ui/row/markets-ui-sparkline'
 import { type BoardRow, rowMove } from '@/features/markets/util/board/market-board'
 import { rowAccessibilityLabel } from '@/features/markets/util/board/row-notes'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 import { formatPrice, UNPRICED } from '@/lib/format/format'
 import { TITLE_MEASURE_SLACK } from '@/lib/chart/text-measure'
 

@@ -4,7 +4,7 @@ import { NEWS_FILTER_CHIPS } from '@/config'
 import { useNews } from '@/features/news/data-access/use-news'
 import { chipTokens, heldMints, sortNewestFirst, symbolsByMint } from '@/features/news/util/news-shaping'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
-import { isNotFound } from '@/features/token/data-access/token-query-retry'
+import { isNotFound } from '@/features/after-hours/data-access/chart/token-query-retry'
 import { useTokenNews } from '@/features/token/data-access/use-token-news'
 
 /**

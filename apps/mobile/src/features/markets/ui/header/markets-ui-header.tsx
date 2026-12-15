@@ -7,7 +7,7 @@ import { GradientBackdrop } from '@/features/markets/ui/header/markets-ui-gradie
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { MarketsUiStatusPill } from '@/features/markets/ui/header/markets-ui-status-pill'
-import type { MarketHeaderText } from '@/features/markets/util/market-clock'
+import type { MarketHeaderText } from '@/features/after-hours/util/phase/market-clock'
 
 type MarketsUiHeaderProps = {
   /** Null while the feed has not loaded: the header shows grey bars instead. */

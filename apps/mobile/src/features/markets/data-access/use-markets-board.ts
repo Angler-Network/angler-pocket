@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 import { FOLLOW_SUGGESTIONS, JUST_CLOSED_MS, MARKET_CLOCK_MS } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { useAsOfLabel } from '@/features/after-hours/data-access/use-as-of-label'
-import { useFollowing } from '@/features/after-hours/data-access/use-following'
-import { useBoard } from '@/features/markets/data-access/use-board'
+import { useFollowing } from '@/features/alerts/data-access/use-following'
+import { useBoard } from '@/features/after-hours/data-access/use-board'
 import { orderMovers, rowsFromBoard } from '@/features/markets/util/board/board-rows'
 import {
   buildBoard,
@@ -15,8 +15,8 @@ import {
   mostLiquid,
 } from '@/features/markets/util/board/market-board'
 import { useRefreshAtBell } from '@/features/markets/data-access/use-refresh-at-bell'
-import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
-import { countLine, marketPhase, moversLabel, phaseNote } from '@/features/markets/util/market-phase'
+import { type MarketHeaderText, marketHeaderText } from '@/features/after-hours/util/phase/market-clock'
+import { countLine, marketPhase, moversLabel, phaseNote } from '@/features/after-hours/util/phase/market-phase'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 import { useNow } from '@/platform/shell/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'

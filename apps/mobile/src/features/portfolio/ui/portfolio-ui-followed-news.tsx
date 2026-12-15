@@ -1,8 +1,8 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { Card, CardHeader } from '@/components/ui/data/card'
 import { Text } from '@/components/ui/text'
-import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import { MarketsUiNewsRow } from '@/features/after-hours/ui/markets-ui-news-row'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 
 type PortfolioUiFollowedNewsProps = {
   /** Newest first. */

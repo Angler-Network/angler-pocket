@@ -6,9 +6,9 @@ import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { Card, CardHeader } from '@/components/ui/data/card'
 import { QUIET_NEWS_BELOW } from '@/config'
-import { MarketsUiNewsRow } from '@/features/markets/ui/markets-ui-news-row'
+import { MarketsUiNewsRow } from '@/features/after-hours/ui/markets-ui-news-row'
 import type { NewsSections } from '@/features/markets/util/board/market-board'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 import { cn } from '@/lib/cn'
 
 type MarketsUiNewsProps = NewsSections & {

@@ -1,7 +1,7 @@
 import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
 import { type BoardRow, rowMove } from '@/features/markets/util/board/market-board'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 import { formatChange } from '@/lib/format/change'
 
 type MarketsUiRowMoveProps = {

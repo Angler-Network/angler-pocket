@@ -2,7 +2,7 @@ import type { AfterHoursItem, Board, BoardEntry } from '@angler-pocket/shared'
 
 import type { BoardRow } from './market-board'
 import { orderBoard } from './market-board'
-import type { MarketPhase } from '../market-phase'
+import type { MarketPhase } from '../../../after-hours/util/phase/market-phase'
 
 /**
  * The row of a board entry. The board knows the move since the close and how many stories there are; the headline and the

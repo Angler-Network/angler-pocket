@@ -11,7 +11,7 @@ import { MarketsUiNews } from '@/features/markets/ui/markets-ui-news'
 import type { Segment } from '@/features/markets/ui/header/markets-ui-segments'
 import { MarketsUiSkeleton } from '@/features/markets/ui/markets-ui-skeleton'
 import type { BoardRow, FollowingList, NewsSections } from '@/features/markets/util/board/market-board'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 
 type MarketsUiContentProps = {
   segment: Segment

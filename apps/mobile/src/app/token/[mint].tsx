@@ -1,4 +1,4 @@
-import { TokenFeatureEntry } from '@/features/token/token-feature-entry'
+import { TokenFeatureEntry } from '@/views/token/token-feature-entry'
 
 export default function Token() {
   return <TokenFeatureEntry />

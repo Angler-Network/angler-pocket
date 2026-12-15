@@ -5,7 +5,7 @@ import { ListCard } from '@/components/ui/data/list-card'
 import { MarketsUiMissingRow } from '@/features/markets/ui/row/markets-ui-missing-row'
 import { MarketsUiRow } from '@/features/markets/ui/row/markets-ui-row'
 import type { BoardRow, FollowingList } from '@/features/markets/util/board/market-board'
-import type { MarketPhase } from '@/features/markets/util/market-phase'
+import type { MarketPhase } from '@/features/after-hours/util/phase/market-phase'
 
 type MarketsUiFollowingProps = {
   phase: MarketPhase
