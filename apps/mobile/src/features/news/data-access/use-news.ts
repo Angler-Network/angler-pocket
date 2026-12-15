@@ -1,19 +1,18 @@
 import type { NewsFeed } from '@angler-pocket/shared'
-import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, skipToken } from '@tanstack/react-query'
 
 import { NEWS_FEED_LIMIT, NEWS_QUERY_STALE_MS } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 
 /** Disabled while there are no mints; a failed refresh keeps the last feed next to `error`. The mints must be sorted. */
 export function useNews(mints: readonly string[]) {
-  return useQuery<NewsFeed, ApiFailure>({
+  return useApiQuery<NewsFeed>({
     queryKey: ['news', mints],
     queryFn: mints.length === 0 ? skipToken : async () => unwrap(await apiClient.getNews(mints, NEWS_FEED_LIMIT)),
     staleTime: NEWS_QUERY_STALE_MS,
     // A wallet whose held tokens change keeps the old feed on screen while the new one loads.
     placeholderData: keepPreviousData,
-    retry: retryApiQuery,
   })
 }

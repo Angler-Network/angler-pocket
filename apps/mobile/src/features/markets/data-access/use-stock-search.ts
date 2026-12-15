@@ -1,10 +1,10 @@
 import type { StockHit } from '@angler-pocket/shared'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData } from '@tanstack/react-query'
 
 import { stockSearch } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 import { searchQuery } from '@/features/markets/util/stock-search'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 
@@ -12,13 +12,12 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 export function useStockSearch(text: string) {
   const typed = searchQuery(text, stockSearch)
   const query = searchQuery(useDebouncedValue(text, stockSearch.debounceMs), stockSearch)
-  const result = useQuery<readonly StockHit[], ApiFailure>({
+  const result = useApiQuery<readonly StockHit[]>({
     queryKey: ['stock-search', query],
     queryFn: async () => unwrap(await apiClient.searchStocks(query ?? '')).results,
     enabled: query !== null,
     placeholderData: keepPreviousData,
     staleTime: stockSearch.staleMs,
-    retry: retryApiQuery,
   })
 
   return {

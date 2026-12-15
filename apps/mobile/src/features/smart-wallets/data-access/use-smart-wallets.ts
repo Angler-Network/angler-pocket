@@ -1,20 +1,18 @@
 import type { SmartWallets } from '@angler-pocket/shared'
-import { useQuery } from '@tanstack/react-query'
 
 import { smartWallets } from '@/config'
 import { apiClient } from '@/platform/api/api'
-import { type ApiFailure, unwrap } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { unwrap } from '@/platform/api/api-client'
+import { useApiQuery } from '@/platform/api/use-api-query'
 
 const smartWalletsKey = ['smart-wallets'] as const
 
 /** The wallets with a track record before news, ranked by the backend. */
 export function useSmartWallets() {
-  const query = useQuery<SmartWallets, ApiFailure>({
+  const query = useApiQuery<SmartWallets>({
     queryKey: smartWalletsKey,
     queryFn: async () => unwrap(await apiClient.getSmartWallets()),
     staleTime: smartWallets.staleMs,
-    retry: retryApiQuery,
   })
   return {
     wallets: query.data,

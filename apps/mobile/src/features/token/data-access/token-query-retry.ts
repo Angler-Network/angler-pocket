@@ -1,5 +1,5 @@
 import { ApiFailure } from '@/platform/api/api-client'
-import { retryApiQuery } from '@/platform/api/retry-api-query'
+import { retryApiQuery } from '@/platform/api/use-api-query'
 
 const NOT_FOUND = 404
 
