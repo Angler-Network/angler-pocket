@@ -2,7 +2,7 @@ import type { AfterHoursItem } from '@angler-pocket/shared'
 
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
 import { type StockSubject, subjectFromEntry } from '@/features/after-hours/util/stock-subject'
-import type { ApiError } from '@/features/api/data-access/api-client'
+import type { ApiError } from '@/platform/api/api-client'
 import { useBoard } from '@/features/markets/data-access/use-board'
 
 type StockLookup =

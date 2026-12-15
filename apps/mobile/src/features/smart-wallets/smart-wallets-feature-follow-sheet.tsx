@@ -6,7 +6,7 @@ import { alerts as alertsConfig } from '@/config'
 import { useAlertsSetting } from '@/features/alerts/data-access/use-alerts-setting'
 import { AlertsUiFollowSheet, type FollowSheetCopy } from '@/features/alerts/ui/alerts-ui-follow-sheet'
 import { followNoticeText } from '@/features/alerts/util/follow-notice'
-import { useCloseOnRouteChange } from '@/features/shell/data-access/use-close-on-route-change'
+import { useCloseOnRouteChange } from '@/platform/shell/use-close-on-route-change'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { shortAddress } from '@/lib/short-address'
 

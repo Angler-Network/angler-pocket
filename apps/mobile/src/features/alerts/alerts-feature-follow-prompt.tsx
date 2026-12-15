@@ -1,7 +1,7 @@
 import { Linking } from 'react-native'
 
 import { alerts as alertsConfig } from '@/config'
-import { useCloseOnRouteChange } from '@/features/shell/data-access/use-close-on-route-change'
+import { useCloseOnRouteChange } from '@/platform/shell/use-close-on-route-change'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 
 import { useFollowAlertsPrompt } from './data-access/follow-alerts-prompt'

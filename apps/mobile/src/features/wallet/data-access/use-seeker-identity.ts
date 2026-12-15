@@ -1,6 +1,6 @@
 import type { Address } from '@solana/kit'
 
-import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { useApiHealth } from '@/platform/api/use-api-health'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 

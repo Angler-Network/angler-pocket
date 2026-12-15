@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Uniwind } from 'uniwind'
 
 import { themePreference } from '@/config'
-import { readTheme } from '@/features/shell/data-access/theme-store'
+import { readTheme } from '@/platform/shell/theme-store'
 
 /** Set before the first frame, so a phone in light mode never shows a light screen on a first run. */
 export function applyInitialTheme() {

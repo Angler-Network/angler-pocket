@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 
 import { AFTER_HOURS_QUERY_STALE_MS } from '@/config'
 import { refetchWhileJustClosed } from '@/features/after-hours/data-access/use-after-hours'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 import { loadBoard, saveBoard } from '@/features/markets/data-access/board-store'
 
 const HTTP_NOT_FOUND = 404

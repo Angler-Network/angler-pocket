@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { SWAP_CLOCK_MS, swap } from '@/config'
 import type { TradeStock } from '@/features/after-hours/util/stock-subject'
-import { useMonotonicNow } from '@/features/shell/data-access/use-monotonic-now'
+import { useMonotonicNow } from '@/platform/shell/use-monotonic-now'
 import { useHoldingBalance } from '@/features/swap/data-access/use-holding-balance'
 import { useSendSwap } from '@/features/swap/data-access/use-send-swap'
 import { useSwapQuote } from '@/features/swap/data-access/use-swap-quote'

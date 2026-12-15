@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 
 import { alerts } from '@/config'
 import { loadFollowedTickers } from '@/features/after-hours/data-access/following-store'
-import { apiClient } from '@/features/api/data-access/api'
+import { apiClient } from '@/platform/api/api'
 import { pickTestStory } from '@/features/alerts/util/after-hours-alert'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 

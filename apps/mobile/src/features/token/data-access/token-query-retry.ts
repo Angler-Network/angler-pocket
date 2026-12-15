@@ -1,5 +1,5 @@
-import { ApiFailure } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { ApiFailure } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 
 const NOT_FOUND = 404
 

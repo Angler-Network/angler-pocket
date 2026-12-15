@@ -1,8 +1,8 @@
 import type { SwapRequest, SwapResponse } from '@angler-pocket/shared'
 import { useMutation } from '@tanstack/react-query'
 
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
 
 /** The answer, with the moment it arrived on the monotonic clock of the phone: the quote expires from that moment. */
 export type TimedSwap = SwapResponse & { arrivedAt: number }

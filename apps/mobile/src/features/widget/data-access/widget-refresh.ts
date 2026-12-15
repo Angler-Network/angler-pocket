@@ -1,6 +1,6 @@
 import type { AfterHoursFeed, Board, Health, NextOpen, Portfolio } from '@angler-pocket/shared'
 
-import type { ApiResult } from '../../api/data-access/api-client'
+import type { ApiResult } from '../../../platform/api/api-client'
 import { composeSnapshot, type WidgetSnapshot } from '../util/widget-model'
 import { withNextOpen } from './widget-next-open'
 

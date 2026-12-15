@@ -12,8 +12,8 @@ import { MarketsUiSegments, type Segment } from '@/features/markets/ui/markets-u
 import { MarketsUiStatusBackdrop } from '@/features/markets/ui/markets-ui-status-backdrop'
 import { SmartWalletsFeatureEntry } from '@/features/smart-wallets/smart-wallets-feature-entry'
 import { WalletFeatureChip } from '@/features/wallet/wallet-feature-chip'
-import { usePullRefresh } from '@/features/shell/data-access/use-pull-refresh'
-import { useRefreshOnFocus } from '@/features/shell/data-access/use-refresh-on-focus'
+import { usePullRefresh } from '@/platform/shell/use-pull-refresh'
+import { useRefreshOnFocus } from '@/platform/shell/use-refresh-on-focus'
 
 const REFRESH_KEYS = [['after-hours'], ['smart-wallets']] as const
 // One scroll event a frame is enough to know whether the board has left its top.

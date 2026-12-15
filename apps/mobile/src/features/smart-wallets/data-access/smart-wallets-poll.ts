@@ -1,6 +1,6 @@
 import type { WalletActivity, WalletBuy } from '@angler-pocket/shared'
 
-import type { ApiResult } from '@/features/api/data-access/api-client'
+import type { ApiResult } from '@/platform/api/api-client'
 
 import { nextActivityState, type Pending, pendingNotifications, requestSince } from '../util/activity-plan'
 import type { ActivityState } from '../util/activity-state'

@@ -5,8 +5,8 @@ import type { ColorValue } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { fonts } from '@/config'
-import { useContentInset } from '@/features/shell/data-access/use-content-inset'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { useContentInset } from '@/platform/shell/use-content-inset'
+import { useTheme } from '@/platform/shell/use-theme'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
 

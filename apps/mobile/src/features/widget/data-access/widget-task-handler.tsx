@@ -3,7 +3,7 @@ import type { WidgetRepresentation, WidgetTaskHandlerProps } from 'react-native-
 
 import { widget } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
-import { apiClient } from '@/features/api/data-access/api'
+import { apiClient } from '@/platform/api/api'
 import { loadWidgetSnapshot, saveWidgetSnapshot } from '@/features/widget/data-access/widget-snapshot-store'
 import { refreshWidgetSnapshot } from '@/features/widget/data-access/widget-refresh'
 import { AfterHoursWidget } from '@/features/widget/ui/after-hours-widget'

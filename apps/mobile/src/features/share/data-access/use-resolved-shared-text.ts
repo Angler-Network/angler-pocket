@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { shareTarget, stockSearch } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 import { resolveSharedText, type SharedOutcome } from '@/features/share/util/resolve-shared-text'
 
 /** What a shared text is about: a token, a stock, several stocks, or nothing that the app knows. */

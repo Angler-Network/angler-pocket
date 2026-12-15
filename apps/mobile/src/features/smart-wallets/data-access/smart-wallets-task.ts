@@ -1,5 +1,5 @@
 import { smartWallets } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
+import { apiClient } from '@/platform/api/api'
 import { loadAlertsState } from '@/features/alerts/data-access/alerts-store'
 import { notificationsAllowed } from '@/features/alerts/data-access/alerts-notifications'
 import { readSignedInWallet } from '@/features/wallet/data-access/signed-in-store'

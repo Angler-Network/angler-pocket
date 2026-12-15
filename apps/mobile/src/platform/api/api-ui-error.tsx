@@ -1,8 +1,8 @@
 import { Button } from '@/components/button'
 import { Card } from '@/components/ui/card'
 import { StateFrame } from '@/components/ui/state-frame'
-import type { ApiError } from '@/features/api/data-access/api-client'
-import { errorCopy, isLoadFailure } from '@/features/api/util/error-copy'
+import type { ApiError } from '@/platform/api/api-client'
+import { errorCopy, isLoadFailure } from '@/platform/api/error-copy'
 
 type ApiUiErrorProps = {
   error: ApiError

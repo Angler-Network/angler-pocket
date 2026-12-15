@@ -2,8 +2,8 @@ import type { NewsFeed } from '@angler-pocket/shared'
 import { skipToken, useQuery } from '@tanstack/react-query'
 
 import { TOKEN_QUERY_STALE_MS } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
 import { retryTokenQuery } from '@/features/token/data-access/token-query-retry'
 
 /** Disabled while `mint` is null. */

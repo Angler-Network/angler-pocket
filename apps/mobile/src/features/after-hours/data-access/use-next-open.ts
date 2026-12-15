@@ -2,9 +2,9 @@ import type { NextOpen } from '@angler-pocket/shared'
 import { useQuery } from '@tanstack/react-query'
 
 import { STOCK_NEXT_OPEN_QUERY_STALE_MS } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 
 /**
  * The estimate of the next open of a stock. Null while it loads, and when the backend has none or the read failed (an

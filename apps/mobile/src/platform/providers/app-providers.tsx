@@ -6,10 +6,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import type { ReactNode } from 'react'
 
 import { identity } from '@/config'
-import { useAppFocus } from '@/features/core/data-access/use-app-focus'
+import { useAppFocus } from '@/platform/providers/use-app-focus'
 import { ActiveWalletProvider } from '@/features/wallet/data-access/active-wallet'
 import { appCluster } from '@/features/wallet/data-access/app-cluster'
-import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
+import { ShellUiThemeStatusBar } from '@/platform/shell/shell-ui-theme-status-bar'
 
 const queryClient = new QueryClient()
 

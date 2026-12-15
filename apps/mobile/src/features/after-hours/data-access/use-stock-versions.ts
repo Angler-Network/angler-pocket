@@ -2,9 +2,9 @@ import type { StockVersions } from '@angler-pocket/shared'
 import { useQuery } from '@tanstack/react-query'
 
 import { STOCK_VERSIONS_QUERY_STALE_MS } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 
 /**
  * Every tokenized version of a stock. `versions` is null while it is on its way and when the backend has none or the read

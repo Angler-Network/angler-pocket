@@ -5,7 +5,7 @@ import logoOnLight from '../../assets/images/coingecko-logo-light.png'
 
 import { Text } from '@/components/text'
 import { links } from '@/config'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { useTheme } from '@/platform/shell/use-theme'
 import { cn } from '@/lib/cn'
 
 // The logo files are the official CoinGecko lockup from its brand kit, unaltered: white lettering for dark surfaces, dark for light ones.

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import type { FirstPublication } from '@angler-pocket/shared'
 
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 import { shareTarget } from '@/config'
 
 /** What Angler holds about the link of a share: the oldest publication of its story, and the move of the stock since then. */
