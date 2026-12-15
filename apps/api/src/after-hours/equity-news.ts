@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { Config } from '../config'
+import type { Config } from '../core/config'
 import { fetchAnglerItems } from '../angler/client'
 import { anglerItemBaseSchema } from '../angler/schema'
 import type { Fetch } from '../core/upstream'

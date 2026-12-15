@@ -26,7 +26,7 @@ so it is not a replacement for the division.
 
 ## Where it is applied
 
-One place: `createMarket` (`apps/api/src/coingecko/market.ts`). Every price in the API comes from it, so the After
+One place: `createMarket` (`apps/api/src/coingecko/market/market.ts`). Every price in the API comes from it, so the After
 Hours feed, the chart, the news reactions, the alerts, the earnings events and the portfolio all get the same price.
 
 - **Snapshot price.** Divided by the multiplier at the time of the read. The snapshot also carries `rawPriceUsd`,

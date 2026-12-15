@@ -1,7 +1,7 @@
 import { learnWordCasing } from '@angler-pocket/shared'
 
-import type { Config } from '../config'
-import { headlineAbout } from '../news/story-about'
+import type { Config } from '../core/config'
+import { headlineAbout } from '../news/story/story-about'
 import type { TickerMapRow } from '../ticker-map/build'
 import type { AfterHoursDeps } from './deps'
 import type { EquityEntity, EquityNewsItem } from './equity-news'

@@ -4,8 +4,8 @@ import { smartWalletsSchema } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 
-import { afterHoursFixtureSchema } from '../after-hours/demo'
-import { earningsFixtureSchema } from '../earnings/demo'
+import { afterHoursFixtureSchema } from './after-hours'
+import { earningsFixtureSchema } from './earnings'
 import {
   fixturesDir,
   manifestSchema,

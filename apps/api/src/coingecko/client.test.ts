@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../core/upstream'
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from './client'
-import { createMarket } from './market'
+import { createMarket } from './market/market'
 
 const mints = Array.from({ length: MAX_ADDRESSES_PER_REQUEST * 2 + 5 }, (_, i) => address(i + 1))
 

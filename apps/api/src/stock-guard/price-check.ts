@@ -1,4 +1,4 @@
-import type { StockMints } from '../swap/stock-mints'
+import type { StockMints } from './stock-mints'
 import type { StockGuard } from './guard'
 
 /**

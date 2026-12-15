@@ -36,7 +36,7 @@ that opens it.
 
 ## Live data on the page
 
-The page reads the board and the After Hours feed that the API already builds (`apps/api/src/landing/market.ts`), each
+The page reads the board and the After Hours feed that the API already builds (`apps/api/src/landing/landing-market.ts`), each
 within `LANDING_MARKET_TIMEOUT_MS`, so a slow read never holds the page:
 
 - The coverage band shows the first `LANDING_MARQUEE_STOCKS` stocks of the board (deep pools first): logo, company,
@@ -58,7 +58,7 @@ Every value from the board and the feed is escaped, and only an https logo URL g
   no number: a failed read never shows as 0, and a count of 0 shows no number either, only "GitHub". From a thousand up
   the count reads "1.2k".
 - The three phones are not screenshots: the alert, the trade screen and the Markets screen of the app are drawn in HTML
-  from the board and the feed when the page is served (`apps/api/src/landing/plates-html.ts`), in the type sizes and
+  from the board and the feed when the page is served (`apps/api/src/landing/plates/plates-html.ts`), in the type sizes and
   colours of the app, in a frame of the 9:19.5 ratio of a modern phone. The plate is laid out at the 360 dp width of the
   app and zoomed to the frame, so the type is sharp at any pixel density and the plate never stretches. They show the
   `LANDING_PLATE_ROWS` first stocks of the board, a quote of `LANDING_QUOTE_USDC` USDC for `LANDING_QUOTE_TICKER` with its

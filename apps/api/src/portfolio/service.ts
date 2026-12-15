@@ -1,8 +1,8 @@
 import type { Portfolio } from '@angler-pocket/shared'
 
 import { TtlCache } from '../core/cache'
-import type { Config } from '../config'
-import type { Market } from '../coingecko/market'
+import type { Config } from '../core/config'
+import type { Market } from '../coingecko/market/market'
 import type { BalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
 import { UpstreamError } from '../core/upstream'

@@ -2,9 +2,9 @@ import type { NewsFeed } from '@angler-pocket/shared'
 
 import type { AnglerNewsItem } from '../angler/schema'
 import { mapNewsItem } from './map'
-import type { Market, PriceSeries, TokenInfo } from './market'
-import { reactionFor } from './reaction'
-import { headlineAbout } from './story-about'
+import type { Market, PriceSeries, TokenInfo } from './market-types'
+import { reactionFor } from './story/reaction'
+import { headlineAbout } from './story/story-about'
 import { settleAll } from './settle'
 import type { NewsSource } from '../angler/source'
 

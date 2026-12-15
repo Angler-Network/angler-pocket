@@ -1,6 +1,6 @@
 import { createCoingeckoData } from '../src/coingecko'
-import type { Config } from '../src/config'
-import { portfolioRoutes } from '../src/routes/portfolio'
+import type { Config } from '../src/core/config'
+import { portfolioRoutes } from '../src/routes/wallet/portfolio'
 import type { MintMultipliers } from '../src/solana/mint-multipliers'
 import type { ScaledUiAmount } from '../src/solana/scaled-ui'
 import type { Fetch } from '../src/core/upstream'

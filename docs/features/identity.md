@@ -25,7 +25,7 @@ sends `favicon.ico`, with no slash
 
 ## What the backend serves
 
-`apps/api/public/` holds two files. The API loads them when it starts and serves them (`src/routes/identity.ts`), so the
+`apps/api/public/` holds two files. The API loads them when it starts and serves them (`src/routes/site/identity.ts`), so the
 deploy of the API publishes them. They are in the image (`COPY apps/api/public` in the Dockerfile).
 
 | Path                           | File                              | Content                                                                           |

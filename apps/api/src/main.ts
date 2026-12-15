@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server'
 
 import { createApp } from './app'
 import { coingeckoCalls, startUsageLog } from './coingecko/usage'
-import { loadConfig } from './config'
+import { loadConfig } from './core/config'
 import { warmUp } from './warm-up'
 
 const config = loadConfig(process.env)

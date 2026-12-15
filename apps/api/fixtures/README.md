@@ -51,7 +51,7 @@ the news tokens (Coingecko top holders), kept when they are plain wallets (owned
 fewer token accounts than a cap, which drops vaults, exchanges and bots. A wallet must hold a tokenized stock and at least
 one news token above the dust value. Of those: a wallet worth at most `maxValueUsd` (the stocks and news tokens it holds)
 first, then the most tokenized stocks, then one that holds SKR, then the most news tokens; a tie goes to the smaller total.
-The rules are in `scripts/record/sample-wallet.ts` and the limits in `scripts/record/config.ts`. An address given as the argument or
+The rules are in `scripts/record/picks/sample-wallet.ts` and the limits in `scripts/record/config.ts`. An address given as the argument or
 as `SAMPLE_WALLET` overrides this. Put the address in `EXPO_PUBLIC_SAMPLE_WALLET` of `apps/mobile/.env.example`.
 
 How the news coins are picked, in order:

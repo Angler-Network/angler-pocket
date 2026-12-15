@@ -2,7 +2,7 @@ import type { AfterHoursFeed } from '@angler-pocket/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { createApp } from '../app'
-import { loadConfig } from '../config'
+import { loadConfig } from '../core/config'
 import { testConfig } from '../../test-support/helpers'
 import { pickStories } from './alert-pick'
 

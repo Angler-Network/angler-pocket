@@ -1,13 +1,13 @@
 // Proves the swap route against mainnet without money: a real quote and a real unsigned transaction for a public
 // wallet picked from Coingecko data, run through simulateTransaction (no signature check, fresh blockhash). Nothing is
 // signed and nothing is sent. The transaction is the final one, with its limits and priority fee. Run: pnpm --filter @angler-pocket/api simulate-swap
-import { createLiveSources } from '../../src/live-sources'
+import { createLiveSources } from '../../src/wiring/live-sources'
 import { solanaAddressSchema, type SwapResponse, type SwapSide } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { loadConfig } from '../../src/config'
+import { loadConfig } from '../../src/core/config'
 import { createCoingeckoData } from '../../src/coingecko'
-import { createSwapDeps } from '../../src/routes/swap'
+import { createSwapDeps } from '../../src/routes/wallet/swap'
 import { rpcEnvelopeSchema, rpcRequest } from '../../src/solana/rpc'
 import { createLiveStockGuard } from '../../src/stock-guard/guard'
 import { SwapRefused } from '../../src/swap/refused'

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { jsonResponse, testConfig } from '../../test-support/helpers'
-import { createLiveSources } from '../live-sources'
+import { createLiveSources } from '../wiring/live-sources'
 import { UpstreamError, type Fetch } from '../core/upstream'
 import { createStablecoinMints } from './stablecoins'
 

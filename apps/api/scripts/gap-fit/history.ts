@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import { adjustCandles } from '../../src/coingecko/scaled-prices'
+import { adjustCandles } from '../../src/coingecko/market/scaled-prices'
 import type { CoingeckoClient, OhlcvQuery } from '../../src/coingecko/client'
 import { candleFromRow, ohlcvRowSchema, type OhlcvRow } from '../../src/coingecko/schemas'
 import type { ScaledUiAmount } from '../../src/solana/scaled-ui'

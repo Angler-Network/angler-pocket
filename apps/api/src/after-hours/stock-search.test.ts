@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { TickerMapRow } from '../ticker-map/build'
-import type { BoardService } from './board'
+import type { BoardService } from './board/board'
 import { createStockSearch } from './stock-search'
 
 const row = (ticker: string, name: string): TickerMapRow => ({

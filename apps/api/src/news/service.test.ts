@@ -4,7 +4,7 @@ import { testConfig } from '../../test-support/helpers'
 import type { AnglerNewsItem } from '../angler/schema'
 import { createAnglerClient } from '../angler/client'
 import { mapNewsItem } from './map'
-import type { Market, PriceSeries, TokenInfo } from './market'
+import type { Market, PriceSeries, TokenInfo } from './market-types'
 import { newsForMint, newsForMints } from './service'
 import type { NewsSource } from '../angler/source'
 
