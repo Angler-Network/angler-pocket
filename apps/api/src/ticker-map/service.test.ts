@@ -6,8 +6,8 @@ import { findTokens } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
 import { createTickerMap } from './service'
 import { samples } from '../../test-support/samples/ticker-map'
+import { MS_PER_MINUTE } from '../core/time'
 
-const MINUTE_MS = 60_000
 const TTL_MS = testConfig.tickerMap.ttlSeconds * 1000
 
 function fakeClient() {
@@ -45,7 +45,7 @@ describe('ticker map service', () => {
     const service = createTickerMap(testConfig, client, () => now)
 
     const first = await service.get()
-    now += TTL_MS + MINUTE_MS
+    now += TTL_MS + MS_PER_MINUTE
     expect(await service.get()).toBe(first)
     await vi.waitFor(() => {
       expect(client.solanaMints).toHaveBeenCalledTimes(2)
@@ -63,7 +63,7 @@ describe('ticker map service', () => {
     const first = await service.get()
 
     client.solanaMints.mockRejectedValueOnce(new Error('down'))
-    now += TTL_MS + MINUTE_MS
+    now += TTL_MS + MS_PER_MINUTE
     await service.get()
     await vi.waitFor(() => {
       expect(warn).toHaveBeenCalled()
@@ -93,7 +93,7 @@ describe('ticker map service', () => {
     coingeckoCalls.take()
 
     await withOrigin('GET /after-hours', () => service.get())
-    now += TTL_MS + MINUTE_MS
+    now += TTL_MS + MS_PER_MINUTE
     await withOrigin('GET /earnings-events', () => service.get())
     await vi.waitFor(() => {
       expect(client.solanaMints).toHaveBeenCalledTimes(2)

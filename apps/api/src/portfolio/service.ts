@@ -8,8 +8,7 @@ import { SKR_MINT } from '../solana/constants'
 import { UpstreamError } from '../core/upstream'
 import { buildPortfolio } from './math'
 import type { RawBalance } from '../core/token-types'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 // Zero balances are not worth a price lookup; the cap bounds the Coingecko calls one wallet can cost. SKR goes first,
 // so the cap cannot cut it.

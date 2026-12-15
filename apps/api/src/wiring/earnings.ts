@@ -4,10 +4,10 @@ import type { LiveSources } from './live-sources'
 import { findTokens } from '../ticker-map/build'
 import { createDemoEarningsDeps } from '../demo/earnings'
 import type { EarningsDeps } from '../earnings/deps'
+import { MS_PER_DAY } from '../core/time'
 
 // The 24 hour window has a candle every 15 minutes, as fine as the history of Coingecko goes for a release of today.
 const FINE_TIMEFRAME = '24h'
-const MS_PER_DAY = 86_400_000
 
 /** The SEC for the companies and their filings, Coingecko for the tokens and their prices. */
 export function createLiveEarningsDeps(market: Market, { sec, tickerMap, reference }: LiveSources): EarningsDeps {

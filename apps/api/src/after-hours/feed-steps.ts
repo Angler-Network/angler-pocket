@@ -23,8 +23,7 @@ import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import type { TickerMapRow } from '../ticker-map/build'
 import type { AfterHoursDeps } from './deps'
 import type { CompanyPick } from './pick'
-
-const MS_PER_MINUTE = 60_000
+import { MS_PER_MINUTE } from '../core/time'
 
 export type MarketStateOf = (exchange: typeof TOKENIZED_STOCK_EXCHANGE, at: Date) => MarketState
 

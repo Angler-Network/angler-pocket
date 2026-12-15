@@ -1,8 +1,8 @@
 import { bucketIndex, bucketLabel } from './buckets'
 import type { GapModel } from './model'
+import { MS_PER_HOUR } from '../core/time'
 
 const PERCENT = 100
-const MS_PER_HOUR = 3_600_000
 
 type GapEstimate = {
   /** Where the stock is likely to open against the close, in percent, on Solana. */

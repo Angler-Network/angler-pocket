@@ -2,9 +2,8 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import { priceFromCandles } from '../../src/coingecko/market/price-history'
 import { bellPrice } from '../../src/gap/bell'
+import { MS_PER_HOUR, MS_PER_SECOND } from '../../src/core/time'
 
-const MS_PER_SECOND = 1000
-const MS_PER_HOUR = 3_600_000
 const HOUR_SECONDS = 3600
 const QUARTER_HOUR_SECONDS = 900
 const PERCENT = 100

@@ -2,9 +2,8 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 
 import { UpstreamError } from '../../core/upstream'
 import { multiplierAt, type ScaledUiAmount } from '../../solana/scaled-ui'
+import { MS_PER_DAY, MS_PER_SECOND } from '../../core/time'
 
-const MS_PER_SECOND = 1000
-const MS_PER_DAY = 86_400_000
 const PERCENT = 100
 
 /**

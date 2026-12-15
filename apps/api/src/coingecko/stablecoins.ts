@@ -3,8 +3,7 @@ import { createRefreshing } from '../core/refreshing'
 import { UpstreamError } from '../core/upstream'
 import type { CoingeckoClient } from './client'
 import { withOrigin } from './usage'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 export type StablecoinMints = { has(mint: string): Promise<boolean> }
 

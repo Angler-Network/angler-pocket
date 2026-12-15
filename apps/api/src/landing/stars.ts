@@ -3,8 +3,8 @@ import { z } from 'zod'
 import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { fetchJson, type Fetch } from '../core/upstream'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 const THOUSAND = 1000
 
 const repoSchema = z.object({ stargazers_count: z.number().int().nonnegative() })

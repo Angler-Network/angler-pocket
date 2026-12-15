@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { bucketIndex, bucketLabel } from './buckets'
 import { estimateGap, gradeEstimate } from './estimate'
 import type { GapBucket, GapModel } from './model'
+import { MS_PER_HOUR } from '../core/time'
 
 const bucket = (fromHours: number, toHours: number | null, over: Partial<GapBucket> = {}): GapBucket => ({
   fromHours,
@@ -35,7 +36,6 @@ const model: GapModel = {
   buckets: [bucket(0, 2), bucket(2, 8, { hasEstimate: false, testSamples: 50 }), bucket(8, null)],
   stockScales: { SPY: 0.5 },
 }
-const HOUR_MS = 3_600_000
 
 describe('buckets', () => {
   it('puts a time before the open in the bucket whose end it does not pass, and none at or after the open', () => {
@@ -50,7 +50,7 @@ describe('estimateGap', () => {
   it('is the line of the bucket at the move so far, with the range of its errors around it', () => {
     // 3% above the close, 10 hours before the open: 0.1 + 0.5 * 3 = 1.6, range -1.2 to +1.6 around it.
     const result = estimateGap(
-      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * HOUR_MS, ticker: 'TSLA' },
+      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * MS_PER_HOUR, ticker: 'TSLA' },
       model,
     )
     expect(result.ok && result.estimate.movePct).toBeCloseTo(3, 12)
@@ -68,7 +68,7 @@ describe('estimateGap', () => {
 
   it('scales the range to the stock: a stock the line misses by half as much gets half the range', () => {
     const result = estimateGap(
-      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * HOUR_MS, ticker: 'SPY' },
+      { priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 10 * MS_PER_HOUR, ticker: 'SPY' },
       model,
     )
     expect(result.ok && result.estimate.gapPct).toBeCloseTo(1.6, 12)
@@ -78,7 +78,7 @@ describe('estimateGap', () => {
 
   it('says there is not enough data for a bucket without an estimate', () => {
     expect(
-      estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 5 * HOUR_MS, ticker: 'TSLA' }, model),
+      estimateGap({ priceNowUsd: 103, priceAtLastCloseUsd: 100, msToOpen: 5 * MS_PER_HOUR, ticker: 'TSLA' }, model),
     ).toEqual({
       ok: false,
       reason: 'not-enough-data',
@@ -90,12 +90,12 @@ describe('estimateGap', () => {
       ok: false,
       reason: 'open',
     })
-    expect(estimateGap({ priceNowUsd: 0, priceAtLastCloseUsd: 100, msToOpen: HOUR_MS, ticker: 'TSLA' }, model)).toEqual(
-      {
-        ok: false,
-        reason: 'not-enough-data',
-      },
-    )
+    expect(
+      estimateGap({ priceNowUsd: 0, priceAtLastCloseUsd: 100, msToOpen: MS_PER_HOUR, ticker: 'TSLA' }, model),
+    ).toEqual({
+      ok: false,
+      reason: 'not-enough-data',
+    })
   })
 })
 

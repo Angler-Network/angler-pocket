@@ -1,6 +1,5 @@
 import { loadSessions, MIN_COVERAGE_DAYS, type Exchange, type SessionsFile } from './sessions'
-
-const MS_PER_DAY = 86_400_000
+import { MS_PER_DAY } from '../core/time'
 
 export type MarketState = {
   open: boolean

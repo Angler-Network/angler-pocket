@@ -11,9 +11,8 @@ import {
   type EstimateRecord,
   type GradeRecord,
 } from './log'
+import { MS_PER_DAY, MS_PER_SECOND } from '../core/time'
 
-const MS_PER_DAY = 86_400_000
-const MS_PER_SECOND = 1000
 const HTTP_NOT_FOUND = 404
 const CACHE_KEY = 'track-record'
 

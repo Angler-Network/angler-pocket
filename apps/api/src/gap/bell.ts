@@ -1,6 +1,5 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 type Candles = readonly OhlcvCandle[] | ReadonlyMap<number, OhlcvCandle>
 

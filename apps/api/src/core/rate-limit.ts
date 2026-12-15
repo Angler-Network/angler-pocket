@@ -3,11 +3,11 @@ import type { Context, MiddlewareHandler } from 'hono'
 import { isIP } from 'node:net'
 
 import type { Config } from './config'
+import { MS_PER_SECOND } from './time'
 
 const HEALTH_PATH = '/health'
 const RPC_PATH = '/rpc'
 const SWAP_PATH = '/swap'
-const MS_PER_SECOND = 1000
 const IPV6_GROUPS = 8
 // A subscriber of an ISP gets a /64 or more, and can use every address in it.
 const IPV6_PREFIX_GROUPS = 4

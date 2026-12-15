@@ -6,8 +6,8 @@ import type { GuardSettings } from '../../stock-guard/guard'
 import { sharedWindow } from './comparison-window'
 import type { AfterHoursDeps } from '../deps'
 import { createStockVersions } from './stock-versions'
+import { MS_PER_SECOND } from '../../core/time'
 
-const MS_PER_SECOND = 1000
 const PERCENT = 100
 const HOURLY_STEP_SECONDS = candleSeconds(HOURLY_TIMEFRAME)
 

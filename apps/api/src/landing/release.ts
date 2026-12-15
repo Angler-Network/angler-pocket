@@ -3,8 +3,8 @@ import { z } from 'zod'
 import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { fetchJson, type Fetch, UpstreamError } from '../core/upstream'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 // The APK for a phone: a Seeker and most Android phones are arm64.
 const PHONE_APK = /-arm64-v8a\.apk$/
 

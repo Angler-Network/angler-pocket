@@ -1,6 +1,5 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../../core/time'
 
 /**
  * The prices from the last close to now for a sparkline: the price at the close, then the close of each candle that

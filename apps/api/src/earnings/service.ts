@@ -18,8 +18,8 @@ import { mostLiquid, tokenOf } from '../ticker-map/choose'
 import { createStockGuard, type GuardSettings } from '../stock-guard/guard'
 import { UpstreamError, invalidResponse } from '../core/upstream'
 import type { EarningsDeps } from './deps'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 const DEFAULT_STEP_SECONDS = 3600
 
 type MarketStateOf = (exchange: typeof TOKENIZED_STOCK_EXCHANGE, at: Date) => MarketState

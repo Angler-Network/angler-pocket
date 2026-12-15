@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../../test-support/helpers'
 import { createLatestApk } from './release'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 function release(tag: string) {
   return {

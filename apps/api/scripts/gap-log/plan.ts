@@ -1,9 +1,7 @@
 import { type NextOpen, tickerKey } from '@angler-pocket/shared'
 
 import { openDate, type EstimateRecord, type GradeRecord } from '../../src/gap/log'
-
-const MS_PER_HOUR = 3_600_000
-const MS_PER_MINUTE = 60_000
+import { MS_PER_HOUR, MS_PER_MINUTE } from '../../src/core/time'
 
 export type LogSettings = {
   /** A stock gets an estimate in the log when none was logged for this open in this many hours. */

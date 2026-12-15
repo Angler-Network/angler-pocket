@@ -16,6 +16,7 @@ import { boardEntryOf } from '../after-hours/board/board-order'
 import type { StoryFeed, StoryItem } from './angler-feed'
 import { moveBetween } from './move'
 import type { UrlIndex } from './url-index'
+import { MS_PER_HOUR } from '../core/time'
 
 export type FirstPublicationDeps = {
   index: Pick<UrlIndex, 'find'>
@@ -47,7 +48,6 @@ const hasTimeOfDay = (publication: Publication) => !publication.publishedAt.ends
 
 // A time that is later than the clock by more than this is a source clock that is wrong: it cannot lead or end a story.
 const CLOCK_SKEW_MS = 5 * 60_000
-const MS_PER_HOUR = 3_600_000
 
 /** Within the hours that the scan covers: an older row would make the card claim a story the scan did not read. */
 const withinScope = (scope: FirstPublicationScope, now: Date) => (publication: Publication) => {

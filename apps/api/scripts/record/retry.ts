@@ -1,7 +1,7 @@
 import type { Fetch } from '../../src/core/upstream'
 import { RECORDER } from './config'
+import { MS_PER_SECOND } from '../../src/core/time'
 
-const MS_PER_SECOND = 1000
 const HTTP_TOO_MANY_REQUESTS = 429
 const HTTP_SERVER_ERROR = 500
 

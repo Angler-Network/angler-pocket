@@ -17,6 +17,7 @@ import { recordedUpstreams } from '../../test-support/recorded-upstreams'
 import { WSOL_MINT } from '../solana/constants'
 import { testConfig } from '../../test-support/helpers'
 import type { Fetch } from '../core/upstream'
+import { MS_PER_DAY } from '../core/time'
 
 /**
  * Live mode through the real handlers, with the network boundary (Coingecko, Angler, the Solana RPC, Jupiter and the SEC)
@@ -39,7 +40,6 @@ const wallet = dataset.wallet?.wallet ?? ''
 const stockMint =
   (JSON.parse(readFileSync(`${fixturesDir}after-hours.json`, 'utf8')) as { tokens: { mint: string }[] }).tokens[0]
     ?.mint ?? ''
-const DAY_MS = 86_400_000
 
 let live: ReturnType<typeof createApp>
 let demo: ReturnType<typeof createApp>
@@ -126,7 +126,7 @@ describe('live mode on the recorded upstreams', () => {
   it('alerts a wallet with the same news and price moves as the demo', async () => {
     // A held stock takes its stories from the feed, which is built at the time of its own recording and then cached.
     vi.setSystemTime(recordedAt)
-    const path = `/alerts?wallet=${wallet}&since=${new Date(newsRecordedAt.getTime() - 30 * DAY_MS).toISOString()}`
+    const path = `/alerts?wallet=${wallet}&since=${new Date(newsRecordedAt.getTime() - 30 * MS_PER_DAY).toISOString()}`
     const fromLive = alertsSchema.parse(await get(live, path))
     expect(fromLive.items.length).toBeGreaterThan(0)
     expect(fromLive).toEqual(alertsSchema.parse(await get(demo, path)))

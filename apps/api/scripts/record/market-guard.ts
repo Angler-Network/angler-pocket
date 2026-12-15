@@ -1,8 +1,7 @@
 import { TOKENIZED_STOCK_EXCHANGE } from '../../src/market/exchange'
 import { loadSessions } from '../../src/market/sessions'
 import { RECORDER } from './config'
-
-const MS_PER_MINUTE = 60_000
+import { MS_PER_MINUTE } from '../../src/core/time'
 
 type Session = { open: number; close: number }
 
