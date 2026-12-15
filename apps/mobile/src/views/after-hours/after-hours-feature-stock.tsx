@@ -122,9 +122,10 @@ export function AfterHoursStock({
   const [infoOpen, setInfoOpen] = useState(false)
   // The sheet is a window over the whole app: it closes when another screen opens over this one.
   useFocusEffect(useCallback(() => () => setInfoOpen(false), []))
-  const { address } = useActiveWallet()
+  // A trade is signed by the connected wallet, never by a sample on screen, so its balance decides whether Sell is offered.
+  const { connectedAddress } = useActiveWallet()
   // Demo mode and a missing wallet give no balance: only a wallet that is known to hold none turns Sell off.
-  const holding = useHoldingBalance(address ?? '', address === null ? null : subject.token.mint)
+  const holding = useHoldingBalance(connectedAddress ?? '', connectedAddress === null ? null : subject.token.mint)
   const symbol = formatStockSymbol(subject.token.symbol, subject.ticker)
 
   return (
