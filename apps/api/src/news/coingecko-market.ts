@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import type { CoingeckoData } from '../coingecko'
+import type { Market as CoingeckoMarket } from '../coingecko/market/market'
 import type { StablecoinMints } from '../coingecko/stablecoins'
 import { priceFromCandles } from '../coingecko/market/price-history'
 import type { PriceCheck } from '../stock-guard/price-check'
@@ -46,7 +46,7 @@ function inOneRead(read: (mints: string[]) => Promise<SnapshotMap>): (mint: stri
 
 /** Live tokens and prices from the Coingecko module. Prices are one hourly series per token, shared by all its items. */
 export function createCoingeckoNewsMarket(
-  { market }: CoingeckoData,
+  market: CoingeckoMarket,
   stablecoins: StablecoinMints,
   priceMayShow: PriceCheck,
   companyOf: (mint: string) => Promise<Company | null>,

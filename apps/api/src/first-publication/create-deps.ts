@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
 import { createAnglerStoryFeed, STORY_LANGUAGE } from './angler-feed'
 import { createFirstPublication } from './service'
@@ -11,7 +11,7 @@ const MS_PER_SECOND = 1000
 /** Demo mode has no news to search: the answer is `unavailable`, and the app leaves the card out. */
 export function createLiveFirstPublication(
   config: Config,
-  coingecko: CoingeckoData,
+  market: Market,
   board: () => Promise<Board>,
 ): (key: string) => Promise<FirstPublication> {
   const { windowHours, refreshSeconds, overlapMinutes } = config.firstPublication
@@ -25,7 +25,7 @@ export function createLiveFirstPublication(
     }),
     feed,
     board,
-    closes: (mint, at) => coingecko.market.minuteCloses(mint, at),
+    closes: (mint, at) => market.minuteCloses(mint, at),
     limits: config.news,
     scope: { hours: windowHours, language: STORY_LANGUAGE },
     now: () => new Date(),

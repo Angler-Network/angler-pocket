@@ -1,34 +1,19 @@
 import { ohlcvTimeframeSchema, solanaAddressSchema, type OhlcvCandle, type Portfolio } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
-import type { CoingeckoData } from '../../coingecko'
-import type { Config } from '../../core/config'
-import { createPortfolioDeps, type PortfolioDeps } from '../../wiring/portfolio'
-import { createPortfolioService, type PortfolioService } from '../../portfolio/service'
-import type { Fetch } from '../../core/upstream'
+import type { PortfolioMarket } from '../../demo/portfolio-market'
+import type { PortfolioService } from '../../portfolio/service'
 import { upstreamErrors } from '../errors'
 
 type PortfolioRoutesDeps = {
-  config: Config
-  coingecko: CoingeckoData
-  fetchImpl?: Fetch
+  market: PortfolioMarket
   /** Shared with the alerts route, so a wallet is read once per cache window. */
-  portfolioDeps?: PortfolioDeps
-  portfolios?: PortfolioService
+  portfolios: PortfolioService
 }
 
 const DEFAULT_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 
-export function portfolioRoutes({
-  config,
-  coingecko,
-  fetchImpl = fetch,
-  portfolioDeps,
-  portfolios,
-}: PortfolioRoutesDeps) {
-  const { balances, market } = portfolioDeps ?? createPortfolioDeps(config, coingecko, fetchImpl)
-  const wallets = portfolios ?? createPortfolioService(config, balances, market)
-
+export function portfolioRoutes({ market, portfolios }: PortfolioRoutesDeps) {
   const routes = new Hono()
 
   routes.onError(upstreamErrors)
@@ -36,7 +21,7 @@ export function portfolioRoutes({
   routes.get('/portfolio/:wallet', async (c) => {
     const wallet = solanaAddressSchema.safeParse(c.req.param('wallet'))
     if (!wallet.success) return c.json({ error: 'invalid_wallet' }, 400)
-    return c.json<Portfolio>(await wallets.get(wallet.data))
+    return c.json<Portfolio>(await portfolios.get(wallet.data))
   })
 
   routes.get('/tokens/:mint/ohlcv', async (c) => {

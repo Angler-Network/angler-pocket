@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import type { CoingeckoData } from '../../../src/coingecko'
+import type { Market } from '../../../src/coingecko/market/market'
 import { candleFromRow } from '../../../src/coingecko/schemas'
 import type { Config } from '../../../src/core/config'
 import { createLiveEarningsDeps } from '../../../src/wiring/earnings'
@@ -33,13 +33,9 @@ type Found = { ticker: string; filing: EarningsFiling; period: MarketState }
  * hour after it (`pickEarningsMoment`): what the earnings events read, as the fixture that the demo replays. The prices of
  * the snapshots are the prices at that time.
  */
-export async function recordEarnings(
-  config: Config,
-  coingecko: CoingeckoData,
-  fetchImpl: Fetch,
-): Promise<EarningsRecording> {
+export async function recordEarnings(config: Config, market: Market, fetchImpl: Fetch): Promise<EarningsRecording> {
   const sources = createLiveSources(config, fetchImpl)
-  const live = createLiveEarningsDeps(coingecko, sources)
+  const live = createLiveEarningsDeps(market, sources)
   const marketState = loadMarketState()
   const now = Date.now()
 

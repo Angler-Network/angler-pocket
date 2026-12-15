@@ -1,9 +1,11 @@
-import { createCoingeckoData } from '../src/coingecko'
+import { createCoingeckoMarket } from '../src/coingecko'
 import type { Config } from '../src/core/config'
+import { createPortfolioService } from '../src/portfolio/service'
 import { portfolioRoutes } from '../src/routes/wallet/portfolio'
 import type { MintMultipliers } from '../src/solana/mint-multipliers'
 import type { ScaledUiAmount } from '../src/solana/scaled-ui'
 import type { Fetch } from '../src/core/upstream'
+import { createPortfolioDeps } from '../src/wiring/portfolio'
 
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const ADDRESS_LENGTH = 44
@@ -176,5 +178,10 @@ export function requestUrl(input: Parameters<Fetch>[0]): URL {
 }
 
 export function routesWith(fetchImpl: Fetch, config: Config = { ...testConfig, demo: false }) {
-  return portfolioRoutes({ config, coingecko: createCoingeckoData(config, withChainReads(fetchImpl)), fetchImpl })
+  const { balances, market } = createPortfolioDeps(
+    config,
+    createCoingeckoMarket(config, withChainReads(fetchImpl)),
+    fetchImpl,
+  )
+  return portfolioRoutes({ market, portfolios: createPortfolioService(config, balances, market) })
 }

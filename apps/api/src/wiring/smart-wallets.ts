@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
 import type { NewsDeps } from '../news/service'
 import { MAX_NEWS_LIMIT, newsForMint } from '../news/service'
@@ -24,7 +24,7 @@ function withoutReactions(news: NewsDeps): NewsDeps {
 /** Demo mode (no live sources) serves the recorded track records and no chain read; live mode reads Movers and the chain. */
 export function createSmartWalletsDeps(
   config: Config,
-  { market }: CoingeckoData,
+  market: Market,
   sources: LiveSources | null,
   news: NewsDeps,
   fetchImpl: Fetch = fetch,

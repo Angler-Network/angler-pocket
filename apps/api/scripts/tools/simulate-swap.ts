@@ -6,7 +6,7 @@ import { solanaAddressSchema, type SwapResponse, type SwapSide } from '@angler-p
 import { z } from 'zod'
 
 import { loadConfig } from '../../src/core/config'
-import { createCoingeckoData } from '../../src/coingecko'
+import { createCoingeckoMarket } from '../../src/coingecko'
 import { createSwapDeps } from '../../src/routes/wallet/swap'
 import { rpcEnvelopeSchema, rpcRequest } from '../../src/solana/rpc'
 import { createLiveStockGuard } from '../../src/stock-guard/guard'
@@ -31,7 +31,7 @@ const sources = createLiveSources(config)
 const swap = createSwapDeps(
   config,
   sources,
-  createLiveStockGuard(config, createCoingeckoData(config), sources.reference.prices),
+  createLiveStockGuard(config, createCoingeckoMarket(config), sources.reference.prices),
 )
 
 async function coingecko<T>(path: string, schema: z.ZodType<T>): Promise<T> {

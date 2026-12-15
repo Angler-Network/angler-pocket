@@ -2,12 +2,12 @@ import type { Config } from '../core/config'
 import { createMintMultipliers } from '../solana/mint-multipliers'
 import type { Fetch } from '../core/upstream'
 import { createCoingeckoClient } from './client'
-import { createMarket } from './market/market'
+import { createMarket, type Market } from './market/market'
 import { createNativeCoin } from './market/native-coin'
 
 const MS_PER_SECOND = 1000
 
-export function createCoingeckoData(config: Config, fetchImpl: Fetch = fetch) {
+export function createCoingeckoMarket(config: Config, fetchImpl: Fetch = fetch): Market {
   const client = createCoingeckoClient(config, fetchImpl)
   const multipliers = createMintMultipliers(
     {
@@ -18,7 +18,5 @@ export function createCoingeckoData(config: Config, fetchImpl: Fetch = fetch) {
     },
     fetchImpl,
   )
-  return { market: createMarket(config, client, multipliers, Date.now, createNativeCoin(config, client)) }
+  return createMarket(config, client, multipliers, Date.now, createNativeCoin(config, client))
 }
-
-export type CoingeckoData = ReturnType<typeof createCoingeckoData>

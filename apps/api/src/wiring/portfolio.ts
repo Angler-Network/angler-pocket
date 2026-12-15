@@ -1,4 +1,4 @@
-import type { CoingeckoData } from '../coingecko'
+import type { Market } from '../coingecko/market/market'
 import type { Config } from '../core/config'
 import { createDemoBalanceReader } from '../demo/balances'
 import { loadDataset } from '../demo/load'
@@ -10,10 +10,10 @@ import type { Fetch } from '../core/upstream'
 export type PortfolioDeps = { balances: BalanceReader; market: PortfolioMarket }
 
 /** Demo mode serves the recorded sample wallet, prices and candles; live mode reads the chain and Coingecko. */
-export function createPortfolioDeps(config: Config, coingecko: CoingeckoData, fetchImpl: Fetch): PortfolioDeps {
+export function createPortfolioDeps(config: Config, market: Market, fetchImpl: Fetch): PortfolioDeps {
   if (!config.demo) {
     const balances = createBalanceReader({ url: config.solanaRpcUrl, timeoutMs: config.rpcTimeoutMs }, fetchImpl)
-    return { balances, market: coingecko.market }
+    return { balances, market }
   }
   const data = loadDataset(fixturesDir)
   return { balances: createDemoBalanceReader(data), market: createDemoPortfolioMarket(data) }

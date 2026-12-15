@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 
 import { solanaAddressSchema } from '@angler-pocket/shared'
 
-import { createCoingeckoData } from '../../src/coingecko'
+import { createCoingeckoMarket } from '../../src/coingecko'
 import { loadConfig } from '../../src/core/config'
 import { fixturesDir, type DemoToken } from '../../src/demo/schema'
 import { createAnglerClient } from '../../src/angler/client'
@@ -47,8 +47,7 @@ const coingeckoFetch: Fetch = (input, init) => {
   coingeckoCalls += 1
   return retrying(input, init)
 }
-const coingeckoData = createCoingeckoData(config, coingeckoFetch)
-const { market } = coingeckoData
+const market = createCoingeckoMarket(config, coingeckoFetch)
 const coingecko = createCoingeckoRecorder(config, coingeckoFetch)
 const angler = createAnglerClient(config, retrying)
 
@@ -84,7 +83,7 @@ for (const { coin, mint } of candidates) {
 }
 
 // The feed is recorded first: its tokens are the tokenized stocks that the sample wallet is picked for.
-const afterHours = await recordAfterHours(config, coingeckoData, retrying)
+const afterHours = await recordAfterHours(config, market, retrying)
 
 // The sample wallet is the ordinary wallet that holds the most tokenized stocks, then the most news tokens, from chain data.
 let wallet = givenWallet
@@ -122,7 +121,7 @@ const mints = [
 ]
 const snapshots = await market.snapshots(mints)
 // The events are recorded with the feed: the tokens of their stories get a chart in the same run.
-const earnings = await recordEarnings(config, coingeckoData, retrying)
+const earnings = await recordEarnings(config, market, retrying)
 const ohlcv = await recordCharts(market, [...mints, ...afterHours.mints, ...earnings.mints], afterHours.known)
 
 // The recorded wallet is served for every wallet, so each of its tokens needs a price and a chart.

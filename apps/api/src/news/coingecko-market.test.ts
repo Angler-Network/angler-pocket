@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createCoingeckoData } from '../coingecko'
+import { createCoingeckoMarket } from '../coingecko'
 import { WSOL_MINT } from '../solana/constants'
 import { address, jsonResponse, requestUrl, testConfig, withChainReads } from '../../test-support/helpers'
 import type { Fetch } from '../core/upstream'
@@ -39,7 +39,7 @@ function coingeckoStub(known: readonly Known[], onOhlcv?: () => void): Fetch {
 
 function marketFor(fetchImpl: Fetch, priceMayShow = () => Promise.resolve(true)) {
   return createCoingeckoNewsMarket(
-    createCoingeckoData(testConfig, withChainReads(fetchImpl)),
+    createCoingeckoMarket(testConfig, withChainReads(fetchImpl)),
     { has: (mint) => Promise.resolve(mint === USDC_MINT) },
     priceMayShow,
     (mint) => Promise.resolve(mint === STOCK_MINT ? { ticker: 'AMZN', name: 'Amazon.com' } : null),
