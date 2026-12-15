@@ -103,14 +103,14 @@ export function createApp(config: Config) {
   })
   app.route(
     '/',
-    stocksRoutes(
-      createStockSearch(afterHoursDeps, board, config.afterHours.searchLimit),
+    stocksRoutes({
+      search: createStockSearch(afterHoursDeps, board, config.afterHours.searchLimit),
       venues,
-      createStockDetail(boardNow, () => afterHours.feed(), nextOpen),
-      createStockVersions(afterHoursDeps, config.afterHours),
+      stockOf: createStockDetail(boardNow, () => afterHours.feed(), nextOpen),
+      versions: createStockVersions(afterHoursDeps, config.afterHours),
       nextOpen,
-      createVersionComparison(afterHoursDeps, config.afterHours),
-    ),
+      comparison: createVersionComparison(afterHoursDeps, config.afterHours),
+    }),
   )
   app.route('/', rpcRoutes(config.solanaRpcUrl, config.rpcTimeoutMs))
   app.route('/', portfolioRoutes({ market: portfolioDeps.market, portfolios }))
