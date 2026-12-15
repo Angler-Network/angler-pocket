@@ -1,7 +1,7 @@
 import { APP_ICON_PATH, ASSET_LINKS_PATH } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
-import type { IdentityFiles } from '../identity/files'
+import type { IdentityFiles } from './identity-files'
 
 const ICON_MAX_AGE_SECONDS = 24 * 60 * 60
 

@@ -1,8 +1,8 @@
 import type { Config } from '../config'
 import type { TokenSnapshot } from '../portfolio/types'
-import { createRefreshing } from '../refreshing'
+import { createRefreshing } from '../core/refreshing'
 import { WSOL_MINT } from '../solana/constants'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { CoingeckoClient } from './client'
 
 const MS_PER_SECOND = 1000

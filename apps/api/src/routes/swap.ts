@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 import type { Config } from '../config'
-import type { LiveSources } from '../sources'
+import type { LiveSources } from '../live-sources'
 import { createChain } from '../swap/chain'
 import type { StockGuard } from '../stock-guard/guard'
 import { createDemoSwapService } from '../swap/demo-quote'
@@ -12,7 +12,7 @@ import { createMintReader } from '../swap/mint-info'
 import { createStockMints } from '../swap/stock-mints'
 import { SwapRefused } from '../swap/refused'
 import { createSwapService, type SwapService } from '../swap/service'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { upstreamErrors } from './errors'
 
 const MAX_BODY_BYTES = 1024

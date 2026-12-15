@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { UpstreamError, type Fetch } from '../upstream'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from '../solana/rpc'
 import { createLimiter } from './limiter'
 import { rpcTransactionSchema, type RpcTransaction } from './parse-buys'

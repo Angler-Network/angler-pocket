@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import type { Config } from '../config'
-import { createRefreshing } from '../refreshing'
-import { fetchJson, type Fetch, UpstreamError } from '../upstream'
+import { createRefreshing } from '../core/refreshing'
+import { fetchJson, type Fetch, UpstreamError } from '../core/upstream'
 
 const MS_PER_SECOND = 1000
 // The APK for a phone: a Seeker and most Android phones are arm64.

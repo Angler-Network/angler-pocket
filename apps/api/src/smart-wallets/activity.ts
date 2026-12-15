@@ -1,11 +1,11 @@
 import type { NewsItem, WalletActivity, WalletBuy } from '@angler-pocket/shared'
 
-import { TtlCache } from '../cache'
+import { TtlCache } from '../core/cache'
 import type { Config } from '../config'
 import type { StablecoinMints } from '../coingecko/stablecoins'
 import type { SnapshotMap } from '../portfolio/types'
 import { WSOL_MINT } from '../solana/constants'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { SignatureInfo, WalletChain } from './chain'
 import { RpcBusyError } from './limiter'
 import { amountUsdOf, mintsOf, parseBuys, type ParsedBuy } from './parse-buys'

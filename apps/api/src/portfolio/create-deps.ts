@@ -5,7 +5,7 @@ import { loadDataset } from '../demo/load'
 import { createDemoPortfolioMarket, type PortfolioMarket } from '../demo/portfolio-market'
 import { fixturesDir } from '../demo/schema'
 import { createBalanceReader, type BalanceReader } from '../solana/balances'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 
 export type PortfolioDeps = { balances: BalanceReader; market: PortfolioMarket }
 

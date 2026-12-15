@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { jsonResponse, testConfig } from '../../test-support/helpers'
-import { createLiveSources } from '../sources'
-import { UpstreamError, type Fetch } from '../upstream'
+import { createLiveSources } from '../live-sources'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { createStablecoinMints } from './stablecoins'
 
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'

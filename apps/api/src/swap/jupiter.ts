@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { createRateLimiter } from '../rate-limit'
-import { UpstreamError, type Fetch } from '../upstream'
+import { createRateLimiter } from '../core/rate-limit'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { SwapRefused } from './refused'
 
 const SERVICE = 'jupiter'

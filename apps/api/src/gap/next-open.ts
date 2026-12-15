@@ -6,7 +6,7 @@ import { tickerKey } from '../ticker-map/rules'
 import { bellPrice } from './bell'
 import { estimateGap } from './estimate'
 import type { GapModel } from './model'
-import type { TrackRecords } from './track-record'
+import type { TrackRecords } from './grade-record'
 
 const MS_PER_HOUR = 3_600_000
 

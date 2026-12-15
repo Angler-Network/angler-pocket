@@ -7,8 +7,8 @@ import { createVersionComparison } from '../../src/after-hours/version-compariso
 import type { CoingeckoData } from '../../src/coingecko'
 import type { Config } from '../../src/config'
 import { loadMarketState } from '../../src/market/state'
-import { createLiveSources } from '../../src/sources'
-import type { Fetch } from '../../src/upstream'
+import { createLiveSources } from '../../src/live-sources'
+import type { Fetch } from '../../src/core/upstream'
 import type { KnownSeries } from './charts'
 import { recordMarketReads } from './market-reads'
 

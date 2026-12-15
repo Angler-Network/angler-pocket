@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
 import { MarketCalendarRangeError } from '../market/state'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { afterHoursRoutes } from './after-hours'
 import { fixturesDir } from '../demo/schema'
 import { testConfig } from '../../test-support/helpers'

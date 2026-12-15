@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
 import { testConfig } from '../../test-support/helpers'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { stocksRoutes } from './stocks'
 
 const noNextOpen = () => Promise.resolve(null)

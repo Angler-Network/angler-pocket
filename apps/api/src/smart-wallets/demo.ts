@@ -3,7 +3,7 @@ import { smartWalletsSchema } from '@angler-pocket/shared'
 import { readFixture } from '../demo/recorded-reads'
 import { fixturesDir, manifestSchema } from '../demo/schema'
 import type { ActivityService } from './activity'
-import type { TrackRecord } from './track-record'
+import type { TrackRecord } from './movers-track-record'
 
 export const SMART_WALLETS_FIXTURE = 'smart-wallets.json'
 

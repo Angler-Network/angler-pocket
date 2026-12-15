@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { TtlCache } from '../cache'
+import { TtlCache } from '../core/cache'
 import type { Config } from '../config'
-import { fetchJson, type Fetch } from '../upstream'
+import { fetchJson, type Fetch } from '../core/upstream'
 import { SEC_HOSTS } from './hosts'
 
 const SERVICE = 'sec'

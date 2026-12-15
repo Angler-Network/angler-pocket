@@ -7,7 +7,7 @@ import { createApp } from '../app'
 import { fixturesDir } from '../demo/schema'
 import { RpcBusyError } from '../smart-wallets/limiter'
 import type { SmartWalletsDeps } from '../smart-wallets/create-deps'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { address, testConfig } from '../../test-support/helpers'
 import { smartWalletsRoutes } from './smart-wallets'
 

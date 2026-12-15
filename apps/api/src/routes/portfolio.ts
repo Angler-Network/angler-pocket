@@ -5,7 +5,7 @@ import type { CoingeckoData } from '../coingecko'
 import type { Config } from '../config'
 import { createPortfolioDeps, type PortfolioDeps } from '../portfolio/create-deps'
 import { createPortfolioService, type PortfolioService } from '../portfolio/service'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { upstreamErrors } from './errors'
 
 type PortfolioRoutesDeps = {

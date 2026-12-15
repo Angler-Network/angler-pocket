@@ -2,8 +2,8 @@ import { smartWalletSchema, type SmartWallets } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import type { Config } from '../config'
-import { createRefreshing } from '../refreshing'
-import { fetchJson, type Fetch } from '../upstream'
+import { createRefreshing } from '../core/refreshing'
+import { fetchJson, type Fetch } from '../core/upstream'
 
 const SERVICE = 'movers'
 const TRACK_RECORD_PATH = '/api/wallets/track-record'

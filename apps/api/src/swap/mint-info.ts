@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { RPC_SERVICE, rpcRequest } from '../solana/rpc'
 import { extensionSchema, multiplierAt, scaledUiAmountOf, type Extension } from '../solana/scaled-ui'
-import { UpstreamError, type Fetch } from '../upstream'
+import { UpstreamError, type Fetch } from '../core/upstream'
 import { SwapRefused } from './refused'
 
 // The multiplier of a scaled mint moves with corporate actions, so it is read again when the saved one is this old.

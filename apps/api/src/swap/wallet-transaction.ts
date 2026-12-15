@@ -12,7 +12,7 @@ import {
   isWritableRole,
 } from '@solana/kit'
 
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { Chain, Simulation } from './chain'
 import {
   MAX_COMPUTE_UNITS,

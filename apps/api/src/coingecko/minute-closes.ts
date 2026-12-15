@@ -1,8 +1,8 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import { TtlCache } from '../cache'
+import { TtlCache } from '../core/cache'
 import type { MintMultipliers } from '../solana/mint-multipliers'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import type { CoingeckoClient } from './client'
 import { adjustCandles } from './scaled-prices'
 

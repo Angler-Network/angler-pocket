@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { jsonResponse, requestUrl } from '../../test-support/helpers'
-import type { Fetch } from '../upstream'
-import { createTrackRecord } from './track-record'
+import type { Fetch } from '../core/upstream'
+import { createTrackRecord } from './movers-track-record'
 
 const settings = { moversBaseUrl: 'https://movers.test', ttlSeconds: 300, maxWallets: 300, pageSize: 100 }
 const page = (wallets: unknown[], nextOffset: number | null) => ({ wallets, nextOffset, total: 2, minRateNotes: 3 })

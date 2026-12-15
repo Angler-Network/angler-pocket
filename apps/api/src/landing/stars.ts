@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import type { Config } from '../config'
-import { createRefreshing } from '../refreshing'
-import { fetchJson, type Fetch } from '../upstream'
+import { createRefreshing } from '../core/refreshing'
+import { fetchJson, type Fetch } from '../core/upstream'
 
 const MS_PER_SECOND = 1000
 const THOUSAND = 1000

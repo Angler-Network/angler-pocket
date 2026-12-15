@@ -1,8 +1,8 @@
 import type { OhlcvCandle, OhlcvTimeframe } from '@angler-pocket/shared'
 
-import { chunk } from '../batch'
-import { TtlCache } from '../cache'
-import { UpstreamError } from '../upstream'
+import { chunk } from '../core/batch'
+import { TtlCache } from '../core/cache'
+import { UpstreamError } from '../core/upstream'
 import type { Config } from '../config'
 import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 import type { MintMultipliers } from '../solana/mint-multipliers'

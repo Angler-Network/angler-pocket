@@ -1,6 +1,6 @@
 import type { Config } from '../config'
-import { createRefreshing } from '../refreshing'
-import { UpstreamError } from '../upstream'
+import { createRefreshing } from '../core/refreshing'
+import { UpstreamError } from '../core/upstream'
 import type { CoingeckoClient } from './client'
 import { withOrigin } from './usage'
 

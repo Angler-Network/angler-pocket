@@ -10,7 +10,7 @@ import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from '../src/solana/co
 import { secSpelling } from '../src/sec/client'
 import { orderTransaction } from './swap-transactions'
 import { jsonResponse, requestUrl, testConfig } from './helpers'
-import type { Fetch } from '../src/upstream'
+import type { Fetch } from '../src/core/upstream'
 import type { TokenSnapshot } from '../src/portfolio/types'
 
 const MAX_AFTER_HOURS_PAGE = 200

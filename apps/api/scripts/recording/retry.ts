@@ -1,4 +1,4 @@
-import type { Fetch } from '../../src/upstream'
+import type { Fetch } from '../../src/core/upstream'
 import { RECORDER } from './config'
 
 const MS_PER_SECOND = 1000

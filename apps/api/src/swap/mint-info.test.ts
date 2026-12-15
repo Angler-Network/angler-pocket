@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { jsonResponse } from '../../test-support/helpers'
-import { UpstreamError } from '../upstream'
+import { UpstreamError } from '../core/upstream'
 import { createMintReader } from './mint-info'
 
 const mintAccount = (info: object, type = 'mint') => ({

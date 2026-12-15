@@ -5,8 +5,8 @@ import { createMarket } from '../coingecko/market'
 import { createBalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
 import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
-import { UpstreamError } from '../upstream'
-import type { Fetch } from '../upstream'
+import { UpstreamError } from '../core/upstream'
+import type { Fetch } from '../core/upstream'
 import { createPortfolioService } from './service'
 
 type Account = { mint: string; amount: string }

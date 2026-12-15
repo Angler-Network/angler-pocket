@@ -2,7 +2,7 @@ import { getConnInfo } from '@hono/node-server/conninfo'
 import type { Context, MiddlewareHandler } from 'hono'
 import { isIP } from 'node:net'
 
-import type { Config } from './config'
+import type { Config } from '../config'
 
 const HEALTH_PATH = '/health'
 const RPC_PATH = '/rpc'

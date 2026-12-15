@@ -1,7 +1,7 @@
 import { equityNewsItemSchema } from '../after-hours/equity-news'
 import type { Config } from '../config'
 import { fetchAnglerPage } from '../news/angler-client'
-import type { Fetch } from '../upstream'
+import type { Fetch } from '../core/upstream'
 import { z } from 'zod'
 
 /** An item of the feed with the fields of a publication, and the equities that Angler tags it with. */

@@ -1,7 +1,7 @@
 import type { CoingeckoClient } from '../coingecko/client'
 import { withOrigin } from '../coingecko/usage'
 import type { Config } from '../config'
-import { createRefreshing } from '../refreshing'
+import { createRefreshing } from '../core/refreshing'
 import { buildTickerMap, type TickerMap, type TokenizedCoin } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
 

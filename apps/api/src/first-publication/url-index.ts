@@ -1,4 +1,4 @@
-import { createRefreshing } from '../refreshing'
+import { createRefreshing } from '../core/refreshing'
 import type { StoryFeed, StoryItem } from './angler-feed'
 import { normalizeUrl } from './normalize-url'
 
