@@ -1,9 +1,10 @@
 # Run with the API stopped (run-e2e.sh stops it first): the app opens, and a screen says what did not load and why.
+# A stopped server gives one of two reasons, by how the connection ends: refused at once (network) or no answer in time (timeout).
 appId: network.angler.pocket
 ---
 - runFlow: ../subflows/open-app.yaml
 - extendedWaitUntil:
     visible: '.*did not load'
     timeout: 90000
-- assertVisible: 'Cannot reach the server.*'
+- assertVisible: '(Cannot reach the server|The server did not answer in time).*'
 - takeScreenshot: api-down
