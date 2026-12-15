@@ -2,9 +2,9 @@ import type { VersionComparison } from '@angler-pocket/shared'
 import { useQuery } from '@tanstack/react-query'
 
 import { HEADLINE_COMPARISON_QUERY_STALE_MS } from '@/config'
-import { apiClient } from '@/features/api/data-access/api'
-import { type ApiFailure, unwrap } from '@/features/api/data-access/api-client'
-import { retryApiQuery } from '@/features/api/data-access/retry-api-query'
+import { apiClient } from '@/platform/api/api'
+import { type ApiFailure, unwrap } from '@/platform/api/api-client'
+import { retryApiQuery } from '@/platform/api/retry-api-query'
 
 /**
  * How two versions of a stock moved over the same window since a headline. Null while it is on its way, when the backend

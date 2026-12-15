@@ -1,6 +1,6 @@
 import type { AfterHoursFeed, AfterHoursItem, EarningsEvent, EarningsEvents } from '@angler-pocket/shared'
 
-import type { ApiResult } from '@/features/api/data-access/api-client'
+import type { ApiResult } from '@/platform/api/api-client'
 import {
   type EarningsRecords,
   earningsNotificationId,

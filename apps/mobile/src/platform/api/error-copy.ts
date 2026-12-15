@@ -1,4 +1,4 @@
-import type { ApiError } from '@/features/api/data-access/api-client'
+import type { ApiError } from '@/platform/api/api-client'
 
 type ErrorCopy = { title: string; description: string }
 

@@ -9,7 +9,7 @@ import { marketPhase } from '@/features/markets/util/market-phase'
 import { useHeldNews } from '@/features/news/data-access/use-held-news'
 import { NewsUiContent } from '@/features/news/ui/news-ui-content'
 import { PortfolioUiFollowedNews } from '@/features/portfolio/ui/portfolio-ui-followed-news'
-import { useNow } from '@/features/shell/data-access/use-now'
+import { useNow } from '@/platform/shell/use-now'
 
 function HeldNews({ wallet }: { wallet: string }) {
   const news = useHeldNews(wallet)

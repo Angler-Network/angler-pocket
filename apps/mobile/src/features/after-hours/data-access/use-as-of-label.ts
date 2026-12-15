@@ -1,4 +1,4 @@
-import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { useApiHealth } from '@/platform/api/use-api-health'
 import { formatAsOf } from '@/features/after-hours/util/market-label'
 
 /**

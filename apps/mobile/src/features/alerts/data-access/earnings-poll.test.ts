@@ -1,7 +1,7 @@
 import type { AfterHoursItem, EarningsEvent, EarningsEvents } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ApiResult } from '@/features/api/data-access/api-client'
+import type { ApiResult } from '@/platform/api/api-client'
 import type { EarningsRecords } from '../util/earnings-night'
 import type { AlertsState } from './alerts-state'
 import { type EarningsPollDeps, expireEarningsNights, runEarningsPoll } from './earnings-poll'

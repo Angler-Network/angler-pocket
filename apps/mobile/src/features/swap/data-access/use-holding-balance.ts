@@ -1,4 +1,4 @@
-import { useApiHealth } from '@/features/api/data-access/use-api-health'
+import { useApiHealth } from '@/platform/api/use-api-health'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
 
 type HoldingBalance = {

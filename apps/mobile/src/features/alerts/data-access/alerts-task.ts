@@ -5,7 +5,7 @@ import { EARNINGS_TICKERS_MAX } from '@angler-pocket/shared'
 
 import { alerts } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
-import { apiClient } from '@/features/api/data-access/api'
+import { apiClient } from '@/platform/api/api'
 import { pollSmartWallets } from '@/features/smart-wallets/data-access/smart-wallets-task'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 

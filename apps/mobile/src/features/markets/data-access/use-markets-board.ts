@@ -18,7 +18,7 @@ import { useRefreshAtBell } from '@/features/markets/data-access/use-refresh-at-
 import { type MarketHeaderText, marketHeaderText } from '@/features/markets/util/market-clock'
 import { countLine, marketPhase, moversLabel, phaseNote } from '@/features/markets/util/market-phase'
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
-import { useNow } from '@/features/shell/data-access/use-now'
+import { useNow } from '@/platform/shell/use-now'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { formatTimeAgo } from '@/lib/time-ago'
 

@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 
 import { fonts } from '@/config'
-import { saveTheme, type Theme } from '@/features/shell/data-access/theme-store'
+import { saveTheme, type Theme } from '@/platform/shell/theme-store'
 
 type ThemeOption = { label: string; name: Theme }
 

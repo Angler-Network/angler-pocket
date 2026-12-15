@@ -6,8 +6,8 @@ import { useAfterHours } from '@/features/after-hours/data-access/use-after-hour
 import { buyVersionRoute } from '@/features/after-hours/util/version-route'
 import { AfterHoursStock } from '@/features/after-hours/after-hours-feature-stock'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
-import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { ApiUiPending } from '@/platform/api/api-ui-pending'
+import { ShellUiPage } from '@/platform/shell/shell-ui-page'
 
 type DetailParams = { id?: string }
 

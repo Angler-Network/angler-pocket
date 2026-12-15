@@ -1,8 +1,8 @@
 import type { Address } from '@solana/kit'
 
-import { useSeekerCard } from '@/features/seeker/data-access/use-seeker-card'
-import { SeekerUiCard } from '@/features/seeker/ui/seeker-ui-card'
-import { seekerView } from '@/features/seeker/util/seeker-lines'
+import { useSeekerCard } from '@/features/seeker/use-seeker-card'
+import { SeekerUiCard } from '@/features/seeker/seeker-ui-card'
+import { seekerView } from '@/features/seeker/seeker-lines'
 
 type SeekerFeatureCardProps = {
   address: Address

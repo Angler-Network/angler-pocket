@@ -3,11 +3,11 @@ import { useEffect } from 'react'
 import { View } from 'react-native'
 
 import { Text } from '@/components/text'
-import { ApiUiPending } from '@/features/api/ui/api-ui-pending'
+import { ApiUiPending } from '@/platform/api/api-ui-pending'
 import { useMarketsBoard } from '@/features/markets/data-access/use-markets-board'
 import { MarketsUiSearchResults } from '@/features/markets/ui/markets-ui-search-results'
 import { useResolvedSharedText } from '@/features/share/data-access/use-resolved-shared-text'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { ShellUiPage } from '@/platform/shell/shell-ui-page'
 
 type ShareFeatureTextProps = { text: string }
 

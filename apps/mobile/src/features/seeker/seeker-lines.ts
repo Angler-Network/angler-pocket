@@ -1,4 +1,4 @@
-import { formatAmount, formatUsd } from '../../../lib/format'
+import { formatAmount, formatUsd } from '../../lib/format'
 
 type SkrBalance = { amount: number; valueUsd: number | null }
 

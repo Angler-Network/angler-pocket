@@ -2,7 +2,7 @@ import { SKR_MINT } from '@angler-pocket/shared'
 import type { Address } from '@solana/kit'
 
 import { usePortfolio } from '@/features/portfolio/data-access/use-portfolio'
-import type { SeekerCardState } from '@/features/seeker/util/seeker-lines'
+import type { SeekerCardState } from '@/features/seeker/seeker-lines'
 import { useSeekerIdentity } from '@/features/wallet/data-access/use-seeker-identity'
 
 /** The SKR balance is read from the portfolio, the same cached read the Portfolio tab uses; SKR is never dust there. */

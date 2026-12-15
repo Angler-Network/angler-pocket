@@ -1,6 +1,6 @@
 import type { AfterHoursFeed, AfterHoursItem, Alert, Alerts } from '@angler-pocket/shared'
 
-import type { ApiResult } from '@/features/api/data-access/api-client'
+import type { ApiResult } from '@/platform/api/api-client'
 import { matchAfterHoursAlerts } from '../util/after-hours-alert'
 import type { FeedRead } from '../util/alert-snapshot'
 import { type AlertRules, ruleReason } from '../util/alert-rules'

@@ -1,8 +1,8 @@
 import type { Holding } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import type { ApiError } from '@/features/api/data-access/api-client'
-import { ApiUiError } from '@/features/api/ui/api-ui-error'
+import type { ApiError } from '@/platform/api/api-client'
+import { ApiUiError } from '@/platform/api/api-ui-error'
 import { PortfolioUiHoldingsCard } from '@/features/portfolio/ui/portfolio-ui-holdings-card'
 import type { HeldStock } from '@/features/portfolio/util/split-holdings'
 
