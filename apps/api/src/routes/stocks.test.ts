@@ -10,7 +10,7 @@ import {
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../upstream'
 import { stocksRoutes } from './stocks'
 

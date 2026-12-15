@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { jsonResponse, requestUrl } from '../testing'
+import { jsonResponse, requestUrl } from '../../test-support/helpers'
 import type { Fetch } from '../upstream'
 import { createTrackRecord } from './track-record'
 

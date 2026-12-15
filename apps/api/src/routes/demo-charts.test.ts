@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../app'
 import { fixturesDir } from '../demo/schema'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 
 const app = createApp(testConfig)
 

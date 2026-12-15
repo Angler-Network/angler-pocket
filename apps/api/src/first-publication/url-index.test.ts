@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { StoryItem } from './angler-feed'
-import { storyItem } from './story-item.testing'
+import { storyItem } from '../../test-support/story-item'
 import { createUrlIndex } from './url-index'
 
 const HOUR = 3_600_000

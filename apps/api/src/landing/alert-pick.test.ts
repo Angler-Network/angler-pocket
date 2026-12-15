@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { createApp } from '../app'
 import { loadConfig } from '../config'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { pickStories } from './alert-pick'
 
 // The rules as the API runs them with no LANDING_ALERT_* set: the defaults of the config.

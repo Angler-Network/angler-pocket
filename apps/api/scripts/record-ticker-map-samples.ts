@@ -5,7 +5,7 @@ import { loadConfig } from '../src/config'
 import { readTokenizedCoins } from '../src/ticker-map/service'
 import { pickTickerSamples } from './recording/pick-ticker-samples'
 
-const SAMPLES_FILE = new URL('../src/ticker-map/samples/coingecko-samples.json', import.meta.url)
+const SAMPLES_FILE = new URL('../test-support/samples/ticker-map/coingecko-samples.json', import.meta.url)
 
 const config = loadConfig(process.env)
 if (config.coingecko.apiKey === undefined) throw new Error('COINGECKO_API_KEY is required')

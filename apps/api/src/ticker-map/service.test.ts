@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { coingeckoCalls, withOrigin } from '../coingecko/usage'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { findTokens } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
 import { createTickerMap } from './service'
-import { samples } from './samples'
+import { samples } from '../../test-support/samples/ticker-map'
 
 const MINUTE_MS = 60_000
 const TTL_MS = testConfig.tickerMap.ttlSeconds * 1000

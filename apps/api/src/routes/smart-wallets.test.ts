@@ -8,7 +8,7 @@ import { fixturesDir } from '../demo/schema'
 import { RpcBusyError } from '../smart-wallets/limiter'
 import type { SmartWalletsDeps } from '../smart-wallets/create-deps'
 import { UpstreamError } from '../upstream'
-import { address, testConfig } from '../testing'
+import { address, testConfig } from '../../test-support/helpers'
 import { smartWalletsRoutes } from './smart-wallets'
 
 const WALLET = address(1)

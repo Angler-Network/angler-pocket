@@ -1,8 +1,8 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { candleFromRow, type OhlcvRow } from '../coingecko/schemas'
-import { bellPrice } from './bell'
+import { candleFromRow, type OhlcvRow } from '../../src/coingecko/schemas'
+import { bellPrice } from '../../src/gap/bell'
 import { gapSamples, gapsBetween, indexQuarterHour } from './samples'
 import recorded from './samples/nvda-session.json'
 

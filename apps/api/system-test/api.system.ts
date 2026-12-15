@@ -26,7 +26,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../src/app'
-import { testConfig } from '../src/testing'
+import { testConfig } from '../test-support/helpers'
 
 /**
  * The API as someone trying it runs it: started with no keys (demo mode) and asked over HTTP. `API_URL` is the running server;

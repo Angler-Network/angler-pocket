@@ -1,7 +1,7 @@
 import { type Address, address, getAddressEncoder } from '@solana/kit'
 import { describe, expect, it } from 'vitest'
 
-import { jsonResponse } from '../testing'
+import { jsonResponse } from '../../test-support/helpers'
 import { createChain } from './chain'
 
 const KEY = address('AddressLookupTab1e1111111111111111111111111')

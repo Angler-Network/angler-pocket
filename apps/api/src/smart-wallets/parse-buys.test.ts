@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { WSOL_MINT } from '../solana/constants'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { amountUsdOf, parseBuys, rpcTransactionSchema, type ParsedBuy, type RpcTransaction } from './parse-buys'
 
 const WALLET = address(1)

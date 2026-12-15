@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { pickCompanies } from '../after-hours/pick'
 import type { EquityNewsItem } from '../after-hours/equity-news'
-import { address, testConfig } from '../testing'
+import { address, testConfig } from '../../test-support/helpers'
 import { createAnglerClient } from './angler-client'
 
 const config = { ...testConfig, angler: { baseUrl: 'https://angler.example', apiKey: 'test-key' } }

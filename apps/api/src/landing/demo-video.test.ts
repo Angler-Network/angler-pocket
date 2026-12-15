@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { byteRange } from './byte-range'
 import { demoSectionHtml, embedUrl } from './demo-video'
 

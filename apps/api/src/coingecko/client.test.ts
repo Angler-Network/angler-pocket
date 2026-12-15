@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../upstream'
 import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from './client'
 import { createMarket } from './market'

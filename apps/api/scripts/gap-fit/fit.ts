@@ -1,5 +1,5 @@
-import { bucketIndex } from './buckets'
-import type { GapBucket, GapModel } from './model'
+import { bucketIndex } from '../../src/gap/buckets'
+import type { GapBucket, GapModel } from '../../src/gap/model'
 import { scaleOf, stockScales } from './range-scale'
 import type { GapSample } from './samples'
 

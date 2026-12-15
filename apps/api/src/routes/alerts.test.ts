@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../app'
 import { WSOL_MINT } from '../solana/constants'
-import { address, testConfig } from '../testing'
+import { address, testConfig } from '../../test-support/helpers'
 
 const app = createApp(testConfig)
 const WALLET = address(1)

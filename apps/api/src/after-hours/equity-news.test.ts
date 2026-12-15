@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { jsonResponse, requestUrl, testConfig } from '../testing'
+import { jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { createAnglerEquityNews } from './equity-news'
 
 const config = { ...testConfig, angler: { baseUrl: 'https://angler.test', apiKey: 'angler-key' } }

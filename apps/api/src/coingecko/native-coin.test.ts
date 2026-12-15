@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
 import { WSOL_MINT } from '../solana/constants'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { choosePricedPool, createNativeCoin } from './native-coin'
-import { wsolPoolsSample } from './samples'
+import { wsolPoolsSample } from '../../test-support/samples/coingecko'
 
 const ORCA_SOL_USDC = 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE'
 const { maxPoolGapPct } = testConfig.nativeCoin

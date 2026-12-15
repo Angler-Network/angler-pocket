@@ -4,7 +4,7 @@ import { createCoingeckoClient, MAX_ADDRESSES_PER_REQUEST } from '../coingecko/c
 import { createMarket } from '../coingecko/market'
 import { createBalanceReader } from '../solana/balances'
 import { SKR_MINT } from '../solana/constants'
-import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../upstream'
 import type { Fetch } from '../upstream'
 import { createPortfolioService } from './service'

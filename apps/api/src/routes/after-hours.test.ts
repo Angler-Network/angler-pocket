@@ -8,7 +8,7 @@ import { MarketCalendarRangeError } from '../market/state'
 import { UpstreamError } from '../upstream'
 import { afterHoursRoutes } from './after-hours'
 import { fixturesDir } from '../demo/schema'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 
 const app = createApp(testConfig)
 const recordedAt = (JSON.parse(readFileSync(`${fixturesDir}after-hours.json`, 'utf8')) as { recordedAt: string })

@@ -13,9 +13,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app'
 import { loadDataset } from '../demo/load'
 import { fixturesDir } from '../demo/schema'
-import { recordedUpstreams } from '../recorded-upstreams'
+import { recordedUpstreams } from '../../test-support/recorded-upstreams'
 import { WSOL_MINT } from '../solana/constants'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import type { Fetch } from '../upstream'
 
 /**

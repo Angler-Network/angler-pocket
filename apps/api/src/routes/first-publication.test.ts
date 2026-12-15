@@ -2,7 +2,7 @@ import { firstPublicationSchema } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app'
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import { firstPublicationRoutes } from './first-publication'
 
 const link = 'https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html?utm_source=share#top'

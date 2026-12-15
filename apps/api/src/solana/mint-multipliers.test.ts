@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { address, jsonResponse } from '../testing'
+import { address, jsonResponse } from '../../test-support/helpers'
 import { createMintMultipliers } from './mint-multipliers'
 
 const SCALED_STATE = { multiplier: '1', newMultiplier: '8', newMultiplierEffectiveTimestamp: 1_795_000_000 }

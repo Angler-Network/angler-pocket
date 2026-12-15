@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { MintMultipliers } from '../solana/mint-multipliers'
 import type { ScaledUiAmount } from '../solana/scaled-ui'
-import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../testing'
+import { address, fixedMultipliers, jsonResponse, requestUrl, testConfig } from '../../test-support/helpers'
 import { createCoingeckoClient } from './client'
 import { createMarket } from './market'
 

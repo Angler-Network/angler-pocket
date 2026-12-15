@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
 import { UpstreamError } from '../upstream'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { createActivityService, type ActivityDeps } from './activity'
 import { RpcBusyError } from './limiter'
 import { rpcTransactionSchema, type RpcTransaction } from './parse-buys'

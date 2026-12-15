@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app'
 import { fixturesDir } from '../demo/schema'
 import { WSOL_MINT } from '../solana/constants'
-import { address, testConfig } from '../testing'
+import { address, testConfig } from '../../test-support/helpers'
 
 type Recorded = { id: number; published_at: string }
 

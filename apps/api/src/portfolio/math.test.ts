@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { SKR_MINT, WSOL_MINT } from '../solana/constants'
 import { buildPortfolio } from './math'
 import type { SnapshotMap, TokenSnapshot } from './types'

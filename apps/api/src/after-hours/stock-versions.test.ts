@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { TokenSnapshot } from '../portfolio/types'
 import type { TickerMapRow } from '../ticker-map/build'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { createStockVersions } from './stock-versions'
 
 const row = (symbol: string, issuer: string, mint: string): TickerMapRow => ({

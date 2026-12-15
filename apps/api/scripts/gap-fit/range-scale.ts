@@ -1,4 +1,4 @@
-import { bucketIndex } from './buckets'
+import { bucketIndex } from '../../src/gap/buckets'
 import type { GapSample } from './samples'
 
 type Line = { intercept: number; slope: number }

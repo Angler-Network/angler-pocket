@@ -1,12 +1,12 @@
 import type { UnreliableReason } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import { testConfig } from '../testing'
+import { testConfig } from '../../test-support/helpers'
 import type { JupiterClient, JupiterOrder } from './jupiter'
 import type { Assessment } from '../stock-guard/guard'
 import { SwapRefused } from './refused'
 import { createSwapService } from './service'
-import { fakeChain, orderTransaction, readTransaction, TAKER } from './testing'
+import { fakeChain, orderTransaction, readTransaction, TAKER } from '../../test-support/swap-transactions'
 
 const USDC = testConfig.swap.quoteMint
 const STOCK = 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp'

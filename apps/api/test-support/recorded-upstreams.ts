@@ -2,16 +2,16 @@ import { readFileSync } from 'node:fs'
 
 import { address } from '@solana/kit'
 
-import { afterHoursFixtureSchema } from './after-hours/demo'
-import { loadDataset } from './demo/load'
-import { fixturesDir } from './demo/schema'
-import { OHLCV_QUERIES } from './coingecko/timeframes'
-import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from './solana/constants'
-import { secSpelling } from './sec/client'
-import { orderTransaction } from './swap/testing'
-import { jsonResponse, requestUrl, testConfig } from './testing'
-import type { Fetch } from './upstream'
-import type { TokenSnapshot } from './portfolio/types'
+import { afterHoursFixtureSchema } from '../src/after-hours/demo'
+import { loadDataset } from '../src/demo/load'
+import { fixturesDir } from '../src/demo/schema'
+import { OHLCV_QUERIES } from '../src/coingecko/timeframes'
+import { LAMPORTS_PER_SOL, TOKEN_PROGRAM_IDS, WSOL_MINT } from '../src/solana/constants'
+import { secSpelling } from '../src/sec/client'
+import { orderTransaction } from './swap-transactions'
+import { jsonResponse, requestUrl, testConfig } from './helpers'
+import type { Fetch } from '../src/upstream'
+import type { TokenSnapshot } from '../src/portfolio/types'
 
 const MAX_AFTER_HOURS_PAGE = 200
 

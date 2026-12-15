@@ -11,7 +11,7 @@ import {
   setLoadedAccountsDataSizeLimit,
   swapInstruction,
   TAKER,
-} from './testing'
+} from '../../test-support/swap-transactions'
 import { prepareWalletTransaction, simulationReason } from './wallet-transaction'
 
 const BOUNDS = { minMicroLamports: 20_000, maxLamports: 500_000 }

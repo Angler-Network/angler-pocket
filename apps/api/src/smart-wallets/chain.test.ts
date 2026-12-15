@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { jsonResponse } from '../testing'
+import { jsonResponse } from '../../test-support/helpers'
 import type { Fetch } from '../upstream'
 import { createWalletChain } from './chain'
 

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AnglerNewsItem } from '../news/angler-schema'
 import type { Market, TokenInfo } from '../news/market'
 import type { NewsSource } from '../news/source'
-import { address } from '../testing'
+import { address } from '../../test-support/helpers'
 import { createAlertsService } from './service'
 
 const SOL: TokenInfo = { mint: address(1), symbol: 'SOL', stablecoin: false }
