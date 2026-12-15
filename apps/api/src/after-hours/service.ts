@@ -19,9 +19,8 @@ import {
   type MarketStateOf,
 } from './feed-steps'
 import { pickCompanies } from './pick'
+import { MS_PER_HOUR, MS_PER_SECOND } from '../core/time'
 
-const MS_PER_HOUR = 3_600_000
-const MS_PER_SECOND = 1000
 const CACHE_KEY = 'after-hours'
 
 export function marketOf(state: MarketState): AfterHoursFeed['items'][number]['market'] {

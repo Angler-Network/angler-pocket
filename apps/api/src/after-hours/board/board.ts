@@ -16,8 +16,7 @@ import { isDeepPool, rankBoard } from './board-order'
 import type { AfterHoursDeps } from '../deps'
 import { marketOf } from '../service'
 import { sinceCloseSeries } from './sparkline'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../../core/time'
 
 /** What the board reads of the feed: the stories, to count those since the close. */
 type StoryFeed = { items: readonly Pick<AfterHoursItem, 'ticker' | 'publishedAt'>[] }

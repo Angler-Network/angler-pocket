@@ -4,10 +4,10 @@ import { TtlCache } from '../core/cache'
 import type { Config } from '../core/config'
 import { fetchJson, type Fetch } from '../core/upstream'
 import { SEC_HOSTS } from '../core/sec-hosts'
+import { MS_PER_SECOND } from '../core/time'
 
 const SERVICE = 'sec'
 const COMPANY_TICKERS_PATH = '/files/company_tickers.json'
-const MS_PER_SECOND = 1000
 const CACHE_KEY = 'company-tickers'
 const CIK_LENGTH = 10
 const acceptedSchema = z.iso.datetime()

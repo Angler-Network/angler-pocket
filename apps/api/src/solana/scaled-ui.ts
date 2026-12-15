@@ -2,8 +2,8 @@ import { z } from 'zod'
 
 import { UpstreamError } from '../core/upstream'
 import { RPC_SERVICE } from './rpc'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 const NO_MULTIPLIER = '1'
 
 const decimalString = z.string().regex(/^\d+(\.\d+)?$/)

@@ -4,10 +4,10 @@ import { z } from 'zod'
 import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { fetchJson, type Fetch } from '../core/upstream'
+import { MS_PER_SECOND } from '../core/time'
 
 const SERVICE = 'movers'
 const TRACK_RECORD_PATH = '/api/wallets/track-record'
-const MS_PER_SECOND = 1000
 
 /** One page of the Movers answer: the wallets, and the offset of the next page (null on the last). */
 const pageSchema = z.object({

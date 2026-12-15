@@ -4,8 +4,7 @@ import { createRefreshing } from '../../core/refreshing'
 import { WSOL_MINT } from '../../solana/constants'
 import { UpstreamError } from '../../core/upstream'
 import type { CoingeckoClient } from '../client'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../../core/time'
 
 type TokenPool = Awaited<ReturnType<CoingeckoClient['tokenPools']>>[number]
 type PricedPool = { address: string; reserveUsd: number | null }

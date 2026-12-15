@@ -17,6 +17,7 @@ import { coverageTable, dataSummary, scoreTable } from './report'
 import { deepPoolTokens } from './universe'
 import { cachedHistory, HOURLY, perUiToken, QUARTER_HOUR, readHistory, secondsAgo } from './history'
 import { retryingFetch } from '../record/retry'
+import { MS_PER_SECOND } from '../../src/core/time'
 
 /**
  * Fits the model of the next open gap on the past candles of the tokenized stocks with a deep pool, and writes
@@ -30,7 +31,6 @@ import { retryingFetch } from '../record/retry'
  */
 const CACHE_DIR = fileURLToPath(new URL('../../.cache/gap-fit', import.meta.url))
 const CACHE_MAX_AGE_MS = 24 * 3_600_000
-const MS_PER_SECOND = 1000
 
 function codeVersion(): string {
   try {

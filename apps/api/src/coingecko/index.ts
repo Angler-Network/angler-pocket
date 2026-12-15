@@ -4,8 +4,7 @@ import type { Fetch } from '../core/upstream'
 import { createCoingeckoClient } from './client'
 import { createMarket, type Market } from './market/market'
 import { createNativeCoin } from './market/native-coin'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 export function createCoingeckoMarket(config: Config, fetchImpl: Fetch = fetch): Market {
   const client = createCoingeckoClient(config, fetchImpl)

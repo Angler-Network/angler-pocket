@@ -3,8 +3,7 @@ import { COINGECKO_ATTRIBUTION } from './attribution'
 import { appRoutesOf } from './index-doc'
 import { openApiPath } from './openapi-path'
 import type { RouteDoc } from './route-doc'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 function limitsOf({ maxRequests, windowMs }: Config['rateLimit']): string {
   return `${maxRequests} requests per ${windowMs / MS_PER_SECOND} seconds per client; /health is not limited. A client over the limit gets 429 with a Retry-After header.`

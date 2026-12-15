@@ -11,8 +11,8 @@ import type { NativeCoin } from './native-coin'
 import { createMinuteCloses } from './minute-closes'
 import { adjustCandles, adjustChange24h, adjustPrice, multiplierOf } from './scaled-prices'
 import { candleSeconds, OHLCV_QUERIES } from '../timeframes'
+import { MS_PER_SECOND } from '../../core/time'
 
-const MS_PER_SECOND = 1000
 const MAX_PARALLEL_BATCHES = 4
 // The candle of one quarter hour that starts at a given instant. Candles of this size start on :00, :15, :30 and :45, so
 // one that starts at an opening bell (always at :30) opens at the price of the bell.

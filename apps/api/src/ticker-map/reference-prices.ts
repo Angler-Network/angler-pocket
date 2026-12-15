@@ -7,8 +7,8 @@ import { createRefreshing } from '../core/refreshing'
 import { findTokens, type TickerMap } from './build'
 import { MAX_RWA_IDS_PER_REQUEST, type CoingeckoClient } from '../coingecko/client'
 import { summarizeVenues } from '../coingecko/venues'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 // The asset types of the RWA list that have tokenized stocks. A commodity can share a symbol with a stock (`bz`).
 const STOCK_ASSET_TYPES: ReadonlySet<string> = new Set(['stock', 'etf'])
 

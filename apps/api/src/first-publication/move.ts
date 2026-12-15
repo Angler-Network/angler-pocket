@@ -1,8 +1,8 @@
 import type { FirstPublicationMove } from '@angler-pocket/shared'
 
 import { MINUTE_SECONDS, type MinuteCloses } from '../coingecko/market/minute-closes'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 const PERCENT = 100
 
 const endOf = (time: number) => new Date((time + MINUTE_SECONDS) * MS_PER_SECOND).toISOString()

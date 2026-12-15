@@ -7,8 +7,7 @@ import { createRefreshing } from '../core/refreshing'
 import { createSecClient } from '../sec/client'
 import { createTickerMap } from '../ticker-map/service'
 import type { Fetch } from '../core/upstream'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 /**
  * The live sources that more than one feature reads. They are made once, so the features share the SEC pacing, the SEC

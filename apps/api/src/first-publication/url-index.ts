@@ -1,8 +1,7 @@
 import { createRefreshing } from '../core/refreshing'
 import type { StoryFeed, StoryItem } from './angler-feed'
 import { normalizeUrl } from './normalize-url'
-
-const MS_PER_MINUTE = 60_000
+import { MS_PER_MINUTE } from '../core/time'
 
 type UrlLookup = { status: 'warming' } | { status: 'ready'; item: StoryItem | null }
 

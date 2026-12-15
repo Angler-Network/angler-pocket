@@ -9,8 +9,8 @@ import { NATIVE_COIN_SYMBOLS } from '../solana/constants'
 import { UpstreamError } from '../core/upstream'
 import type { Market, PriceSeries } from './market-types'
 import type { Company } from './story/names-company'
+import { MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
 const HOUR_SECONDS = 3600
 // The 7 day window of the Coingecko module is hourly: fine enough for a news reaction, and one call per token.
 export const HOURLY_TIMEFRAME = '7d'

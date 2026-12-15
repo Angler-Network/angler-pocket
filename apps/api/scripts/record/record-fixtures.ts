@@ -22,8 +22,8 @@ import { assertMarketClosed, forced } from './market-guard'
 import { retryingFetch } from './retry'
 import { pickSampleWallet } from './picks/sample-wallet'
 import { createChainReader, readHeldBalances } from './reads/wallet'
+import { MS_PER_DAY } from '../../src/core/time'
 
-const DAY_MS = 86_400_000
 const NEWS_WINDOW_DAYS = 30
 
 assertMarketClosed(new Date(), forced(process.argv))
@@ -65,7 +65,7 @@ const candidates = pickCandidates(ecosystem, excludedIds, platforms, RECORDER.ca
 console.log(`${RECORDER.ecosystemCategory}: ${ecosystem.length} coins, ${candidates.length} candidates`)
 
 const recordStart = Date.now()
-const windowStart = recordStart - (NEWS_WINDOW_DAYS - 1) * DAY_MS
+const windowStart = recordStart - (NEWS_WINDOW_DAYS - 1) * MS_PER_DAY
 const newsTokens = new Map<string, { token: DemoToken; news: AnglerNewsItem[] }>()
 for (const { coin, mint } of candidates) {
   if (newsTokens.size === RECORDER.topCoins) break

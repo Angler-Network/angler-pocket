@@ -5,8 +5,8 @@ import type { MintMultipliers } from '../../solana/mint-multipliers'
 import { UpstreamError } from '../../core/upstream'
 import type { CoingeckoClient } from '../client'
 import { adjustCandles } from './scaled-prices'
+import { MS_PER_SECOND } from '../../core/time'
 
-const MS_PER_SECOND = 1000
 export const MINUTE_SECONDS = 60
 // The newest candle can still be open, so the one before it is read as well.
 const LATEST_READ = 2

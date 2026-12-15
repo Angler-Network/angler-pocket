@@ -4,8 +4,7 @@ import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { buildTickerMap, type TickerMap, type TokenizedCoin } from './build'
 import { TOKENIZED_STOCK_CATEGORIES } from './rules'
-
-const MS_PER_SECOND = 1000
+import { MS_PER_SECOND } from '../core/time'
 
 type TickerMapClient = Pick<CoingeckoClient, 'categoryCoins' | 'solanaMints'>
 

@@ -12,8 +12,7 @@ import { RpcBusyError } from '../../smart-wallets/limiter'
 import type { SmartWalletsDeps } from '../../wiring/smart-wallets'
 import { upstreamErrors } from '../errors'
 import { busyErrors, csvList } from '../request'
-
-const MS_PER_HOUR = 3_600_000
+import { MS_PER_HOUR } from '../../core/time'
 
 export function smartWalletsRoutes({ smartWallets }: Pick<Config, 'smartWallets'>, deps: SmartWalletsDeps) {
   const walletsSchema = csvList(solanaAddressSchema, SMART_WALLETS_FOLLOW_MAX, { unique: true })

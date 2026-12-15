@@ -9,9 +9,8 @@ import { UpstreamError } from '../core/upstream'
 import type { SignatureInfo, WalletChain } from './chain'
 import { RpcBusyError } from './limiter'
 import { amountUsdOf, mintsOf, parseBuys, type ParsedBuy } from './parse-buys'
+import { MS_PER_HOUR, MS_PER_SECOND } from '../core/time'
 
-const MS_PER_SECOND = 1000
-const MS_PER_HOUR = 3_600_000
 const SOLANA_SERVICE = 'solana-rpc'
 
 export type ActivityDeps = {

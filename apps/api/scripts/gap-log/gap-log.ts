@@ -12,6 +12,7 @@ import {
   isEstimateDue,
   type LogSettings,
 } from './plan'
+import { MS_PER_DAY } from '../../src/core/time'
 
 /**
  * One run of the log of the next open estimates, started by the `gap-log` workflow. It reads the public API and appends to
@@ -40,7 +41,6 @@ const settings: LogSettings = {
   gradeDelayMinutes: env.GAP_LOG_GRADE_DELAY_MINUTES,
 }
 const dryRun = env.DRY_RUN === 'true'
-const MS_PER_DAY = 86_400_000
 
 async function getJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   const response = await fetch(`${env.API_URL.replace(/\/$/, '')}${path}`, {

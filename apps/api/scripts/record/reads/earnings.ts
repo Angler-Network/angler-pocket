@@ -14,8 +14,7 @@ import type { Fetch } from '../../../src/core/upstream'
 import { RECORDER } from '../config'
 import { pickEarningsMoment } from '../picks/earnings-pick'
 import { recordMarketReads } from './market-reads'
-
-const MS_PER_DAY = 86_400_000
+import { MS_PER_DAY } from '../../../src/core/time'
 
 type EarningsRecording = {
   fixture: EarningsFixture

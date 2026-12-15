@@ -4,9 +4,7 @@ import { createAnglerStoryFeed, STORY_LANGUAGE } from '../first-publication/angl
 import { createFirstPublication } from '../first-publication/service'
 import { createUrlIndex } from '../first-publication/url-index'
 import type { Board, FirstPublication } from '@angler-pocket/shared'
-
-const MS_PER_HOUR = 3_600_000
-const MS_PER_SECOND = 1000
+import { MS_PER_HOUR, MS_PER_SECOND } from '../core/time'
 
 /** Demo mode has no news to search: the answer is `unavailable`, and the app leaves the card out. */
 export function createLiveFirstPublication(

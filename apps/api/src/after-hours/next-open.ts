@@ -7,8 +7,7 @@ import { bellPrice } from '../gap/bell'
 import { estimateGap } from '../gap/estimate'
 import type { GapModel } from '../gap/model'
 import type { TrackRecords } from '../gap/grade-record'
-
-const MS_PER_HOUR = 3_600_000
+import { MS_PER_HOUR } from '../core/time'
 
 type Deps = {
   board: () => Promise<Board>
