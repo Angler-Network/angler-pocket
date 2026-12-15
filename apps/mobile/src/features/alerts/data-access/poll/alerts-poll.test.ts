@@ -8,7 +8,9 @@ import type { AlertsState } from '../stores/alerts-state'
 const WALLET = '11111111111111111111111111111111'
 const MINT = 'So11111111111111111111111111111111111111112'
 const NOW = new Date('2026-12-08T12:00:00.000Z')
-const LIMITS = { overlapMinutes: 30, rememberedIds: 4, maxPerPoll: 2 }
+
+// Small limits, so that a test reaches the cap with a few alerts.
+vi.mock('../../../../config', () => ({ alerts: { overlapMinutes: 30, rememberedIds: 4, maxPerPoll: 2 } }))
 
 const alert = (id: string): Alert => ({
   id,
@@ -54,7 +56,6 @@ function setup(
       summaries.push(count)
       return Promise.resolve()
     },
-    limits: LIMITS,
     afterHours: {
       fetchFeed: () =>
         Promise.resolve(

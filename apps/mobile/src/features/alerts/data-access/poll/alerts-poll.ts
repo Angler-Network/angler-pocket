@@ -1,13 +1,14 @@
-import type { AfterHoursFeed, AfterHoursItem, Alert, Alerts } from '@angler-pocket/shared'
+import type { AfterHoursItem, Alert, Alerts } from '@angler-pocket/shared'
 
 import type { ApiResult } from '@/platform/api/api-client'
+import { alerts } from '../../../../config'
 import { matchAfterHoursAlerts } from '../../util/notification/after-hours-alert'
 import type { FeedRead } from '../../util/notification/alert-snapshot'
 import { type AlertRules, ruleReason } from '../../util/alert-rules'
 
 import type { AlertsState } from '../stores/alerts-state'
 import { MS_PER_MINUTE } from '../../../../lib/format/time-units'
-import { heldMintsOrNone, type PollOutcome, presentCapped } from './poll-common'
+import { type AfterHoursReads, heldMintsOrNone, type PollOutcome, presentCapped } from './poll-common'
 
 export type AlertsPollDeps = {
   now: () => Date
@@ -17,14 +18,8 @@ export type AlertsPollDeps = {
   present: (alert: Alert) => Promise<void>
   /** One notification for the items beyond `maxPerPoll`. */
   presentSummary: (count: number) => Promise<void>
-  limits: { overlapMinutes: number; rememberedIds: number; maxPerPoll: number }
   /** News about listed stocks that came out while their exchange was closed. */
-  afterHours: {
-    fetchFeed: () => Promise<ApiResult<AfterHoursFeed>>
-    /** The followed tickers; rejects when storage cannot be read, so the poll does not move on without them. */
-    loadFollowed: () => Promise<readonly string[]>
-    /** The mints the wallet holds; rejects when they cannot be read. */
-    loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
+  afterHours: AfterHoursReads & {
     /** The rules the user set per stock; rejects when storage cannot be read, like the followed tickers. */
     loadRules: () => Promise<AlertRules>
     /**
@@ -104,7 +99,7 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<PollOutcome> 
   if (!state.enabled) return 'skipped'
 
   const startedAt = deps.now()
-  const since = pollSince(state, deps.limits.overlapMinutes)
+  const since = pollSince(state, alerts.overlapMinutes)
   const alerted = new Set(state.alertedIds)
   const enabledAt = new Date(Date.parse(state.enabledAt ?? '') || 0)
   const [tokenResult, afterHours] = await Promise.all([
@@ -135,7 +130,7 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<PollOutcome> 
             ),
         }))),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-  await presentCapped(candidates, deps.limits.maxPerPoll, (candidate) => candidate.show(), deps.presentSummary)
+  await presentCapped(candidates, alerts.maxPerPoll, (candidate) => candidate.show(), deps.presentSummary)
 
   await deps.save({
     ...state,
@@ -144,7 +139,7 @@ export async function runAlertsPoll(deps: AlertsPollDeps): Promise<PollOutcome> 
       ...candidates.map((candidate) => candidate.id),
       ...(afterHours?.silenced ?? []),
       ...state.alertedIds,
-    ].slice(0, deps.limits.rememberedIds),
+    ].slice(0, alerts.rememberedIds),
   })
   return tokenResult.ok && afterHours !== null ? 'done' : 'failed'
 }
