@@ -54,7 +54,7 @@ function recordDeps(live: AfterHoursDeps) {
   }
 }
 
-export type AfterHoursRecording = {
+type AfterHoursRecording = {
   fixture: AfterHoursFixture
   items: number
   closedAtPublish: number

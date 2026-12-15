@@ -5,10 +5,10 @@ import { ohlcvTimeframeSchema, type OhlcvTimeframe } from '@angler-pocket/shared
 import type { Market } from '../../src/coingecko/market'
 import type { OhlcvRow } from '../../src/coingecko/schemas'
 
-export type RecordedSeries = { fetchedAt: string; candles: OhlcvRow[] }
+type RecordedSeries = { fetchedAt: string; candles: OhlcvRow[] }
 /** Hourly candles that a recording read itself: the 7 d series of a chart is these, not a second read of the same pool. */
 export type KnownSeries = { fetchedAt: string; candles: Readonly<Record<string, OhlcvRow[]>> }
-export type RecordedCharts = Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>
+type RecordedCharts = Map<string, Partial<Record<OhlcvTimeframe, RecordedSeries>>>
 
 /**
  * The pool OHLCV of every timeframe that the app asks for, for each mint, through the live market: so each candle is per UI

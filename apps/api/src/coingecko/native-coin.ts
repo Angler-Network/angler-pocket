@@ -8,7 +8,7 @@ import type { CoingeckoClient } from './client'
 const MS_PER_SECOND = 1000
 
 type TokenPool = Awaited<ReturnType<CoingeckoClient['tokenPools']>>[number]
-export type PricedPool = { address: string; reserveUsd: number | null }
+type PricedPool = { address: string; reserveUsd: number | null }
 
 function poolAddress(id: string): string {
   return id.slice(id.indexOf('_') + 1)

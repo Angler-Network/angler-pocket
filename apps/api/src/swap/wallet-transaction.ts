@@ -34,7 +34,7 @@ import { SwapRefused } from './refused'
 const MAX_TRANSACTION_BYTES = 1232
 const LOG_TAIL = 8
 
-export type WalletTransaction = {
+type WalletTransaction = {
   /** The unsigned transaction with explicit limits and a priority fee, as the wallet should sign it. */
   transaction: string
   /** The slot of the simulation: the wallet sends from a node at least this far. */

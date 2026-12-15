@@ -4,7 +4,7 @@ import type { GapModel } from './model'
 const PERCENT = 100
 const MS_PER_HOUR = 3_600_000
 
-export type GapEstimate = {
+type GapEstimate = {
   /** Where the stock is likely to open against the close, in percent, on Solana. */
   gapPct: number
   /** The range that 80% (by default) of the errors of the model were in, around the gap, in percent. */
@@ -21,7 +21,7 @@ export type GapEstimate = {
   modelVersion: string
 }
 
-export type EstimateInput = {
+type EstimateInput = {
   /** The price now, and at the last close, in USD per share. */
   priceNowUsd: number
   priceAtLastCloseUsd: number
@@ -32,7 +32,7 @@ export type EstimateInput = {
 }
 
 /** `not-enough-data` is a bucket with too few test samples (or no fit); `open` is a time at or after the open. */
-export type EstimateResult = { ok: true; estimate: GapEstimate } | { ok: false; reason: 'not-enough-data' | 'open' }
+type EstimateResult = { ok: true; estimate: GapEstimate } | { ok: false; reason: 'not-enough-data' | 'open' }
 
 /**
  * The estimate of the next open gap from the move since the close and the hours to the open, on a fitted model:
@@ -74,7 +74,7 @@ export function estimateGap(input: EstimateInput, model: GapModel): EstimateResu
   }
 }
 
-export type Grade = {
+type Grade = {
   /** What the gap turned out to be: the bell price against the close price, in percent. */
   actualPct: number
   /** The estimate minus the actual, in percent. */

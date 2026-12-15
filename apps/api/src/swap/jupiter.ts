@@ -37,7 +37,7 @@ const orderSchema = z.looseObject({
 })
 export type JupiterOrder = z.infer<typeof orderSchema>
 
-export type JupiterConfig = {
+type JupiterConfig = {
   baseUrl: string
   apiKey: string | undefined
   timeoutMs: number
@@ -45,7 +45,7 @@ export type JupiterConfig = {
   maxCallsPerMinute: number
 }
 
-export type OrderParams = { inputMint: string; outputMint: string; amount: bigint; slippageBps: number; taker: string }
+type OrderParams = { inputMint: string; outputMint: string; amount: bigint; slippageBps: number; taker: string }
 
 /** The order endpoint of the Jupiter Swap API v2. It works without a key at a low rate; a key raises it. */
 export function createJupiterClient(

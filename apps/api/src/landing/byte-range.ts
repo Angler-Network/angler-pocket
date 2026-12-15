@@ -1,4 +1,4 @@
-export type ByteRange = { start: number; end: number }
+type ByteRange = { start: number; end: number }
 
 const SINGLE_RANGE = /^bytes=(\d*)-(\d*)$/
 
