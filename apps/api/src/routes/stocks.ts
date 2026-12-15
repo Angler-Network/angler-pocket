@@ -13,9 +13,7 @@ import { z } from 'zod'
 import type { StockSearch } from '../after-hours/stock-search'
 import type { NextOpenService } from '../after-hours/next-open'
 import { marketErrors } from './errors'
-
-// A ticker as Angler writes it: letters and digits, with a share class after a dot or a hyphen.
-const tickerSchema = z.string().regex(/^[A-Za-z0-9]{1,6}(?:[.-][A-Za-z])?$/)
+import { tickerParam } from './request'
 
 const MAX_QUERY_LENGTH = 40
 
@@ -46,41 +44,41 @@ export function stocksRoutes(
   })
 
   routes.get('/stocks/:ticker', async (c) => {
-    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
-    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
-    const stock = await stockOf(ticker.data)
+    const ticker = tickerParam(c)
+    if (ticker === null) return c.json({ error: 'invalid_ticker' }, 400)
+    const stock = await stockOf(ticker)
     if (stock === null) return c.json({ error: 'unknown_ticker' }, 404)
     return c.json<Stock>(stock)
   })
 
   routes.get('/stocks/:ticker/venues', async (c) => {
-    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
-    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
-    return c.json<StockVenuesResponse>({ ticker: ticker.data, venues: await venues(ticker.data) })
+    const ticker = tickerParam(c)
+    if (ticker === null) return c.json({ error: 'invalid_ticker' }, 400)
+    return c.json<StockVenuesResponse>({ ticker: ticker, venues: await venues(ticker) })
   })
 
   routes.get('/stocks/:ticker/versions', async (c) => {
-    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
-    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
-    const found = await versions(ticker.data)
+    const ticker = tickerParam(c)
+    if (ticker === null) return c.json({ error: 'invalid_ticker' }, 400)
+    const found = await versions(ticker)
     if (found === null) return c.json({ error: 'unknown_ticker' }, 404)
     return c.json<StockVersions>(found)
   })
 
   routes.get('/stocks/:ticker/comparison', async (c) => {
-    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
-    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
+    const ticker = tickerParam(c)
+    if (ticker === null) return c.json({ error: 'invalid_ticker' }, 400)
     const since = sinceSchema.safeParse(c.req.query('since'))
     if (!since.success) return c.json({ error: 'invalid_since' }, 400)
-    const found = await comparison(ticker.data, new Date(since.data))
+    const found = await comparison(ticker, new Date(since.data))
     if (found === null) return c.json({ error: 'unknown_ticker' }, 404)
     return c.json<VersionComparison>(found)
   })
 
   routes.get('/stocks/:ticker/next-open', async (c) => {
-    const ticker = tickerSchema.safeParse(c.req.param('ticker'))
-    if (!ticker.success) return c.json({ error: 'invalid_ticker' }, 400)
-    const answer = await nextOpen(ticker.data)
+    const ticker = tickerParam(c)
+    if (ticker === null) return c.json({ error: 'invalid_ticker' }, 400)
+    const answer = await nextOpen(ticker)
     return answer === null ? c.json({ error: 'not_on_board' }, 404) : c.json<NextOpen>(answer)
   })
 
