@@ -50,7 +50,10 @@ jobs:
           key: avd-api34-x86_64-google_apis-pixel_8
 
       - name: Count the failures
-        timeout-minutes: 35
+        timeout-minutes: 30
+        env:
+          ROUNDS: 0
+          M_ROUNDS: 12
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34
