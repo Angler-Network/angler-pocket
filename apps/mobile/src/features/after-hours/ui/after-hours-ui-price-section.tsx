@@ -7,7 +7,7 @@ import { AfterHoursUiChart } from '@/features/after-hours/ui/after-hours-ui-char
 import { AfterHoursUiCloseLine } from '@/features/after-hours/ui/after-hours-ui-close-line'
 import { AfterHoursUiQuote } from '@/features/after-hours/ui/after-hours-ui-quote'
 import { formatChartTime } from '@/features/after-hours/util/chart-time'
-import { weekdayOf } from '@/features/after-hours/util/market-label'
+import { weekdayAt } from '@/lib/exchange-time'
 import { headerMovePct, rangeCaption } from '@/features/after-hours/util/stock-range'
 import type { useStockChart } from '@/features/after-hours/data-access/use-stock-chart'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
@@ -24,7 +24,7 @@ type AfterHoursUiPriceSectionProps = {
 export function AfterHoursUiPriceSection({ asOfLabel, chart, item, onInfo }: AfterHoursUiPriceSectionProps) {
   const [activeTime, setActiveTime] = useState<number | null>(null)
   const touched = activeTime === null ? undefined : chart.points.find((point) => point.time === activeTime)
-  const closeWeekday = weekdayOf(item.market.lastCloseAt, marketClock.timeZone)
+  const closeWeekday = weekdayAt(item.market.lastCloseAt, marketClock.timeZone)
 
   const priceUsd = touched?.close ?? chart.restingPrice.priceUsd
   const movePct = headerMovePct(chart.range, priceUsd, item.priceAtLastCloseUsd, chart.rangeChangePct)

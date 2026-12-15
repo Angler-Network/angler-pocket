@@ -1,16 +1,14 @@
 import type { ComparisonRow } from '@angler-pocket/shared'
 
-import { signOf } from '../../../lib/change'
+import { formatSigned } from '../../../lib/change'
 import { formatUtcClock, formatUtcMoment } from '../../../lib/utc-clock'
+import { MINUTES_PER_HOUR, MS_PER_MINUTE } from '../../../lib/time-units'
 
 const POINT_DIGITS = 2
-const MS_PER_MINUTE = 60_000
-const MINUTES_PER_HOUR = 60
 
 /** A difference of two moves in percentage points, signed, for example "+0.31 pp". A difference that rounds to zero has no sign. */
 export function formatPoints(points: number): string {
-  const rounded = Number(points.toFixed(POINT_DIGITS))
-  return `${signOf(rounded)}${Math.abs(rounded).toFixed(POINT_DIGITS)} pp`
+  return formatSigned(points, POINT_DIGITS, ' pp')
 }
 
 /** The window of the two moves, from the close after the headline to the last close, in UTC: the same on every phone. */

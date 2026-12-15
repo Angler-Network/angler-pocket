@@ -1,5 +1,4 @@
-const MS_PER_MINUTE = 60_000
-const MINUTES_PER_HOUR = 60
+import { MINUTES_PER_HOUR, MS_PER_MINUTE } from '../../../lib/time-units'
 
 /** How long after the first publication a later one came, in whole minutes: "2 h 33 min later", "41 min later". */
 export function publicationGap(firstIso: string, laterIso: string): string {

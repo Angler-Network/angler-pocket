@@ -1,6 +1,6 @@
 import type { OhlcvTimeframe } from '@angler-pocket/shared'
 
-import { weekdayOf } from './market-label'
+import { weekdayAt } from '../../../lib/exchange-time'
 import type { ChartPoint } from '../../../lib/chart-points'
 import { timeframePhrase } from '../../../lib/timeframe-phrase'
 
@@ -30,7 +30,7 @@ export function stockRange(id: StockRange): StockRangeOption {
 
 /** What the move next to the price is measured over: "since Fri close", or the range, for example "past week". */
 export function rangeCaption(range: StockRange, lastCloseAt: string, timeZone?: string): string {
-  return stockRange(range).phrase ?? `since ${weekdayOf(lastCloseAt, timeZone)} close`
+  return stockRange(range).phrase ?? `since ${weekdayAt(lastCloseAt, timeZone)} close`
 }
 
 /**

@@ -7,7 +7,7 @@ import { DetailRow } from '@/components/ui/detail-row'
 import { TableHeader, TableRow } from '@/components/ui/table'
 import { STOCK_VERSION_MIN_LIQUIDITY_USD } from '@/config'
 import { AfterHoursUiVersions } from '@/features/after-hours/ui/after-hours-ui-versions'
-import { formatGapPct } from '@/features/after-hours/util/format-gap'
+import { formatChange } from '@/lib/change'
 import { venueSummary } from '@/features/after-hours/util/venue-summary'
 import { formatPrice, formatUsdCompact } from '@/lib/format'
 
@@ -54,7 +54,7 @@ export function AfterHoursUiWhereItTrades({
           {hasPrice ? (
             <View className="gap-1 border-b border-app-hairline px-4 py-3" testID="all-venues">
               <DetailRow label="All venues" value={formatPrice(allVenues.priceUsd)} />
-              <DetailRow label="Solana pool" value={formatGapPct(allVenues.poolGapPct)} />
+              <DetailRow label="Solana pool" value={formatChange(allVenues.poolGapPct)} />
             </View>
           ) : null}
           {venues !== null || venuesLoading ? <TableHeader columns={VENUE_COLUMNS} /> : null}

@@ -1,5 +1,7 @@
 import type { MarketState } from '@angler-pocket/shared'
 
+import { weekdayAt } from '../../../lib/exchange-time'
+
 /** What the labels read of the market: a saved widget snapshot has no more than this. */
 type MarketSummary = Pick<MarketState, 'isOpen' | 'lastCloseAt' | 'nextOpenAt'>
 
@@ -38,13 +40,9 @@ export function formatAsOf(asOf: string, timeZone?: string): string {
   }).format(new Date(asOf))
 }
 
-export function weekdayOf(closeAt: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(closeAt))
-}
-
 /** The label of the move since the last close of the exchange, for example "On Solana since Tue close". */
 export function formatSinceClose(closeAt: string, timeZone?: string): string {
-  return `On Solana since ${weekdayOf(closeAt, timeZone)} close`
+  return `On Solana since ${weekdayAt(closeAt, timeZone)} close`
 }
 
 /** "Market closed · opens Mon, 9:30 AM EST", or "Market open" when the exchange is trading. */

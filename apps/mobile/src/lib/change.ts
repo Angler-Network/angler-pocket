@@ -22,7 +22,13 @@ export function formatPercent(percent: number): string {
   return `${percent.toFixed(2)}%`
 }
 
+/** A signed figure rounded to `digits` decimals, with an optional unit: "+1.8%", "\u22120.31 pp". A figure that rounds to zero carries no sign. */
+export function formatSigned(value: number, digits: number, unit = ''): string {
+  const rounded = Number(value.toFixed(digits))
+  return `${signOf(rounded)}${Math.abs(rounded).toFixed(digits)}${unit}`
+}
+
 /** A signed move, for example +3.46%. A move that rounds to zero carries no sign. */
 export function formatChange(percent: number): string {
-  return `${signOf(Number(percent.toFixed(2)))}${formatPercent(Math.abs(percent))}`
+  return formatSigned(percent, 2, '%')
 }
