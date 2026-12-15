@@ -1,8 +1,6 @@
 import * as BackgroundTask from 'expo-background-task'
 import * as TaskManager from 'expo-task-manager'
 
-import { EARNINGS_TICKERS_MAX } from '@angler-pocket/shared'
-
 import { alerts } from '@/config'
 import { readFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/platform/api/api'
@@ -36,22 +34,23 @@ const earningsClock = {
   loadRecords: loadEarningsRecords,
   saveRecords: saveEarningsRecords,
   dismiss: dismissNotifications,
-  idPrefix: alerts.earningsIdPrefix,
+}
+
+const afterHoursReads = {
+  fetchFeed: () => apiClient.getAfterHours(),
+  loadFollowed: readFollowedTickers,
+  loadHeldMints,
 }
 
 /** The earnings night notifications: also run when the user turns alerts on and after the test alert. */
 export function pollEarningsNight() {
   return runEarningsPoll({
     ...earningsClock,
+    ...afterHoursReads,
     load: loadAlertsState,
-    fetchFeed: () => apiClient.getAfterHours(),
-    loadFollowed: readFollowedTickers,
-    loadHeldMints,
     fetchEvents: (tickers) => apiClient.getEarningsEvents(tickers),
     shownIds: shownNotificationIds,
     present: presentEarningsNight,
-    maxTickers: EARNINGS_TICKERS_MAX,
-    recordedAfterMs: alerts.earningsRecordedAfterMs,
   })
 }
 
@@ -78,12 +77,9 @@ const pollAlerts = () =>
     fetchAlerts: (wallet, since) => apiClient.getAlerts(wallet, since),
     present: presentAlert,
     presentSummary,
-    limits: alerts,
     afterHours: {
-      fetchFeed: () => apiClient.getAfterHours(),
-      loadFollowed: readFollowedTickers,
+      ...afterHoursReads,
       loadRules: readAlertRules,
-      loadHeldMints,
       loadNightTickers: () => loadRunningNightTickers(new Date()),
       present: presentAfterHoursAlert,
     },

@@ -1,5 +1,18 @@
+import type { AfterHoursFeed } from '@angler-pocket/shared'
+
+import type { ApiResult } from '@/platform/api/api-client'
+
 /** How one background poll ended: nothing to do, a request or read failed, or all done. */
 export type PollOutcome = 'skipped' | 'failed' | 'done'
+
+/** What the alerts poll and the earnings poll both read to know the stocks of the user and their news. */
+export type AfterHoursReads = {
+  fetchFeed: () => Promise<ApiResult<AfterHoursFeed>>
+  /** The followed tickers; rejects when storage cannot be read, so the poll does not move on without them. */
+  loadFollowed: () => Promise<readonly string[]>
+  /** The mints the wallet holds; rejects when they cannot be read. */
+  loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
+}
 
 /** The mints the wallet holds, or none without a wallet or when they cannot be read: the held tokens only add to the rest. */
 export function heldMintsOrNone(

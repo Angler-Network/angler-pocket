@@ -8,6 +8,11 @@ import { type EarningsPollDeps, expireEarningsNights, runEarningsPoll } from './
 
 const MINT = 'So11111111111111111111111111111111111111112'
 const PREFIX = 'earnings-'
+
+vi.mock('../../../../config', () => ({
+  alerts: { earningsIdPrefix: 'earnings-', earningsRecordedAfterMs: 60 * 60 * 1000 },
+}))
+
 const NOW = new Date('2026-12-08T22:00:00.000Z')
 const RELEASED = '2026-12-08T21:20:00.000Z'
 const ENDS = '2026-12-09T14:30:00.000Z'
@@ -82,9 +87,6 @@ function setup(options: Options) {
       dismissed.push(...ids)
       return Promise.resolve()
     },
-    maxTickers: 50,
-    recordedAfterMs: 60 * 60 * 1000,
-    idPrefix: PREFIX,
   }
   return { deps, presented, dismissed, fetchEvents, records: () => records }
 }

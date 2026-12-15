@@ -1,6 +1,13 @@
-import type { AfterHoursFeed, AfterHoursItem, EarningsEvent, EarningsEvents } from '@angler-pocket/shared'
+import {
+  type AfterHoursFeed,
+  type AfterHoursItem,
+  EARNINGS_TICKERS_MAX,
+  type EarningsEvent,
+  type EarningsEvents,
+} from '@angler-pocket/shared'
 
 import type { ApiResult } from '@/platform/api/api-client'
+import { alerts } from '../../../../config'
 import {
   type EarningsRecords,
   earningsNotificationId,
@@ -11,31 +18,24 @@ import {
 import { planNights, undoFailedPresents } from '../../util/notification/earnings-plan'
 
 import type { AlertsState } from '../stores/alerts-state'
-import { heldMintsOrNone, type PollOutcome } from './poll-common'
+import { type AfterHoursReads, heldMintsOrNone, type PollOutcome } from './poll-common'
 
 type ExpireDeps = {
   now: () => Date
   loadRecords: () => Promise<EarningsRecords>
   saveRecords: (records: EarningsRecords) => Promise<void>
   dismiss: (ids: readonly string[]) => Promise<void>
-  idPrefix: string
 }
 
-export type EarningsPollDeps = ExpireDeps & {
-  load: () => Promise<AlertsState>
-  fetchFeed: () => Promise<ApiResult<AfterHoursFeed>>
-  /** The followed tickers; rejects when storage cannot be read. */
-  loadFollowed: () => Promise<readonly string[]>
-  loadHeldMints: (wallet: string) => Promise<ReadonlySet<string>>
-  fetchEvents: (tickers: readonly string[]) => Promise<ApiResult<EarningsEvents>>
-  /** The identifiers of the notifications that are shown now; rejects when they cannot be read. */
-  shownIds: () => Promise<string[]>
-  /** Shows the notification of the event, or updates it in place. */
-  present: (event: EarningsEvent, news: AfterHoursItem | null) => Promise<void>
-  maxTickers: number
-  /** A backend clock that differs from the phone by more than this (ms) is a recording, as in demo mode. */
-  recordedAfterMs: number
-}
+export type EarningsPollDeps = ExpireDeps &
+  AfterHoursReads & {
+    load: () => Promise<AlertsState>
+    fetchEvents: (tickers: readonly string[]) => Promise<ApiResult<EarningsEvents>>
+    /** The identifiers of the notifications that are shown now; rejects when they cannot be read. */
+    shownIds: () => Promise<string[]>
+    /** Shows the notification of the event, or updates it in place. */
+    present: (event: EarningsEvent, news: AfterHoursItem | null) => Promise<void>
+  }
 
 /**
  * Removes the nights that are over by the clock of the phone, with no request: the end does not wait for the backend or
@@ -44,7 +44,7 @@ export type EarningsPollDeps = ExpireDeps & {
 export async function expireEarningsNights(deps: ExpireDeps): Promise<EarningsRecords> {
   const { expired, running } = splitExpired(await deps.loadRecords(), deps.now())
   if (expired.length > 0) {
-    await deps.dismiss(expired.map((ticker) => earningsNotificationId(ticker, deps.idPrefix)))
+    await deps.dismiss(expired.map((ticker) => earningsNotificationId(ticker, alerts.earningsIdPrefix)))
     await deps.saveRecords(running)
   }
   return running
@@ -72,7 +72,7 @@ export async function runEarningsPoll(deps: EarningsPollDeps): Promise<PollOutco
   if (!feed.ok) return 'failed'
   const heldMints = await heldMintsOrNone(state.wallet, deps.loadHeldMints)
 
-  const tickers = watchedTickers(followed, feed.data.items, heldMints, running, deps.maxTickers)
+  const tickers = watchedTickers(followed, feed.data.items, heldMints, running, EARNINGS_TICKERS_MAX)
   let found: EarningsEvents = { events: [], unavailable: [], asOf: deps.now().toISOString() }
   if (tickers.length > 0) {
     const result = await deps.fetchEvents(tickers)
@@ -84,11 +84,13 @@ export async function runEarningsPoll(deps: EarningsPollDeps): Promise<PollOutco
     running,
     found,
     now: deps.now(),
-    recordedAfterMs: deps.recordedAfterMs,
+    recordedAfterMs: alerts.earningsRecordedAfterMs,
     shown,
-    idPrefix: deps.idPrefix,
+    idPrefix: alerts.earningsIdPrefix,
   })
-  if (ended.length > 0) await deps.dismiss(ended.map((ticker) => earningsNotificationId(ticker, deps.idPrefix)))
+  if (ended.length > 0) {
+    await deps.dismiss(ended.map((ticker) => earningsNotificationId(ticker, alerts.earningsIdPrefix)))
+  }
   const results = await Promise.allSettled(
     toPresent.map((event) => deps.present(event, latestNewsOf(event.ticker, feed.data.items))),
   )
