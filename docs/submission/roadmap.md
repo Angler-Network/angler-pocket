@@ -38,5 +38,5 @@ Added on 8 December on top of the existing features; nothing built is dropped. I
 - Backend deployed on a public HTTPS endpoint.
 - Signed release APK attached to a GitHub release.
 - README complete: setup, "How CoinGecko API is used", "How Solana Mobile is used", screenshots.
-- 3-minute demo video: After Hours first (weekend news, the tokenized stock's move on Solana, the push, a buy through the wallet, the widget), then the wallet portfolio and its news.
+- Demo video, under 3 minutes: published at [youtu.be/7Z5OVhD8Jmk](https://youtu.be/7Z5OVhD8Jmk), and shown on the website.
 - Submission on Superteam Earn.
