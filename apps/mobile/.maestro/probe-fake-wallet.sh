@@ -42,5 +42,28 @@ for round in $(seq 1 "$rounds"); do
     echo "round $round: NEW check failed"
   fi
 done
-echo "PROBE rounds=$rounds old_failures=$old_fail new_failures=$new_fail"
+echo "PROBE fake-wallet rounds=$rounds old_failures=$old_fail new_failures=$new_fail"
+
+# The first flow on a driver that was just installed: once as it was, once after wait_for_maestro.
+export PATH="$HOME/.maestro/bin:$PATH"
+# shellcheck source=wait-for-maestro.sh
+. "$root/apps/mobile/.maestro/wait-for-maestro.sh"
+m_rounds="${M_ROUNDS:-20}"
+m_old_fail=0
+m_new_fail=0
+for round in $(seq 1 "$m_rounds"); do
+  adb uninstall dev.mobile.maestro >/dev/null 2>&1 || true
+  adb uninstall dev.mobile.maestro.test >/dev/null 2>&1 || true
+  if ! maestro test "$root/apps/mobile/.maestro/probe-flow.yaml" >/dev/null 2>&1; then
+    m_old_fail=$((m_old_fail + 1))
+    echo "round $round: OLD first flow failed"
+  fi
+  adb uninstall dev.mobile.maestro >/dev/null 2>&1 || true
+  adb uninstall dev.mobile.maestro.test >/dev/null 2>&1 || true
+  if ! { wait_for_maestro && maestro test "$root/apps/mobile/.maestro/probe-flow.yaml" >/dev/null 2>&1; }; then
+    m_new_fail=$((m_new_fail + 1))
+    echo "round $round: NEW first flow failed"
+  fi
+done
+echo "PROBE maestro-first-flow rounds=$m_rounds old_failures=$m_old_fail new_failures=$m_new_fail"
 kill $(jobs -p) 2>/dev/null || true

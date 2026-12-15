@@ -53,6 +53,10 @@ fi
 sleep 3
 adb shell input keyevent KEYCODE_HOME
 
+# shellcheck source=wait-for-maestro.sh
+. "$root/apps/mobile/.maestro/wait-for-maestro.sh"
+wait_for_maestro || exit 1
+
 status=0
 maestro test --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
 

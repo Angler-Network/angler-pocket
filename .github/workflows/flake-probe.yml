@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/flake-probe.yml
       - apps/mobile/.maestro/probe-fake-wallet.sh
+      - apps/mobile/.maestro/probe-flow.yaml
 
 permissions:
   contents: read
@@ -27,6 +28,11 @@ jobs:
           echo "d9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8  fakewallet.apk" | sha256sum -c -
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION=2.13.0 bash
+          "$HOME/.maestro/bin/maestro" --version
 
       - name: Allow the emulator to use KVM
         run: |
