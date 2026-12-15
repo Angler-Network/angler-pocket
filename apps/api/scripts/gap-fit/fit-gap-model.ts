@@ -8,6 +8,7 @@ import { createMarket } from '../../src/coingecko/market/market'
 import { loadConfig } from '../../src/core/config'
 import { fitBuckets, splitBySession } from './fit'
 import { coverageByStock } from './range-scale'
+import { loadFitSettings } from './settings'
 import { GAP_MODEL_FILE, gapModelSchema, type GapModel } from '../../src/gap/model'
 import { gapsBetween, gapSamples, indexQuarterHour, measureGap, type GapSample } from './samples'
 import { loadSessions } from '../../src/market/sessions'
@@ -27,7 +28,7 @@ import { MS_PER_SECOND } from '../../src/core/time'
  *   pnpm --filter @angler-pocket/api fit-gap-model --refresh  (ignores the candles kept from an earlier run)
  *
  * It reads the pool candles page by page (hourly and 15 minute, `GAP_HISTORY_DAYS` back) and keeps them in `.cache/gap-fit`
- * for a day, so a run that stops can start again where it was. Every number that decides the fit is in the config.
+ * for a day, so a run that stops can start again where it was. Every number that decides the fit is in `settings.ts`.
  */
 const CACHE_DIR = fileURLToPath(new URL('../../.cache/gap-fit', import.meta.url))
 const CACHE_MAX_AGE_MS = 24 * 3_600_000
@@ -51,6 +52,7 @@ const countingFetch = (inner: Fetch): Fetch => {
 async function main() {
   const refresh = process.argv.includes('--refresh')
   const config = loadConfig(process.env)
+  const gap = loadFitSettings(process.env)
   if (config.coingecko.apiKey === undefined)
     throw new Error('COINGECKO_API_KEY is required: run this from apps/api with a .env')
   const fetchImpl = countingFetch(retryingFetch(config.upstreamTimeoutMs))
@@ -65,7 +67,6 @@ async function main() {
     fetchImpl,
   )
   const market = createMarket(config, client, multipliers)
-  const { gap } = config
   const startedAt = Date.now()
   const fromSeconds = secondsAgo(gap.historyDays, startedAt)
   const nowSeconds = Math.floor(startedAt / MS_PER_SECOND)
