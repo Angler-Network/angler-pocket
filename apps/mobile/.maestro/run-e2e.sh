@@ -58,7 +58,7 @@ adb shell input keyevent KEYCODE_HOME
 wait_for_maestro || exit 1
 
 status=0
-maestro test --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
+maestro test --no-reinstall-driver --format junit --output "$report/flows.xml" --test-output-dir "$report/flows" apps/mobile/.maestro/flows || status=$?
 
 # The screenshots of the README, from the same app and API; a failure fails the run like any flow.
 apps/mobile/.maestro/readme-screenshots.sh || status=$?

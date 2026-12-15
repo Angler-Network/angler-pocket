@@ -8,16 +8,16 @@
 
 fakewallet_in_front() {
   local activities
-  activities="$(adb shell dumpsys activity activities 2>/dev/null || true)"
+  activities="$(timeout 20 adb shell dumpsys activity activities 2>/dev/null || true)"
   [ -n "$(grep -E "ResumedActivity.*$1" <<<"$activities" || true)" ]
 }
 
 # open_fake_wallet <package> [attempts] [seconds to wait for each attempt]
 open_fake_wallet() {
-  local package="$1" attempts="${2:-3}" wait="${3:-20}" attempt second
+  local package="$1" attempts="${2:-3}" wait="${3:-20}" attempt _
   for attempt in $(seq 1 "$attempts"); do
     adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 || true
-    for second in $(seq 1 "$wait"); do
+    for _ in $(seq 1 "$wait"); do
       if fakewallet_in_front "$package"; then
         return 0
       fi
