@@ -1,6 +1,6 @@
-import { solanaAddressSchema, type TokenizedStock } from '@angler-pocket/shared'
+import { solanaAddressSchema, type TokenizedStock, tickerKey } from '@angler-pocket/shared'
 
-import { deriveTicker, tickerKey, type AmbiguityReason } from './rules'
+import { deriveTicker, type AmbiguityReason } from './rules'
 
 export type TokenizedCoin = {
   id: string

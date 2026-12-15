@@ -1,7 +1,6 @@
-import type { StockHit } from '@angler-pocket/shared'
+import { tickerKey, type StockHit } from '@angler-pocket/shared'
 
 import { searchStocks } from '../ticker-map/search'
-import { tickerKey } from '../ticker-map/rules'
 import type { BoardService } from './board/board'
 import type { AfterHoursDeps } from './deps'
 

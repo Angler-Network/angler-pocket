@@ -1,8 +1,6 @@
+import { tickerKey, type GapTrackRecord } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import type { GapTrackRecord } from '@angler-pocket/shared'
-
-import { tickerKey } from '../ticker-map/rules'
 import { gradeEstimate } from './estimate'
 
 /** One estimate as it is appended to `estimates/<open date>.jsonl` of the `gap-log` branch: its inputs and its time, never edited. */

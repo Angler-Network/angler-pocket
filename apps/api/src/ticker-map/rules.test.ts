@@ -1,6 +1,7 @@
+import { tickerKey } from '@angler-pocket/shared'
 import { describe, expect, it } from 'vitest'
 
-import { companyOf, deriveTicker, tickerKey } from './rules'
+import { companyOf, deriveTicker } from './rules'
 import { sample } from '../../test-support/samples/ticker-map'
 
 describe('deriveTicker', () => {

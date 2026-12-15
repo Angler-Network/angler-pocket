@@ -1,7 +1,6 @@
-import type { GapTrackRecord } from '@angler-pocket/shared'
+import { tickerKey, type GapTrackRecord } from '@angler-pocket/shared'
 
 import { TtlCache } from '../core/cache'
-import { tickerKey } from '../ticker-map/rules'
 import {
   emptyTrackRecord,
   estimateRecordSchema,

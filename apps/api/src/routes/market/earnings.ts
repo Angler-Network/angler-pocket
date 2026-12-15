@@ -1,10 +1,10 @@
-import type { EarningsEvents } from '@angler-pocket/shared'
+import { type EarningsEvents, tickerSchema } from '@angler-pocket/shared'
 import { Hono } from 'hono'
 
 import type { EarningsService } from '../../earnings/service'
 import { SecBusyError } from '../../sec/client'
 import { marketErrors } from '../errors'
-import { busyErrors, csvList, tickerSchema } from '../request'
+import { busyErrors, csvList } from '../request'
 
 export function earningsRoutes(service: EarningsService, maxTickers: number) {
   const tickersSchema = csvList(tickerSchema, maxTickers)

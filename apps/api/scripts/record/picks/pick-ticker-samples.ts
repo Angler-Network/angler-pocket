@@ -1,4 +1,5 @@
-import { tickerKey, deriveTicker, ISSUER_RULES } from '../../../src/ticker-map/rules'
+import { tickerKey } from '@angler-pocket/shared'
+import { deriveTicker, ISSUER_RULES } from '../../../src/ticker-map/rules'
 import type { TokenizedCoin } from '../../../src/ticker-map/build'
 
 type TickerMapSample = TokenizedCoin & { solanaMint: string | null }

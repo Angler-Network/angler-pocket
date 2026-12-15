@@ -1,11 +1,10 @@
-import type { StockVenues } from '@angler-pocket/shared'
+import { tickerKey, type StockVenues } from '@angler-pocket/shared'
 
 import { chunk } from '../core/chunk'
 import { TtlCache } from '../core/cache'
 import type { Config } from '../core/config'
 import { createRefreshing } from '../core/refreshing'
 import { findTokens, type TickerMap } from './build'
-import { tickerKey } from './rules'
 import { MAX_RWA_IDS_PER_REQUEST, type CoingeckoClient } from '../coingecko/client'
 import { summarizeVenues } from '../coingecko/venues'
 

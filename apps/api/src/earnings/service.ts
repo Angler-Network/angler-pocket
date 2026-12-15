@@ -1,4 +1,10 @@
-import { earningsEventsSchema, type EarningsEvent, type EarningsEvents, type OhlcvCandle } from '@angler-pocket/shared'
+import {
+  earningsEventsSchema,
+  type EarningsEvent,
+  type EarningsEvents,
+  type OhlcvCandle,
+  tickerKey,
+} from '@angler-pocket/shared'
 
 import { readCandles } from '../coingecko/read-candles'
 import { priceFromCandles } from '../coingecko/market/price-history'
@@ -9,7 +15,6 @@ import type { EarningsFiling, SecCompany } from '../sec/client'
 import { SecBusyError } from '../sec/client'
 import type { TickerMapRow } from '../ticker-map/build'
 import { mostLiquid, tokenOf } from '../ticker-map/choose'
-import { tickerKey } from '../ticker-map/rules'
 import { createStockGuard, type GuardSettings } from '../stock-guard/guard'
 import { UpstreamError, invalidResponse } from '../core/upstream'
 import type { EarningsDeps } from './deps'

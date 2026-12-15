@@ -1,3 +1,4 @@
+import { tickerKey } from '@angler-pocket/shared'
 import { existsSync, readFileSync } from 'node:fs'
 
 import type { z } from 'zod'
@@ -5,7 +6,6 @@ import type { z } from 'zod'
 import type { AfterHoursDeps } from '../after-hours/deps'
 import { candleFromRow, type OhlcvRow } from '../coingecko/schemas'
 import type { TickerMapRow } from '../ticker-map/build'
-import { tickerKey } from '../ticker-map/rules'
 import type { SnapshotRow } from './schema'
 
 /** Reads and validates one recorded fixture file; a missing file names the recorder that makes it. */

@@ -1,6 +1,4 @@
-import type { AllVenues, Board, BoardEntry } from '@angler-pocket/shared'
-
-import { tickerKey } from '../../ticker-map/rules'
+import { tickerKey, type AllVenues, type Board, type BoardEntry } from '@angler-pocket/shared'
 
 type Rankable = {
   moveSinceLastClosePct: number
