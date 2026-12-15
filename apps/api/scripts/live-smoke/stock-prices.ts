@@ -1,7 +1,5 @@
-import type { AfterHoursFeed } from '@angler-pocket/shared'
+import { type AfterHoursFeed, tickerKey } from '@angler-pocket/shared'
 import { z } from 'zod'
-
-import { tickerKey } from '../../src/ticker-map/rules'
 
 const PERCENT = 100
 const PRO_HOST_PREFIX = 'pro-api.'

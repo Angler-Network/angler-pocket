@@ -1,5 +1,6 @@
+import { tickerKey } from '@angler-pocket/shared'
 import type { TickerMapRow } from './build'
-import { companyOf, tickerKey } from './rules'
+import { companyOf } from './rules'
 
 type StockMatch = { ticker: string; company: string; logoUrl: string | null }
 

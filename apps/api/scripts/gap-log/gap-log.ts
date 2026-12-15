@@ -1,8 +1,7 @@
-import { boardSchema, nextOpenSchema, type NextOpen } from '@angler-pocket/shared'
+import { boardSchema, nextOpenSchema, type NextOpen, tickerKey } from '@angler-pocket/shared'
 import { z } from 'zod'
 
 import { estimateRecordSchema, gradeRecordSchema, type EstimateRecord } from '../../src/gap/log'
-import { tickerKey } from '../../src/ticker-map/rules'
 import { appendRecord, listFiles, readRecords } from './files'
 import {
   estimateRecordOf,

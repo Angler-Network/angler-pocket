@@ -1,7 +1,6 @@
-import type { NextOpen } from '@angler-pocket/shared'
+import { type NextOpen, tickerKey } from '@angler-pocket/shared'
 
 import { openDate, type EstimateRecord, type GradeRecord } from '../../src/gap/log'
-import { tickerKey } from '../../src/ticker-map/rules'
 
 const MS_PER_HOUR = 3_600_000
 const MS_PER_MINUTE = 60_000

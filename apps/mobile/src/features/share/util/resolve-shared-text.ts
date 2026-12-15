@@ -1,4 +1,4 @@
-import { solanaAddressSchema, type StockHit } from '@angler-pocket/shared'
+import { solanaAddressSchema, type StockHit, tickerKey } from '@angler-pocket/shared'
 
 export type SharedOutcome =
   | { kind: 'token'; mint: string }
@@ -23,7 +23,6 @@ const CASHTAG = /\$([A-Za-z][A-Za-z0-9]{0,5}(?:[.-][A-Za-z])?)(?![A-Za-z0-9])/g
 const BARE_TICKER = /(?<![\p{L}\p{N}$.-])[A-Z][A-Z0-9]{1,5}(?:[.-][A-Z])?(?![\p{L}\p{N}])/gu
 const WORD = /\p{L}[\p{L}'’]*/gu
 
-const tickerKey = (ticker: string) => ticker.toUpperCase().replace(/[.-]/g, '')
 const unique = <T>(values: readonly T[], keyOf: (value: T) => string = String) => [
   ...new Map(values.map((value) => [keyOf(value), value])).values(),
 ]

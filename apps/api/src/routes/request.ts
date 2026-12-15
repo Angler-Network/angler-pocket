@@ -1,10 +1,8 @@
+import { tickerSchema } from '@angler-pocket/shared'
 import type { Context, ErrorHandler } from 'hono'
 import { z } from 'zod'
 
 const BUSY_RETRY_SECONDS = '5'
-
-// A ticker as Angler writes it: letters and digits, with a share class after a dot or a hyphen.
-export const tickerSchema = z.string().regex(/^[A-Za-z0-9]{1,6}(?:[.-][A-Za-z])?$/)
 
 /** The `:ticker` of the route, or null when it is not a ticker. */
 export function tickerParam(c: Context): string | null {

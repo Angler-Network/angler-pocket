@@ -1,6 +1,4 @@
-import type { AfterHoursItem, Alert, NewsItem } from '@angler-pocket/shared'
-
-import { tickerKey } from '../ticker-map/rules'
+import { tickerKey, type AfterHoursItem, type Alert, type NewsItem } from '@angler-pocket/shared'
 
 export type HeldToken = { mint: string; symbol: string }
 /** A held tokenized stock, with the ticker of its company. */

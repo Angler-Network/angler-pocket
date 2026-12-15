@@ -62,14 +62,6 @@ export const TOKENIZED_STOCK_CATEGORIES: readonly string[] = [
 /** A US ticker, with the share class after a dot as Coingecko and Angler write it (`BF.B`). */
 const TICKER_SHAPE = /^[A-Z0-9]{1,6}(?:\.[A-Z])?$/
 
-/**
- * The key that a ticker is matched by. Sources write a share class with a dot (`BF.B`), a hyphen (`BF-B`) or no
- * separator (`BFB`), so the key has none of them.
- */
-export function tickerKey(ticker: string): string {
-  return ticker.toUpperCase().replace(/[.-]/g, '')
-}
-
 export type AmbiguityReason =
   'no-issuer-rule' | 'symbol-without-suffix' | 'ticker-shape' | 'invalid-mint' | 'duplicate-mint'
 

@@ -1,9 +1,10 @@
+import { tickerKey } from '@angler-pocket/shared'
 import { existsSync } from 'node:fs'
 
 import { AFTER_HOURS_FIXTURE, afterHoursFixtureSchema } from '../after-hours'
 import type { DemoToken } from '../schema'
 import { readFixture } from '../recorded-reads'
-import { companyOf, tickerKey } from '../../ticker-map/rules'
+import { companyOf } from '../../ticker-map/rules'
 import type { Company } from '../../news/story/names-company'
 import type { AnglerNewsItem } from '../../angler/schema'
 
