@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
-import { TokenLogo } from '@/components/token-logo'
+import { ChangeText } from '@/components/ui/change-text'
+import { Text } from '@/components/ui/text'
+import { TokenLogo } from '@/components/brand/token-logo'
 import { MarketsUiGapDot } from '@/features/markets/ui/markets-ui-gap-dot'
 import type { BoardRow } from '@/features/markets/util/market-board'
 import { poolSizeText } from '@/features/markets/util/row-notes'

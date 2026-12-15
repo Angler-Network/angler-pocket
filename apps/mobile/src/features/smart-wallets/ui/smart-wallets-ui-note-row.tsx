@@ -1,8 +1,8 @@
 import type { SmartWalletNote } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
+import { ChangeText } from '@/components/ui/change-text'
+import { Text } from '@/components/ui/text'
 import { formatUsdCompact } from '@/lib/format'
 import { formatUtcMoment } from '@/lib/utc-clock'
 

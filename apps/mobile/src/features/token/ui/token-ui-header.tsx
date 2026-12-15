@@ -1,8 +1,8 @@
 import { View } from 'react-native'
 
-import { AddressText } from '@/components/address-text'
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
+import { AddressText } from '@/components/ui/address-text'
+import { ChangeText } from '@/components/ui/change-text'
+import { Text } from '@/components/ui/text'
 import { formatPrice, UNPRICED } from '@/lib/format'
 
 type TokenUiHeaderProps = {

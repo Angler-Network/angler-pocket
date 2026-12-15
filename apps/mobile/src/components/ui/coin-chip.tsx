@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { formatChange, getChangeDirection } from '@/lib/change'
 import { cn } from '@/lib/cn'
 

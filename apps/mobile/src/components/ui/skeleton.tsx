@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 
-import { PRICE_CHART_HEIGHT } from '@/components/price-chart'
+import { PRICE_CHART_HEIGHT } from '@/components/chart/price-chart'
 import { skeleton } from '@/config'
 import { cn } from '@/lib/cn'
 

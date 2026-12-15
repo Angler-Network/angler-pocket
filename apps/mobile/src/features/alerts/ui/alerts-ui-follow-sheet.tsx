@@ -1,8 +1,8 @@
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 /** What the sheet says: the question while alerts are off, and the offer of a sample once they are on. */
 export type FollowSheetCopy = {

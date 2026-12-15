@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native'
 
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 
 type AfterHoursUiFollowProps = {
   ticker: string

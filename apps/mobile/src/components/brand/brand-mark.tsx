@@ -2,8 +2,8 @@ import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
 
-import { MARK_PATH, MARK_VIEW_BOX } from '@/components/brand-mark-path'
-import { Text } from '@/components/text'
+import { MARK_PATH, MARK_VIEW_BOX } from '@/components/brand/brand-mark-path'
+import { Text } from '@/components/ui/text'
 
 const MARK_SIZE = 24
 

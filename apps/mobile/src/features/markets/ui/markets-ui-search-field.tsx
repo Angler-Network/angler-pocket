@@ -1,6 +1,6 @@
 import { Pressable, TextInput, View } from 'react-native'
 
-import { Icon } from '@/components/icon'
+import { Icon } from '@/components/ui/icon'
 import { stockSearch } from '@/config'
 
 type MarketsUiSearchFieldProps = {

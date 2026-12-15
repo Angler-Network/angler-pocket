@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 
 // The options are 28 tall in a 32 track, as on Angler Trade; the hit area reaches 44.

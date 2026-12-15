@@ -1,7 +1,7 @@
 import { Switch } from 'heroui-native/switch'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 type SmartWalletsUiMakerSwitchProps = {
   shown: boolean

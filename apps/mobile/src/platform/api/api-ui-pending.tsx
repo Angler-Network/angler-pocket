@@ -1,4 +1,4 @@
-import { LoadingState } from '@/components/loading-state'
+import { LoadingState } from '@/components/ui/loading-state'
 import type { ApiError } from '@/platform/api/api-client'
 
 import { ApiUiError } from './api-ui-error'

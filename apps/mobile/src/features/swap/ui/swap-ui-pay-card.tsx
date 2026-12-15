@@ -2,7 +2,7 @@ import type { SwapSide } from '@angler-pocket/shared'
 import { TextInput, View } from 'react-native'
 
 import { Card } from '@/components/ui/card'
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { type AmountChip, SwapUiAmountChips } from '@/features/swap/ui/swap-ui-amount-chips'
 
 type SwapUiPayCardProps = {

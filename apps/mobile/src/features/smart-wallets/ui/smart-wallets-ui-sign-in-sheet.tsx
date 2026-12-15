@@ -1,8 +1,8 @@
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button } from '@/components/button'
-import { Text } from '@/components/text'
+import { Button } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 type SmartWalletsUiSignInSheetProps = {

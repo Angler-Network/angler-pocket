@@ -1,8 +1,8 @@
 import type { Portfolio } from '@angler-pocket/shared'
 
 import { Card } from '@/components/ui/card'
-import { ChangeText } from '@/components/change-text'
-import { Text } from '@/components/text'
+import { ChangeText } from '@/components/ui/change-text'
+import { Text } from '@/components/ui/text'
 import { StatTile } from '@/components/ui/stat-tile'
 import { getPricingStatus } from '@/features/portfolio/util/pricing-status'
 import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'

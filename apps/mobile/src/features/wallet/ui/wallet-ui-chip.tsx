@@ -1,8 +1,8 @@
 import { Pressable } from 'react-native'
 
-import { AddressText } from '@/components/address-text'
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { AddressText } from '@/components/ui/address-text'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 
 type WalletUiChipProps = {
   onPress: () => void

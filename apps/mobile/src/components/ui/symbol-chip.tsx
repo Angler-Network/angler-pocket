@@ -1,4 +1,4 @@
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 /** The market a headline is about, as Angler News writes it: "$NVDA", 13 and semibold in ink. */
 export function SymbolChip({ symbol }: { symbol: string }) {

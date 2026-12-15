@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { BrandLockup } from '@/components/brand-mark'
+import { BrandLockup } from '@/components/brand/brand-mark'
 import { GradientBackdrop } from '@/features/markets/ui/markets-ui-gradient-backdrop'
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 import { MarketsUiStatusPill } from '@/features/markets/ui/markets-ui-status-pill'
 import type { MarketHeaderText } from '@/features/markets/util/market-clock'
 

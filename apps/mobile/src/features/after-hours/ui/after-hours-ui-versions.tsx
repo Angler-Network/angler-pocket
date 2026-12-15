@@ -1,7 +1,7 @@
 import type { StockVersion, StockVersions } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Card, CardHeader } from '@/components/ui/card'
 import { TableHeader, TableRow } from '@/components/ui/table'

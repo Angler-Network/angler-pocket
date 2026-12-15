@@ -1,8 +1,8 @@
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button } from '@/components/button'
-import { Text } from '@/components/text'
+import { Button } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
 import { explainPrice } from '@/features/after-hours/util/price-explainer'
 import type { StockSubject } from '@/features/after-hours/util/stock-subject'
 import { isScaled } from '@/lib/multiplier-label'

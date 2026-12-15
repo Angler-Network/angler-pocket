@@ -1,5 +1,5 @@
 import type { Account } from '@wallet-ui/react-native-kit'
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { useToast } from 'heroui-native/toast'
 import { View } from 'react-native'
 

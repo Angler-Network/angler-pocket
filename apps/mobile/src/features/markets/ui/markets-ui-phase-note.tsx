@@ -1,4 +1,4 @@
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 
 /** One line under the header that says why the list looks as it does. */
 export function MarketsUiPhaseNote({ text }: { text: string }) {

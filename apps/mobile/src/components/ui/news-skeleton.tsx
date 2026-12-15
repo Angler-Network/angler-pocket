@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { SkeletonBlock, SkeletonPulse } from '@/components/skeleton'
+import { SkeletonBlock, SkeletonPulse } from '@/components/ui/skeleton'
 import { skeleton } from '@/config'
 import { cn } from '@/lib/cn'
 

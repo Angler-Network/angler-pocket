@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native'
 
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
-import { TokenLogo } from '@/components/token-logo'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
+import { TokenLogo } from '@/components/brand/token-logo'
 import { MarketsUiGapDot } from '@/features/markets/ui/markets-ui-gap-dot'
 import { MarketsUiRowMove } from '@/features/markets/ui/markets-ui-row-move'
 import { MarketsUiRowNotes } from '@/features/markets/ui/markets-ui-row-notes'

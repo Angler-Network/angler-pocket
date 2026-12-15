@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import type { TradeButton } from '@/features/swap/util/trade-state'
 
 type SwapUiFooterProps = {

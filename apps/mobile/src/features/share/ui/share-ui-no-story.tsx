@@ -1,6 +1,6 @@
 import type { FirstPublicationScope } from '@angler-pocket/shared'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card } from '@/components/ui/card'
 import { scopeLine } from '@/features/share/util/scope-line'
 

@@ -1,7 +1,7 @@
 import type { AllVenues, StockVenues, StockVersions } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card, CardHeader } from '@/components/ui/card'
 import { DetailRow } from '@/components/ui/detail-row'
 import { TableHeader, TableRow } from '@/components/ui/table'

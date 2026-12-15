@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Button } from '@/components/button'
-import { Text } from '@/components/text'
+import { Button } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
 import { describeConnectFailure, type ConnectFailure } from '@/features/wallet/util/connect-failure'
 import { cn } from '@/lib/cn'
 

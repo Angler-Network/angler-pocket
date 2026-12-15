@@ -1,4 +1,4 @@
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { StateFrame } from '@/components/ui/state-frame'
 import { View } from 'react-native'

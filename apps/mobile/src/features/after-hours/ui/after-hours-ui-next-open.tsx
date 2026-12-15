@@ -1,7 +1,7 @@
 import type { NextOpen } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { marketClock } from '@/config'
 import { Card, CardHeader } from '@/components/ui/card'
 import { StatTile } from '@/components/ui/stat-tile'

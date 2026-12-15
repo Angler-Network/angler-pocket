@@ -1,7 +1,7 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
+import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
 import { ListCard } from '@/components/ui/list-card'
 import { StateFrame } from '@/components/ui/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'

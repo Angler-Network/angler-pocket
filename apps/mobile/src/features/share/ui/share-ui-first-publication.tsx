@@ -1,7 +1,7 @@
 import type { FirstPublicationMatched } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import { Card, CardHeader } from '@/components/ui/card'
 import { shareTarget } from '@/config'
 import { publicationGap } from '@/features/share/util/publication-gap'

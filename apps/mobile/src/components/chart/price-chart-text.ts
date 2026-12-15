@@ -1,7 +1,7 @@
 import { FontWeight, Skia, type SkParagraph, type SkTypefaceFontProvider, useFonts } from '@shopify/react-native-skia'
 
-import soraMedium from '../../assets/fonts/Sora_500Medium.ttf'
-import soraRegular from '../../assets/fonts/Sora_400Regular.ttf'
+import soraMedium from '../../../assets/fonts/Sora_500Medium.ttf'
+import soraRegular from '../../../assets/fonts/Sora_400Regular.ttf'
 
 const FAMILY = 'Sora'
 const FONTS = { [FAMILY]: [soraRegular, soraMedium] }

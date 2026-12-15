@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 
-import { Text } from '@/components/text'
-import { TokenLogo } from '@/components/token-logo'
+import { Text } from '@/components/ui/text'
+import { TokenLogo } from '@/components/brand/token-logo'
 import { formatPrice } from '@/lib/format'
 import { formatUtcClock } from '@/lib/utc-clock'
 

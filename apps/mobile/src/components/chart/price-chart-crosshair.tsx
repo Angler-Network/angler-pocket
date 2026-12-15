@@ -9,8 +9,8 @@ import Animated, {
   useDerivedValue,
 } from 'react-native-reanimated'
 
-import type { PriceChartTheme } from '@/components/price-chart-theme'
-import { Text } from '@/components/text'
+import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
+import { Text } from '@/components/ui/text'
 import { formatPrice } from '@/lib/format'
 
 const LINE_WIDTH = 1

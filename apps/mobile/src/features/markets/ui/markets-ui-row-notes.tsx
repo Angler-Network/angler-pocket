@@ -1,4 +1,4 @@
-import { Text } from '@/components/text'
+import { Text } from '@/components/ui/text'
 import type { BoardRow } from '@/features/markets/util/market-board'
 import { formatStoryCount, poolSizeText } from '@/features/markets/util/row-notes'
 import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'

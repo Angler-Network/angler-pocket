@@ -1,9 +1,9 @@
 import type { SmartWallet } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
-import { AddressText } from '@/components/address-text'
-import { Icon } from '@/components/icon'
-import { Text } from '@/components/text'
+import { AddressText } from '@/components/ui/address-text'
+import { Icon } from '@/components/ui/icon'
+import { Text } from '@/components/ui/text'
 import { Badge } from '@/components/ui/badge'
 import { formatTimeAgo } from '@/lib/time-ago'
 

@@ -1,11 +1,11 @@
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScopedTheme } from 'uniwind'
 
-import { CoingeckoAttribution } from '@/components/coingecko-attribution'
-import { BrandLockup } from '@/components/brand-mark'
-import { Text } from '@/components/text'
+import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
+import { BrandLockup } from '@/components/brand/brand-mark'
+import { Text } from '@/components/ui/text'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 type WelcomeUiContentProps = {
