@@ -24,7 +24,14 @@ const VENUES: StockVenues = { venueCount: 2, volume24hUsd: 30, top: [{ name: 'Bi
 describe('GET /stocks/:ticker/venues', () => {
   it('answers with the venues of the ticker, and with none for a ticker that has none', async () => {
     const venues = vi.fn((ticker: string) => Promise.resolve(ticker === 'NVDA' ? VENUES : null))
-    const routes = stocksRoutes(noSearch, venues, noStock, noVersions, noNextOpen, noComparison)
+    const routes = stocksRoutes({
+      search: noSearch,
+      venues,
+      stockOf: noStock,
+      versions: noVersions,
+      nextOpen: noNextOpen,
+      comparison: noComparison,
+    })
     const found = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/NVDA/venues')).json())
     expect(found).toEqual({ ticker: 'NVDA', venues: VENUES })
     const none = stockVenuesResponseSchema.parse(await (await routes.request('/stocks/BRK.B/venues')).json())
@@ -32,14 +39,14 @@ describe('GET /stocks/:ticker/venues', () => {
   })
 
   it('refuses what is not a ticker, and answers 502 when the read fails', async () => {
-    const routes = stocksRoutes(
-      noSearch,
-      () => Promise.reject(new UpstreamError('coingecko', 'down')),
-      noStock,
-      noVersions,
-      noNextOpen,
-      noComparison,
-    )
+    const routes = stocksRoutes({
+      search: noSearch,
+      venues: () => Promise.reject(new UpstreamError('coingecko', 'down')),
+      stockOf: noStock,
+      versions: noVersions,
+      nextOpen: noNextOpen,
+      comparison: noComparison,
+    })
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     expect((await routes.request('/stocks/not-a-ticker!/venues')).status).toBe(400)
     expect((await routes.request('/stocks/NVDA/venues')).status).toBe(502)
@@ -73,14 +80,14 @@ describe('GET /stocks/search in demo mode', () => {
 describe('GET /stocks/:ticker/versions', () => {
   it('answers with the versions of the ticker, 404 for a ticker with none, and 400 for what is not a ticker', async () => {
     const found = { ticker: 'NVDA', referencePriceUsd: 130, versions: [] }
-    const routes = stocksRoutes(
-      noSearch,
-      () => Promise.resolve(null),
-      noStock,
-      (ticker) => Promise.resolve(ticker === 'NVDA' ? found : null),
-      noNextOpen,
-      noComparison,
-    )
+    const routes = stocksRoutes({
+      search: noSearch,
+      venues: () => Promise.resolve(null),
+      stockOf: noStock,
+      versions: (ticker) => Promise.resolve(ticker === 'NVDA' ? found : null),
+      nextOpen: noNextOpen,
+      comparison: noComparison,
+    })
     expect(stockVersionsSchema.parse(await (await routes.request('/stocks/NVDA/versions')).json())).toEqual(found)
     const unknown = await routes.request('/stocks/ZZZZ/versions')
     expect([unknown.status, await unknown.json()]).toEqual([404, { error: 'unknown_ticker' }])
@@ -102,8 +109,15 @@ describe('GET /stocks/:ticker/versions', () => {
 
 describe('GET /stocks/:ticker/comparison', () => {
   const closed = { status: 'closed', ticker: 'NVDA', reason: 'candle_missing' } as const
-  const routesWith = (comparison: Parameters<typeof stocksRoutes>[5]) =>
-    stocksRoutes(noSearch, () => Promise.resolve(null), noStock, noVersions, noNextOpen, comparison)
+  const routesWith = (comparison: Parameters<typeof stocksRoutes>[0]['comparison']) =>
+    stocksRoutes({
+      search: noSearch,
+      venues: () => Promise.resolve(null),
+      stockOf: noStock,
+      versions: noVersions,
+      nextOpen: noNextOpen,
+      comparison,
+    })
 
   it('answers with the comparison since the headline, 404 for a ticker with none, and 400 for a bad ticker or time', async () => {
     const since = '2026-12-13T12:05:00.000Z'
@@ -124,7 +138,14 @@ describe('GET /stocks/:ticker/comparison', () => {
 
 describe('GET /stocks/:ticker/next-open', () => {
   it('refuses what is not a ticker and answers 404 for a stock that is not on the board', async () => {
-    const routes = stocksRoutes(noSearch, () => Promise.resolve(null), noStock, noVersions, noNextOpen, noComparison)
+    const routes = stocksRoutes({
+      search: noSearch,
+      venues: () => Promise.resolve(null),
+      stockOf: noStock,
+      versions: noVersions,
+      nextOpen: noNextOpen,
+      comparison: noComparison,
+    })
     expect((await routes.request('/stocks/not-a-ticker!/next-open')).status).toBe(400)
     const missing = await routes.request('/stocks/NVDA/next-open')
     expect(missing.status).toBe(404)

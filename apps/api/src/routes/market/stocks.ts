@@ -25,14 +25,21 @@ const sinceSchema = z.iso.datetime()
  * in demo mode: the recording has none), its tokenized versions, how two of them moved since a headline and the estimate
  * of its next open.
  */
-export function stocksRoutes(
-  search: StockSearch,
-  venues: (ticker: string) => Promise<StockVenues | null>,
-  stockOf: (ticker: string) => Promise<Stock | null>,
-  versions: (ticker: string) => Promise<StockVersions | null>,
-  nextOpen: NextOpenService,
-  comparison: (ticker: string, since: Date) => Promise<VersionComparison | null>,
-) {
+export function stocksRoutes({
+  search,
+  venues,
+  stockOf,
+  versions,
+  nextOpen,
+  comparison,
+}: {
+  search: StockSearch
+  venues: (ticker: string) => Promise<StockVenues | null>
+  stockOf: (ticker: string) => Promise<Stock | null>
+  versions: (ticker: string) => Promise<StockVersions | null>
+  nextOpen: NextOpenService
+  comparison: (ticker: string, since: Date) => Promise<VersionComparison | null>
+}) {
   const routes = new Hono()
 
   routes.onError(marketErrors)
