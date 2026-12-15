@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 import type { OhlcvTimeframe } from '@angler-pocket/shared'
 
-import type { AnglerNewsItem } from '../news/angler-schema'
+import type { AnglerNewsItem } from '../angler/schema'
 import type { TokenSnapshot } from '../portfolio/types'
 import {
   manifestSchema,

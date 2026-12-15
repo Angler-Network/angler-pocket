@@ -1,6 +1,6 @@
 import { TtlCache } from '../core/cache'
-import type { AnglerNewsItem } from './angler-schema'
-import type { NewsSource } from './source'
+import type { AnglerNewsItem } from '../angler/schema'
+import type { NewsSource } from '../angler/source'
 
 const MS_PER_SECOND = 1000
 

@@ -1,12 +1,12 @@
 import type { NewsFeed } from '@angler-pocket/shared'
 
-import type { AnglerNewsItem } from './angler-schema'
+import type { AnglerNewsItem } from '../angler/schema'
 import { mapNewsItem } from './map'
 import type { Market, PriceSeries, TokenInfo } from './market'
 import { reactionFor } from './reaction'
 import { headlineAbout } from './story-about'
 import { settleAll } from './settle'
-import type { NewsSource } from './source'
+import type { NewsSource } from '../angler/source'
 
 export const DEFAULT_NEWS_LIMIT = 20
 export const MAX_NEWS_LIMIT = 50

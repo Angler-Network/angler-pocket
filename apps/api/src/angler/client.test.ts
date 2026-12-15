@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { testConfig } from '../../test-support/helpers'
 import { UpstreamError } from '../core/upstream'
-import { createAnglerClient } from './angler-client'
+import { createAnglerClient } from './client'
 
 const config = { ...testConfig, angler: { baseUrl: 'https://angler.example', apiKey: 'test-key' } }
 const item = {

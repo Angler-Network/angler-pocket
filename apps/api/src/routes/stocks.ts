@@ -11,7 +11,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 
 import type { StockSearch } from '../after-hours/stock-search'
-import type { NextOpenService } from '../gap/next-open'
+import type { NextOpenService } from '../after-hours/next-open'
 import { marketErrors } from './errors'
 
 // A ticker as Angler writes it: letters and digits, with a share class after a dot or a hyphen.

@@ -4,10 +4,10 @@ import { chunk } from '../core/batch'
 import { TtlCache } from '../core/cache'
 import type { Config } from '../config'
 import { createRefreshing } from '../core/refreshing'
-import { findTokens, type TickerMap } from '../ticker-map/build'
-import { tickerKey } from '../ticker-map/rules'
-import { MAX_RWA_IDS_PER_REQUEST, type CoingeckoClient } from './client'
-import { summarizeVenues } from './venues'
+import { findTokens, type TickerMap } from './build'
+import { tickerKey } from './rules'
+import { MAX_RWA_IDS_PER_REQUEST, type CoingeckoClient } from '../coingecko/client'
+import { summarizeVenues } from '../coingecko/venues'
 
 const MS_PER_SECOND = 1000
 // The asset types of the RWA list that have tokenized stocks. A commodity can share a symbol with a stock (`bz`).

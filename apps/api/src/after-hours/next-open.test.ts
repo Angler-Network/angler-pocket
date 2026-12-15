@@ -1,7 +1,7 @@
 import type { Board, GapTrackRecord } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { GapModel } from './model'
+import type { GapModel } from '../gap/model'
 import { createNextOpenService } from './next-open'
 
 const config = { gradeWindowHours: 24 } as Parameters<typeof createNextOpenService>[0]

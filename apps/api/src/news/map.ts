@@ -1,6 +1,6 @@
 import type { NewsItem, PriceReaction } from '@angler-pocket/shared'
 
-import type { AnglerNewsItem } from './angler-schema'
+import type { AnglerNewsItem } from '../angler/schema'
 import { cleanHeadline } from './headline'
 import type { Company } from './names-company'
 import { publisherOf } from './publisher'

@@ -1,6 +1,6 @@
 import type { OhlcvCandle } from '@angler-pocket/shared'
 
-import type { ReferencePrices } from '../coingecko/reference-prices'
+import type { ReferencePrices } from '../ticker-map/reference-prices'
 import type { SnapshotMap } from '../portfolio/types'
 import type { TickerMapRow } from '../ticker-map/build'
 import type { EquityNewsItem } from './equity-news'

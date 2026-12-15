@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { tokenRowSchema } from '../after-hours/demo'
-import { noReferencePrices } from '../coingecko/reference-prices'
+import { noReferencePrices } from '../ticker-map/reference-prices'
 import { ohlcvRowSchema } from '../coingecko/schemas'
 import { readFixture, recordedMarketReads } from '../demo/recorded-reads'
 import { fixturesDir, snapshotRowSchema } from '../demo/schema'

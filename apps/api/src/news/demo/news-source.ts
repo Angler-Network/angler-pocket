@@ -1,4 +1,4 @@
-import type { NewsSource } from '../source'
+import type { NewsSource } from '../../angler/source'
 import type { DemoDataset } from '../../demo/load'
 import type { DemoStocks } from './stocks'
 

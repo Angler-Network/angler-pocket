@@ -1,6 +1,6 @@
 import { equityNewsItemSchema } from '../after-hours/equity-news'
 import type { Config } from '../config'
-import { fetchAnglerPage } from '../news/angler-client'
+import { fetchAnglerPage } from '../angler/client'
 import type { Fetch } from '../core/upstream'
 import { z } from 'zod'
 

@@ -1,4 +1,4 @@
-import type { AnglerNewsItem } from './angler-schema'
+import type { AnglerNewsItem } from './schema'
 
 export interface NewsSource {
   /** Newest news that mentions the coin symbol, at most `limit` items. */

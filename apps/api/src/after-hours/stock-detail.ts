@@ -1,6 +1,6 @@
 import type { AfterHoursFeed, Board, Stock } from '@angler-pocket/shared'
 
-import type { NextOpenService } from '../gap/next-open'
+import type { NextOpenService } from './next-open'
 import { COINGECKO_ATTRIBUTION } from '../discovery/attribution'
 import { tickerKey } from '../ticker-map/rules'
 

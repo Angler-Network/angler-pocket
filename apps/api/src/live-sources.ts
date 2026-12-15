@@ -1,5 +1,5 @@
 import { createCoingeckoClient } from './coingecko/client'
-import { createRwaReference } from './coingecko/reference-prices'
+import { createRwaReference } from './ticker-map/reference-prices'
 import { createStablecoinMints } from './coingecko/stablecoins'
 import { withOrigin } from './coingecko/usage'
 import type { Config } from './config'

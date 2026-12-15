@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { address, testConfig } from '../../test-support/helpers'
-import { buildTickerMap } from '../ticker-map/build'
+import { buildTickerMap } from './build'
 import { samples } from '../../test-support/samples/ticker-map'
-import { MAX_RWA_IDS_PER_REQUEST } from './client'
+import { MAX_RWA_IDS_PER_REQUEST } from '../coingecko/client'
 import { createRwaReference } from './reference-prices'
 import { rwaSamples } from '../../test-support/samples/coingecko'
 

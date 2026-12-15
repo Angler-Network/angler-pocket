@@ -1,7 +1,7 @@
 import type { AllVenues, UnreliableReason } from '@angler-pocket/shared'
 
 import type { CoingeckoData } from '../coingecko'
-import type { ReferencePrices } from '../coingecko/reference-prices'
+import type { ReferencePrices } from '../ticker-map/reference-prices'
 import type { Config } from '../config'
 import type { SnapshotMap, TokenSnapshot } from '../portfolio/types'
 
