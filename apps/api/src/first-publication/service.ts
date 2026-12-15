@@ -12,7 +12,7 @@ import type { MinuteCloses } from '../coingecko/market/minute-closes'
 import { COINGECKO_ATTRIBUTION } from '../discovery/attribution'
 import type { Config } from '../core/config'
 import { publisherOf } from '../news/story/publisher'
-import { tickerKey } from '../ticker-map/rules'
+import { boardEntryOf } from '../after-hours/board/board-order'
 import type { StoryFeed, StoryItem } from './angler-feed'
 import { moveBetween } from './move'
 import type { UrlIndex } from './url-index'
@@ -69,7 +69,7 @@ function stockOf(rows: readonly StoryItem[], board: Board, limits: FirstPublicat
     .filter((entity) => entity.confidence >= limits.minEntityConfidence)
     .sort((a, b) => b.confidence - a.confidence)
   for (const entity of tagged) {
-    const found = board.items.find((entry) => tickerKey(entry.ticker) === tickerKey(entity.canonical_id))
+    const found = boardEntryOf(board, entity.canonical_id)
     if (found) return found
   }
   return null

@@ -1,4 +1,6 @@
-import type { AllVenues } from '@angler-pocket/shared'
+import type { AllVenues, Board, BoardEntry } from '@angler-pocket/shared'
+
+import { tickerKey } from '../../ticker-map/rules'
 
 type Rankable = {
   moveSinceLastClosePct: number
@@ -22,4 +24,10 @@ export function rankBoard<T extends Rankable & { deepPool: boolean }>(entries: r
       Math.abs(b.moveSinceLastClosePct) - Math.abs(a.moveSinceLastClosePct) ||
       (b.token.liquidityUsd ?? 0) - (a.token.liquidityUsd ?? 0),
   )
+}
+
+/** The entry of the board for a ticker, however the caller spells it (`BF-B` or `BF.B`); undefined when it is not listed. */
+export function boardEntryOf({ items }: Pick<Board, 'items'>, ticker: string): BoardEntry | undefined {
+  const key = tickerKey(ticker)
+  return items.find((entry) => tickerKey(entry.ticker) === key)
 }

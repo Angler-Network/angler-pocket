@@ -1,6 +1,6 @@
 import { equityNewsItemSchema } from '../after-hours/equity-news'
 import type { Config } from '../core/config'
-import { fetchAnglerPage } from '../angler/client'
+import { fetchAnglerPage, fetchAnglerPages, NEWS_LANGUAGE } from '../angler/client'
 import type { Fetch } from '../core/upstream'
 import { z } from 'zod'
 
@@ -12,9 +12,7 @@ const storyItemSchema = equityNewsItemSchema.extend({
 })
 export type StoryItem = z.infer<typeof storyItemSchema>
 
-export const STORY_LANGUAGE = 'en'
-// The largest page that Angler sends.
-const PAGE_SIZE = 200
+export const STORY_LANGUAGE = NEWS_LANGUAGE
 
 export interface StoryFeed {
   /** Every English item, duplicates included, published since `from`, newest first; at most `maxPages` pages. */
@@ -26,25 +24,15 @@ export interface StoryFeed {
 export function createAnglerStoryFeed(config: Config, fetchImpl: Fetch = fetch): StoryFeed {
   const { maxPages } = config.firstPublication
   return {
-    async since(from) {
-      const items: StoryItem[] = []
-      let cursor: string | null = null
-      for (let page = 1; page <= maxPages; page++) {
-        const params: Record<string, string> = {
-          limit: String(PAGE_SIZE),
-          lang: STORY_LANGUAGE,
-          include_duplicates: 'true',
-          from: from.toISOString(),
-        }
-        if (cursor !== null) params.cursor = cursor
-        const result = await fetchAnglerPage(config, fetchImpl, '/v1/news', params, storyItemSchema)
-        items.push(...result.items)
-        cursor = result.nextCursor
-        if (cursor === null) return items
-      }
-      console.warn(`first publication: stopped at ${maxPages} pages of news, the window is not read to its start`)
-      return items
-    },
+    since: (from) =>
+      fetchAnglerPages({
+        config,
+        fetchImpl,
+        params: { include_duplicates: 'true', from: from.toISOString() },
+        itemSchema: storyItemSchema,
+        maxPages,
+        label: 'first publication',
+      }),
     async related(id) {
       return (await fetchAnglerPage(config, fetchImpl, `/v1/news/${id}/related`, {}, storyItemSchema)).items
     },
