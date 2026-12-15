@@ -8,7 +8,7 @@ recorders refuse to run while it is open, or when it opens within an hour, from 
 (`data/market-sessions.json`), and say when to run; `--force` skips the check, for tests of the recorders. Set `DEMO_MODE=true`, `ANGLER_API_KEY` and
 `COINGECKO_API_KEY` (an Analyst plan, because of the top holders endpoint) in `apps/api/.env`. The script records
 everything the demo needs in one run, through the same Coingecko module as live mode, and prints the number of Coingecko
-calls. All numbers and category names of the recording are in `scripts/recording/config.ts`. A run writes to a staging
+calls. All numbers and category names of the recording are in `scripts/record/config.ts`. A run writes to a staging
 directory and moves the result in at the end, so a failed run keeps the old recording.
 
 - `after-hours.json`: what the After Hours feed read in the same run: the equity news, the SEC answer for each ticker it
@@ -51,7 +51,7 @@ the news tokens (Coingecko top holders), kept when they are plain wallets (owned
 fewer token accounts than a cap, which drops vaults, exchanges and bots. A wallet must hold a tokenized stock and at least
 one news token above the dust value. Of those: a wallet worth at most `maxValueUsd` (the stocks and news tokens it holds)
 first, then the most tokenized stocks, then one that holds SKR, then the most news tokens; a tie goes to the smaller total.
-The rules are in `scripts/recording/sample-wallet.ts` and the limits in `scripts/recording/config.ts`. An address given as the argument or
+The rules are in `scripts/record/sample-wallet.ts` and the limits in `scripts/record/config.ts`. An address given as the argument or
 as `SAMPLE_WALLET` overrides this. Put the address in `EXPO_PUBLIC_SAMPLE_WALLET` of `apps/mobile/.env.example`.
 
 How the news coins are picked, in order:

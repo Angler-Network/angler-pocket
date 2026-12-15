@@ -1,6 +1,6 @@
-import { EARNINGS_FIXTURE } from '../src/earnings/demo'
-import { recordEarnings } from './recording/earnings'
-import { recordSingleFixture } from './recording/single-fixture'
+import { EARNINGS_FIXTURE } from '../../src/earnings/demo'
+import { recordEarnings } from './earnings'
+import { recordSingleFixture } from './single-fixture'
 
 // Records only the earnings fixture and the charts of its tokens. record-fixtures records it with the rest, in one run.
 await recordSingleFixture(

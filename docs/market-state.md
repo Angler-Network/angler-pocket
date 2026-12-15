@@ -7,7 +7,7 @@ The After Hours feed must know if a stock exchange is open. The API answers this
 
 The Python package `exchange_calendars`, pinned to 4.13.4, holds the exchange data. It covers weekends, holidays and
 early closes (for example 24 December, which closes at 18:00 UTC). The script
-`apps/api/scripts/generate-market-sessions.py` reads the package and writes the open and close time (UTC) of each
+`apps/api/scripts/tools/generate-market-sessions.py` reads the package and writes the open and close time (UTC) of each
 session of XNYS. XNAS has the same sessions, so it is not in the file until something needs it.
 
 The window is rolling and depends only on the day of the run. It starts 400 days before that day, so news of the last
@@ -16,7 +16,7 @@ days still finds its last close, and it ends 365 days after it. Two runs on the 
 Regenerate the file from `apps/api`:
 
 ```sh
-uv run --with exchange_calendars==4.13.4 python scripts/generate-market-sessions.py
+uv run --with exchange_calendars==4.13.4 python scripts/tools/generate-market-sessions.py
 ```
 
 The backend reads only the JSON file, so it needs no Python at run time. `loadMarketState()` reads the file and

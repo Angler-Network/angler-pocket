@@ -1,9 +1,9 @@
 import { boardSchema, nextOpenSchema, type NextOpen } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { estimateRecordSchema, gradeRecordSchema, type EstimateRecord } from '../src/gap/log'
-import { tickerKey } from '../src/ticker-map/rules'
-import { appendRecord, listFiles, readRecords } from './gap-log/files'
+import { estimateRecordSchema, gradeRecordSchema, type EstimateRecord } from '../../src/gap/log'
+import { tickerKey } from '../../src/ticker-map/rules'
+import { appendRecord, listFiles, readRecords } from './files'
 import {
   estimateRecordOf,
   estimatePath,
@@ -12,7 +12,7 @@ import {
   gradesDue,
   isEstimateDue,
   type LogSettings,
-} from './gap-log/plan'
+} from './plan'
 
 /**
  * One run of the log of the next open estimates, started by the `gap-log` workflow. It reads the public API and appends to

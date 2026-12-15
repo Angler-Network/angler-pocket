@@ -300,7 +300,7 @@ export type Config = {
     /** The most results of a stock search. */
     searchLimit: number
   }
-  /** The model of the next open gap (`scripts/fit-gap-model.ts`). */
+  /** The model of the next open gap (`scripts/gap-fit/fit-gap-model.ts`). */
   gap: {
     /** The hours to the open where one bucket of the model ends and the next begins; the last bucket has no end. */
     bucketEdgesHours: readonly number[]

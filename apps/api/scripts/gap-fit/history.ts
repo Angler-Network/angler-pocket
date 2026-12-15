@@ -6,7 +6,7 @@ import { adjustCandles } from '../../src/coingecko/scaled-prices'
 import type { CoingeckoClient, OhlcvQuery } from '../../src/coingecko/client'
 import { candleFromRow, ohlcvRowSchema, type OhlcvRow } from '../../src/coingecko/schemas'
 import type { ScaledUiAmount } from '../../src/solana/scaled-ui'
-import { sleep } from '../recording/retry'
+import { sleep } from '../record/retry'
 
 const MS_PER_SECOND = 1000
 const SECONDS_PER_DAY = 86_400

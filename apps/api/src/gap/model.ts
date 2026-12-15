@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { z } from 'zod'
 
-/** Where `scripts/fit-gap-model.ts` writes the model and the API reads it. */
+/** Where `scripts/gap-fit/fit-gap-model.ts` writes the model and the API reads it. */
 export const GAP_MODEL_FILE = fileURLToPath(new URL('../../data/gap-model.json', import.meta.url))
 
 const error = z.object({ mae: z.number().nonnegative(), hitRate: z.number().min(0).max(1).nullable() })

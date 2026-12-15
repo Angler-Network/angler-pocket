@@ -17,7 +17,7 @@ const sessionList = z
   })
   .transform((rows) => rows.map(([open, close]) => ({ open, close })))
 
-/** The exchanges that scripts/generate-market-sessions.py writes. */
+/** The exchanges that scripts/tools/generate-market-sessions.py writes. */
 const sessionsFileSchema = z.object({
   source: z.string(),
   generatedAt: z.iso.datetime(),

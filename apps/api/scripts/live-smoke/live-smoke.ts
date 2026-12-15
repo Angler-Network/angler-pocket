@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { afterHoursFeedSchema, healthSchema, portfolioSchema } from '@angler-pocket/shared'
 import type { z } from 'zod'
 
-import { fixturesDir } from '../src/demo/schema'
-import { checkStockPrices } from './smoke/stock-prices'
+import { fixturesDir } from '../../src/demo/schema'
+import { checkStockPrices } from './stock-prices'
 
 /**
  * Asks the public API (LIVE_API_URL) what a user needs: it is live and not the demo, the After Hours feed has news, and a

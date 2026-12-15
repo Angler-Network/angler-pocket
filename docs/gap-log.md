@@ -24,7 +24,7 @@ bell is ignored. The first grade of an open counts.
 `LIVE_API_URL`). GitHub starts scheduled runs late or skips them on a busy day: on 10 to 12 December an hourly schedule
 of this repository ran 7 times in 3 days. So each real run starts the next one about 30 minutes after it ends, unless
 another run is already waiting. The schedule (minute 7 and 37 of every hour) stays as a second way in. If the chain
-stops (for example after a run is cancelled), one manual run with `dry_run` off starts it again. It runs `apps/api/scripts/gap-log.ts`, which does two things:
+stops (for example after a run is cancelled), one manual run with `dry_run` off starts it again. It runs `apps/api/scripts/gap-log/gap-log.ts`, which does two things:
 
 1. Grades. For an estimate whose bell passed 30 minutes ago and that has no grade, it reads `lastOpen` of
    `GET /stocks/{ticker}/next-open` (the open of the 15 minute candle at the bell) and appends the grade.

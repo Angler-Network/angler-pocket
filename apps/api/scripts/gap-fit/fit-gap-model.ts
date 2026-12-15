@@ -3,20 +3,20 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { createCoingeckoClient } from '../src/coingecko/client'
-import { createMarket } from '../src/coingecko/market'
-import { loadConfig } from '../src/config'
-import { fitBuckets, splitBySession } from './gap-fit/fit'
-import { coverageByStock } from './gap-fit/range-scale'
-import { GAP_MODEL_FILE, gapModelSchema, type GapModel } from '../src/gap/model'
-import { gapsBetween, gapSamples, indexQuarterHour, measureGap, type GapSample } from './gap-fit/samples'
-import { loadSessions } from '../src/market/sessions'
-import { createMintMultipliers } from '../src/solana/mint-multipliers'
-import type { Fetch } from '../src/core/upstream'
-import { coverageTable, dataSummary, scoreTable } from './gap-fit/report'
-import { deepPoolTokens } from './gap-fit/universe'
-import { cachedHistory, HOURLY, perUiToken, QUARTER_HOUR, readHistory, secondsAgo } from './gap-fit/history'
-import { retryingFetch } from './recording/retry'
+import { createCoingeckoClient } from '../../src/coingecko/client'
+import { createMarket } from '../../src/coingecko/market'
+import { loadConfig } from '../../src/config'
+import { fitBuckets, splitBySession } from './fit'
+import { coverageByStock } from './range-scale'
+import { GAP_MODEL_FILE, gapModelSchema, type GapModel } from '../../src/gap/model'
+import { gapsBetween, gapSamples, indexQuarterHour, measureGap, type GapSample } from './samples'
+import { loadSessions } from '../../src/market/sessions'
+import { createMintMultipliers } from '../../src/solana/mint-multipliers'
+import type { Fetch } from '../../src/core/upstream'
+import { coverageTable, dataSummary, scoreTable } from './report'
+import { deepPoolTokens } from './universe'
+import { cachedHistory, HOURLY, perUiToken, QUARTER_HOUR, readHistory, secondsAgo } from './history'
+import { retryingFetch } from '../record/retry'
 
 /**
  * Fits the model of the next open gap on the past candles of the tokenized stocks with a deep pool, and writes
@@ -28,7 +28,7 @@ import { retryingFetch } from './recording/retry'
  * It reads the pool candles page by page (hourly and 15 minute, `GAP_HISTORY_DAYS` back) and keeps them in `.cache/gap-fit`
  * for a day, so a run that stops can start again where it was. Every number that decides the fit is in the config.
  */
-const CACHE_DIR = fileURLToPath(new URL('../.cache/gap-fit', import.meta.url))
+const CACHE_DIR = fileURLToPath(new URL('../../.cache/gap-fit', import.meta.url))
 const CACHE_MAX_AGE_MS = 24 * 3_600_000
 const MS_PER_SECOND = 1000
 

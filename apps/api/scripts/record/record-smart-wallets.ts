@@ -1,6 +1,6 @@
-import { loadConfig } from '../src/config'
-import { recordSmartWallets } from './recording/smart-wallets'
-import { retryingFetch } from './recording/retry'
+import { loadConfig } from '../../src/config'
+import { recordSmartWallets } from './smart-wallets'
+import { retryingFetch } from './retry'
 
 // Needs no key and no closed market: the track records come from the Movers API (MOVERS_BASE_URL). record-fixtures records
 // them as well, in the same run.
