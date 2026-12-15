@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import type { Config } from '../config'
-import { fetchAnglerItems } from '../news/angler-client'
-import { anglerItemBaseSchema } from '../news/angler-schema'
+import { fetchAnglerItems } from '../angler/client'
+import { anglerItemBaseSchema } from '../angler/schema'
 import type { Fetch } from '../core/upstream'
 
 const equityEntitySchema = z.object({

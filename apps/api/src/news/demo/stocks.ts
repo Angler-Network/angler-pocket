@@ -5,7 +5,7 @@ import type { DemoToken } from '../../demo/schema'
 import { readFixture } from '../../demo/recorded-reads'
 import { companyOf, tickerKey } from '../../ticker-map/rules'
 import type { Company } from '../names-company'
-import type { AnglerNewsItem } from '../angler-schema'
+import type { AnglerNewsItem } from '../../angler/schema'
 
 export type DemoStocks = {
   tokens: DemoToken[]

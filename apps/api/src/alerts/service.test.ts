@@ -1,9 +1,9 @@
 import type { AfterHoursFeed } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { AnglerNewsItem } from '../news/angler-schema'
+import type { AnglerNewsItem } from '../angler/schema'
 import type { Market, TokenInfo } from '../news/market'
-import type { NewsSource } from '../news/source'
+import type { NewsSource } from '../angler/source'
 import { address } from '../../test-support/helpers'
 import { createAlertsService } from './service'
 

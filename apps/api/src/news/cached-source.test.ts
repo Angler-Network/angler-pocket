@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { cachedSource } from './cached-source'
-import type { NewsSource } from './source'
+import type { NewsSource } from '../angler/source'
 
 describe('cachedSource', () => {
   it('asks the source once per symbol and limit until the entry expires, and does not cache a failure', async () => {

@@ -1,7 +1,7 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { noReferencePrices } from '../coingecko/reference-prices'
+import { noReferencePrices } from '../ticker-map/reference-prices'
 import { ohlcvRowSchema } from '../coingecko/schemas'
 import { readFixture, recordedMarketReads } from '../demo/recorded-reads'
 import { fixturesDir, snapshotRowSchema } from '../demo/schema'

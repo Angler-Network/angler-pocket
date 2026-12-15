@@ -1,12 +1,12 @@
 import type { Board, GapTrackRecord, NextOpen, NextOpenStatus } from '@angler-pocket/shared'
 
-import type { AfterHoursDeps } from '../after-hours/deps'
+import type { AfterHoursDeps } from './deps'
 import type { Config } from '../config'
 import { tickerKey } from '../ticker-map/rules'
-import { bellPrice } from './bell'
-import { estimateGap } from './estimate'
-import type { GapModel } from './model'
-import type { TrackRecords } from './grade-record'
+import { bellPrice } from '../gap/bell'
+import { estimateGap } from '../gap/estimate'
+import type { GapModel } from '../gap/model'
+import type { TrackRecords } from '../gap/grade-record'
 
 const MS_PER_HOUR = 3_600_000
 

@@ -4,7 +4,7 @@ import { multiplierSourceSchema, ohlcvTimeframeSchema } from '@angler-pocket/sha
 import { z } from 'zod'
 
 import { ohlcvRowSchema, type OhlcvRow } from '../coingecko/schemas'
-import { anglerNewsItemSchema } from '../news/angler-schema'
+import { anglerNewsItemSchema } from '../angler/schema'
 
 export const fixturesDir = fileURLToPath(new URL('../../fixtures/', import.meta.url))
 

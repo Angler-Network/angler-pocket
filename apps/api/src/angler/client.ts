@@ -2,12 +2,7 @@ import type { z } from 'zod'
 
 import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../core/upstream'
-import {
-  anglerNewsItemSchema,
-  anglerNewsPageSchema,
-  anglerTaggedItemSchema,
-  type AnglerNewsItem,
-} from './angler-schema'
+import { anglerNewsItemSchema, anglerNewsPageSchema, anglerTaggedItemSchema, type AnglerNewsItem } from './schema'
 import type { NewsSource } from './source'
 
 const SERVICE = 'angler'
