@@ -2,7 +2,7 @@
 
 The regular US session ends at 4 PM ET. Solana does not close. News breaks on a Saturday, your broker shows Friday's close, and the tokenized Nvidia on Solana still trades. Angler Pocket puts its price, the move since the close and the news behind it on your Seeker: in the app, on the lock screen and on the home screen. You trade from the notification, signed in your wallet.
 
-**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.3.1](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.3.1), built from commit [`a0b3670`](https://github.com/Angler-Network/angler-pocket/commit/a0b3670); this README describes it.
+**Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** [the demo video, under 3 minutes](https://youtu.be/7Z5OVhD8Jmk) · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.3.1](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.3.1), built from commit [`a0b3670`](https://github.com/Angler-Network/angler-pocket/commit/a0b3670); this README describes it.
 
 [Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Honest limits](docs/submission/limits.md) · [Project description](docs/submission/project-description.md) · [dApp Store readiness](docs/operate/dapp-store.md) · [More screenshots](docs/operate/screenshots.md)
 
