@@ -1,6 +1,6 @@
 # Demo script (2 minutes 40)
 
-The click path to film Angler Pocket v0.2.9 on an Android emulator, with the exact steps to trigger every shot. Total length
+The click path to film Angler Pocket v0.3.0 on an Android emulator, with the exact steps to trigger every shot. Total length
 2:30 to 2:45. The numbers on screen change every day: read them from the screen, not from this page.
 
 The story in one sentence: the regular US session ends at 4 PM ET. Solana does not close. News breaks at night or at the
@@ -27,7 +27,7 @@ every connect.
 
 ```bash
 export PATH=$PATH:~/Android/Sdk/platform-tools
-adb install -r angler-pocket-v0.2.9-x86_64.apk            # the file of the latest release
+adb install -r angler-pocket-v0.3.0-x86_64.apk            # the file of the latest release
 adb install fakewallet-v1-debug.apk
 adb shell cmd uimode night yes                            # dark mode: the widget is dark too
 adb shell locksettings set-disabled false                 # so that Sleep and Wake show a lock screen
