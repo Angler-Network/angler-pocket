@@ -1,4 +1,4 @@
-import { classifyWalletError } from '../../swap/util/wallet-error'
+import { classifyWalletError } from './wallet-error'
 import { formatError } from './format-error'
 
 const NO_REASON = 'Unknown error occurred'

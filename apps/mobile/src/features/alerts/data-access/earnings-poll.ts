@@ -7,8 +7,8 @@ import {
   latestNewsOf,
   splitExpired,
   watchedTickers,
-} from '../../../lib/earnings-night'
-import { planNights, undoFailedPresents } from '../../../lib/earnings-plan'
+} from '../util/earnings-night'
+import { planNights, undoFailedPresents } from '../util/earnings-plan'
 
 import type { AlertsState } from './alerts-state'
 

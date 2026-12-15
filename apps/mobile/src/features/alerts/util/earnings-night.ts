@@ -1,9 +1,9 @@
 import { solanaAddressSchema, type AfterHoursItem, type EarningsEvent } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { formatChange } from './change'
-import { formatPrice } from './format'
-import { formatScalingCompact } from './multiplier-label'
+import { formatChange } from '../../../lib/change'
+import { formatPrice } from '../../../lib/format'
+import { formatScalingCompact } from '../../../lib/multiplier-label'
 
 /** What the app remembers of a night that it has shown: enough to end it, to respect a swipe, and to keep watching it. */
 const earningsRecordSchema = z.object({

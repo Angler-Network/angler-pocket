@@ -75,5 +75,5 @@ Settings shows "Following 2 wallets" under the alerts line when wallets are foll
 
 `apps/mobile/src/features/smart-wallets` (data access, UI, util), the two calls in
 `apps/mobile/src/features/api/data-access/api-client.ts`, the texts of the notifications in
-`apps/mobile/src/lib/smart-wallet-notification.ts`, and the numbers in `smartWallets` of `apps/mobile/src/config.ts`. The
+`apps/mobile/src/features/smart-wallets/util/smart-wallet-notification.ts`, and the numbers in `smartWallets` of `apps/mobile/src/config.ts`. The
 schemas are in `packages/shared/src/smart-wallets.ts`.

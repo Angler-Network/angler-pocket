@@ -1,7 +1,7 @@
 import { Button } from '@/components/button'
 import type { PropsWithChildren } from 'react'
 
-import { SectionHeader } from '@/components/section-header'
+import { SectionHeader } from '@/features/wallet/ui/wallet-ui-section-header'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { useConnectWallet } from '@/features/wallet/data-access/use-connect-wallet'
 import { WalletFeatureConnectCard } from '@/features/wallet/wallet-feature-connect-card'

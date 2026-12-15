@@ -2,7 +2,7 @@ import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
 import { AddressText } from '@/components/address-text'
-import { DemoChip } from '@/components/demo-chip'
+import { DemoChip } from '@/features/wallet/ui/wallet-ui-demo-chip'
 import { Text } from '@/components/text'
 
 type WalletUiIdentityProps = {

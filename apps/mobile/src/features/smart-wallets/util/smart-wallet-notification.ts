@@ -1,7 +1,7 @@
 import type { WalletBuy } from '@angler-pocket/shared'
 
-import { formatUsdCompact } from './format'
-import { shortAddress } from './short-address'
+import { formatUsdCompact } from '../../../lib/format'
+import { shortAddress } from '../../../lib/short-address'
 
 const MS_PER_MINUTE = 60_000
 

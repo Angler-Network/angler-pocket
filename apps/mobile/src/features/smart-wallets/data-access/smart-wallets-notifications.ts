@@ -3,13 +3,13 @@ import * as Notifications from 'expo-notifications'
 
 import { alerts } from '@/config'
 import { ensureChannel } from '@/features/alerts/data-access/alerts-notifications'
-import { toNotificationSubtitle } from '@/lib/alert-notification'
+import { toNotificationSubtitle } from '@/features/alerts/util/alert-notification'
 import {
   toBuyContent,
   toNewsAfterBuyContent,
   toWalletSummaryContent,
   type WalletNotificationContent,
-} from '@/lib/smart-wallet-notification'
+} from '@/features/smart-wallets/util/smart-wallet-notification'
 
 const SUMMARY_IDENTIFIER = 'smart-wallets-summary'
 const SAMPLE_IDENTIFIER = 'smart-wallets-sample'
