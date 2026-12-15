@@ -11,15 +11,12 @@ import type { Config } from '../config'
 import { RpcBusyError } from '../smart-wallets/limiter'
 import type { SmartWalletsDeps } from '../smart-wallets/create-deps'
 import { upstreamErrors } from './errors'
+import { busyErrors, csvList } from './request'
 
 const MS_PER_HOUR = 3_600_000
-const BUSY_RETRY_SECONDS = '5'
 
 export function smartWalletsRoutes({ smartWallets }: Pick<Config, 'smartWallets'>, deps: SmartWalletsDeps) {
-  const walletsSchema = z
-    .string()
-    .transform((value) => [...new Set(value.split(',').map((wallet) => wallet.trim()))])
-    .pipe(z.array(solanaAddressSchema).min(1).max(SMART_WALLETS_FOLLOW_MAX))
+  const walletsSchema = csvList(solanaAddressSchema, SMART_WALLETS_FOLLOW_MAX, { unique: true })
   // A time older than the lookback is cut to it, so a phone that was off for days asks for the longest window and
   // catches up, instead of failing every poll with the same stale time.
   const sinceSchema = z.iso
@@ -30,13 +27,7 @@ export function smartWalletsRoutes({ smartWallets }: Pick<Config, 'smartWallets'
     )
   const routes = new Hono()
 
-  routes.onError((error, c) => {
-    if (error instanceof RpcBusyError) {
-      c.header('retry-after', BUSY_RETRY_SECONDS)
-      return c.json({ error: 'busy' }, 503)
-    }
-    return upstreamErrors(error, c)
-  })
+  routes.onError(busyErrors((error) => error instanceof RpcBusyError, upstreamErrors))
 
   routes.get('/smart-wallets', async (c) => c.json<SmartWallets>(await deps.trackRecord.get()))
 

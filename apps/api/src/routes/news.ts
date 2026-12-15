@@ -5,15 +5,13 @@ import { z } from 'zod'
 import type { Config } from '../config'
 import { DEFAULT_NEWS_LIMIT, MAX_NEWS_LIMIT, newsForMint, newsForMints, type NewsDeps } from '../news/service'
 import { upstreamErrors } from './errors'
+import { csvList } from './request'
 
 const limitSchema = z.coerce.number().int().min(1).max(MAX_NEWS_LIMIT).default(DEFAULT_NEWS_LIMIT)
 
 export function newsRoutes(config: Config, deps: NewsDeps) {
   // A wallet sends every mint it holds, at most as many as the portfolio prices; the feed covers `news.maxMints` of them.
-  const mintsSchema = z
-    .string()
-    .transform((value) => [...new Set(value.split(',').map((mint) => mint.trim()))])
-    .pipe(z.array(solanaAddressSchema).min(1).max(config.portfolio.maxTokens))
+  const mintsSchema = csvList(solanaAddressSchema, config.portfolio.maxTokens, { unique: true })
   const routes = new Hono()
 
   routes.onError(upstreamErrors)
