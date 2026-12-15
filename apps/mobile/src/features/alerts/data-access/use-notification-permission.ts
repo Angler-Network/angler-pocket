@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { AppState } from 'react-native'
 
-import { notificationsAllowed } from './alerts-notifications'
+import { notificationsAllowed } from './poll/alerts-notifications'
 
 /**
  * Whether Android lets the app show notifications, read again each time the screen gets focus and the app returns to the

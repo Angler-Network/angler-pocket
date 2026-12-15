@@ -1,10 +1,10 @@
 import type { SmartWalletNote } from '@angler-pocket/shared'
 import { Pressable, View } from 'react-native'
 
-import { ChangeText } from '@/components/ui/change-text'
+import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
-import { formatUsdCompact } from '@/lib/format'
-import { formatUtcMoment } from '@/lib/utc-clock'
+import { formatUsdCompact } from '@/lib/format/format'
+import { formatUtcMoment } from '@/lib/market/utc-clock'
 
 type SmartWalletsUiNoteRowProps = {
   note: SmartWalletNote

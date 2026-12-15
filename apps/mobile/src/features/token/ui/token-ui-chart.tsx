@@ -2,15 +2,15 @@ import { ohlcvTimeframeSchema, type OhlcvTimeframe } from '@angler-pocket/shared
 import { memo } from 'react'
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
+import { Card } from '@/components/ui/data/card'
 import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
 import { ChartPlaceholder } from '@/components/chart/chart-placeholder'
 import { PriceChart } from '@/components/chart/price-chart'
 import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import { Text } from '@/components/ui/text'
-import { Segmented } from '@/components/ui/segmented'
-import { type ChartPoint, priceRange } from '@/lib/chart-points'
-import { formatPrice } from '@/lib/format'
+import { Segmented } from '@/components/ui/chips/segmented'
+import { type ChartPoint, priceRange } from '@/lib/chart/chart-points'
+import { formatPrice } from '@/lib/format/format'
 
 type TokenUiChartProps = {
   onActiveTimeChange: (time: number | null) => void

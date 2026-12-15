@@ -1,5 +1,5 @@
 import { useApiHealth } from '@/platform/api/use-api-health'
-import { formatAsOf } from '@/features/after-hours/util/market-label'
+import { formatAsOf } from '@/features/after-hours/util/market/market-label'
 
 /**
  * The "as of" label of the feed. Recorded data carries the market state of the recording, not of now, so it names its

@@ -1,8 +1,8 @@
 import type { WalletBuy } from '@angler-pocket/shared'
 
-import { formatUsdCompact } from '../../../lib/format'
-import { shortAddress } from '../../../lib/short-address'
-import { MS_PER_MINUTE } from '../../../lib/time-units'
+import { formatUsdCompact } from '../../../lib/format/format'
+import { shortAddress } from '../../../lib/format/short-address'
+import { MS_PER_MINUTE } from '../../../lib/format/time-units'
 
 export type WalletNotificationContent = {
   title: string

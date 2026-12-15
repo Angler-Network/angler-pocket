@@ -3,8 +3,8 @@ import { openBrowserAsync } from 'expo-web-browser'
 import { Pressable } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { TITLE_MEASURE_SLACK } from '@/lib/text-measure'
-import { formatUtcMoment } from '@/lib/utc-clock'
+import { TITLE_MEASURE_SLACK } from '@/lib/chart/text-measure'
+import { formatUtcMoment } from '@/lib/market/utc-clock'
 
 type ShareUiPublicationProps = {
   /** What the row is: "Earliest we found", "The link you shared". */

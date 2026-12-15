@@ -1,16 +1,16 @@
 import { View } from 'react-native'
 
-import { Card } from '@/components/ui/card'
-import { StateFrame } from '@/components/ui/state-frame'
+import { Card } from '@/components/ui/data/card'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import type { ApiError } from '@/platform/api/api-client'
-import { ApiUiError } from '@/platform/api/api-ui-error'
-import { ApiUiStaleNote } from '@/platform/api/api-ui-stale-note'
+import { ApiUiError } from '@/components/api/api-ui-error'
+import { ApiUiStaleNote } from '@/components/api/api-ui-stale-note'
 import { MarketsUiFollowing } from '@/features/markets/ui/markets-ui-following'
 import { MarketsUiMovers } from '@/features/markets/ui/markets-ui-movers'
 import { MarketsUiNews } from '@/features/markets/ui/markets-ui-news'
-import type { Segment } from '@/features/markets/ui/markets-ui-segments'
+import type { Segment } from '@/features/markets/ui/header/markets-ui-segments'
 import { MarketsUiSkeleton } from '@/features/markets/ui/markets-ui-skeleton'
-import type { BoardRow, FollowingList, NewsSections } from '@/features/markets/util/market-board'
+import type { BoardRow, FollowingList, NewsSections } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiContentProps = {

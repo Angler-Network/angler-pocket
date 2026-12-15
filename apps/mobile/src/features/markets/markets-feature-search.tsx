@@ -6,9 +6,9 @@ import { stockSearch } from '@/config'
 import { useStockSearch } from '@/features/markets/data-access/use-stock-search'
 import { MarketsUiSearchField } from '@/features/markets/ui/markets-ui-search-field'
 import { MarketsUiSearchResults } from '@/features/markets/ui/markets-ui-search-results'
-import type { BoardRow } from '@/features/markets/util/market-board'
+import type { BoardRow } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
-import { searchQuery } from '@/features/markets/util/stock-search'
+import { searchQuery } from '@/features/markets/util/board/stock-search'
 import { useTheme } from '@/platform/shell/use-theme'
 
 type MarketsFeatureSearchProps = {

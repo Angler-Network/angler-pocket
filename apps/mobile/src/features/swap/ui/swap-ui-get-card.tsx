@@ -1,13 +1,13 @@
 import type { SwapQuote } from '@angler-pocket/shared'
 
-import { Card } from '@/components/ui/card'
+import { Card } from '@/components/ui/data/card'
 import { Text } from '@/components/ui/text'
-import { DetailBox, DetailRow } from '@/components/ui/detail-row'
-import { StatTile } from '@/components/ui/stat-tile'
-import { formatAmountWithSymbol } from '@/lib/amount-text'
-import { formatUtcClock } from '@/lib/utc-clock'
-import { quoteAgeLine, slippageText } from '@/features/swap/util/quote-terms'
-import type { QuotePrice } from '@/features/swap/util/quote-price'
+import { DetailBox, DetailRow } from '@/components/ui/data/detail-row'
+import { StatTile } from '@/components/ui/data/stat-tile'
+import { formatAmountWithSymbol } from '@/features/swap/util/amount/amount-text'
+import { formatUtcClock } from '@/lib/market/utc-clock'
+import { quoteAgeLine, slippageText } from '@/features/swap/util/quote/quote-terms'
+import type { QuotePrice } from '@/features/swap/util/quote/quote-price'
 
 type SwapUiGetCardProps = {
   quote: SwapQuote

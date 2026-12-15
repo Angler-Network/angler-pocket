@@ -1,4 +1,4 @@
-import { formatUtcMoment } from '../../../lib/utc-clock'
+import { formatUtcMoment } from '../../../lib/market/utc-clock'
 
 const HOST = /^https?:\/\/(?:www\.)?([^/?#:]+)/i
 

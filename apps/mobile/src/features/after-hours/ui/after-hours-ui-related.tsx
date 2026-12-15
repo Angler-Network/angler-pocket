@@ -1,8 +1,8 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-import { Card, CardHeader } from '@/components/ui/card'
-import { NewsRow } from '@/components/ui/news-row'
-import { PriceSince } from '@/components/ui/price-since'
+import { Card, CardHeader } from '@/components/ui/data/card'
+import { NewsRow } from '@/components/ui/data/news-row'
+import { PriceSince } from '@/components/ui/data/price-since'
 
 type AfterHoursUiRelatedProps = {
   ticker: string

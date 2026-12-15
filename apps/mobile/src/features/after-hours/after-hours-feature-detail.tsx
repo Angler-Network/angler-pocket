@@ -1,13 +1,13 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
-import { StateFrame } from '@/components/ui/state-frame'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
-import { buyVersionRoute } from '@/features/after-hours/util/version-route'
+import { buyVersionRoute } from '@/features/after-hours/util/versions/version-route'
 import { AfterHoursStock } from '@/features/after-hours/after-hours-feature-stock'
 import { AfterHoursUiNoReliablePrice } from '@/features/after-hours/ui/after-hours-ui-no-reliable-price'
-import { ApiUiPending } from '@/platform/api/api-ui-pending'
-import { ShellUiPage } from '@/platform/shell/shell-ui-page'
+import { ApiUiPending } from '@/components/api/api-ui-pending'
+import { ShellUiPage } from '@/components/shell/shell-ui-page'
 
 type DetailParams = { id?: string }
 

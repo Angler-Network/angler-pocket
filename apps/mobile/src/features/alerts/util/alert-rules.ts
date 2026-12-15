@@ -1,8 +1,8 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { formatChange } from '../../../lib/change'
-import { formatUsdCompact } from '../../../lib/format'
+import { formatChange } from '../../../lib/format/change'
+import { formatUsdCompact } from '../../../lib/format/format'
 
 /** What the user wants of the alerts of one stock: null leaves that condition off. */
 const alertRuleSchema = z.object({

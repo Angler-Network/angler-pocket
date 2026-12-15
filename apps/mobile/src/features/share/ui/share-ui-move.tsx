@@ -3,9 +3,9 @@ import { View } from 'react-native'
 
 import { CoingeckoAttribution } from '@/components/brand/coingecko-attribution'
 import { Text } from '@/components/ui/text'
-import { PriceSince } from '@/components/ui/price-since'
-import { formatPrice } from '@/lib/format'
-import { formatUtcWindow } from '@/lib/utc-clock'
+import { PriceSince } from '@/components/ui/data/price-since'
+import { formatPrice } from '@/lib/format/format'
+import { formatUtcWindow } from '@/lib/market/utc-clock'
 
 type ShareUiMoveProps = {
   ticker: string

@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications'
 import { useRootNavigationState, useRouter } from 'expo-router'
 import { useEffect } from 'react'
 
-import { routeForNotification } from '@/features/alerts/util/notification-route'
+import { routeForNotification } from '@/features/alerts/util/notification/notification-route'
 
 import { dismissFollowAlertsPrompt } from './follow-alerts-prompt'
 

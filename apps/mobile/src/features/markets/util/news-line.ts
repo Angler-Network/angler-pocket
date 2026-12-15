@@ -1,7 +1,7 @@
 import type { AfterHoursItem } from '@angler-pocket/shared'
 
-import { formatChange } from '../../../lib/change'
-import { formatPrice } from '../../../lib/format'
+import { formatChange } from '../../../lib/format/change'
+import { formatPrice } from '../../../lib/format/format'
 import { exchangeWeekday } from './market-clock'
 import type { MarketPhase } from './market-phase'
 

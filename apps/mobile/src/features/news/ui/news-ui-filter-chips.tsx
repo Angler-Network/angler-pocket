@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native'
 
-import { FilterChip } from '@/components/ui/filter-chip'
+import { FilterChip } from '@/components/ui/chips/filter-chip'
 import type { NewsToken } from '@/features/news/util/news-shaping'
 
 type NewsUiFilterChipsProps = {

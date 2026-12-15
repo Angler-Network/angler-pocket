@@ -6,7 +6,7 @@ import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import type { ChartProblem } from '@/features/token/data-access/use-token-chart'
 import { TokenUiChart } from '@/features/token/ui/token-ui-chart'
 import { TokenUiHeader } from '@/features/token/ui/token-ui-header'
-import type { ChartPoint } from '@/lib/chart-points'
+import type { ChartPoint } from '@/lib/chart/chart-points'
 
 type TokenUiPriceSectionProps = {
   /** What the move is measured over, for example "past week". */

@@ -1,4 +1,4 @@
-import { StateFrame } from '@/components/ui/state-frame'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 
 type AfterHoursUiNoReliablePriceProps = { company: string }
 

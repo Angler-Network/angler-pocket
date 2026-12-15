@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { Card } from '@/components/ui/card'
-import { StateFrame } from '@/components/ui/state-frame'
+import { Card } from '@/components/ui/data/card'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
 import { NEWS_CLOCK_MS } from '@/config'
-import { ApiUiPending } from '@/platform/api/api-ui-pending'
+import { ApiUiPending } from '@/components/api/api-ui-pending'
 import { useNow } from '@/platform/shell/use-now'
 
 import { useSmartWallets } from './data-access/use-smart-wallets'

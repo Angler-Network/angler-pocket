@@ -5,7 +5,7 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 
 import { isCompact, visibleRows } from '@/features/widget/util/widget-layout'
 import type { WidgetSnapshot } from '@/features/widget/util/widget-model'
-import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
+import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format/format'
 
 import { WidgetAttribution, WidgetChange, WidgetLabel, WidgetQuoteRow, widgetFrame } from './widget-parts'
 import { formatClock, formatRecorded } from './widget-time'

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 
 import { following } from '@/config'
 
-import { loadAlertsState } from './alerts-store'
+import { loadAlertsState } from './stores/alerts-store'
 
 let asking: string | null = null
 const listeners = new Set<() => void>()

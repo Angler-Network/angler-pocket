@@ -1,12 +1,12 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
-import { NewsRow } from '@/components/ui/news-row'
-import { PriceSince } from '@/components/ui/price-since'
-import { formatUsd } from '@/lib/format'
-import { formatUtcMoment } from '@/lib/utc-clock'
-import type { SinceAlert } from '../util/alert-snapshot'
+import { Card, CardHeader } from '@/components/ui/data/card'
+import { NewsRow } from '@/components/ui/data/news-row'
+import { PriceSince } from '@/components/ui/data/price-since'
+import { formatUsd } from '@/lib/format/format'
+import { formatUtcMoment } from '@/lib/market/utc-clock'
+import type { SinceAlert } from '../util/notification/alert-snapshot'
 
 type AlertsUiSinceCardProps = {
   ticker: string

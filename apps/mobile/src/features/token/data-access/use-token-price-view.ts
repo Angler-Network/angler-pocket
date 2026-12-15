@@ -2,8 +2,8 @@ import { ohlcvTimeframeSchema } from '@angler-pocket/shared'
 
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
-import { change24hOf, periodChangePct } from '@/lib/chart-points'
-import { timeframePhrase } from '@/lib/timeframe-phrase'
+import { change24hOf, periodChangePct } from '@/lib/chart/chart-points'
+import { timeframePhrase } from '@/lib/format/timeframe-phrase'
 
 const DAY_TIMEFRAME = ohlcvTimeframeSchema.enum['24h']
 

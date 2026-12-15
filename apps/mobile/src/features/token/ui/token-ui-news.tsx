@@ -1,9 +1,9 @@
 import type { NewsItem } from '@angler-pocket/shared'
 
-import { NewsReactionRow } from '@/components/ui/news-reaction-row'
-import { NewsSkeleton } from '@/components/ui/news-skeleton'
+import { NewsReactionRow } from '@/components/ui/data/news-reaction-row'
+import { NewsSkeleton } from '@/components/ui/feedback/news-skeleton'
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
+import { Card, CardHeader } from '@/components/ui/data/card'
 
 type TokenUiNewsProps = {
   items: readonly NewsItem[]

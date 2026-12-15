@@ -4,9 +4,9 @@ import { Pressable, View } from 'react-native'
 
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
-import { Card } from '@/components/ui/card'
-import { DetailBox, DetailRow } from '@/components/ui/detail-row'
-import { formatPercent } from '@/lib/change'
+import { Card } from '@/components/ui/data/card'
+import { DetailBox, DetailRow } from '@/components/ui/data/detail-row'
+import { formatPercent } from '@/lib/format/change'
 
 type SwapUiDetailsProps = {
   quote: SwapQuote

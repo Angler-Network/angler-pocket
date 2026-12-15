@@ -2,7 +2,7 @@ import type { WalletActivity, WalletBuy } from '@angler-pocket/shared'
 
 import type { ActivityState } from './activity-state'
 import type { FollowedWallets } from './followed-wallets'
-import { MS_PER_MINUTE } from '../../../lib/time-units'
+import { MS_PER_MINUTE } from '../../../lib/format/time-units'
 
 export type Pending =
   | { kind: 'buy'; key: string; at: string; buy: WalletBuy }

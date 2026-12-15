@@ -1,12 +1,12 @@
 import type { SmartWallet } from '@angler-pocket/shared'
 import { View } from 'react-native'
 
-import { AddressText } from '@/components/ui/address-text'
+import { AddressText } from '@/components/ui/data/address-text'
 import { Text } from '@/components/ui/text'
-import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
-import { formatTimeAgo } from '@/lib/time-ago'
-import { formatUtcMoment } from '@/lib/utc-clock'
+import { Badge } from '@/components/ui/chips/badge'
+import { Card } from '@/components/ui/data/card'
+import { formatTimeAgo } from '@/lib/format/time-ago'
+import { formatUtcMoment } from '@/lib/market/utc-clock'
 
 import { boughtLine, followedLine } from '../util/wallet-list'
 import { MARKET_MAKER_LABEL } from './smart-wallets-ui-row'

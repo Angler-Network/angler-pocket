@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { alerts } from '@/config'
 import { useAfterHours } from '@/features/after-hours/data-access/use-after-hours'
-import { type SinceAlert, sinceAlert } from '../util/alert-snapshot'
+import { type SinceAlert, sinceAlert } from '../util/notification/alert-snapshot'
 
 import { useAlertSnapshot } from './use-alert-snapshot'
 

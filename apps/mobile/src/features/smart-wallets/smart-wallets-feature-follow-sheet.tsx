@@ -8,7 +8,7 @@ import { AlertsUiFollowSheet, type FollowSheetCopy } from '@/features/alerts/ui/
 import { followNoticeText } from '@/features/alerts/util/follow-notice'
 import { useCloseOnRouteChange } from '@/platform/shell/use-close-on-route-change'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
-import { shortAddress } from '@/lib/short-address'
+import { shortAddress } from '@/lib/format/short-address'
 
 import { type SampleOutcome, useWalletSample } from './data-access/use-wallet-sample'
 

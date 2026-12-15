@@ -1,10 +1,10 @@
 import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { ListCard } from '@/components/ui/list-card'
-import { MarketsUiMissingRow } from '@/features/markets/ui/markets-ui-missing-row'
-import { MarketsUiRow } from '@/features/markets/ui/markets-ui-row'
-import type { BoardRow, FollowingList } from '@/features/markets/util/market-board'
+import { ListCard } from '@/components/ui/data/list-card'
+import { MarketsUiMissingRow } from '@/features/markets/ui/row/markets-ui-missing-row'
+import { MarketsUiRow } from '@/features/markets/ui/row/markets-ui-row'
+import type { BoardRow, FollowingList } from '@/features/markets/util/board/market-board'
 import type { MarketPhase } from '@/features/markets/util/market-phase'
 
 type MarketsUiFollowingProps = {

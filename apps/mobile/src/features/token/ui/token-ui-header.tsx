@@ -1,9 +1,9 @@
 import { View } from 'react-native'
 
-import { AddressText } from '@/components/ui/address-text'
-import { ChangeText } from '@/components/ui/change-text'
+import { AddressText } from '@/components/ui/data/address-text'
+import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
-import { formatPrice, UNPRICED } from '@/lib/format'
+import { formatPrice, UNPRICED } from '@/lib/format/format'
 
 type TokenUiHeaderProps = {
   /** What the move is measured over, for example "past week". */

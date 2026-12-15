@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { alerts } from '@/config'
 import { loadFollowedTickers } from '@/features/after-hours/data-access/following-store'
 import { apiClient } from '@/platform/api/api'
-import { pickTestStory } from '@/features/alerts/util/after-hours-alert'
+import { pickTestStory } from '@/features/alerts/util/notification/after-hours-alert'
 import { loadHeldMints } from '@/features/widget/data-access/widget-snapshot-store'
 
 import {
@@ -11,9 +11,9 @@ import {
   presentAfterHoursAlert,
   presentAlert,
   requestAlertPermission,
-} from './alerts-notifications'
-import { alertsPollingAvailable, pollEarningsNight, startAlertsPolling, stopAlertsPolling } from './alerts-task'
-import { loadAlertsState } from './alerts-store'
+} from './poll/alerts-notifications'
+import { alertsPollingAvailable, pollEarningsNight, startAlertsPolling, stopAlertsPolling } from './poll/alerts-task'
+import { loadAlertsState } from './stores/alerts-store'
 import { useAlertsState, usePatchAlertsState } from './use-alerts-state'
 import { useNotificationPermission } from './use-notification-permission'
 

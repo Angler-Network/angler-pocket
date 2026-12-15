@@ -1,11 +1,11 @@
 import type { Portfolio } from '@angler-pocket/shared'
 
-import { Card } from '@/components/ui/card'
-import { ChangeText } from '@/components/ui/change-text'
+import { Card } from '@/components/ui/data/card'
+import { ChangeText } from '@/components/ui/data/change-text'
 import { Text } from '@/components/ui/text'
-import { StatTile } from '@/components/ui/stat-tile'
+import { StatTile } from '@/components/ui/data/stat-tile'
 import { getPricingStatus } from '@/features/portfolio/util/pricing-status'
-import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format'
+import { formatUsd, formatUsdChange, UNPRICED } from '@/lib/format/format'
 
 type PortfolioUiSummaryProps = {
   portfolio: Pick<Portfolio, 'change24hPct' | 'change24hUsd' | 'holdings' | 'totalValueUsd'>

@@ -1,4 +1,4 @@
-import { formatUsdCompact } from '../../../lib/format'
+import { formatUsdCompact } from '../../../lib/format/format'
 
 /** A null reserve is unknown (the backend has no reading); a zero reserve is a token with no pool. */
 export function formatLiquidity(liquidityUsd: number | null): string {

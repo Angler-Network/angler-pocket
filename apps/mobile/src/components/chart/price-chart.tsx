@@ -7,8 +7,8 @@ import { Area, CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Crosshair, CrosshairLabel } from '@/components/chart/price-chart-crosshair'
 import { PriceScaleLayer, SCALE_GAP, usePriceScaleText } from '@/components/chart/price-chart-scale'
 import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
-import type { ChartPoint } from '@/lib/chart-points'
-import { priceTicks } from '@/lib/price-scale'
+import type { ChartPoint } from '@/lib/chart/chart-points'
+import { priceTicks } from '@/lib/chart/price-scale'
 
 export const PRICE_CHART_HEIGHT = 200
 // The line, the dashes and the grid of the Angler chart library.

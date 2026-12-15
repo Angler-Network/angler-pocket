@@ -9,11 +9,11 @@ import { AlertsFeatureFollowPrompt } from '@/features/alerts/alerts-feature-foll
 import { useExpireEarningsNight } from '@/features/alerts/data-access/use-expire-earnings-night'
 import { useOpenOnNotification } from '@/features/alerts/data-access/use-open-on-notification'
 import { useSyncAlertsWallet } from '@/features/alerts/data-access/use-sync-alerts-wallet'
-import { AppProviders } from '@/platform/providers/app-providers'
+import { AppProviders } from '@/providers/app-providers'
 import { useOpenSharedText } from '@/features/share/data-access/use-open-shared-text'
 import { applyInitialTheme, useSavedTheme } from '@/platform/shell/use-saved-theme'
 import { useTheme } from '@/platform/shell/use-theme'
-import { ShellUiErrorBoundary } from '@/platform/shell/shell-ui-error-boundary'
+import { ShellUiErrorBoundary } from '@/components/shell/shell-ui-error-boundary'
 import { useWelcomeGate } from '@/features/welcome/data-access/use-welcome-gate'
 import { useWidgetSync } from '@/features/widget/data-access/use-widget-sync'
 

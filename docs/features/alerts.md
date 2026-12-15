@@ -71,7 +71,7 @@ moves on.
 Followed stocks need no wallet. Alerts can be turned on without one: the poll then asks about the followed stocks alone and
 skips the news about tokens. When the user disconnects the wallet, the alerts stay on and drop the wallet.
 
-`matchAfterHoursAlerts` in `apps/mobile/src/features/alerts/util/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
+`matchAfterHoursAlerts` in `apps/mobile/src/features/alerts/util/notification/after-hours-alert.ts` is a pure function with tests. The "Send test alert"
 button shows the alert the user would get, in the same format, with the state of the market of this moment. `pickTestStory`
 chooses the story: the newest story of the first followed stock that has one, else of a stock the wallet holds, else the
 story with the biggest move. It works in demo mode (the recorded news is older than the moment alerts were turned on, so it
@@ -90,7 +90,7 @@ news of a held token have no buttons: the swap route trades tokenized stocks onl
 Mobile Wallet Adapter needs an activity in the foreground to show the signature, so a button opens the app
 (`opensAppToForeground`); a swap cannot be signed from the background. The wallet never opens by itself: the button brings the
 user **one tap from the signature**, with the amount and the quote on screen. The response of the tap carries
-the button and the story id, and `routeForNotification` (`apps/mobile/src/features/alerts/util/notification-route.ts`) turns it into a screen,
+the button and the story id, and `routeForNotification` (`apps/mobile/src/features/alerts/util/notification/notification-route.ts`) turns it into a screen,
 also after a cold start (the same wait for the navigator as for a plain tap):
 
 | Tap                         | Screen                            |

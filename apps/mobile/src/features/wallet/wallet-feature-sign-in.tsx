@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-import { Card, CardHeader } from '@/components/ui/card'
+import { Card, CardHeader } from '@/components/ui/data/card'
 import { Text } from '@/components/ui/text'
 import { signIn as signInConfig } from '@/config'
 import { classifyWalletError } from '@/features/wallet/util/wallet-error'
@@ -11,7 +11,7 @@ import { appCluster } from '@/features/wallet/data-access/app-cluster'
 import { useSignedIn } from '@/features/wallet/data-access/use-signed-in'
 import { useWalletSignIn } from '@/features/wallet/data-access/use-wallet-sign-in'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
-import { shortAddress } from '@/lib/short-address'
+import { shortAddress } from '@/lib/format/short-address'
 import { formatError } from '@/features/wallet/util/format-error'
 
 export function WalletFeatureSignIn({

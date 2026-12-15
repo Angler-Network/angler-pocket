@@ -11,7 +11,7 @@ import Animated, {
 
 import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import { Text } from '@/components/ui/text'
-import { formatPrice } from '@/lib/format'
+import { formatPrice } from '@/lib/format/format'
 
 const LINE_WIDTH = 1
 const DOT_RADIUS = 4

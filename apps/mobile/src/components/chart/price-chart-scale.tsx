@@ -4,9 +4,9 @@ import type { ChartBounds } from 'victory-native'
 
 import type { PriceChartTheme } from '@/components/chart/price-chart-theme'
 import { type ChartText, chartText, useChartFonts } from '@/components/chart/price-chart-text'
-import { formatPrice } from '@/lib/format'
-import { type Band, bandAround, closeChipBand, ticksClearOf } from '@/lib/price-chart-layout'
-import { formatTick, type PriceTicks } from '@/lib/price-scale'
+import { formatPrice } from '@/lib/format/format'
+import { type Band, bandAround, closeChipBand, ticksClearOf } from '@/lib/chart/price-chart-layout'
+import { formatTick, type PriceTicks } from '@/lib/chart/price-scale'
 
 // The scale and its chips, in dp. The chip is the 20 dp chip of the crosshair price (h-5, px-1.5, rounded-control).
 const SCALE_TEXT_SIZE = 11

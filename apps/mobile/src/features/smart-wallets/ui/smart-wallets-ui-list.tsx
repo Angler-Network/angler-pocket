@@ -1,6 +1,6 @@
 import type { SmartWallet } from '@angler-pocket/shared'
 
-import { ListCard } from '@/components/ui/list-card'
+import { ListCard } from '@/components/ui/data/list-card'
 
 import { SmartWalletsUiRow } from './smart-wallets-ui-row'
 

@@ -2,13 +2,13 @@ import { Stack, useRouter } from 'expo-router'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { ApiUiPending } from '@/platform/api/api-ui-pending'
+import { ApiUiPending } from '@/components/api/api-ui-pending'
 import { useFirstPublication } from '@/features/share/data-access/use-first-publication'
 import { ShareFeatureText } from '@/features/share/share-feature-text'
 import { ShareUiFirstPublication } from '@/features/share/ui/share-ui-first-publication'
 import { ShareUiFooter } from '@/features/share/ui/share-ui-footer'
 import { ShareUiNoStory } from '@/features/share/ui/share-ui-no-story'
-import { ShellUiPage } from '@/platform/shell/shell-ui-page'
+import { ShellUiPage } from '@/components/shell/shell-ui-page'
 
 type ShareFeatureLinkProps = {
   link: string

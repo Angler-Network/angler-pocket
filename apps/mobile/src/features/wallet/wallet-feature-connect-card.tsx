@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
-import { StateFrame } from '@/components/ui/state-frame'
-import { Card } from '@/components/ui/card'
+import { StateFrame } from '@/components/ui/feedback/state-frame'
+import { Card } from '@/components/ui/data/card'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 type WalletFeatureConnectCardProps = {

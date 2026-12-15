@@ -3,8 +3,8 @@ import { Pressable } from 'react-native'
 
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
-import { Card, CardHeader } from '@/components/ui/card'
-import { TableRow } from '@/components/ui/table'
+import { Card, CardHeader } from '@/components/ui/data/card'
+import { TableRow } from '@/components/ui/data/table'
 
 type AboutLink = { label: string; value: string; url: string }
 

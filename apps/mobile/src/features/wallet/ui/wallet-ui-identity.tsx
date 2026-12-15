@@ -1,7 +1,7 @@
 import { Chip } from 'heroui-native/chip'
 import { View } from 'react-native'
 
-import { AddressText } from '@/components/ui/address-text'
+import { AddressText } from '@/components/ui/data/address-text'
 import { DemoChip } from '@/features/wallet/ui/wallet-ui-demo-chip'
 import { Text } from '@/components/ui/text'
 

@@ -11,7 +11,7 @@ import { PortfolioUiContent } from '@/features/portfolio/ui/portfolio-ui-content
 import { splitHoldings } from '@/features/portfolio/util/split-holdings'
 import { SeekerFeatureCard } from '@/features/seeker/seeker-feature-card'
 import { useRefreshOnFocus } from '@/platform/shell/use-refresh-on-focus'
-import { ShellUiPage } from '@/platform/shell/shell-ui-page'
+import { ShellUiPage } from '@/components/shell/shell-ui-page'
 import { useActiveWallet } from '@/features/wallet/data-access/active-wallet'
 import { WalletFeatureGate } from '@/features/wallet/wallet-feature-gate'
 

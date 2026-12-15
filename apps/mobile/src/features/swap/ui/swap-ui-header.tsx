@@ -2,8 +2,8 @@ import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
 import { TokenLogo } from '@/components/brand/token-logo'
-import { formatPrice } from '@/lib/format'
-import { formatUtcClock } from '@/lib/utc-clock'
+import { formatPrice } from '@/lib/format/format'
+import { formatUtcClock } from '@/lib/market/utc-clock'
 
 type SwapUiHeaderProps = {
   logoUrl: string | null

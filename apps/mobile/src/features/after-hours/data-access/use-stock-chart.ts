@@ -7,10 +7,10 @@ import {
   sinceClosePoints,
   stockRange,
   stockRanges,
-} from '@/features/after-hours/util/stock-range'
+} from '@/features/after-hours/util/market/stock-range'
 import { useChartTheme } from '@/features/token/data-access/use-chart-theme'
 import { useTokenChart } from '@/features/token/data-access/use-token-chart'
-import { periodChangePct } from '@/lib/chart-points'
+import { periodChangePct } from '@/lib/chart/chart-points'
 
 /**
  * The chart of a stock and the numbers that go with it. The first range is "Since close" while the exchange is closed and

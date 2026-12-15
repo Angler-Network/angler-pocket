@@ -1,8 +1,14 @@
 import type { MarketState } from '@angler-pocket/shared'
 
 import { marketClock } from '@/config'
-import { formatTimeOnExchange, formatTimeOnPhone, timeAt, weekdayAt, withTimeOnPhone } from '../../../lib/exchange-time'
-import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '../../../lib/time-units'
+import {
+  formatTimeOnExchange,
+  formatTimeOnPhone,
+  timeAt,
+  weekdayAt,
+  withTimeOnPhone,
+} from '../../../lib/market/exchange-time'
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '../../../lib/format/time-units'
 
 // "in 17h 26m" is one piece: a line that is too short wraps before "in", not inside the time.
 const NO_BREAK_SPACE = '\u00a0'
