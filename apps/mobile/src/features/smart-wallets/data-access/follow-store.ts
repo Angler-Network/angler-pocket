@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { smartWallets } from '@/config'
 
+import { createSerialQueue } from '../../../platform/storage/json-store'
+
 import { type FollowedWallets, parseFollowedWallets, toggleWallet, type ToggleOutcome } from '../util/followed-wallets'
 
 const keyOf = (address: string) => `${smartWallets.followKeyPrefix}${address}`
@@ -12,15 +14,13 @@ export async function readFollowedWallets(address: string): Promise<FollowedWall
 }
 
 // Each toggle reads the saved list, so two taps in a row must not run at the same time and drop one of the wallets.
-let queue: Promise<unknown> = Promise.resolve()
+const enqueue = createSerialQueue()
 
 /** Follows or unfollows after the toggles before it are done. A full list is not saved again. */
 export function toggleFollowedWallet(address: string, wallet: string): Promise<ToggleOutcome> {
-  const result = queue.then(async () => {
+  return enqueue(async () => {
     const outcome = toggleWallet(await readFollowedWallets(address), wallet, new Date())
     if (outcome.kind !== 'full') await AsyncStorage.setItem(keyOf(address), JSON.stringify(outcome.list))
     return outcome
   })
-  queue = result.catch(() => undefined)
-  return result
 }

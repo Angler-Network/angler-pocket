@@ -3,16 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { widget } from '@/config'
 import { type WidgetSnapshot, widgetSnapshotSchema } from '@/features/widget/util/widget-model'
 
+import { readJson } from '../../../platform/storage/json-store'
+
 /** The saved snapshot, or null when nothing valid is saved or storage cannot be read. */
 export async function loadWidgetSnapshot(): Promise<WidgetSnapshot | null> {
-  try {
-    const raw = await AsyncStorage.getItem(widget.storageKey)
-    if (raw === null) return null
-    const parsed = widgetSnapshotSchema.safeParse(JSON.parse(raw))
-    return parsed.success ? parsed.data : null
-  } catch {
-    return null
-  }
+  return readJson<WidgetSnapshot | null>(widget.storageKey, widgetSnapshotSchema, null).catch(() => null)
 }
 
 export async function saveWidgetSnapshot(snapshot: WidgetSnapshot): Promise<void> {

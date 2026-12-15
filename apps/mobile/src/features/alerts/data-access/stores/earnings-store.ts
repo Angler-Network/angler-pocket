@@ -1,18 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { alerts } from '@/config'
+
+import { readJson } from '../../../../platform/storage/json-store'
 import { type EarningsRecords, earningsRecordsSchema, splitExpired } from '../../util/notification/earnings-night'
 
 /** The nights that the app has shown; nothing valid saved reads as none. Rejects when storage cannot be read. */
 export async function loadEarningsRecords(): Promise<EarningsRecords> {
-  const raw = await AsyncStorage.getItem(alerts.earningsStorageKey)
-  if (raw === null) return {}
-  try {
-    const parsed = earningsRecordsSchema.safeParse(JSON.parse(raw))
-    return parsed.success ? parsed.data : {}
-  } catch {
-    return {}
-  }
+  return readJson(alerts.earningsStorageKey, earningsRecordsSchema, {})
 }
 
 export async function saveEarningsRecords(records: EarningsRecords): Promise<void> {
