@@ -4,7 +4,7 @@ The regular US session ends at 4 PM ET. Solana does not close. News breaks on a 
 
 **Live:** [pocket.angler.network](https://pocket.angler.network) · **Video:** the 8-second demo loop is on the website; the link to the full video goes here when it is published · **Quickstart:** [2 minutes](#quickstart-2-minutes) · **Release:** [v0.2.9](https://github.com/Angler-Network/angler-pocket/releases/tag/v0.2.9), built from commit [`5e3aa28`](https://github.com/Angler-Network/angler-pocket/commit/5e3aa28); this README describes it.
 
-[Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Honest limits](docs/limits.md) · [Project description](docs/project-description.md) · [dApp Store readiness](docs/dapp-store.md) · [More screenshots](docs/screenshots.md)
+[Download the APK](https://github.com/Angler-Network/angler-pocket/releases/latest) · [Honest limits](docs/submission/limits.md) · [Project description](docs/submission/project-description.md) · [dApp Store readiness](docs/operate/dapp-store.md) · [More screenshots](docs/operate/screenshots.md)
 
 Powered by [CoinGecko API](https://www.coingecko.com/en/api) · Built for Solana Seeker, for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam, Seeker Mobile Apps track).
 
@@ -20,7 +20,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api) · Built for Solana
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/screenshots/01-after-hours.png" alt="Markets: Wall Street is closed, the Closed pill with the time to the open, the Movers card with price, sparkline and move since the Friday close" width="220"> | <img src="docs/screenshots/03-buy-quote.png" alt="Buy NVIDIA: 10 USDC, the quote for 0.0781 NVDAx and the price per share against the pool price" width="220"> |
 
-Stills at full resolution (1080 x 2400) from the release APKs v0.2.6 and v0.2.8 on an Android emulator against the live backend. The other screens are in [docs/screenshots.md](docs/screenshots.md). Prices and moves are data by [CoinGecko](https://www.coingecko.com/en/api).
+Stills at full resolution (1080 x 2400) from the release APKs v0.2.6 and v0.2.8 on an Android emulator against the live backend. The other screens are in [docs/operate/screenshots.md](docs/operate/screenshots.md). Prices and moves are data by [CoinGecko](https://www.coingecko.com/en/api).
 
 ## Quickstart (2 minutes)
 
@@ -44,11 +44,11 @@ What we saw, on 14 December 2026, with release v0.2.8 (on v0.2.9 the connect and
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Connect wallet and Sign-In With Solana | Works. The wallet sheet says "Verification successful"; the app shows the signed-in chip and "Signed in" in Settings.                                                                                               |
 | Buy: amount and quote                  | Works. On a wallet with no funds the quote shows, with its time ("Quoted 06:52 UTC. It has no transaction to sign until the wallet holds enough."), and the button reads "Needs 10.00 USDC": it stops at the quote. |
-| Swap signed and confirmed on chain     | Not done on the emulator: the Fake Wallet holds no funds. It needs a funded wallet; see [docs/limits.md](docs/limits.md).                                                                                           |
+| Swap signed and confirmed on chain     | Not done on the emulator: the Fake Wallet holds no funds. It needs a funded wallet; see [docs/submission/limits.md](docs/submission/limits.md).                                                                     |
 
 More to try: tap **Follow** on a stock and allow alerts; in **Settings** tap **Send test alert** and tap **Buy** on the notification (it opens the quote, one tap before the wallet); share a line such as "NVDA beats estimates" from any app to Angler Pocket.
 
-The stills and the checks of this run are in [docs/device-checklist.md](docs/device-checklist.md). To run the backend on recorded data with no key, see [Setup](#setup).
+The stills and the checks of this run are in [docs/operate/device-checklist.md](docs/operate/device-checklist.md). To run the backend on recorded data with no key, see [Setup](#setup).
 
 ## Features
 
@@ -57,15 +57,15 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 **Markets** (first tab)
 
 - The home is a market board with a clock. The header says whether Wall Street is open or closed, when it opens next, with a countdown, and how many stocks trade on Solana. Movers lists each tokenized stock with its price and its move since the last close, the biggest move first. News lists the stories since the close, each with the price and the moves of its stock. Following lists the stocks you follow or hold, and offers the most liquid ones while it is empty.
-- Wallets lists wallets that bought a token before news about it came out: how often, how often the price followed in the next hour, and the notes behind it. You can follow a wallet (after a sign-in) and get an alert when it buys, and when news about that token comes out after. A correlation, not knowledge of anything; see [docs/smart-wallets.md](docs/smart-wallets.md).
+- Wallets lists wallets that bought a token before news about it came out: how often, how often the price followed in the next hour, and the notes behind it. You can follow a wallet (after a sign-in) and get an alert when it buys, and when news about that token comes out after. A correlation, not knowledge of anything; see [docs/features/smart-wallets.md](docs/features/smart-wallets.md).
 - The board behind Movers is `GET /after-hours/board`: every tokenized stock of the ticker map that has a reliable price (the pool is over the liquidity floor and near the all-venue price). The deep pools come first: a top pool of at least `BOARD_DEEP_POOL_USD` and a pool price next to the all-venue price. The others follow under "Smaller pools and price gaps"; a row names its pool size when the pool is under that level. The board sends the level as `deepPoolUsd`. Each group lists the largest move since the last close first, and an amber dot marks a pool price that is away from the other venues. Each row has the price now, the price at the close, the move, about 30 prices from the close to now for a sparkline, the liquidity and the count of stories since the close. It reads the same hourly candles as the feed, so the two share them, and it is built once for `AFTER_HOURS_CACHE_TTL_SECONDS` however many clients ask. `GET /stocks/search?q=` finds any stock of the map by ticker or company name, `onBoard` says whether it has a row. In demo mode both list the stocks of the recording.
 - News about US listed companies that have a tokenized stock on Solana, with the state of the exchange (open or closed, and the next open in your time zone). A story that came out while the exchange was closed says "After hours" with the weekday.
 - For each story: what the tokenized stock did on Solana since the last exchange close and since the article, and the liquidity of its top pool. You can follow a stock.
-- The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the info sheet of the stock screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the info sheet of the stock screen shows the onchain price, the multiplier and the division. See [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md).
-- The stock screen has the company and its price with one move, the chart from the last close, the story, related stories, Follow in the app bar, and Buy and Sell. Under the story it shows where the stock trades (the top venues, `GET /stocks/{ticker}/venues`), every tokenized version of it on Solana (`GET /stocks/{ticker}/versions`), and, while the exchange is closed, the next open estimate. When two reliable versions exist, "Same news, two markets" shows how the two deepest pools moved over the same window since the headline ([docs/headline-comparison.md](docs/headline-comparison.md)); it shows nothing when it cannot compute it, never a guess.
-- After an alert, the story and the quote screen show "Since your alert": the price then and now, and the newer stories ([docs/alert-since.md](docs/alert-since.md)).
+- The price is the price of one share-equivalent, taken from the top pool of the token on Solana (the info sheet of the stock screen says so). The tokenized stocks are Token-2022 mints with a multiplier (splits, dividends), and the pool prices a raw unit, so the backend divides by the multiplier at the time of each price. When the multiplier is not 1, the info sheet of the stock screen shows the onchain price, the multiplier and the division. See [docs/features/scaled-ui-amount.md](docs/features/scaled-ui-amount.md).
+- The stock screen has the company and its price with one move, the chart from the last close, the story, related stories, Follow in the app bar, and Buy and Sell. Under the story it shows where the stock trades (the top venues, `GET /stocks/{ticker}/venues`), every tokenized version of it on Solana (`GET /stocks/{ticker}/versions`), and, while the exchange is closed, the next open estimate. When two reliable versions exist, "Same news, two markets" shows how the two deepest pools moved over the same window since the headline ([docs/features/headline-comparison.md](docs/features/headline-comparison.md)); it shows nothing when it cannot compute it, never a guess.
+- After an alert, the story and the quote screen show "Since your alert": the price then and now, and the newer stories ([docs/features/alert-since.md](docs/features/alert-since.md)).
 
-**Share to Pocket.** Share text from any app into Angler Pocket. A `$TICKER`, a ticker, a company name or a Solana address in it opens the stock or the token; two stocks open a short list; no match opens the search with the text. Share a news link and the app shows "Earliest we found": the oldest publication that Angler holds for the story of the link, the link you shared, and the move of the stock token on Solana since that first publication (`GET /news/first-publication?url=`). It searches the English news of the last 48 hours, never opens the link, and says "No matching story" when it finds none; demo mode has no news archive, so it shows no card there. See [docs/share-target.md](docs/share-target.md).
+**Share to Pocket.** Share text from any app into Angler Pocket. A `$TICKER`, a ticker, a company name or a Solana address in it opens the stock or the token; two stocks open a short list; no match opens the search with the text. Share a news link and the app shows "Earliest we found": the oldest publication that Angler holds for the story of the link, the link you shared, and the move of the stock token on Solana since that first publication (`GET /news/first-publication?url=`). It searches the English news of the last 48 hours, never opens the link, and says "No matching story" when it finds none; demo mode has no news archive, so it shows no card there. See [docs/features/share-target.md](docs/features/share-target.md).
 
 **Deep links.** The app answers `anglerpocket://stock/{ticker}` and `anglerpocket://token/{mint}`, for example `adb shell am start -a android.intent.action.VIEW -d anglerpocket://stock/NVDA`.
 
@@ -85,9 +85,9 @@ What the code on `main` does. Each screen works in demo mode (recorded data, no 
 
 **News about your tokens.** A section under the holdings on the Portfolio tab: news about the tokens you hold, each with the price at the article and now. A wallet with no holdings reads the news about the stocks it follows there, and offers "See a sample wallet" and "Browse stocks".
 
-**Demo mode.** Without an Angler key the backend serves a recording (news, prices, charts, a sample wallet, an earnings release), so trying it needs no key. The details are in [docs/limits.md](docs/limits.md).
+**Demo mode.** Without an Angler key the backend serves a recording (news, prices, charts, a sample wallet, an earnings release), so trying it needs no key. The details are in [docs/submission/limits.md](docs/submission/limits.md).
 
-**Limits.** What an emulator cannot show, what demo mode does not do and why there is no exchange close price: [docs/limits.md](docs/limits.md).
+**Limits.** What an emulator cannot show, what demo mode does not do and why there is no exchange close price: [docs/submission/limits.md](docs/submission/limits.md).
 
 ## Next open estimate (experimental)
 
@@ -95,8 +95,8 @@ This is an experiment, kept out of the first steps. While Wall Street is closed,
 open" is measured on chain: the price of the tokenized stock on Solana in the first minutes after the bell (the open of the
 15 minute candle that starts at the bell), because no free source of equity prices allows us to show the official open. The
 estimate is a line fitted on past closes for each number of hours before the open, with a range from the errors on sessions that
-the line was not fitted on, scaled to how much the line misses on that stock. The model, the fit and its settings are in [docs/gap-model.md](docs/gap-model.md). Each estimate is
-appended to a log before the open and graded after it: [docs/gap-log.md](docs/gap-log.md).
+the line was not fitted on, scaled to how much the line misses on that stock. The model, the fit and its settings are in [docs/features/gap-model.md](docs/features/gap-model.md). Each estimate is
+appended to a log before the open and graded after it: [docs/features/gap-log.md](docs/features/gap-log.md).
 
 | Hours to the open | Test samples     | Model error | No-gap error | Move-so-far error | Model direction | Move-so-far direction |
 | ----------------- | ---------------- | ----------- | ------------ | ----------------- | --------------- | --------------------- |
@@ -146,7 +146,7 @@ The backend is open to read: [`/llms.txt`](https://pocket-api.angler.network/llm
 | Every tokenized version of a stock on Solana: issuer, price, gap to the all-venue price, 24h volume, liquidity                                 | The ticker map (categories above), the pool data of `/onchain/networks/solana/tokens/multi/{mints}` (`volume_usd.h24`, the top pool reserve), and the all-venue price of `/rwas/markets`                      |
 
 The price of a tokenized stock in the app is the price of its **top pool** on Solana (the pool with the deepest reserve),
-divided by the Token-2022 multiplier of that moment (see [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md)). It is not the
+divided by the Token-2022 multiplier of that moment (see [docs/features/scaled-ui-amount.md](docs/features/scaled-ui-amount.md)). It is not the
 token price that CoinGecko publishes for the mint, which blends all pools and can differ for a thin token with a small second
 pool. The price, the chart and every move come from the same pool, so they agree with each other. The info sheet of the stock screen says "Largest
 pool on Solana", with the reserve of that pool.
@@ -170,7 +170,7 @@ The tokenized stocks are Token-2022 mints with a scaled UI amount, so the onchai
 backend reads the multiplier of each mint from the chain and shows the price of one UI token (the onchain price divided
 by the multiplier at the instant of that price, candle by candle), so a split is not a move. The app shows the
 multiplier and the onchain price next to it when the multiplier is not 1; see
-[docs/scaled-ui-amount.md](docs/scaled-ui-amount.md). The "since the close" move starts from the price of the token on
+[docs/features/scaled-ui-amount.md](docs/features/scaled-ui-amount.md). The "since the close" move starts from the price of the token on
 Solana at the close. The app shows no exchange close price: no source with terms that allow showing it was found,
 and our own Angler API has none.
 
@@ -189,27 +189,27 @@ The app was scaffolded with `npx solana-mobile@latest create` from the official 
 - **Android native**: two home-screen widgets (Portfolio, and After Hours: "market closed: what the chain says"), and
   notifications with Buy and Sell actions that open the prepared swap.
 - **Solana**: wallet balances (SPL and Token-2022) through our backend's RPC proxy, so no RPC key is in the app.
-- **On a real device**: what an emulator cannot show (the Seeker wallet, `.skr` and the badge, notifications in the background, the widgets, the backend of the APK) is in [docs/device-checklist.md](docs/device-checklist.md).
+- **On a real device**: what an emulator cannot show (the Seeker wallet, `.skr` and the badge, notifications in the background, the widgets, the backend of the APK) is in [docs/operate/device-checklist.md](docs/operate/device-checklist.md).
 
 ## What is new in this project
 
 The code in this repository was written from 8 December 2026 for the hackathon, for this project alone, except the shared Angler parts listed after the table.
 
-| Core piece         | What it does                                                                                              | Where                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Ticker map         | Maps an equity ticker to its tokenized tokens on Solana, generated from CoinGecko data, never a hand list | `apps/api/src/ticker-map`                                                        |
-| Market state       | Open or closed, the last close, the next open, from an exchange calendar source                           | `apps/api/src/market`                                                            |
-| After Hours feed   | News of listed companies with the move of the tokenized stock since the close and since the article       | `apps/api/src/after-hours`                                                       |
-| Stock guard        | Refuses a price from a thin pool or one far from the all-venue price, and corrects Token-2022 multipliers | `apps/api/src/stock-guard`, [docs/scaled-ui-amount.md](docs/scaled-ui-amount.md) |
-| Markets board      | Every stock with a reliable price, sparkline and move since the close                                     | `apps/api/src/after-hours`, `apps/mobile/src/features/markets`                   |
-| Swap route         | Quote and unsigned transaction through Jupiter, simulated on our RPC before the wallet sees it            | `apps/api/src/swap`, `apps/mobile/src/features/swap`                             |
-| Alerts             | Background check, matching of followed and held stocks, notifications with Buy and Sell                   | `apps/mobile/src/features/alerts`, [docs/alerts.md](docs/alerts.md)              |
-| Earnings night     | Earnings releases from SEC EDGAR and the ongoing notification                                             | `apps/api/src/earnings`, `apps/api/src/sec`                                      |
-| Widgets            | Portfolio and After Hours home-screen widgets                                                             | `apps/mobile/src/features/widget`, [docs/widget.md](docs/widget.md)              |
-| Share to Pocket    | Opens a stock or token from shared text                                                                   | `apps/mobile/src/features/share`                                                 |
-| Next open estimate | Experimental estimate with a graded track record                                                          | `apps/api/src/gap`, [docs/gap-model.md](docs/gap-model.md)                       |
-| Wallet and Seeker  | Connect, Sign-In With Solana, `.skr` name and Seeker badge                                                | `apps/mobile/src/features/wallet`, `apps/mobile/src/features/seeker`             |
-| Landing site       | The website served by the same backend                                                                    | `apps/api/src/landing`                                                           |
+| Core piece         | What it does                                                                                              | Where                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Ticker map         | Maps an equity ticker to its tokenized tokens on Solana, generated from CoinGecko data, never a hand list | `apps/api/src/ticker-map`                                                                          |
+| Market state       | Open or closed, the last close, the next open, from an exchange calendar source                           | `apps/api/src/market`                                                                              |
+| After Hours feed   | News of listed companies with the move of the tokenized stock since the close and since the article       | `apps/api/src/after-hours`                                                                         |
+| Stock guard        | Refuses a price from a thin pool or one far from the all-venue price, and corrects Token-2022 multipliers | `apps/api/src/stock-guard`, [docs/features/scaled-ui-amount.md](docs/features/scaled-ui-amount.md) |
+| Markets board      | Every stock with a reliable price, sparkline and move since the close                                     | `apps/api/src/after-hours`, `apps/mobile/src/features/markets`                                     |
+| Swap route         | Quote and unsigned transaction through Jupiter, simulated on our RPC before the wallet sees it            | `apps/api/src/swap`, `apps/mobile/src/features/swap`                                               |
+| Alerts             | Background check, matching of followed and held stocks, notifications with Buy and Sell                   | `apps/mobile/src/features/alerts`, [docs/features/alerts.md](docs/features/alerts.md)              |
+| Earnings night     | Earnings releases from SEC EDGAR and the ongoing notification                                             | `apps/api/src/earnings`, `apps/api/src/sec`                                                        |
+| Widgets            | Portfolio and After Hours home-screen widgets                                                             | `apps/mobile/src/features/widget`, [docs/features/widget.md](docs/features/widget.md)              |
+| Share to Pocket    | Opens a stock or token from shared text                                                                   | `apps/mobile/src/features/share`                                                                   |
+| Next open estimate | Experimental estimate with a graded track record                                                          | `apps/api/src/gap`, [docs/features/gap-model.md](docs/features/gap-model.md)                       |
+| Wallet and Seeker  | Connect, Sign-In With Solana, `.skr` name and Seeker badge                                                | `apps/mobile/src/features/wallet`, `apps/mobile/src/features/seeker`                               |
+| Landing site       | The website served by the same backend                                                                    | `apps/api/src/landing`                                                                             |
 
 Reused from our existing Angler apps:
 
@@ -260,7 +260,7 @@ curl "localhost:8787/alerts?wallet=$(jq -r .wallet apps/api/fixtures/portfolio/w
 pnpm --filter @angler-pocket/mobile android # build, install and start the app; it reaches the backend at 10.0.2.2:8787
 ```
 
-The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/android-dev.md](docs/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator takes the `-x86_64` release asset when one is attached (the `release-apk` workflow builds it with `abi: x86_64`), or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
+The first build downloads the Android toolchain and takes several minutes. To connect a wallet on an emulator, install the Fake Wallet: [docs/operate/android-dev.md](docs/operate/android-dev.md). The release APK holds the arm64-v8a build only (Seeker and current Android phones), which keeps it small. An x86_64 emulator takes the `-x86_64` release asset when one is attached (the `release-apk` workflow builds it with `abi: x86_64`), or the debug build: `pnpm --filter @angler-pocket/mobile android` builds the ABI of the emulator that is running, and a direct Gradle build takes `-PreactNativeArchitectures=x86_64` (see the same page).
 
 The app reads two build-time values from `apps/mobile/.env` (copy `apps/mobile/.env.example`): `EXPO_PUBLIC_API_URL`, the only endpoint it talks to (a release build refuses a URL that is not `https://`), and `EXPO_PUBLIC_SAMPLE_WALLET`, the public address that "Try a sample wallet" loads (empty hides the button). Neither is a secret.
 
@@ -275,8 +275,8 @@ Other commands (run from the repository root; each `pnpm --filter @angler-pocket
 | `pnpm --filter @angler-pocket/api record-fixtures`             | Records every demo fixture from live data (needs `ANGLER_API_KEY`, `COINGECKO_API_KEY` and `SEC_USER_AGENT`; refuses while the exchange is open). `record-after-hours` and `record-earnings` record one part               |
 | `pnpm --filter @angler-pocket/api record-ticker-map-samples`   | Picks the sample coins of the ticker map tests from CoinGecko data. `ticker-map-report` prints what the map built and how many calls it took                                                                               |
 | `pnpm --filter @angler-pocket/api simulate-swap`               | Gets a real quote and an unsigned transaction for a public wallet and simulates it on `SOLANA_RPC_URL`. Nothing is signed or sent                                                                                          |
-| `pnpm --filter @angler-pocket/api fit-gap-model` and `gap-log` | Fit the next open model and append one run of its graded track record ([docs/gap-model.md](docs/gap-model.md), [docs/gap-log.md](docs/gap-log.md))                                                                         |
-| `pnpm --filter @angler-pocket/mobile android:release`          | Builds a release APK signed with your own keystore ([docs/deploy.md](docs/deploy.md))                                                                                                                                      |
+| `pnpm --filter @angler-pocket/api fit-gap-model` and `gap-log` | Fit the next open model and append one run of its graded track record ([docs/features/gap-model.md](docs/features/gap-model.md), [docs/features/gap-log.md](docs/features/gap-log.md))                                     |
+| `pnpm --filter @angler-pocket/mobile android:release`          | Builds a release APK signed with your own keystore ([docs/operate/deploy.md](docs/operate/deploy.md))                                                                                                                      |
 | `pnpm --filter @angler-pocket/mobile doctor`                   | Runs `expo-doctor` on the app                                                                                                                                                                                              |
 
 **Backend routes.** The source of truth is [`/llms.txt`](https://pocket-api.angler.network/llms.txt) and [`/openapi.json`](https://pocket-api.angler.network/openapi.json); a test fails when a route is missing from them.
@@ -293,9 +293,9 @@ Other commands (run from the repository root; each `pnpm --filter @angler-pocket
 | `GET /portfolio/{wallet}`, `GET /tokens/{mint}/ohlcv`                   | The priced holdings of a wallet, and the candles of a token                                              |
 | `POST /swap`, `POST /rpc`                                               | The quote and unsigned transaction of a buy or sell, and the Solana RPC proxy (the app holds no RPC key) |
 | `GET /health`, `GET /`, `GET /llms.txt`, `GET /openapi.json`            | Status (demo or live, and the commit), the route index, the guide and the OpenAPI document               |
-| `GET /.well-known/assetlinks.json`, `GET /app-icon.png`                 | The app identity that a wallet verifies ([docs/identity.md](docs/identity.md))                           |
+| `GET /.well-known/assetlinks.json`, `GET /app-icon.png`                 | The app identity that a wallet verifies ([docs/features/identity.md](docs/features/identity.md))         |
 
-Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/android-dev.md](docs/android-dev.md). Deploy: [docs/deploy.md](docs/deploy.md).
+Architecture: [docs/architecture.md](docs/architecture.md). Android SDK, emulator and Fake Wallet: [docs/operate/android-dev.md](docs/operate/android-dev.md). Deploy: [docs/operate/deploy.md](docs/operate/deploy.md).
 
 ## License
 

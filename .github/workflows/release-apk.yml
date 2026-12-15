@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # The debug build was proven with JDK 25 (docs/android-dev.md).
+          # The debug build was proven with JDK 25 (docs/operate/android-dev.md).
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v6

@@ -16,7 +16,7 @@ There is no exchange close price. No source with terms that allow showing it was
 - The search covers the English news of the last 48 hours (`FIRST_PUBLICATION_WINDOW_HOURS`), from Angler. A link to a story older than that, or in another language, finds nothing: the card says "No matching story" and what was searched. Related coverage in other languages can be listed once a story is found.
 - "Earliest" means the earliest publication that Angler holds, not the earliest on the web. A source that gave a date and no time (midnight UTC) is left out of the order.
 - The backend reads the link as text and never opens it. A link that is in no story of a stock on the board has no card.
-- After a deploy the backend first builds the index of the window. Until it is built the answer is `unavailable` and the app shows no card; sharing the link again a little later works ([docs/share-target.md](share-target.md)).
+- After a deploy the backend first builds the index of the window. Until it is built the answer is `unavailable` and the app shows no card; sharing the link again a little later works ([docs/features/share-target.md](../features/share-target.md)).
 - The move since the first publication needs a pool with a candle before that time. It is hidden when there is none.
 - Demo mode has no news archive: the app shows no card and treats the shared text as text.
 
@@ -24,7 +24,7 @@ There is no exchange close price. No source with terms that allow showing it was
 
 - "Same news, two markets" needs two reliable tokenized versions of the stock and hourly candles for both, from the headline to now. It shows nothing for a headline of the last hour or two, for one older than 7 days, and for a stock with one version. The gap between the two is a reading of two pools, not proof of an arbitrage.
 - The venue list of a stock needs a CoinGecko Basic plan or above; with a Demo key the stock screen leaves it out.
-- The next open estimate is an experiment. It is no better than "the gap is the move so far" and is not advice ([README](../README.md#next-open-estimate-experimental)).
+- The next open estimate is an experiment. It is no better than "the gap is the move so far" and is not advice ([README](../../README.md#next-open-estimate-experimental)).
 
 ## Demo mode
 
@@ -32,11 +32,11 @@ Without an Angler key the backend serves the recording of Saturday 12 December 2
 
 ## What an emulator cannot show
 
-The steps to check these on a real phone are in [docs/device-checklist.md](device-checklist.md).
+The steps to check these on a real phone are in [docs/operate/device-checklist.md](../operate/device-checklist.md).
 
 - The `.skr` name and the Seeker badge: they need a Seeker wallet. The Fake Wallet has neither.
 - The wallet sheet says "Verification successful" for the release APK since the fix of the fingerprint in the identity file (a typo in two bytes made every wallet say "Verification failed" until then). A debug build or a build signed with another key still says "Verification failed"; the app works the same.
 - A swap prompt of the wallet: the backend simulates the transaction and refuses one that would fail on chain, so a swap needs a funded wallet (USDC for a buy, the stock for a sell). The Fake Wallet holds no funds: on an emulator Buy and Sell stop at the quote, with the neutral line "Balance 0.00 USDC. Add USDC to buy." and a grey button that reads "Needs 10.00 USDC". A swap that is signed and confirmed needs a real wallet on mainnet with USDC or the stock.
 - Alerts on time: Android decides when the background task runs, and an emulator delays it more. "Send test alert" in Settings shows one at once.
 - Widget refresh timing: both widgets draw on an emulator (checked on the release APK, acceptance passes 2 and 3), but Android decides when they refresh in the background (every 30 minutes at best); check it on a phone.
-- The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see [Setup](../README.md#setup)).
+- The default release APK holds the arm64-v8a build only; an x86_64 emulator takes the `-x86_64` release asset or the debug build (see [Setup](../../README.md#setup)).

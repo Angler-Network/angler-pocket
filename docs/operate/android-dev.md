@@ -117,4 +117,4 @@ Screenshots: `adb exec-out screencap -p > shot.png`. Compress with `pngquant` or
 
 ## Prove the share target
 
-The share target is native: it needs a release or debug build, not a bundle swap. The `adb` commands for a stock, a token, a list and a text with no asset are in [share-target.md](share-target.md).
+The share target is native: it needs a release or debug build, not a bundle swap. The `adb` commands for a stock, a token, a list and a text with no asset are in [share-target.md](../features/share-target.md).

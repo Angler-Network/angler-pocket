@@ -1,5 +1,5 @@
 // Prints the storage entries that make the two widgets draw the recorded demo data, for the preview images in
-// assets/widget-preview (see docs/widget.md). Usage:
+// assets/widget-preview (see docs/features/widget.md). Usage:
 //   tsx scripts/widget-demo-snapshot.ts <api url> <wallet> <rows> <ticker,ticker,...>
 // The API runs in demo mode. The entries are the saved snapshot and the followed tickers, built by the code the app uses.
 import { afterHoursFeedSchema, boardSchema, healthSchema, portfolioSchema } from '@angler-pocket/shared'

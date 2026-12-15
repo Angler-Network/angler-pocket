@@ -42,7 +42,7 @@
 2. The app calls `GET /portfolio/:wallet`. The backend reads SPL and Token-2022 balances from Solana RPC, prices
    each mint with the CoinGecko onchain token endpoints (network `solana`), and returns holdings, total value and
    24 h change. The price of a tokenized stock is per UI token (the onchain price divided by the Token-2022 multiplier
-   that the backend reads from the chain); see [scaled-ui-amount.md](scaled-ui-amount.md).
+   that the backend reads from the chain); see [scaled-ui-amount.md](features/scaled-ui-amount.md).
 3. The token screen calls `GET /tokens/:mint/ohlcv` (CoinGecko onchain OHLCV of the top pool; for SOL, the deepest pool of
    wrapped SOL whose price is within `NATIVE_COIN_MAX_POOL_GAP_PCT` of the SOL price over all markets, which is also the
    price that SOL is shown at: pools of wrapped SOL against worthless tokens report huge reserves and a wrong price) and
@@ -51,15 +51,15 @@
 4. A background task on the phone polls `GET /alerts?wallet=...&since=...`. The backend matches new Angler news to
    the coins the wallet holds and returns the matches with the price move since publication. The same task reads
    `GET /after-hours` and `GET /earnings-events` for the stocks the user follows or holds. The phone shows local
-   notifications. This needs no Firebase project, so the released APK works as is. See [alerts](alerts.md).
+   notifications. This needs no Firebase project, so the released APK works as is. See [alerts](features/alerts.md).
 5. The two widgets (Portfolio and After Hours) read the last snapshot that the app stored and refresh it on the widget
-   update interval. See [widget.md](widget.md).
+   update interval. See [widget.md](features/widget.md).
 6. A news link shared into the app goes to `GET /news/first-publication?url=`: the backend looks the link up in an index of
    the last `FIRST_PUBLICATION_WINDOW_HOURS` hours of English Angler news and answers with the earliest publication of the
-   story and the move of the stock token since it. It never opens the link. See [share-target.md](share-target.md).
+   story and the move of the stock token since it. It never opens the link. See [share-target.md](features/share-target.md).
 7. The stock screen asks `GET /stocks/:ticker/comparison?since=` (two tokenized versions over the window since the
-   headline, see [headline-comparison.md](headline-comparison.md)) and, while the exchange is closed,
-   `GET /stocks/:ticker/next-open` (the experimental estimate, see [gap-model.md](gap-model.md)).
+   headline, see [headline-comparison.md](features/headline-comparison.md)) and, while the exchange is closed,
+   `GET /stocks/:ticker/next-open` (the experimental estimate, see [gap-model.md](features/gap-model.md)).
 8. Smart wallets: `GET /smart-wallets` serves the track records that the Movers API sends (wallets that bought before news,
    and the notes where the price followed), kept for `SMART_WALLETS_TTL_SECONDS` and served stale when Movers fails.
    `GET /smart-wallets/activity?wallets=&since=` reads the buys of the followed wallets from `SOLANA_RPC_URL`
@@ -120,7 +120,7 @@ The headline feature. Issues #30 to #35.
    generator script writes the session open and close times of XNYS into a JSON file in `apps/api`, for a rolling
    window around the day of the run. The API reads only that file, so the backend needs no Python at run time, and it
    validates the file at boot. A test fails when the sessions end within 30 days. See
-   [market-state.md](market-state.md).
+   [market-state.md](features/market-state.md).
 3. Scope: US listings only. A ticker is a US listing when its SEC spelling (Angler `BF.B` is SEC `BF-B`) is in the SEC
    file `company_tickers.json`. Only those tickers are matched to tokens. The form of the ticker does not decide: a
    London ticker has a suffix (`LLOY.L`), and a US share class has a dot (`BF.B`). The backend drops the other
@@ -153,7 +153,7 @@ The headline feature. Issues #30 to #35.
    its close. When that candle is missing or the read fails, both moves are `null` and the app leaves them out; they are never measured
    from the hourly candle that holds the bell. Demo mode records hourly candles only, so its feed has no session moves. The other moves come from the hourly CoinGecko
    onchain candles of the token's top pool, and are `null` when the candles do not cover the instant. It adds the pool
-   liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
+   liquidity in USD and the mint. The prices are per UI token ([scaled-ui-amount.md](features/scaled-ui-amount.md)). News that came out while the exchange was open is left out of the feed (the log counts it), so every item has `closedAtPublish: true`. The contract is
    `afterHoursFeedSchema` in `packages/shared`; the app shows the CoinGecko attribution under the data. An item whose
    publication time is outside the generated sessions is dropped and counted, not a failure of the feed. The SEC list
    is kept in memory for hours; the SEC wants a declared `SEC_USER_AGENT`. Demo mode replays `fixtures/after-hours.json`
@@ -198,7 +198,7 @@ The headline feature. Issues #30 to #35.
 5. App (#33, #34, #35). The After Hours tab is the first tab. Buy and sell get a swap transaction from an aggregator
    through the backend and sign it in the wallet with Mobile Wallet Adapter. The notification and the widget view
    extend the news alert task and the portfolio widget.
-6. Earnings events (#37; the app shows them as the earnings night notification, see [alerts.md](alerts.md)). No free forward earnings calendar allows showing its data to
+6. Earnings events (#37; the app shows them as the earnings night notification, see [alerts.md](features/alerts.md)). No free forward earnings calendar allows showing its data to
    other users, so the API reads what the SEC publishes after the fact. `GET /earnings-events?tickers=NVDA,CRM` takes
    the followed or held tickers. A ticker that has no Solana token in the ticker map costs nothing; for the others the
    API reads the recent filings of the company (`company_tickers.json` gives the CIK, `data.sec.gov/submissions` the
@@ -223,7 +223,7 @@ The headline feature. Issues #30 to #35.
 - The next open is shown in the time zone of the device. In demo mode the market state is the state of the recording, so each state also says "Recorded data, as of ...". A story that came out while the exchange was closed carries a "Came out after the Fri close" tag (the weekday of that close), and the first move names the close it starts from.
 - Follow is a list of tickers in local storage (`angler-pocket.following`). The alerts and the widget read it.
 - Buy and Sell open the swap screen (`swap/[id]`, #34); see Buy and sell below.
-- Alerts and widgets for followed or held stocks: see `docs/alerts.md` and `docs/widget.md`.
+- Alerts and widgets for followed or held stocks: see `docs/features/alerts.md` and `docs/features/widget.md`.
 - The "Demo data" chip comes from `useApiHealth`, the same hook as the wallet header.
 
 ### Buy and sell (#34)
@@ -264,7 +264,7 @@ The headline feature. Issues #30 to #35.
 - **Mint rules.** The backend reads each mint account from the chain (`getAccountInfo`, `jsonParsed`), so no decimals list is
   in code. An address that is not a mint is refused (`unknown_mint`). The xStocks are Token-2022 mints with a **scaled UI
   amount** (a multiplier of about 1.003, which moves with corporate actions): a wallet shows `raw x multiplier / 10^decimals`
-  (the prices of this amount are in `docs/scaled-ui-amount.md`).
+  (the prices of this amount are in `docs/features/scaled-ui-amount.md`).
   The backend converts the typed amount to the raw amount with that multiplier, rounding down, so the whole balance that a
   wallet shows can be sold. The multiplier of a scaled mint is read again when the saved one is a minute old. A mint with a
   transfer fee, a transfer hook that has a program, or a pause is refused (`unsupported_mint`), because the quoted amount
