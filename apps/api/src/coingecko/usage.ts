@@ -45,7 +45,7 @@ export function createCallCounter() {
   }
 }
 
-export type CallCounter = ReturnType<typeof createCallCounter>
+type CallCounter = ReturnType<typeof createCallCounter>
 
 /** The counter of this process: every Coingecko request is recorded here. */
 export const coingeckoCalls = createCallCounter()

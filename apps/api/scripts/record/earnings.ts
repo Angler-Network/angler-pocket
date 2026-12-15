@@ -17,7 +17,7 @@ import { recordMarketReads } from './market-reads'
 
 const MS_PER_DAY = 86_400_000
 
-export type EarningsRecording = {
+type EarningsRecording = {
   fixture: EarningsFixture
   events: number
   /** The tokens that the events show: each needs a chart. */

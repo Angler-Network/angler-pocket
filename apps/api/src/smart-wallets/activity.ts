@@ -23,7 +23,7 @@ export type ActivityDeps = {
   newsAfter(mint: string, since: Date): Promise<NewsItem[]>
 }
 
-export type ActivitySettings = Pick<
+type ActivitySettings = Pick<
   Config['smartWallets'],
   'maxSignatures' | 'cacheSeconds' | 'txCacheSeconds' | 'newsWindowHours' | 'minBuyUsd'
 > & { quoteMint: string }

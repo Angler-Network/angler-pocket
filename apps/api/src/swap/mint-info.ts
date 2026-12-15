@@ -47,7 +47,7 @@ function isSwappable(extensions: readonly Extension[] | undefined): boolean {
 }
 
 type RpcConfig = { url: string; timeoutMs: number; cacheSize: number; now?: () => number }
-export type MintInfo = {
+type MintInfo = {
   decimals: number
   /** `raw x multiplier / 10^decimals` is the amount a wallet shows; "1" when the mint is not scaled. */
   multiplier: string

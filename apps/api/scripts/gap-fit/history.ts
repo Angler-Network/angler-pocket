@@ -13,7 +13,7 @@ const SECONDS_PER_DAY = 86_400
 // The largest page that the pool OHLCV endpoint sends.
 const PAGE_LIMIT = 1000
 
-export type Granularity = { name: string; unit: OhlcvQuery['unit']; aggregate: number; stepSeconds: number }
+type Granularity = { name: string; unit: OhlcvQuery['unit']; aggregate: number; stepSeconds: number }
 export const HOURLY: Granularity = { name: 'hourly', unit: 'hour', aggregate: 1, stepSeconds: 3600 }
 export const QUARTER_HOUR: Granularity = { name: '15 minute', unit: 'minute', aggregate: 15, stepSeconds: 900 }
 

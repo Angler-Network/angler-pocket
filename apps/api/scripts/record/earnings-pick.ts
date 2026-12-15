@@ -6,7 +6,7 @@ export type EarningsCandidate = {
   nextOpen: number
 }
 
-export type EarningsMoment<C extends EarningsCandidate> = {
+type EarningsMoment<C extends EarningsCandidate> = {
   chosen: C
   /** The time the demo replays. */
   asOf: Date

@@ -4,7 +4,7 @@ import { normalizeUrl } from './normalize-url'
 
 const MS_PER_MINUTE = 60_000
 
-export type UrlLookup = { status: 'warming' } | { status: 'ready'; item: StoryItem | null }
+type UrlLookup = { status: 'warming' } | { status: 'ready'; item: StoryItem | null }
 
 /**
  * The news of a window, found by link. The window is read once from Angler (about 65 pages), then again from a little

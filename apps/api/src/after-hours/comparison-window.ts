@@ -1,6 +1,6 @@
 import type { ComparisonClosedReason, OhlcvCandle } from '@angler-pocket/shared'
 
-export type SharedWindow = {
+type SharedWindow = {
   /** Unix seconds of the start of the first candle of the window. Its close is the start price. */
   startTime: number
   /** Unix seconds of the start of the last candle of the window. Its close is the end price. */

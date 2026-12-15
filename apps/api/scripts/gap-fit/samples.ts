@@ -23,7 +23,7 @@ export type GapSample = {
   ticker?: string
 }
 
-export type GapSession = { closeAt: Date; openAt: Date }
+type GapSession = { closeAt: Date; openAt: Date }
 
 /** The gaps between sessions: from the close of each to the open of the next. */
 export function gapsBetween(sessions: readonly { open: number; close: number }[]): GapSession[] {

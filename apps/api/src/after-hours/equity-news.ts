@@ -35,7 +35,7 @@ const NEWS_LANGUAGE = 'en'
 // The largest page that Angler sends.
 const PAGE_SIZE = 200
 
-export interface EquityNewsSource {
+interface EquityNewsSource {
   /** The newest news since `from` that is at least this important, at most `limit` items, newest first. */
   latest(from: Date, limit: number): Promise<EquityNewsItem[]>
 }

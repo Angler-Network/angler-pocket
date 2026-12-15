@@ -1,7 +1,7 @@
 import type { TickerMapRow } from './build'
 import { companyOf, tickerKey } from './rules'
 
-export type StockMatch = { ticker: string; company: string; logoUrl: string | null }
+type StockMatch = { ticker: string; company: string; logoUrl: string | null }
 
 // The lower the rank, the better the match.
 const RANK = { ticker: 0, tickerPrefix: 1, companyPrefix: 2, wordPrefix: 3, companyPart: 4 } as const

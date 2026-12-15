@@ -5,7 +5,7 @@ import type { CoingeckoClient } from '../../src/coingecko/client'
 import type { TickerMapRow } from '../../src/ticker-map/build'
 import { mostLiquid } from '../../src/ticker-map/choose'
 
-export type FitToken = { ticker: string; mint: string; symbol: string; pool: string; liquidityUsd: number }
+type FitToken = { ticker: string; mint: string; symbol: string; pool: string; liquidityUsd: number }
 
 /**
  * The tokenized stocks with a deep pool: for each ticker of the ticker map its token with the deepest top pool, kept when

@@ -73,7 +73,7 @@ export function tickerKey(ticker: string): string {
 export type AmbiguityReason =
   'no-issuer-rule' | 'symbol-without-suffix' | 'ticker-shape' | 'invalid-mint' | 'duplicate-mint'
 
-export type Derivation = { ok: true; ticker: string; issuer: string } | { ok: false; reason: AmbiguityReason }
+type Derivation = { ok: true; ticker: string; issuer: string } | { ok: false; reason: AmbiguityReason }
 
 /** The ticker of the stock behind a token, from the structure of its Coingecko name and symbol. */
 export function deriveTicker(coin: { name: string; symbol: string }): Derivation {

@@ -57,7 +57,7 @@ export function estimateRecordOf(answer: NextOpen, openAt: string, now: Date): E
   }
 }
 
-export type GradeTarget = { ticker: string; openAt: string }
+type GradeTarget = { ticker: string; openAt: string }
 
 /** The stocks with an estimate for an open that has passed by the grade delay and no grade yet. */
 export function gradesDue(

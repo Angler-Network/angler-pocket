@@ -1,7 +1,7 @@
 import { tickerKey, deriveTicker, ISSUER_RULES } from '../../src/ticker-map/rules'
 import type { TokenizedCoin } from '../../src/ticker-map/build'
 
-export type TickerMapSample = TokenizedCoin & { solanaMint: string | null }
+type TickerMapSample = TokenizedCoin & { solanaMint: string | null }
 
 /** Coins that cannot be mapped are kept in small number: a test needs the kinds, not every one. */
 const AMBIGUOUS_SAMPLES = 3
