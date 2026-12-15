@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { COINGECKO_ATTRIBUTION } from './attribution'
 import { openApiPath } from './openapi-path'
-import type { ParamDoc, RouteDoc } from './route-table'
+import type { ParamDoc, RouteDoc } from './route-doc'
 
 const OPENAPI_VERSION = '3.1.0'
 const errorBody = z.object({ error: z.string(), message: z.string().optional(), docs: z.string().optional() })

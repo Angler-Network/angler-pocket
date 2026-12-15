@@ -1,7 +1,7 @@
 import type { AfterHoursFeed, AfterHoursItem, Board, BoardEntry, MarketState } from '@angler-pocket/shared'
 
 import { isSinceClose } from '../../../lib/market/since-close'
-import type { AfterHoursRow } from './widget-model'
+import type { AfterHoursRow } from './after-hours-row'
 
 type RowSources = {
   /** The stories: the followed rows link to the newest one. Absent when it could not be loaded. */

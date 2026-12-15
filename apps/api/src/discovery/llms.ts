@@ -2,7 +2,7 @@ import type { Config } from '../core/config'
 import { COINGECKO_ATTRIBUTION } from './attribution'
 import { appRoutesOf } from './index-doc'
 import { openApiPath } from './openapi-path'
-import type { RouteDoc } from './route-table'
+import type { RouteDoc } from './route-doc'
 
 const MS_PER_SECOND = 1000
 
