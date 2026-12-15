@@ -2,12 +2,12 @@ import type { AfterHoursItem, MarketState } from '@angler-pocket/shared'
 
 import { z } from 'zod'
 
-import { type AlertRules, passesRule } from '../features/alerts/util/alert-rules'
+import { type AlertRules, passesRule } from './alert-rules'
 import { TEST_ALERT_LABEL } from './alert-notification'
-import { formatChange } from './change'
-import { formatUtcClock, formatUtcMoment } from './utc-clock'
-import { type ExchangeClock, formatTimeOnExchange, weekdayAt, withTimeOnPhone } from './exchange-time'
-import { isSinceClose } from './since-close'
+import { formatChange } from '../../../lib/change'
+import { formatUtcClock, formatUtcMoment } from '../../../lib/utc-clock'
+import { type ExchangeClock, formatTimeOnExchange, weekdayAt, withTimeOnPhone } from '../../../lib/exchange-time'
+import { isSinceClose } from '../../../lib/since-close'
 
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
 const storyIdSchema = z.string().min(1)

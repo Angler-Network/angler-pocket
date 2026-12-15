@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { assertFeePayer } from './fee-payer'
 import { decodeTransaction } from './decode-transaction'
-import { FeePayerMismatchError } from './wallet-error'
+import { FeePayerMismatchError } from '../../wallet/util/wallet-error'
 
 const ACCOUNT_BYTES = 32
 const SIGNATURE_BYTES = 64

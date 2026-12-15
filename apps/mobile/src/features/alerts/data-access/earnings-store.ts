@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { alerts } from '@/config'
-import { type EarningsRecords, earningsRecordsSchema, splitExpired } from '../../../lib/earnings-night'
+import { type EarningsRecords, earningsRecordsSchema, splitExpired } from '../util/earnings-night'
 
 /** The nights that the app has shown; nothing valid saved reads as none. Rejects when storage cannot be read. */
 export async function loadEarningsRecords(): Promise<EarningsRecords> {

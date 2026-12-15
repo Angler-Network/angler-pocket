@@ -4,11 +4,15 @@ import { AndroidImportance } from 'expo-notifications'
 
 import { alerts, marketClock } from '@/config'
 import { FOREGROUND_ALERT_BEHAVIOR } from '@/features/alerts/util/foreground-behavior'
-import { toAfterHoursNotification } from '@/lib/after-hours-alert'
-import { type FeedRead, makeSnapshot } from '@/lib/alert-snapshot'
-import { earningsNotificationId, toEarningsNotification } from '@/lib/earnings-night'
-import { TRADE_ACTIONS } from '@/lib/notification-route'
-import { toNotificationContent, toNotificationSubtitle, toSummaryContent } from '@/lib/alert-notification'
+import { toAfterHoursNotification } from '@/features/alerts/util/after-hours-alert'
+import { type FeedRead, makeSnapshot } from '@/features/alerts/util/alert-snapshot'
+import { earningsNotificationId, toEarningsNotification } from '@/features/alerts/util/earnings-night'
+import { TRADE_ACTIONS } from '@/features/alerts/util/notification-route'
+import {
+  toNotificationContent,
+  toNotificationSubtitle,
+  toSummaryContent,
+} from '@/features/alerts/util/alert-notification'
 
 import { saveAlertSnapshot } from './alert-snapshots-store'
 import { saveEarningsRecords } from './earnings-store'

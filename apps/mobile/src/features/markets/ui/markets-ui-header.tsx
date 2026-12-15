@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BrandLockup } from '@/components/brand-mark'
-import { GradientBackdrop } from '@/components/gradient-backdrop'
+import { GradientBackdrop } from '@/features/markets/ui/markets-ui-gradient-backdrop'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { MarketsUiStatusPill } from '@/features/markets/ui/markets-ui-status-pill'

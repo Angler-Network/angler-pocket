@@ -4,7 +4,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 
 import { assertFeePayer } from '@/features/swap/util/fee-payer'
 import { decodeTransaction } from '@/features/swap/util/decode-transaction'
-import { FeePayerMismatchError } from '@/features/swap/util/wallet-error'
+import { FeePayerMismatchError } from '@/features/wallet/util/wallet-error'
 
 /**
  * The wallet signs the transaction of the quote and sends it; the result is the signature. The transaction comes from

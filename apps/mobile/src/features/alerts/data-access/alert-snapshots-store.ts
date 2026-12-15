@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { alerts } from '@/config'
-import { type AlertSnapshot, type AlertSnapshots, alertSnapshotSchema, withSnapshot } from '../../../lib/alert-snapshot'
+import { type AlertSnapshot, type AlertSnapshots, alertSnapshotSchema, withSnapshot } from '../util/alert-snapshot'
 
 /** The saved snapshots; an entry that is not valid reads as none, and the others stay. */
 export async function readAlertSnapshots(): Promise<AlertSnapshots> {

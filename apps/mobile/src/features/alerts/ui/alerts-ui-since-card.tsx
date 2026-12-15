@@ -6,7 +6,7 @@ import { NewsRow } from '@/components/ui/news-row'
 import { PriceSince } from '@/components/ui/price-since'
 import { formatUsd } from '@/lib/format'
 import { formatUtcMoment } from '@/lib/utc-clock'
-import type { SinceAlert } from '../../../lib/alert-snapshot'
+import type { SinceAlert } from '../util/alert-snapshot'
 
 type AlertsUiSinceCardProps = {
   ticker: string
