@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { createRateLimiter } from '../core/rate-limit'
-import { UpstreamError, type Fetch } from '../core/upstream'
+import { fetchJson, UpstreamError, type Fetch } from '../core/upstream'
 import { SwapRefused } from './refused'
 
 const SERVICE = 'jupiter'
@@ -61,30 +61,25 @@ export function createJupiterClient(
     const turn = calls.hit(SERVICE)
     if (!turn.allowed) throw new SwapRefused('busy', turn.retryAfterSeconds)
 
-    let response: Response
-    try {
-      response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
-    } catch (cause) {
-      throw new UpstreamError(SERVICE, `${SERVICE} is unreachable`, null, { cause })
-    }
-    const body: unknown = await response.json().catch(() => null)
-    if (!response.ok) {
-      const reason = errorBodySchema.safeParse(body)
-      if (response.status === BAD_REQUEST && reason.success && NO_ROUTE_ERRORS.has(reason.data.error)) {
-        throw new SwapRefused('no_route')
-      }
-      throw new UpstreamError(
-        SERVICE,
-        `${SERVICE} responded ${response.status}${reason.success ? `: ${reason.data.error}` : ''}`,
-        response.status,
-      )
-    }
-    const parsed = schema.safeParse(body)
-    if (!parsed.success) {
-      const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
-      throw new UpstreamError(SERVICE, `${SERVICE} response failed validation: ${fields}`)
-    }
-    return parsed.data
+    return fetchJson({
+      fetchImpl,
+      service: SERVICE,
+      url,
+      init,
+      schema,
+      timeoutMs,
+      httpError: async (response) => {
+        const reason = errorBodySchema.safeParse(await response.json().catch(() => null))
+        if (response.status === BAD_REQUEST && reason.success && NO_ROUTE_ERRORS.has(reason.data.error)) {
+          return new SwapRefused('no_route')
+        }
+        return new UpstreamError(
+          SERVICE,
+          `${SERVICE} responded ${response.status}${reason.success ? `: ${reason.data.error}` : ''}`,
+          response.status,
+        )
+      },
+    })
   }
 
   return {

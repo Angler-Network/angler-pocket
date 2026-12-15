@@ -1,8 +1,8 @@
 import { type Address, address, getAddressDecoder, getBase64Encoder } from '@solana/kit'
 import { z } from 'zod'
 
-import { RPC_SERVICE, rpcEnvelopeSchema, rpcRequest } from '../solana/rpc'
-import { UpstreamError, type Fetch } from '../core/upstream'
+import { rpcEnvelopeSchema, rpcFailed, rpcRequest } from '../solana/rpc'
+import type { Fetch } from '../core/upstream'
 
 // An address lookup table account: a header of this many bytes, then 32 bytes for each address it holds.
 const LOOKUP_TABLE_HEADER_BYTES = 56
@@ -62,8 +62,6 @@ function tableAddresses(base64: string): Address[] {
 /** The chain reads on the RPC of the backend. A failed call is an outage of the RPC, not a reason to blame the swap. */
 export function createChain(url: string, timeoutMs: number, fetchImpl: Fetch): Chain {
   const call = { fetchImpl, url, timeoutMs }
-  const failed = (what: string, message: string | undefined) =>
-    new UpstreamError(RPC_SERVICE, `${RPC_SERVICE} could not ${what}: ${message ?? 'no result'}`)
 
   return {
     async simulate(transaction) {
@@ -76,12 +74,12 @@ export function createChain(url: string, timeoutMs: number, fetchImpl: Fetch): C
         ],
         schema: simulationSchema,
       })
-      if (result === undefined) throw failed('simulate the swap', error?.message)
+      if (result === undefined) throw rpcFailed('simulate the swap', error?.message)
       const { err, logs, loadedAccountsDataSize, unitsConsumed } = result.value
       const hasError = err !== null && err !== undefined
       // The limits are sized from these figures: a node that leaves them out must not get limits sized from zero.
       if (!hasError && (unitsConsumed === undefined || loadedAccountsDataSize === undefined)) {
-        throw failed('simulate the swap', 'the answer has no figures of units or loaded data')
+        throw rpcFailed('simulate the swap', 'the answer has no figures of units or loaded data')
       }
       return {
         error: hasError ? JSON.stringify(err) : null,
@@ -115,11 +113,12 @@ export function createChain(url: string, timeoutMs: number, fetchImpl: Fetch): C
         params: [addresses, { encoding: 'base64' }],
         schema: accountsSchema,
       })
-      if (result === undefined) throw failed('read the lookup tables', error?.message)
+      if (result === undefined) throw rpcFailed('read the lookup tables', error?.message)
       const tables: Record<Address, Address[]> = {}
       addresses.forEach((key, index) => {
         const account = result.value[index]
-        if (account === null || account === undefined) throw failed('read the lookup tables', `${key} does not exist`)
+        if (account === null || account === undefined)
+          throw rpcFailed('read the lookup tables', `${key} does not exist`)
         tables[address(key)] = tableAddresses(account.data[0])
       })
       return tables

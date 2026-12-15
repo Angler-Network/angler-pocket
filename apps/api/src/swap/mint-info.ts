@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { RPC_SERVICE, rpcRequest } from '../solana/rpc'
+import { rpcFailed, rpcRequest } from '../solana/rpc'
 import { extensionSchema, multiplierAt, scaledUiAmountOf, type Extension } from '../solana/scaled-ui'
-import { UpstreamError, type Fetch } from '../core/upstream'
+import type { Fetch } from '../core/upstream'
 import { SwapRefused } from './refused'
 
 // The multiplier of a scaled mint moves with corporate actions, so it is read again when the saved one is this old.
@@ -80,10 +80,7 @@ export function createMintReader({ cacheSize, now = Date.now, timeoutMs, url }: 
     })
     // A node that answers with an error is a failing node, whatever the address was.
     if (envelope.result === undefined) {
-      throw new UpstreamError(
-        RPC_SERVICE,
-        `${RPC_SERVICE} could not read the mint: ${envelope.error?.message ?? 'no result'}`,
-      )
+      throw rpcFailed('read the mint', envelope.error?.message)
     }
     const parsed = envelope.result.value?.data.parsed
     if (parsed?.type !== 'mint' || parsed.info.decimals === undefined) throw new SwapRefused('unknown_mint')

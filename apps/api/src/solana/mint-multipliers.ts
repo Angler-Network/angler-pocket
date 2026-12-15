@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { TtlCache } from '../core/cache'
 import { UpstreamError, type Fetch } from '../core/upstream'
-import { RPC_SERVICE, rpcRequest } from './rpc'
+import { rpcFailed, rpcRequest } from './rpc'
 import { extensionSchema, scaledUiAmountOf, type ScaledUiAmount } from './scaled-ui'
 
 // getMultipleAccounts answers for at most this many accounts.
@@ -61,10 +61,7 @@ export function createMintMultipliers({ url, timeoutMs, ttlMs, staleMs, now = Da
       schema: envelopeSchema,
     })
     if (envelope.result?.value.length !== mints.length) {
-      throw new UpstreamError(
-        RPC_SERVICE,
-        `${RPC_SERVICE} could not read the mints: ${envelope.error?.message ?? 'no result'}`,
-      )
+      throw rpcFailed('read the mints', envelope.error?.message)
     }
     return envelope.result.value.map(scaledOf)
   }
