@@ -1,4 +1,5 @@
 import { address, type Instruction } from '@solana/kit'
+import { MAX_COMPUTE_UNITS } from '../core/compute-ceiling'
 
 export const COMPUTE_BUDGET_PROGRAM = address('ComputeBudget111111111111111111111111111111')
 
@@ -6,8 +7,6 @@ const SET_COMPUTE_UNIT_LIMIT = 2
 const SET_COMPUTE_UNIT_PRICE = 3
 const SET_LOADED_ACCOUNTS_DATA_SIZE_LIMIT = 4
 
-/** Solana's per-transaction compute ceiling: the simulation runs at it, so a route is never cut short by its own limit. */
-export const MAX_COMPUTE_UNITS = 1_400_000
 // The wallet adds its own guard instructions when it signs, and they use units and load accounts of their own. These are the
 // figures of Phantom's recipe for a transaction it will sign: tight limits were refused at the send.
 const WALLET_MIN_COMPUTE_UNITS = 200_000

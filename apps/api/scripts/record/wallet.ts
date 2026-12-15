@@ -1,5 +1,5 @@
 import type { Config } from '../../src/config'
-import type { RawBalance } from '../../src/portfolio/types'
+import type { RawBalance } from '../../src/core/token-types'
 import { createBalanceReader } from '../../src/solana/balances'
 import { retryingFetch } from './retry'
 

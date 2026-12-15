@@ -3,7 +3,7 @@ import { isAddress, isOffCurveAddress } from '@solana/kit'
 import { z } from 'zod'
 
 import type { Config } from '../../src/config'
-import type { RawBalance } from '../../src/portfolio/types'
+import type { RawBalance } from '../../src/core/token-types'
 import { WSOL_MINT } from '../../src/solana/constants'
 import { rpcEnvelopeSchema, rpcRequest } from '../../src/solana/rpc'
 import { RECORDER } from './config'

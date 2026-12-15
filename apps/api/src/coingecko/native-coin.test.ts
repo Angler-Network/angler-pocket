@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import { WSOL_MINT } from '../solana/constants'
 import { testConfig } from '../../test-support/helpers'
 import { choosePricedPool, createNativeCoin } from './native-coin'

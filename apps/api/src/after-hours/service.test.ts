@@ -2,7 +2,7 @@ import { afterHoursFeedSchema, solanaAddressSchema, type OhlcvCandle } from '@an
 import { describe, expect, it, vi } from 'vitest'
 
 import { loadMarketState, MarketCalendarRangeError } from '../market/state'
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import type { TickerMapRow } from '../ticker-map/build'
 import { address, testConfig } from '../../test-support/helpers'
 import type { AfterHoursDeps } from './deps'

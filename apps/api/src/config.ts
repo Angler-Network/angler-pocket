@@ -1,8 +1,8 @@
 import { solanaAddressSchema } from '@angler-pocket/shared'
 import { z } from 'zod'
 
-import { SEC_HOSTS } from './sec/hosts'
-import { MAX_COMPUTE_UNITS } from './swap/limits'
+import { SEC_HOSTS } from './core/sec-hosts'
+import { MAX_COMPUTE_UNITS } from './core/compute-ceiling'
 
 const MAX_PORT = 65_535
 const MAX_IMPORTANCE = 100

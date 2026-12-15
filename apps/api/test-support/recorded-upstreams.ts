@@ -11,7 +11,7 @@ import { secSpelling } from '../src/sec/client'
 import { orderTransaction } from './swap-transactions'
 import { jsonResponse, requestUrl, testConfig } from './helpers'
 import type { Fetch } from '../src/core/upstream'
-import type { TokenSnapshot } from '../src/portfolio/types'
+import type { TokenSnapshot } from '../src/core/token-types'
 
 const MAX_AFTER_HOURS_PAGE = 200
 

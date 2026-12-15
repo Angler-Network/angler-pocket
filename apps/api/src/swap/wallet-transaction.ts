@@ -12,10 +12,10 @@ import {
   isWritableRole,
 } from '@solana/kit'
 
+import { MAX_COMPUTE_UNITS } from '../core/compute-ceiling'
 import { UpstreamError } from '../core/upstream'
 import type { Chain, Simulation } from './chain'
 import {
-  MAX_COMPUTE_UNITS,
   MAX_FEE_ACCOUNTS,
   type PriorityBounds,
   computeUnitLimit,

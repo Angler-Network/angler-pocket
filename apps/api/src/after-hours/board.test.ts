@@ -2,7 +2,7 @@ import type { OhlcvCandle } from '@angler-pocket/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { loadMarketState } from '../market/state'
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import type { TickerMapRow } from '../ticker-map/build'
 import { sample } from '../../test-support/samples/ticker-map'
 import { testConfig } from '../../test-support/helpers'

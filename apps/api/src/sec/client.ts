@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { TtlCache } from '../core/cache'
 import type { Config } from '../config'
 import { fetchJson, type Fetch } from '../core/upstream'
-import { SEC_HOSTS } from './hosts'
+import { SEC_HOSTS } from '../core/sec-hosts'
 
 const SERVICE = 'sec'
 const COMPANY_TICKERS_PATH = '/files/company_tickers.json'

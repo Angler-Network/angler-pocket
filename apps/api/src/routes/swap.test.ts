@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import { createStockGuard } from '../stock-guard/guard'
 import { createSwapService } from '../swap/service'
 import { fakeChain } from '../../test-support/swap-transactions'

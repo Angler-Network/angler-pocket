@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { TokenSnapshot } from '../portfolio/types'
+import type { TokenSnapshot } from '../core/token-types'
 import type { TickerMapRow } from '../ticker-map/build'
 import { address } from '../../test-support/helpers'
 import { createStockVersions } from './stock-versions'
