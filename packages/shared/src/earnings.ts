@@ -6,7 +6,7 @@ import { tokenizedStockSchema } from './after-hours'
 export const EARNINGS_TICKERS_MAX = 50
 
 /** A company that reported earnings while its exchange is closed. The event lasts until the next open. */
-export const earningsEventSchema = z.object({
+const earningsEventSchema = z.object({
   /** The ticker as the request wrote it. */
   ticker: z.string(),
   company: z.string(),

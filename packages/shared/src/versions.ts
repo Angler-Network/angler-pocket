@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { tokenizedStockSchema, unreliableReasonSchema } from './after-hours'
 
 /** One tokenized version of a stock: a token of the ticker that Coingecko lists, with the numbers that compare it with the others. */
-export const stockVersionSchema = z.object({
+const stockVersionSchema = z.object({
   /** The token with its issuer, its price per share and the liquidity of its top pool. */
   token: tokenizedStockSchema,
   /** The issuer as people name it: xStocks, Ondo, Backpack. */

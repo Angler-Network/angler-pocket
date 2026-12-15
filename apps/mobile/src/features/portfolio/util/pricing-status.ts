@@ -1,7 +1,6 @@
 import type { Holding } from '@angler-pocket/shared'
 
-export type PricingStatus =
-  { kind: 'empty' } | { kind: 'none' } | { kind: 'partial'; unpriced: number } | { kind: 'full' }
+type PricingStatus = { kind: 'empty' } | { kind: 'none' } | { kind: 'partial'; unpriced: number } | { kind: 'full' }
 
 /** How much of a wallet the total value covers: a holding without a price adds nothing to it. */
 export function getPricingStatus(holdings: readonly Pick<Holding, 'valueUsd'>[]): PricingStatus {

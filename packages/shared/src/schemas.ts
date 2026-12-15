@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const solanaAddressSchema = z.string().refine((value): boolean => isAddress(value), 'not a Solana address')
 
-export const holdingSchema = z.object({
+const holdingSchema = z.object({
   mint: solanaAddressSchema,
   symbol: z.string(),
   name: z.string(),
@@ -39,7 +39,7 @@ export const ohlcvCandleSchema = z.object({
 })
 export type OhlcvCandle = z.infer<typeof ohlcvCandleSchema>
 
-export const priceReactionSchema = z.object({
+const priceReactionSchema = z.object({
   // The token whose price moved: an item can mention several of the requested tokens.
   mint: solanaAddressSchema,
   priceAtPublishUsd: z.number().positive(),
@@ -67,7 +67,7 @@ export const newsFeedSchema = z.object({
 })
 export type NewsFeed = z.infer<typeof newsFeedSchema>
 
-export const alertSchema = z.object({
+const alertSchema = z.object({
   /** The id of the news item; a phone shows each id once. */
   id: z.string(),
   mint: solanaAddressSchema,
@@ -92,4 +92,3 @@ export const healthSchema = z.object({
 export type Health = z.infer<typeof healthSchema>
 
 export const apiErrorSchema = z.object({ error: z.string() })
-export type ApiErrorBody = z.infer<typeof apiErrorSchema>

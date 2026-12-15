@@ -2,7 +2,7 @@ import { type Alert, solanaAddressSchema } from '@angler-pocket/shared'
 
 import { formatChange } from '../../../lib/change'
 
-export type NotificationContent = {
+type NotificationContent = {
   title: string
   body: string
   data: { mint: string }

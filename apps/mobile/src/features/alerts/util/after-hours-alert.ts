@@ -12,7 +12,7 @@ import { isSinceClose } from '../../../lib/since-close'
 // It only selects an item of the feed: the mint and everything else come from the feed, not from the notification.
 const storyIdSchema = z.string().min(1)
 
-export type AfterHoursWatch = {
+type AfterHoursWatch = {
   /** Tickers the user follows. */
   followed: ReadonlySet<string>
   /** Mints of the tokens the wallet holds. */
@@ -53,7 +53,7 @@ function eligibleFrom(watch: AfterHoursWatch, ticker: string, since: Date): Date
   return watch.rules?.[ticker] === undefined ? since : (watch.notBefore ?? since)
 }
 
-export type AfterHoursNotificationContent = {
+type AfterHoursNotificationContent = {
   title: string
   body: string
   /** The sub-text line of the notification: the state of the market, and "Test alert" for a test. */

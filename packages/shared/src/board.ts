@@ -38,7 +38,7 @@ export const boardSchema = z.object({
 })
 export type Board = z.infer<typeof boardSchema>
 
-export const stockHitSchema = z.object({
+const stockHitSchema = z.object({
   ticker: z.string(),
   company: z.string(),
   logoUrl: z.url().nullable(),

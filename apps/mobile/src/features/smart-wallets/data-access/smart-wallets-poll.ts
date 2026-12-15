@@ -23,7 +23,7 @@ export type SmartWalletsPollDeps = {
   limits: { lookbackMinutes: number; rememberedKeys: number; maxPerPoll: number }
 }
 
-export type SmartWalletsPollOutcome = 'skipped' | 'failed' | 'done'
+type SmartWalletsPollOutcome = 'skipped' | 'failed' | 'done'
 
 const show = (deps: SmartWalletsPollDeps, entry: Pending) =>
   entry.kind === 'buy' ? deps.presentBuy(entry.buy) : deps.presentNews(entry.buy)

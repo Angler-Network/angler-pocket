@@ -36,7 +36,7 @@ export type EarningsPollDeps = ExpireDeps & {
   recordedAfterMs: number
 }
 
-export type EarningsPollOutcome = 'skipped' | 'failed' | 'done'
+type EarningsPollOutcome = 'skipped' | 'failed' | 'done'
 
 /**
  * Removes the nights that are over by the clock of the phone, with no request: the end does not wait for the backend or

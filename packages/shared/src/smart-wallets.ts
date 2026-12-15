@@ -9,7 +9,7 @@ export const SMART_WALLETS_FOLLOW_MAX = 10
 export const SMART_WALLET_MIN_NOTES_FOR_RATE = 3
 
 /** A news note in which the wallet was a top net buyer before the news was published. */
-export const smartWalletNoteSchema = z.object({
+const smartWalletNoteSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   symbol: z.string(),
   mint: z.string(),
@@ -42,7 +42,7 @@ export const smartWalletsSchema = z.array(smartWalletSchema)
 export type SmartWallets = z.infer<typeof smartWalletsSchema>
 
 /** A buy by a followed wallet, read from the chain. */
-export const walletBuySchema = z.object({
+const walletBuySchema = z.object({
   wallet: solanaAddressSchema,
   /** The signature of the transaction, the id of the buy. */
   signature: z.string(),

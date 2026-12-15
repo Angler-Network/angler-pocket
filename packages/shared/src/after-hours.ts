@@ -111,7 +111,7 @@ export const unreliableReasonSchema = z.enum(['thin_pool', 'price_gap'])
 export type UnreliableReason = z.infer<typeof unreliableReasonSchema>
 
 /** A story whose stock is left out of the feed for its price: a link to the story can say so instead of showing a price. */
-export const unreliableStorySchema = z.object({
+const unreliableStorySchema = z.object({
   id: afterHoursItemSchema.shape.id,
   ticker: z.string(),
   company: z.string(),
@@ -128,10 +128,10 @@ export const afterHoursFeedSchema = z.object({
 })
 export type AfterHoursFeed = z.infer<typeof afterHoursFeedSchema>
 
-export const venueSchema = z.object({ name: z.string(), volumeUsd: z.number().nonnegative() })
+const venueSchema = z.object({ name: z.string(), volumeUsd: z.number().nonnegative() })
 
 /** Where a stock trades on tokenized venues now, from the Coingecko RWA tickers: stale and anomalous quotes are left out. */
-export const stockVenuesSchema = z.object({
+const stockVenuesSchema = z.object({
   venueCount: z.number().int().nonnegative(),
   /** The 24h volume of all venues together, in USD. */
   volume24hUsd: z.number().nonnegative(),

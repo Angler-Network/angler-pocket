@@ -1,6 +1,6 @@
 import { getChangeDirection } from '../../../lib/change'
 
-export type SparklineSize = { width: number; height: number; strokeWidth: number }
+type SparklineSize = { width: number; height: number; strokeWidth: number }
 
 const TONE_VARIABLE = { up: '--color-app-up', down: '--color-app-down', flat: '--color-app-muted' } as const
 

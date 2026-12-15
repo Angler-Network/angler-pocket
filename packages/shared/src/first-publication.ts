@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { solanaAddressSchema } from './schemas'
 
 /** One publication of a story: a news item that Angler files under the story. */
-export const publicationSchema = z.object({
+const publicationSchema = z.object({
   /** The id of the news item at Angler. */
   id: z.string(),
   title: z.string(),
@@ -20,7 +20,7 @@ export const publicationSchema = z.object({
 export type Publication = z.infer<typeof publicationSchema>
 
 /** What the answer covers, so the screen can say what was searched. */
-export const firstPublicationScopeSchema = z.object({
+const firstPublicationScopeSchema = z.object({
   /** The news of this many hours before the request was read. */
   hours: z.number().int().positive(),
   /** The language of the news that was read. */
@@ -32,7 +32,7 @@ export type FirstPublicationScope = z.infer<typeof firstPublicationScopeSchema>
  * The move of the token of the stock from the first publication to now, from one pool: the close of the last completed
  * minute before the first publication and the close of the latest completed minute.
  */
-export const firstPublicationMoveSchema = z.object({
+const firstPublicationMoveSchema = z.object({
   mint: solanaAddressSchema,
   /** Our calculation: 100 x (priceNowUsd / priceAtFirstUsd - 1). */
   changePct: z.number(),

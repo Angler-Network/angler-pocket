@@ -9,7 +9,7 @@ import { createSignInPayload } from '@/features/wallet/util/create-sign-in-paylo
 import { createSignInSession } from '@/features/wallet/util/create-sign-in-session'
 import { verifyWalletSignIn } from '@/features/wallet/util/execute-wallet-sign-in'
 
-export type ConnectOutcome = 'signed-in' | 'connected'
+type ConnectOutcome = 'signed-in' | 'connected'
 
 /**
  * Connects the wallet and signs in with one wallet sheet: the authorize request carries the Sign-In With Solana payload.

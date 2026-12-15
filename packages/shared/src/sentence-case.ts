@@ -16,7 +16,7 @@ const capitalsOf = (word: string) => letterCount(word, /\p{Lu}/gu)
 /** The casing of words by their lower-case form. */
 export type WordCasing = ReadonlyMap<string, string>
 
-export type CaseEvidence = {
+type CaseEvidence = {
   /** What a feed taught (`learnWordCasing`), the weakest evidence. */
   learned?: WordCasing
   /** Sentences of the same story, in normal case. A word that is capitalised only because it starts a sentence says nothing. */

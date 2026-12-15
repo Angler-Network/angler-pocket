@@ -19,7 +19,7 @@ export const swapRequestSchema = z.object({
 })
 export type SwapRequest = z.infer<typeof swapRequestSchema>
 
-export const swapQuoteSchema = z.object({
+const swapQuoteSchema = z.object({
   spendMint: solanaAddressSchema,
   receiveMint: solanaAddressSchema,
   /** Whole units, for display; the signed transaction carries the exact amounts. */

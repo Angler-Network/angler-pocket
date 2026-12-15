@@ -36,7 +36,7 @@ export type AlertsPollDeps = {
   }
 }
 
-export type AlertsPollOutcome = 'skipped' | 'failed' | 'done'
+type AlertsPollOutcome = 'skipped' | 'failed' | 'done'
 
 const NO_TOKEN_ALERTS: ApiResult<Alerts> = { ok: true, data: { items: [] } }
 
